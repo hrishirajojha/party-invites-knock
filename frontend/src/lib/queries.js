@@ -15,6 +15,15 @@ export const useLook = (id) =>
     queryFn: async () => (await api.get(`/looks/${id}`)).data,
   });
 
+export const useLookStyle = (id) =>
+  useQuery({
+    queryKey: ["look-style", id],
+    enabled: !!id,
+    retry: false,
+    staleTime: Infinity,
+    queryFn: async () => (await api.get(`/looks/${id}/style`)).data,
+  });
+
 export const useOpening = (occasion) =>
   useQuery({
     queryKey: ["opening", occasion],

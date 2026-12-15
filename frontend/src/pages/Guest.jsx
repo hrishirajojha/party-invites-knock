@@ -7,7 +7,8 @@ import { GUEST } from "@/constants/testIds";
 import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText } from "@/components/invite/InviteText";
 import { DoorOpening, PlainOpening } from "@/components/guest/DoorOpening";
-import { InviteDetails, Notes, SongPlayer } from "@/components/guest/InviteDetails";
+import { InviteDetails, Notes } from "@/components/guest/InviteDetails";
+import { PlaySong } from "@/components/guest/PlaySong";
 import { RsvpBlock } from "@/components/guest/RsvpBlock";
 import { EmergentFooter } from "@/components/guest/EmergentCredit";
 
@@ -50,7 +51,7 @@ export default function GuestPage() {
             <Card inv={inv} />
             <div className="g-body">
               <InviteDetails inv={inv} />
-              {inv.song && <SongPlayer song={inv.song} />}
+              {inv.song && <PlaySong song={inv.song} bg={inv.bg} />}
               <RsvpBlock key={token || "new"} inv={inv} token={token} onSaved={saved}
                 onConflict={() => qc.invalidateQueries({ queryKey: ["invite", id] })} />
               <Notes notes={inv.notes} />

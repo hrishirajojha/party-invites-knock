@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { api, errorText } from "@/lib/api";
 import { formatWhen } from "@/lib/format";
-import { useLook, useTemplates } from "@/lib/queries";
+import { useLook, useLookStyle, useTemplates } from "@/lib/queries";
 import { inspoStore } from "@/lib/inspoStore";
 import { RefStrip } from "@/components/inspo/RefStrip";
 import { HIDDEN_WHERE } from "@/config/occasions";
@@ -13,7 +13,8 @@ import { Field } from "@/components/maker/Field";
 import { BringList } from "@/components/maker/BringList";
 import { ToneWriter } from "@/components/maker/ToneWriter";
 import { SongField } from "@/components/maker/SongField";
-import { VariantPicker } from "@/components/maker/VariantPicker";
+import { StyleControls } from "@/components/maker/StyleControls";
+import { applyStyle, defaultPick } from "@/lib/style";
 import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText } from "@/components/invite/InviteText";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -56,7 +57,10 @@ export default function EditorPage() {
   const { data: look, isLoading: lookLoading, isError: lookMissing } = useLook(custom ? templateId : null);
   const isLoading = custom ? lookLoading : listLoading;
   const [fields, setFields] = useState(EMPTY);
-  const [variant, setVariant] = useState(0);
+  const [step, setStep] = useState("style");
+  const [pick, setPick] = useState(null);
+  const { data: meta } = useLookStyle(templateId);
+  useEffect(() => { if (meta && !pick) setPick(defaultPick(meta)); }, [meta, pick]);
   const [song, setSong] = useState("");
   const [songOk, setSongOk] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -64,8 +68,9 @@ export default function EditorPage() {
   const set = (k) => (v) => setFields((f) => ({ ...f, [k]: v }));
 
   if (isLoading) return <main className="maker"><MakerTop /><p className="mono-label">loading…</p></main>;
-  const template = custom ? (lookMissing ? null : look) : data?.find((t) => t.id === templateId);
-  if (!template) return <Navigate to={`/make/${occasion}`} replace />;
+  const base = custom ? (lookMissing ? null : look) : data?.find((t) => t.id === templateId);
+  if (!base) return <Navigate to={`/make/${occasion}`} replace />;
+  const template = applyStyle(base, meta, pick);
 
   const basicsDone = fields.title.trim() && fields.when && fields.where.trim();
   const ready = basicsDone && songOk !== false;
@@ -75,7 +80,7 @@ export default function EditorPage() {
     setBusy(true); setError("");
     try {
       const inspoToken = custom ? inspoStore.getSession()?.token : null;
-      const { data: inv } = await api.post("/invites", { template_id: template.id, variant, fields, song_url: song.trim() || null, inspo_token: inspoToken });
+      const { data: inv } = await api.post("/invites", { template_id: template.id, style: pick, fields, song_url: song.trim() || null, inspo_token: inspoToken });
       if (custom) inspoStore.clear();
       localStorage.setItem(`kk_manage_${inv.id}`, inv.manage_token);
       navigate(`/manage/${inv.id}?key=${encodeURIComponent(inv.manage_token)}`, { state: { fresh: true } });
@@ -85,20 +90,29 @@ export default function EditorPage() {
   return (
     <main className="maker maker-wide fade-in">
       <MakerTop back={`/make/${occasion}`} />
-      <h1 className="headline">Make it <em>yours</em></h1>
+      <h1 className="headline">{step === "style" ? <>Style your <em>text</em></> : <>Make it <em>yours</em></>}</h1>
       <div className="editor">
         <div className="editor-left">
-          <Preview template={template} variant={variant} fields={fields} />
+          <Preview template={template} variant={0} fields={fields} />
           <div className="editor-side">
-            <VariantPicker template={template} value={variant} onChange={setVariant} />
+            {step === "details" && (
+              <button type="button" className="pill" onClick={() => setStep("style")} data-testid={MAKER.editStyle}>change text style</button>
+            )}
             <p className="field-hint preview-hint">tap the preview to see it full size</p>
           </div>
         </div>
+        {step === "style" ? (
+          <div className="editor-fields style-step" data-testid={MAKER.styleStep}>
+            {custom && <RefStrip label="your inspiration, only you see this" />}
+            <Field label="party name" htmlFor="f-title">
+              <TextInput id="f-title" value={fields.title} onChange={set("title")} maxLength={60} placeholder="Rooftop Riot" testId={MAKER.title} />
+            </Field>
+            {meta && pick ? <StyleControls meta={meta} pick={pick} setPick={setPick} name={fields.title} /> : <p className="mono-label">reading the artwork…</p>}
+            <button type="button" className="pill pill-ink pill-big" disabled={!fields.title.trim() || !pick}
+              onClick={() => { setStep("details"); window.scrollTo({ top: 0 }); }} data-testid={MAKER.styleNext}>next: the details</button>
+          </div>
+        ) : (
         <div className="editor-fields">
-          {custom && <RefStrip label="your inspiration, only you see this" />}
-          <Field label="party name" htmlFor="f-title">
-            <TextInput id="f-title" value={fields.title} onChange={set("title")} maxLength={60} placeholder="Rooftop Riot" testId={MAKER.title} />
-          </Field>
           <Field label="one line" htmlFor="f-line">
             <TextInput id="f-line" value={fields.line} onChange={set("line")} maxLength={120} placeholder="bring your loudest laugh" testId={MAKER.line} />
             <ToneWriter fields={fields} onPick={set("line")} />
@@ -120,6 +134,7 @@ export default function EditorPage() {
           </button>
           {hint && <p className="field-hint" data-testid={MAKER.createHint}>{hint}</p>}
         </div>
+        )}
       </div>
     </main>
   );

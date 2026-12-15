@@ -1,6 +1,9 @@
 import re
+from html import unescape
 from typing import Optional
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
+
+import requests
 
 SPOTIFY_TYPES = {"track", "album", "playlist", "episode", "show", "artist"}
 APPLE_TYPES = {"album", "playlist", "song", "music-video", "station"}
@@ -34,3 +37,16 @@ def parse_song(url: str) -> Optional[dict]:
                     "embed_url": f"https://embed.music.apple.com/{'/'.join(parts)}{query}",
                     "height": 175 if compact else 450}
     return None
+
+
+def song_title(song: dict) -> Optional[str]:
+    """Track name from the service's own oEmbed / page title; None if it can't be read."""
+    try:
+        if song["provider"] == "spotify":
+            r = requests.get(f"https://open.spotify.com/oembed?url={quote(song['url'], safe='')}", timeout=6)
+            return (r.json().get("title") or None) if r.ok else None
+        r = requests.get(song["url"], timeout=6, headers={"User-Agent": "Mozilla/5.0"})
+        m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', r.text) if r.ok else None
+        return unescape(m.group(1)).split(" - ")[0][:80] if m else None
+    except (requests.RequestException, ValueError):
+        return None

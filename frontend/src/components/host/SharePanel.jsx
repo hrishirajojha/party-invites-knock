@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Copy, Download, ExternalLink, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { copyText } from "@/lib/format";
@@ -9,6 +10,7 @@ const copy = async (text, what) => {
 };
 
 export const SharePanel = ({ invite, manageKey }) => {
+  const [qr, setQr] = useState(true);
   const link = shareUrl(invite.id);
   const wa = `https://wa.me/?text=${encodeURIComponent(`${invite.fields.title}. you're invited, tap to open: ${link}`)}`;
   const priv = manageUrl(invite.id, manageKey);
@@ -19,9 +21,12 @@ export const SharePanel = ({ invite, manageKey }) => {
       <div className="s-row">
         <button type="button" className="pill pill-ink" onClick={() => copy(link, "Link")} data-testid={HOST.copyLink}><Copy size={15} /> copy link</button>
         <a className="pill" href={wa} target="_blank" rel="noopener noreferrer" data-testid={HOST.whatsapp}><MessageCircle size={15} /> whatsapp</a>
-        <a className="pill" href={`${process.env.REACT_APP_BACKEND_URL}/api/invites/${invite.id}/image.jpg`} download data-testid={HOST.download}><Download size={15} /> tall image</a>
+        <a className="pill" href={`${process.env.REACT_APP_BACKEND_URL}/api/invites/${invite.id}/image.jpg?qr=${qr ? 1 : 0}`} download data-testid={HOST.download}><Download size={15} /> tall image</a>
         <a className="pill" href={`/i/${invite.id}`} target="_blank" rel="noopener noreferrer" data-testid={HOST.openGuest}><ExternalLink size={15} /> open as a guest</a>
       </div>
+      <button type="button" role="switch" aria-checked={qr} className={`toggle ${qr ? "is-on" : ""}`} onClick={() => setQr(!qr)} data-testid={HOST.qrSwitch}>
+        <span className="toggle-dot" /> QR code on the tall image
+      </button>
       <div className="h-private">
         <span className="mono-label">your private guest list link. save it, it's the only way back here</span>
         <div className="link-box is-private" data-testid={HOST.manageLink}>{priv}</div>

@@ -23,7 +23,8 @@ from starlette.concurrency import run_in_threadpool
 
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 from render import dominant_color, format_when, render_og, render_tall
-from songs import SONG_HELP, parse_song
+from songs import SONG_HELP, parse_song, song_title
+from textstyle import apply_style, compute_style_meta, meta_key, resolve_style
 
 RENDER_CACHE = Path("/tmp/knock_render_cache")
 RENDER_CACHE.mkdir(exist_ok=True)
@@ -67,8 +68,15 @@ class PartyFields(BaseModel):
         return out
 
 
+class StyleIn(BaseModel):
+    position: str = Field(max_length=20)
+    pairing: int = Field(ge=0, le=5)
+    colour: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
+
+
 class InviteIn(BaseModel):
     template_id: str
+    style: Optional[StyleIn] = None
     variant: int = Field(default=0, ge=0, le=2)
     fields: PartyFields
     song_url: Optional[str] = Field(default=None, max_length=400)
@@ -83,6 +91,7 @@ class Invite(BaseModel):
     variant: int
     fields: PartyFields
     song: Optional[dict] = None
+    style: Optional[dict] = None
     created_at: str
 
     @classmethod
@@ -197,6 +206,25 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         docs = await db.rsvps.find({"invite_id": invite_id}, {"_id": 0, "guest_token_hash": 0}).sort("created_at", 1).to_list(2000)
         return [Rsvp.from_mongo(d) for d in docs]
 
+    async def style_meta(t: dict) -> dict:
+        key = meta_key(t)
+        if t.get("style_meta_key") == key and t.get("style_meta"):
+            return t["style_meta"]
+        meta = await run_in_threadpool(compute_style_meta, await load_art(t), t)
+        await db.templates.update_one({"id": t["id"]}, {"$set": {"style_meta": meta, "style_meta_key": key}})
+        return meta
+
+    @r.get("/looks/{look_id}/style")
+    async def look_style(look_id: str):
+        t = await db.templates.find_one({"id": look_id, "$or": [
+            {"kind": "template", "approved": True}, {"kind": "custom", "status": "ready"}]}, {"_id": 0})
+        if not t:
+            raise HTTPException(404, "Look not found")
+        return await style_meta(t)
+
+    def styled(t: dict, inv: Invite) -> tuple[dict, int]:
+        return (apply_style(t, inv.style), 0) if inv.style else (t, inv.variant)
+
     # ----- maker -----
     @r.post("/song/check")
     async def song_check(body: SongIn):
@@ -239,9 +267,15 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             song = parse_song(body.song_url)
             if not song:
                 raise HTTPException(400, SONG_HELP)
+            song["title"] = await run_in_threadpool(song_title, song)
+        style = None
+        if body.style:
+            style = resolve_style(await style_meta(t), body.style.model_dump())
+            if not style:
+                raise HTTPException(400, "That text style isn't available for this look. Pick again.")
         token = secrets.token_urlsafe(32)
         doc = {"occasion": t["occasion"], "template_id": t["id"], "variant": min(body.variant, len(t["variants"]) - 1),
-               "fields": body.fields.model_dump(), "song": song, "created_at": now_iso(),
+               "fields": body.fields.model_dump(), "song": song, "style": style, "created_at": now_iso(),
                "manage_token_hash": sha(token)}
         for _ in range(5):
             doc["id"] = "".join(secrets.choice(ALPHABET) for _ in range(7))
@@ -263,8 +297,8 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         claimed = {x.claim: first_name(x.name) for x in rsvps if x.claim}
         f = inv.fields
         return {
-            "id": inv.id, "occasion": inv.occasion, "variant": inv.variant,
-            "template": Template.from_mongo(t).public(), "bg": await template_bg(t),
+            "id": inv.id, "occasion": inv.occasion, "variant": 0 if inv.style else inv.variant,
+            "template": apply_style(Template.from_mongo(t).public(), inv.style), "bg": await template_bg(t),
             "opening": Template.from_mongo(opening).public() if opening else None,
             "title": f.title, "line": f.line, "when": f.when, "when_label": format_when(f.when),
             "dress_code": f.dress_code, "song": inv.song,
@@ -353,13 +387,14 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
 
         async def make():
             art = await load_art(t)
-            return await run_in_threadpool(render_og, art, t, inv.variant, inv.fields.title, inv.fields.line,
+            st, var = styled(t, inv)
+            return await run_in_threadpool(render_og, art, st, var, inv.fields.title, inv.fields.line,
                                            await template_bg(t))
         data = await cached_render(f"og-{inv.id}-{t['image_version']}.jpg", make)
         return Response(data, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=3600"})
 
     @r.get("/invites/{invite_id}/image.jpg")
-    async def tall_image(invite_id: str):
+    async def tall_image(invite_id: str, request: Request, qr: int = 1):
         inv = await get_invite(invite_id)
         t = await get_template(inv.template_id)
         content = {"title": inv.fields.title, "line": inv.fields.line,
@@ -367,8 +402,11 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
 
         async def make():
             art = await load_art(t)
-            return await run_in_threadpool(render_tall, art, t, inv.variant, content)
-        data = await cached_render(f"tall-{inv.id}-{t['image_version']}.jpg", make)
+            st, var = styled(t, inv)
+            meta = await style_meta(t)
+            qr_url = f"{base_url(request)}/api/s/{inv.id}" if qr else None
+            return await run_in_threadpool(render_tall, art, st, var, content, qr_url, meta["palette"])
+        data = await cached_render(f"tall-{inv.id}-{t['image_version']}-qr{1 if qr else 0}.jpg", make)
         safe = re.sub(r"[^a-z0-9]+", "-", inv.fields.title.lower()).strip("-") or "invite"
         return Response(data, media_type="image/jpeg",
                         headers={"Content-Disposition": f'attachment; filename="{safe}-invite.jpg"',

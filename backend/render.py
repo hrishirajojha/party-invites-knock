@@ -116,7 +116,7 @@ def _draw_area(draw, t, v, content, i, n, box):
     ax, ay, aw, ah = box
     pad_x, pad_y = 0.04 * aw, 0.03 * aw
     iw, ih = aw - 2 * pad_x, ah - 2 * pad_y
-    if t.get("plate"):
+    if t.get("plate") and not t.get("plate_fit"):
         draw.rectangle([ax, ay, ax + aw, ay + ah], fill=_hex(t["plate"]))
     scale = 1.0
     while True:
@@ -131,6 +131,10 @@ def _draw_area(draw, t, v, content, i, n, box):
             break
         scale *= 0.9
     y = ay + pad_y + (ih - total) / 2
+    if t.get("plate") and t.get("plate_fit"):
+        bw = max(draw.textlength(ln, font=f) for lines, f, _, _ in laid for ln in lines) + 0.14 * aw
+        bx = ax + (aw - bw) / 2 if t["align"] != "left" else ax
+        draw.rounded_rectangle([bx, y - 0.05 * aw, bx + bw, y + total + 0.05 * aw], radius=4, fill=_hex(t["plate"]))
     for lines, font, color, step in laid:
         for ln in lines:
             w = draw.textlength(ln, font=font)
@@ -150,7 +154,35 @@ def _footer(draw, W, H):
     draw.text((W / 2, y0 + ph / 2), text, font=font, fill=(21, 19, 15), anchor="mm")
 
 
-def render_tall(art: bytes, template: dict, variant: int, content: dict) -> bytes:
+def _qr(draw, img, url: str, palette: list[str], areas: list[dict], W: int, H: int) -> None:
+    import qrcode
+    dark = min(palette + ["#15130F"], key=lambda c: _lum(c))
+    light = max(palette + ["#F4EFE4"], key=lambda c: _lum(c))
+    if _contrast(dark, light) < 7:
+        dark, light = "#15130F", "#F4EFE4"
+    q = qrcode.QRCode(border=2, box_size=6, error_correction=qrcode.constants.ERROR_CORRECT_M)
+    q.add_data(url)
+    q.make(fit=True)
+    code = q.make_image(fill_color=_hex(dark), back_color=_hex(light)).convert("RGB").resize((190, 190), Image.NEAREST)
+    font = font_for("DM Mono", "scan", 17)
+    lines = ["scan to RSVP and", "hear the song"]
+    pw, ph, pad = 230, 190 + 64, 20
+    y0 = H - 110 - ph
+    def hits(x0):
+        return any(not (x0 + pw < a["x"] / 100 * W or x0 > (a["x"] + a["w"]) / 100 * W or
+                        y0 + ph < a["y"] / 100 * H or y0 > (a["y"] + a["h"]) / 100 * H) for a in areas)
+    x0 = next((x for x in (W - pw - 44, 44) if not hits(x)), None)
+    if x0 is None:
+        y0 = 44
+        x0 = W - pw - 44
+    draw.rounded_rectangle([x0, y0, x0 + pw, y0 + ph], radius=18, fill=_hex(light))
+    img.paste(code, (int(x0 + (pw - 190) / 2), int(y0 + pad - 10)))
+    for i, ln in enumerate(lines):
+        draw.text((x0 + pw / 2, y0 + 190 + 10 + 22 * i + 11), ln, font=font, fill=_hex(dark), anchor="mm")
+
+
+def render_tall(art: bytes, template: dict, variant: int, content: dict,
+                qr_url: Optional[str] = None, palette: Optional[list] = None) -> bytes:
     img = Image.open(io.BytesIO(art)).convert("RGB").resize((1080, 1920))
     draw = ImageDraw.Draw(img)
     v = template["variants"][variant] if variant < len(template["variants"]) else template["variants"][0]
@@ -159,6 +191,8 @@ def render_tall(art: bytes, template: dict, variant: int, content: dict) -> byte
         box = (a["x"] / 100 * 1080, a["y"] / 100 * 1920, a["w"] / 100 * 1080, a["h"] / 100 * 1920)
         _draw_area(draw, template, v, content, i, len(areas), box)
     _footer(draw, 1080, 1920)
+    if qr_url:
+        _qr(draw, img, qr_url, palette or [], areas, 1080, 1920)
     out = io.BytesIO()
     img.save(out, "JPEG", quality=90)
     return out.getvalue()
