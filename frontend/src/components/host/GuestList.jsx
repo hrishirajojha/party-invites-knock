@@ -24,7 +24,7 @@ export const GuestList = ({ guests }) => (
             <span className="h-guest-name">{g.name}{g.plus_ones ? ` +${g.plus_ones}` : ""}</span>
             <span className={`ans ans-${g.answer}`}>{LABEL[g.answer]}</span>
           </div>
-          {g.claim && <span className="mono-label">bringing {g.claim}</span>}
+          {g.claim && <span className="mono-label keep-case">bringing {g.claim}</span>}
           {g.note && <span className="h-note">“{g.note}”</span>}
         </li>
       ))}
@@ -39,7 +39,7 @@ export const Claims = ({ bring }) => bring.length > 0 && (
       {bring.map((b, i) => (
         <li key={b.item} data-testid={HOST.claimRow(i)}>
           <span>{b.item}</span>
-          <span className="mono-label">{b.claimed_by || "unclaimed"}</span>
+          <span className={`mono-label ${b.claimed_by ? "keep-case" : ""}`}>{b.claimed_by || "unclaimed"}</span>
         </li>
       ))}
     </ul>

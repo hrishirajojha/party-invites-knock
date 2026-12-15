@@ -1,0 +1,43 @@
+{
+  "summary": "Iteration 2: tested stage 2 (maker + guest + host for house party) end to end at 390x844, plus the backend API. Backend: 17/17 pytest pass. Covered: song check, LLM write-line (real Claude call, 3 tones), create invite with validation, address lock (no token -> null, maybe -> null, in -> real address, address never in the share HTML or guest payload), 409 on an item someone already claimed, 400 for an item not on the list, share HTML og meta, og 1200x630 and tall 1080x1920 JPEGs, manage returns 404 without a token or with a wrong one, CSV, studio 401. UI full pass all worked: home (4 cards, only House party is a link, the other 3 are 'coming soon' divs), pick-a-look (presets tab, 'my own inspiration' disabled, 4 occasion pills, 9 tiles in 2 columns with sample text). Editor: live preview while typing, 3 type pairings change the fonts (Archivo Black / Anton / Alfa Slab One), write-it-for-me returned 3 lines and tapping 'funny' filled the field and preview, bring items added. A YouTube link shows the error and blocks create. A Spotify link shows 'spotify · looks good' plus the embed. Create went to /manage/{id}?key=. Host page: share link /api/s/{id}, copy (clipboard + toast), wa.me text, tall image download, private link. /api/s/{id} redirected to /i/{id}. Door shown first with no iframe before the tap; the bell opened the invite in about 1.3s. Shown after opening: when, locked where, dress code, items, Spotify iframe, footer with the right UTM link. RSVP worked: I'm in, +1, claimed chips, note. After that the confirmation, vibe-coded line, address, and 'signed by the guests' note all showed. Reload kept the answer. Changing to maybe locked the address again, and changing back to in unlocked it. A second guest in a clean localStorage saw 'chips · taken' (disabled). A racing claim gave a 409 message in the UI. Host showed counts 2/1/0/heads 3, guest rows with answer/item/note, who's-bringing-what, and a correct CSV. A wrong key showed 'Invite not found'. /studio still shows the passcode gate. Studio was not touched: no approve toggles, no regenerate, no lockout.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/write-line", "issue": "Public, no auth, no rate limit, and it calls a paid LLM. Anyone can script it and burn the Emergent key budget. Add a per-IP rate limit."},
+      {"endpoint": "POST /api/invites/{id}/rsvp", "issue": "No rate limit. One person can post many RSVPs with no token and claim every item, or flood the guest list. Consider a per-IP limit per invite."},
+      {"endpoint": "POST /api/invites/{id}/rsvp", "issue": "'maybe' guests can claim items, so a maybe can hold an item that nobody ends up bringing. This is a product decision; flagging only."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "RsvpBlock (after a 409)", "issue": "When a claim fails with 409, the guest's item list is not refetched. The item that was just taken still shows as enabled and not 'taken', so the guest can pick it again and get another 409. Invalidate the ['invite', id, token] query on 409.", "selector": "[data-testid=rsvp-claim-0]", "priority": "LOW"},
+      {"component": "Editor create hint", "issue": "When only the song link is invalid, the hint under the button still says 'party name, when and where are needed', even though they are filled. Show a song-specific hint, or hide the hint when the fields are set.", "selector": "[data-testid=create-invite-button] + .field-hint", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Guest door /i/{id} at 390x844", "issues": ["The door art ends at about y=690, leaving a blank beige band of about 150px at the bottom of the phone screen before the tap. It should fill the viewport (100dvh, object-fit cover)."]},
+      {"screen": "Editor", "issues": ["'when' uses the browser's native datetime-local picker, not a styled date/time picker.", "The type-pairing buttons have no aria-pressed or selected state for screen readers."]},
+      {"screen": "Host /manage", "issues": ["mono-label lowercases user text: the address in the header ('test_flat 7') and guest names in who's-bringing-what ('test_priya s'). Names and addresses should keep the case they were typed in."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_invites_api.py", "/app/test_reports/pytest/pytest_invites.xml"],
+  "action_items": [
+    "Add rate limiting to POST /api/write-line (paid LLM) and to POST /api/invites/{id}/rsvp",
+    "Refetch the invite in RsvpBlock after a 409 so the taken item shows as taken",
+    "Fix the misleading create hint when only the song link is invalid",
+    "Make the door opening fill the full phone height (blank band at the bottom at 390x844)",
+    "Keep the original case for guest names and addresses on the host page"
+  ],
+  "critical_code_review_comments": [
+    "invites.py create_invite: if all 5 id attempts collide, it still returns doc['id'] without inserting. This is very unlikely with 62^7 ids, but it should raise a 500 instead.",
+    "cached_render writes to /tmp with no size cap or eviction, so the disk grows by one tall + one og image per invite.",
+    "Unique index invite_claim_unique (partial, claim is a string) enforces one claim per item correctly, and it was confirmed by the race test."
+  ],
+  "updated_files": ["/app/backend/tests/test_invites_api.py"],
+  "success_rate": {"backend": "100% (17/17)", "frontend": "100% of requested flows (5 minor UI/design issues)"},
+  "test_credentials": "Studio passcode studio-1012027 (only the gate was checked; no login made)",
+  "seed_data_creation": "None left behind. The 2 test invites I created (QQTqtwm via the UI, StQgw8W via pytest) and their 4 RSVPs were deleted by id. The /tmp/inv invite was not touched. Templates were not changed (10 approved docs, as before).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with: REACT_APP_BACKEND_URL=... pytest tests/test_invites_api.py -n 0 -p no:randomly (the tests depend on order within the module). It creates 1 TEST_ invite (id appended to /tmp/t1_created_invites). There is no delete route, so clean up in mongo by those ids (rsvps by invite_id, then invites). The browser and pytest share an egress IP: don't trigger the studio lockout. The Spotify embed renders in headless."
+}

@@ -7,7 +7,9 @@ import os
 import re
 import secrets
 import string
+import time
 import uuid
+from collections import defaultdict, deque
 from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
@@ -135,6 +137,28 @@ def csv_safe(v) -> str:
     return f"'{v}" if v[:1] in ("=", "+", "-", "@") else v
 
 
+LINE_LIMIT, LINE_WINDOW = 15, 600
+_line_hits: dict[str, deque] = defaultdict(deque)
+
+
+def client_ip(request: Request) -> str:
+    hops = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
+    if hops:
+        return hops[-3] if len(hops) >= 3 else hops[0]
+    return request.client.host if request.client else "unknown"
+
+
+def allow_line_call(ip: str) -> bool:
+    now = time.monotonic()
+    hits = _line_hits[ip]
+    while hits and now - hits[0] > LINE_WINDOW:
+        hits.popleft()
+    if len(hits) >= LINE_LIMIT:
+        return False
+    hits.append(now)
+    return True
+
+
 def first_name(name: str) -> str:
     return name.split(" ")[0]
 
@@ -180,7 +204,9 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         return song
 
     @r.post("/write-line")
-    async def write_line(body: LineIn):
+    async def write_line(body: LineIn, request: Request):
+        if not allow_line_call(client_ip(request)):
+            raise HTTPException(429, "That's a lot of lines. Take a breather and try again in a few minutes.")
         prompt = (f"Party name: {clean(body.title)}\nWhen: {format_when(body.when) or 'not set'}\n"
                   f"Dress code: {clean(body.dress_code) or 'none'}\n\n"
                   'Write the one-line invite tagline in three tones. Reply with JSON only: '

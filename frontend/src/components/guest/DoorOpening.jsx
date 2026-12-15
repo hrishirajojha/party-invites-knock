@@ -18,6 +18,7 @@ export const DoorOpening = ({ opening, children, onOpened }) => {
   return (
     <div className="door-wrap">
       <div className="door-stage" data-testid={GUEST.door}>
+        <div className="door-inner">
         <div className="door-behind">{children}</div>
         <div className={`door-leaf ${open ? "is-open" : ""}`}>
           <img src={artUrl(opening.image_url)} alt="A closed front door" draggable={false} />
@@ -25,6 +26,7 @@ export const DoorOpening = ({ opening, children, onOpened }) => {
         <button type="button" className="door-bell" aria-label="ring the doorbell" onClick={ring}
           style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
           data-testid={GUEST.bell} />
+        </div>
       </div>
       <p className={`door-hint ${open ? "is-gone" : ""}`}>ring the bell to come in</p>
     </div>

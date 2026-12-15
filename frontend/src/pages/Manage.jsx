@@ -41,7 +41,7 @@ export default function ManagePage() {
     <main className="maker fade-in" data-testid={HOST.page}>
       <MakerTop />
       <h1 className="headline">{data.invite.fields.title} <em>is out</em></h1>
-      <p className="mono-label h-when">{data.when_label} · {data.invite.fields.where}</p>
+      <p className="mono-label keep-case h-when">{data.when_label} · {data.invite.fields.where}</p>
       <SharePanel invite={data.invite} manageKey={key} />
       <Counts counts={data.counts} />
       <GuestList guests={data.guests} />

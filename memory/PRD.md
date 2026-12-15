@@ -13,6 +13,8 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - React: /studio (passcode gate, grid, per-card prompt edit, regenerate, drag/resize text areas, font variant preview, approved toggle, save). "/" is a holding page.
 
 ## Implemented (2026-12-15)
+- Stage 2 (house party): home occasion picker (3 coming soon), presets grid (approved only), editor with live preview + 3 type pairings + write-it-for-me (Claude Sonnet 4.5 JSON, 15 calls/10 min per visitor) + bring list + Spotify/Apple embed check, invite create (7-char id, hashed manage token), share page /api/s/{id} with OG meta + 1200x630 preview, tall 1080x1920 download with "made with emergent", guest view with door swing opening, address hidden server-side unless RSVP "in", claims unique per item (partial unique index), notes as signatures, host manage page with counts/guests/claims/CSV.
+- Rule from user: never toggle "approved" in the studio myself.
 - Openings: kind="opening" records in templates collection (studio "Openings" group, tap zone instead of text area). open-house-door generated + approved; public GET /api/openings?occasion=.
 - All 9 house party templates approved (desi pop regenerated twice for real foil texture; scrapbook/mint text areas tuned).
 - Stage 1 done: 9 house party artworks generated and reviewed (4 regenerated for edge-to-edge/outline quality); studio fully working; public GET /api/templates?occasion= returns approved only.
