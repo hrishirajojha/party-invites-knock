@@ -1,94 +1,307 @@
 import asyncio
-from contextlib import suppress
-from fastapi import FastAPI, APIRouter, Query
-from dotenv import load_dotenv
-from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
-from pymongo import ASCENDING, DESCENDING, IndexModel
-import os
+import base64
+import hashlib
+import hmac
+import io
 import logging
-from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+import os
+import secrets
 import uuid
-from datetime import datetime, timezone
+from contextlib import suppress
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Annotated, Literal, Optional
 
+from dotenv import load_dotenv
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request, Response
+from motor.motor_asyncio import AsyncIOMotorClient
+from PIL import Image
+from pydantic import BaseModel, ConfigDict, Field
+from pymongo import ASCENDING, IndexModel
+from starlette.concurrency import run_in_threadpool
+from starlette.middleware.cors import CORSMiddleware
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# MongoDB connection
+from emergentintegrations.llm.chat import LlmChat, UserMessage  # noqa: E402
+
+from storage import APP_NAME, get_object, put_object  # noqa: E402
+from templates_seed import IMAGE_RULES, seed_templates  # noqa: E402
+
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# One entry per collection: every field a route filters, sorts or dedupes on. Add the index in the same edit as the query.
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
 INDEXES: dict[str, list[IndexModel]] = {
-    "status_checks": [
+    "templates": [
         IndexModel([("id", ASCENDING)], name="id", unique=True),
-        IndexModel([("timestamp", DESCENDING)], name="timestamp_desc"),
+        IndexModel([("occasion", ASCENDING), ("order", ASCENDING)], name="occasion_order"),
     ],
+    "studio_sessions": [
+        IndexModel([("token_hash", ASCENDING)], name="token_hash", unique=True),
+        IndexModel([("expires_at", ASCENDING)], name="expires_ttl", expireAfterSeconds=0),
+    ],
+    "studio_attempts": [IndexModel([("ip", ASCENDING)], name="ip", unique=True)],
 }
 
+IMAGE_MODELS = {"detailed": "gemini-3-pro-image-preview", "fast": "gemini-3.1-flash-image-preview"}
+ART_W, ART_H = 1080, 1920
+ART_CACHE = Path("/tmp/knock_art_cache")
+ART_CACHE.mkdir(exist_ok=True)
+MAX_FAILS = 5
+LOCK_MINUTES = 10
+SESSION_HOURS = 12
 
-async def ensure_indexes() -> None:
-    for collection, models in INDEXES.items():
-        for model in models:  # one at a time so a bad spec skips only itself
-            try:
-                await db[collection].create_indexes([model])
-            except Exception as exc:  # never block boot on an index; the log line names what to fix
-                logging.getLogger(__name__).error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
-
-# Create the main app without a prefix
+gen_lock = asyncio.Lock()
 app = FastAPI()
-
-# Create a router with the /api prefix
-api_router = APIRouter(prefix="/api")
+api = APIRouter(prefix="/api")
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+# ---------- models ----------
+class TextArea(BaseModel):
+    x: float = Field(ge=0, le=100)
+    y: float = Field(ge=0, le=100)
+    w: float = Field(ge=4, le=100)
+    h: float = Field(ge=4, le=100)
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
+class Variant(BaseModel):
+    display: str
+    accent: str
+    color: str
+    accent_color: str
+    caps: bool = True
+
+
+class Template(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    name: str
+    occasion: str
+    order: int
+    prompt: str
+    text_areas: list[TextArea]
+    align: str
+    plate: Optional[str] = None
+    variants: list[Variant]
+    approved: bool = False
+    status: str = "pending"
+    error: Optional[str] = None
+    image_path: Optional[str] = None
+    image_version: Optional[str] = None
+    model: Optional[str] = None
+    updated_at: Optional[str] = None
+
+    @classmethod
+    def from_mongo(cls, doc: dict) -> "Template":
+        return cls(**{k: v for k, v in doc.items() if k != "_id"})
+
+    def public(self) -> dict:
+        d = self.model_dump(exclude={"prompt", "error", "image_path", "model"})
+        d["image_url"] = f"/api/art/{self.id}?v={self.image_version}" if self.image_version else None
+        return d
+
+    def studio(self) -> dict:
+        d = self.public()
+        d.update(prompt=self.prompt, error=self.error, model=self.model)
+        return d
+
+
+class LoginIn(BaseModel):
+    passcode: str = Field(min_length=1, max_length=200)
+
+
+class TemplatePatch(BaseModel):
+    prompt: Optional[str] = Field(default=None, min_length=10, max_length=4000)
+    text_areas: Optional[list[TextArea]] = Field(default=None, min_length=1, max_length=3)
+    approved: Optional[bool] = None
+
+
+class RegenIn(BaseModel):
+    model: Literal["detailed", "fast"] = "detailed"
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+# ---------- studio auth ----------
+def client_ip(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for")
+    return fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "unknown")
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+async def require_studio(x_studio_token: Annotated[Optional[str], Header()] = None) -> None:
+    if not x_studio_token:
+        raise HTTPException(401, "Studio passcode required")
+    sess = await db.studio_sessions.find_one({"token_hash": hash_token(x_studio_token)})
+    if not sess or sess["expires_at"].replace(tzinfo=timezone.utc) < datetime.now(timezone.utc):
+        raise HTTPException(401, "Studio session expired")
+
+
+@api.post("/studio/login")
+async def studio_login(body: LoginIn, request: Request):
+    ip = client_ip(request)
+    now = datetime.now(timezone.utc)
+    rec = await db.studio_attempts.find_one({"ip": ip}) or {}
+    locked = rec.get("locked_until")
+    if locked and locked.replace(tzinfo=timezone.utc) > now:
+        wait = int((locked.replace(tzinfo=timezone.utc) - now).total_seconds())
+        raise HTTPException(429, f"Too many wrong tries. Try again in {max(1, wait // 60 + 1)} min.")
+    if not hmac.compare_digest(body.passcode.encode(), os.environ["STUDIO_PASSCODE"].encode()):
+        fails = rec.get("fails", 0) + 1
+        update = {"fails": fails, "locked_until": None}
+        if fails >= MAX_FAILS:
+            update = {"fails": 0, "locked_until": now + timedelta(minutes=LOCK_MINUTES)}
+        await db.studio_attempts.update_one({"ip": ip}, {"$set": update}, upsert=True)
+        if fails >= MAX_FAILS:
+            raise HTTPException(429, f"Too many wrong tries. Try again in {LOCK_MINUTES} min.")
+        raise HTTPException(401, f"Wrong passcode. {MAX_FAILS - fails} tries left.")
+    await db.studio_attempts.update_one({"ip": ip}, {"$set": {"fails": 0, "locked_until": None}}, upsert=True)
+    token = secrets.token_urlsafe(32)
+    await db.studio_sessions.insert_one({"token_hash": hash_token(token),
+                                         "expires_at": now + timedelta(hours=SESSION_HOURS)})
+    return {"token": token}
+
+
+# ---------- art generation ----------
+def to_portrait_jpeg(raw: bytes) -> bytes:
+    img = Image.open(io.BytesIO(raw)).convert("RGB")
+    w, h = img.size
+    target = ART_W / ART_H
+    if w / h > target:
+        nw = int(h * target)
+        img = img.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
+    else:
+        nh = int(w / target)
+        img = img.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
+    img = img.resize((ART_W, ART_H), Image.LANCZOS)
+    out = io.BytesIO()
+    img.save(out, "JPEG", quality=90, optimize=True, progressive=True)
+    return out.getvalue()
+
+
+async def generate_art(template_id: str, model_key: str) -> None:
+    async with gen_lock:
+        doc = await db.templates.find_one({"id": template_id})
+        if not doc:
+            return
+        try:
+            chat = (LlmChat(api_key=os.environ["EMERGENT_LLM_KEY"], session_id=str(uuid.uuid4()),
+                            system_message="You are an illustrator making invitation artwork. You return only an image.")
+                    .with_model("gemini", IMAGE_MODELS[model_key])
+                    .with_params(modalities=["image", "text"], image_config={"aspect_ratio": "9:16"}))
+            prompt = f"{doc['prompt']}\n\n{IMAGE_RULES}"
+            text, images = await chat.send_message_multimodal_response(UserMessage(text=prompt))
+            if not images:
+                raise RuntimeError(text or "No image came back")
+            jpeg = await run_in_threadpool(to_portrait_jpeg, base64.b64decode(images[0]["data"]))
+            version = uuid.uuid4().hex
+            path = f"{APP_NAME}/art/{template_id}/{version}.jpg"
+            result = await run_in_threadpool(put_object, path, jpeg, "image/jpeg")
+            (ART_CACHE / f"{version}.jpg").write_bytes(jpeg)
+            await db.templates.update_one({"id": template_id}, {
+                "$set": {"status": "ready", "error": None, "image_path": result["path"],
+                         "image_version": version, "model": IMAGE_MODELS[model_key], "updated_at": now_iso()},
+                "$push": {"history": {"path": result["path"], "at": now_iso()}}})
+            logger.info("art ready for %s", template_id)
+        except Exception as exc:
+            logger.error("art failed for %s: %s", template_id, str(exc)[:300])
+            fields = {"status": "failed", "error": str(exc)[:300], "updated_at": now_iso()}
+            if doc.get("image_version"):
+                fields["status"] = "ready"
+            await db.templates.update_one({"id": template_id}, {"$set": fields})
+
+
+def queue_generation(template_id: str, model_key: str) -> None:
+    asyncio.create_task(generate_art(template_id, model_key))
+
+
+# ---------- studio routes ----------
+@api.get("/studio/templates", dependencies=[Depends(require_studio)])
+async def studio_templates():
+    docs = await db.templates.find({}, {"_id": 0}).sort([("occasion", 1), ("order", 1)]).to_list(200)
+    return [Template.from_mongo(d).studio() for d in docs]
+
+
+@api.patch("/studio/templates/{template_id}", dependencies=[Depends(require_studio)])
+async def studio_update(template_id: str, body: TemplatePatch):
+    fields = body.model_dump(exclude_none=True)
+    if not fields:
+        raise HTTPException(400, "Nothing to save")
+    doc = await db.templates.find_one({"id": template_id}, {"_id": 0})
+    if not doc:
+        raise HTTPException(404, "Template not found")
+    if fields.get("approved") and not doc.get("image_version"):
+        raise HTTPException(400, "This template has no artwork yet")
+    if "text_areas" in fields and len(fields["text_areas"]) != len(doc["text_areas"]):
+        raise HTTPException(400, "Text area count must stay the same")
+    fields["updated_at"] = now_iso()
+    await db.templates.update_one({"id": template_id}, {"$set": fields})
+    return Template.from_mongo(await db.templates.find_one({"id": template_id}, {"_id": 0})).studio()
+
+
+@api.post("/studio/templates/{template_id}/regenerate", dependencies=[Depends(require_studio)])
+async def studio_regenerate(template_id: str, body: RegenIn):
+    res = await db.templates.update_one({"id": template_id, "status": {"$ne": "generating"}},
+                                        {"$set": {"status": "generating", "error": None}})
+    if not res.matched_count:
+        exists = await db.templates.count_documents({"id": template_id})
+        raise HTTPException(404 if not exists else 409, "Template not found" if not exists else "Already generating")
+    queue_generation(template_id, body.model)
+    return {"status": "generating"}
+
+
+@api.post("/studio/generate-missing", dependencies=[Depends(require_studio)])
+async def studio_generate_missing(body: RegenIn):
+    docs = await db.templates.find({"image_version": None, "status": {"$ne": "generating"}}, {"id": 1}).to_list(200)
+    ids = [d["id"] for d in docs]
+    if ids:
+        await db.templates.update_many({"id": {"$in": ids}}, {"$set": {"status": "generating", "error": None}})
+    for tid in ids:
+        queue_generation(tid, body.model)
+    return {"queued": ids}
+
+
+# ---------- public routes ----------
+@api.get("/templates")
+async def public_templates(occasion: str):
+    docs = await db.templates.find({"occasion": occasion, "approved": True}, {"_id": 0}).sort("order", 1).to_list(100)
+    return [Template.from_mongo(d).public() for d in docs]
+
+
+@api.get("/art/{template_id}")
+async def art(template_id: str):
+    doc = await db.templates.find_one({"id": template_id}, {"image_path": 1, "image_version": 1})
+    if not doc or not doc.get("image_path"):
+        raise HTTPException(404, "Artwork pending")
+    cached = ART_CACHE / f"{doc['image_version']}.jpg"
+    if cached.exists():
+        data = cached.read_bytes()
+    else:
+        try:
+            data, _ = await run_in_threadpool(get_object, doc["image_path"])
+        except Exception:
+            raise HTTPException(502, "Artwork temporarily unavailable")
+        cached.write_bytes(data)
+    return Response(content=data, media_type="image/jpeg",
+                    headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
+@api.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"ok": True}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks(limit: int = Query(20, ge=1, le=100)):
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).sort("timestamp", -1).limit(limit).to_list(limit)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
-
-# Include the router in the main app
-app.include_router(api_router)
-
+app.include_router(api)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
@@ -97,20 +310,35 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+
+async def ensure_indexes() -> None:
+    for collection, models in INDEXES.items():
+        for model in models:
+            try:
+                await db[collection].create_indexes([model])
+            except Exception as exc:
+                logger.error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
+
+
+async def seed() -> None:
+    for t in seed_templates():
+        await db.templates.update_one({"id": t["id"]}, {"$setOnInsert": {
+            **t, "approved": False, "status": "pending", "error": None, "image_path": None,
+            "image_version": None, "model": None, "history": [], "updated_at": now_iso()}}, upsert=True)
+    # a restart kills in-flight generations; don't leave them stuck
+    await db.templates.update_many({"status": "generating", "image_version": None}, {"$set": {"status": "pending"}})
+    await db.templates.update_many({"status": "generating"}, {"$set": {"status": "ready"}})
+
 
 @app.on_event("startup")
-async def start_index_build():
-    app.state.index_task = asyncio.create_task(ensure_indexes())  # background: a big index build must not block boot
+async def startup():
+    await seed()
+    app.state.index_task = asyncio.create_task(ensure_indexes())
+
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
-    app.state.index_task.cancel()  # stop a build still running before its client closes
+    app.state.index_task.cancel()
     with suppress(asyncio.CancelledError):
         await app.state.index_task
     client.close()
