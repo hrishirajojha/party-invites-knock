@@ -24,7 +24,7 @@ const startDrag = (e, mode, area, frame, onChange) => {
 };
 
 // Drag a box to move a text area, drag its corner to resize. Values are % of the frame.
-export const AreaHandles = ({ templateId, areas, onChange }) => {
+export const AreaHandles = ({ templateId, areas, onChange, label = "area" }) => {
   const ref = useRef(null);
   const update = (i) => (a) => onChange(areas.map((old, j) => (j === i ? a : old)));
   return (
@@ -33,7 +33,7 @@ export const AreaHandles = ({ templateId, areas, onChange }) => {
         <div key={i} className="area-box" data-testid={STUDIO.areaBox(templateId, i)}
           style={{ left: `${a.x}%`, top: `${a.y}%`, width: `${a.w}%`, height: `${a.h}%` }}
           onPointerDown={(e) => startDrag(e, "move", a, ref.current, update(i))}>
-          <span className="area-tag">area {i + 1}</span>
+          <span className="area-tag">{label} {i + 1}</span>
           <span className="area-resize" data-testid={STUDIO.areaResize(templateId, i)}
             onPointerDown={(e) => startDrag(e, "resize", a, ref.current, update(i))} />
         </div>

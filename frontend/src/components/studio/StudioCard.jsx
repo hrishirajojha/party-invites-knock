@@ -35,6 +35,7 @@ export const StudioCard = ({ t, token, onChanged }) => {
   const headers = { "X-Studio-Token": token };
   const dirty = prompt !== t.prompt || !same(areas, t.text_areas) || approved !== t.approved;
   const generating = t.status === "generating";
+  const isOpening = t.kind === "opening";
 
   useEffect(() => { setApproved(t.approved); }, [t.approved]);
 
@@ -64,12 +65,12 @@ export const StudioCard = ({ t, token, onChanged }) => {
         <StatusTag t={t} />
       </header>
       <ArtFrame template={t} testId={STUDIO.art(t.id)} pendingTestId={STUDIO.pending(t.id)}>
-        <InviteText template={t} variantIndex={variant} areas={areas} content={SAMPLE[t.occasion] || SAMPLE.house_party} />
-        {editing && <AreaHandles templateId={t.id} areas={areas} onChange={setAreas} />}
+        {!isOpening && <InviteText template={t} variantIndex={variant} areas={areas} content={SAMPLE[t.occasion] || SAMPLE.house_party} />}
+        {editing && <AreaHandles templateId={t.id} areas={areas} onChange={setAreas} label={isOpening ? "tap zone" : "area"} />}
         {generating && <div className="gen-veil"><Loader2 className="spin" size={22} /></div>}
       </ArtFrame>
       {t.error && <p className="form-error">{t.error}</p>}
-      <div className="s-row">
+      {!isOpening && <div className="s-row">
         <span className="mono-label">type</span>
         <div className="seg">
           {t.variants.map((v, i) => (
@@ -78,7 +79,7 @@ export const StudioCard = ({ t, token, onChanged }) => {
               title={`${v.display} + ${v.accent}`}>{i === 0 ? "main" : `alt ${i}`}</button>
           ))}
         </div>
-      </div>
+      </div>}
       <label className="mono-label" htmlFor={`p-${t.id}`}>image prompt</label>
       <textarea id={`p-${t.id}`} className="ink-input s-prompt" rows={6} value={prompt}
         onChange={(e) => setPrompt(e.target.value)} data-testid={STUDIO.prompt(t.id)} />
@@ -89,7 +90,7 @@ export const StudioCard = ({ t, token, onChanged }) => {
       </div>
       <div className="s-row">
         <button type="button" className={`pill ${editing ? "pill-lime" : ""}`} onClick={() => setEditing(!editing)}
-          data-testid={STUDIO.editArea(t.id)}><Move size={15} /> {editing ? "done adjusting" : "adjust text area"}</button>
+          data-testid={STUDIO.editArea(t.id)}><Move size={15} /> {editing ? "done adjusting" : isOpening ? "adjust tap zone" : "adjust text area"}</button>
         <button type="button" role="switch" aria-checked={approved} className={`toggle ${approved ? "is-on" : ""}`}
           onClick={() => setApproved(!approved)} disabled={!t.image_url} data-testid={STUDIO.approved(t.id)}>
           <span className="toggle-dot" /> approved

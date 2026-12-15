@@ -13,6 +13,8 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - React: /studio (passcode gate, grid, per-card prompt edit, regenerate, drag/resize text areas, font variant preview, approved toggle, save). "/" is a holding page.
 
 ## Implemented (2026-12-15)
+- Openings: kind="opening" records in templates collection (studio "Openings" group, tap zone instead of text area). open-house-door generated + approved; public GET /api/openings?occasion=.
+- All 9 house party templates approved (desi pop regenerated twice for real foil texture; scrapbook/mint text areas tuned).
 - Stage 1 done: 9 house party artworks generated and reviewed (4 regenerated for edge-to-edge/outline quality); studio fully working; public GET /api/templates?occasion= returns approved only.
 
 ## Backlog

@@ -89,7 +89,8 @@ class Template(BaseModel):
     text_areas: list[TextArea]
     align: str
     plate: Optional[str] = None
-    variants: list[Variant]
+    variants: list[Variant] = []
+    kind: Literal["template", "opening"] = "template"
     approved: bool = False
     status: str = "pending"
     error: Optional[str] = None
@@ -292,7 +293,7 @@ async def studio_generate_missing(body: RegenIn):
 # ---------- public routes ----------
 @api.get("/templates")
 async def public_templates(occasion: str):
-    docs = await db.templates.find({"occasion": occasion, "approved": True}, {"_id": 0}).sort("order", 1).to_list(100)
+    docs = await db.templates.find({"occasion": occasion, "approved": True, "kind": "template"}, {"_id": 0}).sort("order", 1).to_list(100)
     return [Template.from_mongo(d).public() for d in docs]
 
 
@@ -312,6 +313,12 @@ async def art(template_id: str):
         cached.write_bytes(data)
     return Response(content=data, media_type="image/jpeg",
                     headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
+@api.get("/openings")
+async def public_openings(occasion: str):
+    docs = await db.templates.find({"occasion": occasion, "approved": True, "kind": "opening"}, {"_id": 0}).to_list(10)
+    return [Template.from_mongo(d).public() for d in docs]
 
 
 @api.get("/")
@@ -343,6 +350,7 @@ async def seed() -> None:
         await db.templates.update_one({"id": t["id"]}, {"$setOnInsert": {
             **t, "approved": False, "status": "pending", "error": None, "image_path": None,
             "image_version": None, "model": None, "history": [], "updated_at": now_iso()}}, upsert=True)
+    await db.templates.update_many({"kind": {"$exists": False}}, {"$set": {"kind": "template"}})
     # a restart kills in-flight generations; don't leave them stuck
     await db.templates.update_many({"status": "generating", "image_version": None}, {"$set": {"status": "pending"}})
     await db.templates.update_many({"status": "generating"}, {"$set": {"status": "ready"}})

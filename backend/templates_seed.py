@@ -94,8 +94,19 @@ HOUSE_PARTY = [
 ]
 
 
+OPENINGS = [
+    {
+        "id": "open-house-door", "name": "Front door with doorbell", "occasion": "house_party",
+        "prompt": "A single closed front door photographed straight on with flat, even daylight. The door leaf fills the entire frame edge to edge, no wall or frame visible. Old wooden door with chalky deep-green paint, worn edges, visible wood grain and brush marks, two recessed panels, a brass knob on the left, and a round brass doorbell button with a worn brass back plate mounted on the right side at mid height. No house number, no letters, no signage.",
+        "text_areas": [_area(78, 46, 14, 8)], "align": "center", "plate": None, "variants": [],
+    },
+]
+
+
 def seed_templates():
     docs = []
     for order, t in enumerate(HOUSE_PARTY):
-        docs.append({**t, "occasion": "house_party", "order": order})
+        docs.append({**t, "occasion": "house_party", "order": order, "kind": "template"})
+    for order, t in enumerate(OPENINGS):
+        docs.append({**t, "order": order, "kind": "opening"})
     return docs

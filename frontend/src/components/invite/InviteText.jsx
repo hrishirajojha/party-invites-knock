@@ -18,8 +18,8 @@ const Line = ({ v, text }) => (
   <div className="inv-line" style={{ fontFamily: fontStack(v.accent), color: v.accent_color }}>{text}</div>
 );
 
-const Meta = ({ v, items }) => (
-  <div className="inv-meta" style={{ fontFamily: fontStack(v.accent), color: v.accent_color }}>
+const Meta = ({ v, items, solo }) => (
+  <div className="inv-meta" style={{ fontFamily: fontStack(v.accent), color: v.accent_color, fontSize: solo ? "9cqw" : undefined }}>
     {items.filter(Boolean).map((t) => <span key={t}>{t}</span>)}
   </div>
 );
@@ -33,7 +33,7 @@ export const InviteText = ({ template, variantIndex = 0, areas, content }) => {
     <div key={i} className="inv-area" style={areaStyle(a, template.plate, template.align)}>
       {i === 0 && <Title v={v} text={content.title} />}
       {i === 0 && <Line v={v} text={content.line} />}
-      {(list.length === 1 || i === 1) && <Meta v={v} items={meta} />}
+      {(list.length === 1 || i === 1) && <Meta v={v} items={meta} solo={i === 1} />}
     </div>
   ));
 };

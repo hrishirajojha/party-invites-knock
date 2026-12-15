@@ -28,7 +28,7 @@ const useStudioTemplates = (token, onExpired) =>
 
 const Group = ({ occasion, items, token, refresh }) => (
   <section className="s-group">
-    <h2 className="s-group-title">{occasion.label} <span className="mono-label">{items.length} templates · {items.filter((t) => t.approved).length} approved</span></h2>
+    <h2 className="s-group-title">{occasion.label} <span className="mono-label">{items.length} {items[0].kind === "opening" ? "openings" : "templates"} · {items.filter((t) => t.approved).length} approved</span></h2>
     <div className="s-grid">
       {items.map((t) => <StudioCard key={t.id} t={t} token={token} onChanged={refresh} />)}
     </div>
@@ -67,9 +67,12 @@ export default function StudioPage() {
       {isLoading && <p className="mono-label">loading templates…</p>}
       {isError && <p className="form-error">{errorText(error)}</p>}
       {data && OCCASIONS.map((o) => {
-        const items = data.filter((t) => t.occasion === o.id);
+        const items = data.filter((t) => t.occasion === o.id && t.kind === "template");
         return items.length ? <Group key={o.id} occasion={o} items={items} token={token} refresh={refresh} /> : null;
       })}
+      {data?.some((t) => t.kind === "opening") && (
+        <Group occasion={{ label: "Openings" }} items={data.filter((t) => t.kind === "opening")} token={token} refresh={refresh} />
+      )}
     </main>
   );
 }
