@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
+import { InspirationPanel } from "@/components/inspo/InspirationPanel";
 import { OCCASIONS, SAMPLE } from "@/config/occasions";
 import { MAKER } from "@/constants/testIds";
 import { MakerTop } from "@/components/maker/MakerTop";
@@ -6,12 +8,12 @@ import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText } from "@/components/invite/InviteText";
 import { useTemplates } from "@/lib/queries";
 
-const Tabs = () => (
+const Tabs = ({ tab, setTab }) => (
   <div className="pill-tabs" role="tablist">
-    <button role="tab" aria-selected="true" className="pill-tab is-on" data-testid={MAKER.lookTab("presets")}>presets</button>
-    <button role="tab" aria-selected="false" disabled className="pill-tab" data-testid={MAKER.lookTab("inspiration")}>
-      my own inspiration <span className="soon">soon</span>
-    </button>
+    {[["presets", "presets"], ["inspiration", "my own inspiration"]].map(([k, label]) => (
+      <button key={k} role="tab" aria-selected={tab === k} className={`pill-tab ${tab === k ? "is-on" : ""}`}
+        onClick={() => setTab(k)} data-testid={MAKER.lookTab(k)}>{label}</button>
+    ))}
   </div>
 );
 
@@ -30,13 +32,15 @@ export default function PickLookPage() {
   const { occasion } = useParams();
   const live = OCCASIONS.find((o) => o.id === occasion && o.live);
   const { data, isLoading } = useTemplates(occasion);
+  const [tab, setTab] = useState(() => (sessionStorage.getItem("kk_inspo") ? "inspiration" : "presets"));
   if (!live) return <Navigate to="/" replace />;
   return (
     <main className="maker fade-in">
       <MakerTop back="/" />
       <h1 className="headline">Pick a <em>look</em></h1>
-      <Tabs />
+      <Tabs tab={tab} setTab={setTab} />
       <OccasionPills current={occasion} />
+      {tab === "inspiration" ? <InspirationPanel /> : <>
       {isLoading && <p className="mono-label">loading looks…</p>}
       {data && !data.length && <p className="mono-label">no looks are ready yet</p>}
       <div className="look-grid">
@@ -50,6 +54,7 @@ export default function PickLookPage() {
           </Link>
         ))}
       </div>
+      </>}
     </main>
   );
 }

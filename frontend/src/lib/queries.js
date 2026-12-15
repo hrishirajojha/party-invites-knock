@@ -7,6 +7,14 @@ export const useTemplates = (occasion) =>
     queryFn: async () => (await api.get("/templates", { params: { occasion } })).data,
   });
 
+export const useLook = (id) =>
+  useQuery({
+    queryKey: ["look", id],
+    enabled: !!id,
+    retry: false,
+    queryFn: async () => (await api.get(`/looks/${id}`)).data,
+  });
+
 export const useOpening = (occasion) =>
   useQuery({
     queryKey: ["opening", occasion],

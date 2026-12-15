@@ -3,7 +3,9 @@ import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { api, errorText } from "@/lib/api";
 import { formatWhen } from "@/lib/format";
-import { useTemplates } from "@/lib/queries";
+import { useLook, useTemplates } from "@/lib/queries";
+import { inspoStore } from "@/lib/inspoStore";
+import { INSPO } from "@/constants/testIds";
 import { HIDDEN_WHERE } from "@/config/occasions";
 import { MAKER } from "@/constants/testIds";
 import { MakerTop } from "@/components/maker/MakerTop";
@@ -49,7 +51,10 @@ const Preview = (props) => (
 export default function EditorPage() {
   const { occasion, templateId } = useParams();
   const navigate = useNavigate();
-  const { data, isLoading } = useTemplates(occasion);
+  const custom = templateId.startsWith("cx-");
+  const { data, isLoading: listLoading } = useTemplates(occasion);
+  const { data: look, isLoading: lookLoading, isError: lookMissing } = useLook(custom ? templateId : null);
+  const isLoading = custom ? lookLoading : listLoading;
   const [fields, setFields] = useState(EMPTY);
   const [variant, setVariant] = useState(0);
   const [song, setSong] = useState("");
@@ -59,7 +64,7 @@ export default function EditorPage() {
   const set = (k) => (v) => setFields((f) => ({ ...f, [k]: v }));
 
   if (isLoading) return <main className="maker"><MakerTop /><p className="mono-label">loading…</p></main>;
-  const template = data?.find((t) => t.id === templateId);
+  const template = custom ? (lookMissing ? null : look) : data?.find((t) => t.id === templateId);
   if (!template) return <Navigate to={`/make/${occasion}`} replace />;
 
   const basicsDone = fields.title.trim() && fields.when && fields.where.trim();
@@ -69,7 +74,9 @@ export default function EditorPage() {
   const create = async () => {
     setBusy(true); setError("");
     try {
-      const { data: inv } = await api.post("/invites", { template_id: template.id, variant, fields, song_url: song.trim() || null });
+      const inspoToken = custom ? inspoStore.getSession()?.token : null;
+      const { data: inv } = await api.post("/invites", { template_id: template.id, variant, fields, song_url: song.trim() || null, inspo_token: inspoToken });
+      if (custom) inspoStore.clear();
       localStorage.setItem(`kk_manage_${inv.id}`, inv.manage_token);
       navigate(`/manage/${inv.id}?key=${encodeURIComponent(inv.manage_token)}`, { state: { fresh: true } });
     } catch (e) { setError(errorText(e)); setBusy(false); }
@@ -88,6 +95,12 @@ export default function EditorPage() {
           </div>
         </div>
         <div className="editor-fields">
+          {custom && inspoStore.getRefs().length > 0 && (
+            <div className="editor-refs" data-testid={INSPO.editorRefs}>
+              <span className="mono-label">your inspiration, only you see this</span>
+              <div className="ref-row small">{inspoStore.getRefs().map((r) => <img key={r.url} src={r.url} alt="your inspiration" />)}</div>
+            </div>
+          )}
           <Field label="party name" htmlFor="f-title">
             <TextInput id="f-title" value={fields.title} onChange={set("title")} maxLength={60} placeholder="Rooftop Riot" testId={MAKER.title} />
           </Field>

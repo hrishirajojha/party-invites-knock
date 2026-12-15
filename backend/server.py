@@ -29,6 +29,7 @@ from emergentintegrations.llm.chat import LlmChat, UserMessage  # noqa: E402
 from storage import APP_NAME, get_object, put_object  # noqa: E402
 from templates_seed import IMAGE_RULES, seed_templates  # noqa: E402
 from invites import create_invite_router  # noqa: E402
+from inspo import create_inspo_router  # noqa: E402
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
@@ -48,6 +49,12 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],
     "studio_attempts": [IndexModel([("ip", ASCENDING)], name="ip", unique=True)],
     "invites": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
+    "inspo_sessions": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("ip_hash", ASCENDING), ("created_at", ASCENDING)], name="ip_created"),
+        IndexModel([("ip_hash", ASCENDING), ("first_generated_at", ASCENDING)], name="ip_first_gen"),
+    ],
+    "pin_cache": [IndexModel([("pin_id", ASCENDING)], name="pin_id", unique=True)],
     "rsvps": [
         IndexModel([("invite_id", ASCENDING), ("guest_token_hash", ASCENDING)], name="invite_guest", unique=True),
         IndexModel([("invite_id", ASCENDING), ("claim", ASCENDING)], name="invite_claim_unique", unique=True,
@@ -100,7 +107,7 @@ class Template(BaseModel):
     align: str
     plate: Optional[str] = None
     variants: list[Variant] = []
-    kind: Literal["template", "opening"] = "template"
+    kind: Literal["template", "opening", "custom"] = "template"
     approved: bool = False
     status: str = "pending"
     error: Optional[str] = None
@@ -258,7 +265,7 @@ def queue_generation(template_id: str, model_key: str) -> None:
 # ---------- studio routes ----------
 @api.get("/studio/templates", dependencies=[Depends(require_studio)])
 async def studio_templates():
-    docs = await db.templates.find({}, {"_id": 0}).sort([("occasion", 1), ("order", 1)]).to_list(200)
+    docs = await db.templates.find({"kind": {"$ne": "custom"}}, {"_id": 0}).sort([("occasion", 1), ("order", 1)]).to_list(200)
     return [Template.from_mongo(d).studio() for d in docs]
 
 
@@ -369,6 +376,7 @@ async def root():
 
 app.include_router(api)
 app.include_router(create_invite_router(db, Template, load_art))
+app.include_router(create_inspo_router(db, Template, load_art))
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
@@ -394,6 +402,8 @@ async def seed() -> None:
             "image_version": None, "model": None, "history": [], "updated_at": now_iso()}}, upsert=True)
     await db.templates.update_many({"kind": {"$exists": False}}, {"$set": {"kind": "template"}})
     # a restart kills in-flight generations; don't leave them stuck
+    await db.templates.update_many({"kind": "custom", "status": "generating"}, {"$set": {"status": "failed", "error": "interrupted"}})
+    await db.inspo_sessions.update_many({"generating": True}, {"$set": {"generating": False}})
     await db.templates.update_many({"status": "generating", "image_version": None}, {"$set": {"status": "pending"}})
     await db.templates.update_many({"status": "generating"}, {"$set": {"status": "ready"}})
 

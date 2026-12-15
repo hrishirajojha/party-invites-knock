@@ -72,6 +72,7 @@ class InviteIn(BaseModel):
     variant: int = Field(default=0, ge=0, le=2)
     fields: PartyFields
     song_url: Optional[str] = Field(default=None, max_length=400)
+    inspo_token: Optional[str] = Field(default=None, max_length=100)
 
 
 class Invite(BaseModel):
@@ -225,9 +226,12 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
 
     @r.post("/invites")
     async def create_invite(body: InviteIn):
-        t = await db.templates.find_one({"id": body.template_id, "approved": True, "kind": "template"})
+        t = await db.templates.find_one({"id": body.template_id, "$or": [
+            {"approved": True, "kind": "template"}, {"kind": "custom"}]})
         if not t:
             raise HTTPException(400, "That look isn't available")
+        from inspo import finish_session, verify_custom_look
+        session = await verify_custom_look(db, t, body.inspo_token) if t["kind"] == "custom" else None
         if t["occasion"] != "house_party":
             raise HTTPException(400, "Only house parties are open for now")
         song = None
@@ -246,6 +250,8 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
                 break
             except DuplicateKeyError:
                 continue
+        if session:
+            await finish_session(db, session, doc["id"])
         return {"id": doc["id"], "manage_token": token}
 
     # ----- guest -----
