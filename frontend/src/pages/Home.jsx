@@ -12,7 +12,7 @@ const CardBody = ({ o, thumb }) => (
       <span className="oc-opens">{o.opens}</span>
       <span className="mono-label">{o.live ? "start here" : "coming soon"}</span>
     </div>
-    {thumb && <img className="oc-thumb" src={thumb} alt="" />}
+    {thumb && <img className="oc-thumb" src={thumb} alt="" loading="lazy" />}
   </>
 );
 
@@ -26,7 +26,7 @@ export default function HomePage() {
         {OCCASIONS.map((o, i) => o.live ? (
           <Link key={o.id} to={`/make/${o.id}`} className="oc-card is-live rise" style={{ animationDelay: `${i * 70}ms` }}
             data-testid={MAKER.occasionCard(o.id)}>
-            <CardBody o={o} thumb={artUrl(opening?.image_url)} />
+            <CardBody o={o} thumb={artUrl(opening?.thumb_url)} />
           </Link>
         ) : (
           <div key={o.id} className="oc-card is-soon rise" style={{ animationDelay: `${i * 70}ms` }}

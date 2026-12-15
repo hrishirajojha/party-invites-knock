@@ -58,6 +58,7 @@ INDEXES: dict[str, list[IndexModel]] = {
 
 IMAGE_MODELS = {"detailed": "gemini-3-pro-image-preview", "fast": "gemini-3.1-flash-image-preview"}
 ART_W, ART_H = 1080, 1920
+THUMB_W = 400
 ART_CACHE = Path("/tmp/knock_art_cache")
 ART_CACHE.mkdir(exist_ok=True)
 MAX_FAILS = 5
@@ -114,6 +115,7 @@ class Template(BaseModel):
     def public(self) -> dict:
         d = self.model_dump(exclude={"prompt", "error", "image_path", "model"})
         d["image_url"] = f"/api/art/{self.id}?v={self.image_version}" if self.image_version else None
+        d["thumb_url"] = f"/api/art/{self.id}/thumb?v={self.image_version}" if self.image_version else None
         return d
 
     def studio(self) -> dict:
@@ -323,6 +325,32 @@ async def art(template_id: str):
         data = await load_art(doc)
     except Exception:
         raise HTTPException(502, "Artwork temporarily unavailable")
+    return Response(content=data, media_type="image/jpeg",
+                    headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
+def make_thumb(data: bytes) -> bytes:
+    img = Image.open(io.BytesIO(data)).convert("RGB")
+    img = img.resize((THUMB_W, round(THUMB_W * ART_H / ART_W)), Image.LANCZOS)
+    out = io.BytesIO()
+    img.save(out, "JPEG", quality=82, optimize=True, progressive=True)
+    return out.getvalue()
+
+
+@api.get("/art/{template_id}/thumb")
+async def art_thumb(template_id: str):
+    doc = await db.templates.find_one({"id": template_id}, {"image_path": 1, "image_version": 1})
+    if not doc or not doc.get("image_path"):
+        raise HTTPException(404, "Artwork pending")
+    cached = ART_CACHE / f"{doc['image_version']}-w{THUMB_W}.jpg"
+    if cached.exists():
+        data = cached.read_bytes()
+    else:
+        try:
+            data = await run_in_threadpool(make_thumb, await load_art(doc))
+        except Exception:
+            raise HTTPException(502, "Artwork temporarily unavailable")
+        cached.write_bytes(data)
     return Response(content=data, media_type="image/jpeg",
                     headers={"Cache-Control": "public, max-age=31536000, immutable"})
 

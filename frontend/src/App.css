@@ -151,7 +151,21 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
   .editor-left { position: sticky; top: 1.5rem; }
 }
 .editor-left { display: grid; gap: 1rem; justify-items: center; }
-.editor-preview { width: min(100%, 380px); }
+.editor-preview { width: min(100%, 380px); padding: 0; background: none; border: 0; cursor: zoom-in; display: block; }
+.editor-side { display: grid; gap: 0.5rem; justify-items: center; }
+.preview-dialog { width: min(88vw, calc(84vh * 9 / 16)); max-width: none; padding: 0; border: var(--line); background: var(--paper); gap: 0; overflow: hidden; }
+.preview-dialog .art-frame { border: 0; border-radius: 0; }
+@media (max-width: 899px) {
+  .editor { gap: 1.75rem; margin-top: 1.25rem; }
+  .editor-left {
+    position: sticky; top: 0; z-index: 20; grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 1rem;
+    margin: 0 -1.25rem; padding: 0.6rem 1.25rem; background: var(--paper); border-bottom: var(--line);
+  }
+  .editor-preview { width: 112px; }
+  .editor-side { justify-items: start; }
+  .variant { min-width: 58px; min-height: 48px; font-size: 1.2rem; }
+  .preview-hint { font-size: 0.9rem; }
+}
 .variant-row { display: flex; gap: 0.6rem; }
 .variant {
   min-width: 72px; min-height: 52px; padding: 0 0.8rem; border: var(--line); border-radius: 14px; background: #FBF8F1;

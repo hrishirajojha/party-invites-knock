@@ -14,6 +14,7 @@ import { SongField } from "@/components/maker/SongField";
 import { VariantPicker } from "@/components/maker/VariantPicker";
 import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText } from "@/components/invite/InviteText";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 const EMPTY = { title: "", line: "", when: "", where: "", dress_code: "", bring: [] };
 
@@ -21,15 +22,28 @@ const TextInput = ({ id, value, onChange, testId, ...rest }) => (
   <input id={id} className="ink-input" value={value} onChange={(e) => onChange(e.target.value)} data-testid={testId} {...rest} />
 );
 
-const Preview = ({ template, variant, fields }) => (
-  <div className="editor-preview" data-testid={MAKER.preview}>
-    <ArtFrame template={template}>
-      <InviteText template={template} variantIndex={variant} content={{
-        title: fields.title || "Your party name", line: fields.line,
-        when: formatWhen(fields.when) || "the day · the time", where: fields.where ? HIDDEN_WHERE : "",
-      }} />
-    </ArtFrame>
-  </div>
+const PreviewArt = ({ template, variant, fields }) => (
+  <ArtFrame template={template}>
+    <InviteText template={template} variantIndex={variant} content={{
+      title: fields.title || "Your party name", line: fields.line,
+      when: formatWhen(fields.when) || "the day · the time", where: fields.where ? HIDDEN_WHERE : "",
+    }} />
+  </ArtFrame>
+);
+
+// Small and sticky on phones; tap opens it full size.
+const Preview = (props) => (
+  <Dialog>
+    <DialogTrigger asChild>
+      <button type="button" className="editor-preview" aria-label="See the invite preview full size" data-testid={MAKER.preview}>
+        <PreviewArt {...props} />
+      </button>
+    </DialogTrigger>
+    <DialogContent className="preview-dialog" data-testid={MAKER.previewFull}>
+      <DialogTitle className="sr-only">Invite preview</DialogTitle>
+      <PreviewArt {...props} />
+    </DialogContent>
+  </Dialog>
 );
 
 export default function EditorPage() {
@@ -65,7 +79,10 @@ export default function EditorPage() {
       <div className="editor">
         <div className="editor-left">
           <Preview template={template} variant={variant} fields={fields} />
-          <VariantPicker template={template} value={variant} onChange={setVariant} />
+          <div className="editor-side">
+            <VariantPicker template={template} value={variant} onChange={setVariant} />
+            <p className="field-hint preview-hint">tap the preview to see it full size</p>
+          </div>
         </div>
         <div className="editor-fields">
           <Field label="party name" htmlFor="f-title">

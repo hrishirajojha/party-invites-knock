@@ -4,6 +4,7 @@ export const MAKER = {
   occasionPill: (id) => `occasion-pill-${id}`,
   lookTile: (id) => `look-tile-${id}`,
   preview: "editor-preview",
+  previewFull: "editor-preview-full",
   variant: (i) => `editor-variant-${i}`,
   title: "field-party-name",
   line: "field-one-line",

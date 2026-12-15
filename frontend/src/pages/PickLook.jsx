@@ -43,7 +43,7 @@ export default function PickLookPage() {
         {data?.map((t, i) => (
           <Link key={t.id} to={`/make/${occasion}/${t.id}`} className="look-tile rise" style={{ animationDelay: `${i * 50}ms` }}
             data-testid={MAKER.lookTile(t.id)}>
-            <ArtFrame template={t}>
+            <ArtFrame template={t} thumb>
               <InviteText template={t} content={SAMPLE[occasion]} />
             </ArtFrame>
             <span className="look-name">{t.name}</span>
