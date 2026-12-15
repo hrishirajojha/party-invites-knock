@@ -1,0 +1,87 @@
+import { useState } from "react";
+import { Loader2, Minus, Plus } from "lucide-react";
+import { api, errorText } from "@/lib/api";
+import { GUEST } from "@/constants/testIds";
+import { EmergentLine } from "@/components/guest/EmergentCredit";
+
+const ANSWERS = [["in", "I'm in"], ["maybe", "maybe"], ["out", "can't"]];
+const CONFIRM = { in: "you're in", maybe: "noted as a maybe", out: "sorry you can't make it" };
+
+const Stepper = ({ value, onChange }) => (
+  <div className="stepper">
+    <button type="button" className="pill icon-pill" onClick={() => onChange(Math.max(0, value - 1))} aria-label="fewer plus-ones" data-testid={GUEST.plusMinus}><Minus size={16} /></button>
+    <span className="stepper-n" data-testid={GUEST.plusCount}>+{value}</span>
+    <button type="button" className="pill icon-pill" onClick={() => onChange(Math.min(4, value + 1))} aria-label="more plus-ones" data-testid={GUEST.plusPlus}><Plus size={16} /></button>
+  </div>
+);
+
+const ClaimPicker = ({ bring, mine, value, onChange }) => (
+  <div className="claim-list">
+    <button type="button" className={`pill ${!value ? "pill-lime" : ""}`} onClick={() => onChange(null)} data-testid={GUEST.claimNone}>nothing, just me</button>
+    {bring.map((b, i) => {
+      const taken = b.claimed_by && b.item !== mine;
+      return (
+        <button key={b.item} type="button" disabled={taken} className={`pill ${value === b.item ? "pill-lime" : ""}`}
+          onClick={() => onChange(b.item)} data-testid={GUEST.claim(i)}>{b.item}{taken ? " · taken" : ""}</button>
+      );
+    })}
+  </div>
+);
+
+const Confirmation = ({ me, onChange }) => (
+  <div className="rsvp-done fade-in" data-testid={GUEST.confirm}>
+    <p className="rsvp-done-title">{CONFIRM[me.answer]}, {me.name.split(" ")[0]}.</p>
+    {me.claim && <p className="field-hint">you're bringing {me.claim}.</p>}
+    <button type="button" className="pill" onClick={onChange} data-testid={GUEST.change}>change my answer</button>
+    <EmergentLine />
+  </div>
+);
+
+export const RsvpBlock = ({ inv, token, onSaved }) => {
+  const me = inv.me;
+  const [editing, setEditing] = useState(!me);
+  const [form, setForm] = useState({ name: me?.name || "", answer: me?.answer || "", plus_ones: me?.plus_ones || 0, claim: me?.claim || null, note: me?.note || "" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
+
+  if (me && !editing) return <Confirmation me={me} onChange={() => setEditing(true)} />;
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true); setError("");
+    try {
+      const headers = token ? { "X-Guest-Token": token } : {};
+      const { data } = await api.post(`/invites/${inv.id}/rsvp`, { ...form, claim: form.answer === "out" ? null : form.claim }, { headers });
+      onSaved(data);
+      setEditing(false);
+    } catch (err) { setError(errorText(err)); } finally { setBusy(false); }
+  };
+
+  return (
+    <form className="rsvp" onSubmit={submit}>
+      <h2 className="rsvp-title">are you <em>coming?</em></h2>
+      <input className="ink-input" placeholder="your name" maxLength={40} value={form.name} onChange={(e) => set("name")(e.target.value)} aria-label="your name" data-testid={GUEST.name} />
+      <div className="answer-row">
+        {ANSWERS.map(([k, label]) => (
+          <button key={k} type="button" className={`pill ${form.answer === k ? "pill-lime" : ""}`} onClick={() => set("answer")(k)} data-testid={GUEST.answer(k)}>{label}</button>
+        ))}
+      </div>
+      {form.answer && form.answer !== "out" && (
+        <>
+          <div className="rsvp-line"><span className="mono-label">plus-ones</span><Stepper value={form.plus_ones} onChange={set("plus_ones")} /></div>
+          {inv.bring.length > 0 && (
+            <div className="rsvp-stack"><span className="mono-label">i'll bring</span>
+              <ClaimPicker bring={inv.bring} mine={me?.claim} value={form.claim} onChange={set("claim")} />
+            </div>
+          )}
+        </>
+      )}
+      <input className="ink-input" placeholder="leave a one-line note (optional)" maxLength={80} value={form.note} onChange={(e) => set("note")(e.target.value)} aria-label="note" data-testid={GUEST.note} />
+      {error && <p className="form-error" role="alert" data-testid={GUEST.error}>{error}</p>}
+      <button type="submit" className="pill pill-ink pill-big" disabled={busy || !form.name.trim() || !form.answer} data-testid={GUEST.submit}>
+        {busy && <Loader2 size={16} className="spin" />} send my answer
+      </button>
+    </form>
+  );
+};

@@ -1,0 +1,368 @@
+import csv
+import hashlib
+import hmac
+import io
+import json
+import os
+import re
+import secrets
+import string
+import uuid
+from datetime import datetime, timezone
+from html import escape
+from pathlib import Path
+from typing import Annotated, Literal, Optional
+
+from fastapi import APIRouter, Header, HTTPException, Request, Response
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pymongo.errors import DuplicateKeyError
+from starlette.concurrency import run_in_threadpool
+
+from emergentintegrations.llm.chat import LlmChat, UserMessage
+from render import dominant_color, format_when, render_og, render_tall
+from songs import SONG_HELP, parse_song
+
+RENDER_CACHE = Path("/tmp/knock_render_cache")
+RENDER_CACHE.mkdir(exist_ok=True)
+ALPHABET = string.ascii_letters + string.digits
+HIDDEN_WHERE = "address unlocks when you RSVP"
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def sha(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def clean(s: Optional[str]) -> str:
+    return re.sub(r"\s+", " ", (s or "")).strip()
+
+
+# ---------- models ----------
+class PartyFields(BaseModel):
+    title: str = Field(min_length=1, max_length=60)
+    line: str = Field(default="", max_length=120)
+    when: str = Field(min_length=1, max_length=40)
+    where: str = Field(min_length=1, max_length=200)
+    dress_code: str = Field(default="", max_length=80)
+    bring: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default=[], max_length=15)
+
+    @field_validator("title", "line", "where", "dress_code", "when")
+    @classmethod
+    def _clean(cls, v):
+        return clean(v)
+
+    @field_validator("bring")
+    @classmethod
+    def _items(cls, v):
+        out = []
+        for item in (clean(i) for i in v):
+            if item and item.lower() not in [o.lower() for o in out]:
+                out.append(item)
+        return out
+
+
+class InviteIn(BaseModel):
+    template_id: str
+    variant: int = Field(default=0, ge=0, le=2)
+    fields: PartyFields
+    song_url: Optional[str] = Field(default=None, max_length=400)
+
+
+class Invite(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    occasion: str
+    template_id: str
+    variant: int
+    fields: PartyFields
+    song: Optional[dict] = None
+    created_at: str
+
+    @classmethod
+    def from_mongo(cls, doc: dict) -> "Invite":
+        return cls(**{k: v for k, v in doc.items() if k != "_id"})
+
+
+class RsvpIn(BaseModel):
+    name: str = Field(min_length=1, max_length=40)
+    answer: Literal["in", "maybe", "out"]
+    plus_ones: int = Field(default=0, ge=0, le=4)
+    claim: Optional[str] = Field(default=None, max_length=40)
+    note: str = Field(default="", max_length=80)
+
+    @field_validator("name", "note", "claim")
+    @classmethod
+    def _clean(cls, v):
+        return clean(v) if v is not None else v
+
+
+class Rsvp(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    invite_id: str
+    name: str
+    answer: str
+    plus_ones: int
+    claim: Optional[str] = None
+    note: str = ""
+    created_at: str
+    updated_at: str
+
+    @classmethod
+    def from_mongo(cls, doc: dict) -> "Rsvp":
+        return cls(**{k: v for k, v in doc.items() if k != "_id"})
+
+    def mine(self) -> dict:
+        return self.model_dump(include={"name", "answer", "plus_ones", "claim", "note"})
+
+
+class LineIn(BaseModel):
+    title: str = Field(min_length=1, max_length=60)
+    when: str = Field(default="", max_length=40)
+    dress_code: str = Field(default="", max_length=80)
+
+
+class SongIn(BaseModel):
+    url: str = Field(min_length=1, max_length=400)
+
+
+def csv_safe(v) -> str:
+    v = str(v)
+    return f"'{v}" if v[:1] in ("=", "+", "-", "@") else v
+
+
+def first_name(name: str) -> str:
+    return name.split(" ")[0]
+
+
+def create_invite_router(db, Template, load_art) -> APIRouter:
+    r = APIRouter(prefix="/api")
+
+    async def get_invite(invite_id: str) -> Invite:
+        doc = await db.invites.find_one({"id": invite_id}, {"_id": 0, "manage_token_hash": 0})
+        if not doc:
+            raise HTTPException(404, "Invite not found")
+        return Invite.from_mongo(doc)
+
+    async def get_template(template_id: str):
+        doc = await db.templates.find_one({"id": template_id}, {"_id": 0})
+        if not doc:
+            raise HTTPException(404, "Template not found")
+        return doc
+
+    async def template_bg(doc: dict) -> str:
+        if doc.get("bg_version") == doc.get("image_version") and doc.get("bg"):
+            return doc["bg"]
+        bg = await run_in_threadpool(dominant_color, await load_art(doc))
+        await db.templates.update_one({"id": doc["id"]}, {"$set": {"bg": bg, "bg_version": doc["image_version"]}})
+        return bg
+
+    async def check_manage(invite_id: str, token: Optional[str]) -> dict:
+        doc = await db.invites.find_one({"id": invite_id})
+        if not doc or not token or not hmac.compare_digest(doc["manage_token_hash"], sha(token)):
+            raise HTTPException(404, "Invite not found")
+        return doc
+
+    async def rsvps_for(invite_id: str) -> list[Rsvp]:
+        docs = await db.rsvps.find({"invite_id": invite_id}, {"_id": 0, "guest_token_hash": 0}).sort("created_at", 1).to_list(2000)
+        return [Rsvp.from_mongo(d) for d in docs]
+
+    # ----- maker -----
+    @r.post("/song/check")
+    async def song_check(body: SongIn):
+        song = parse_song(body.url)
+        if not song:
+            raise HTTPException(400, SONG_HELP)
+        return song
+
+    @r.post("/write-line")
+    async def write_line(body: LineIn):
+        prompt = (f"Party name: {clean(body.title)}\nWhen: {format_when(body.when) or 'not set'}\n"
+                  f"Dress code: {clean(body.dress_code) or 'none'}\n\n"
+                  'Write the one-line invite tagline in three tones. Reply with JSON only: '
+                  '{"sweet": "...", "funny": "...", "dramatic": "..."}. Each line 4 to 10 words, lowercase, '
+                  'no hashtags, no emoji, no quotation marks, do not repeat the party name.')
+        chat = LlmChat(api_key=os.environ["EMERGENT_LLM_KEY"], session_id=str(uuid.uuid4()),
+                       system_message="You write short, witty party invitation lines. You answer with JSON only."
+                       ).with_model("anthropic", "claude-sonnet-5-5")
+        try:
+            text = await chat.send_message(UserMessage(text=prompt))
+            data = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
+            return {k: clean(str(data[k]))[:120] for k in ("sweet", "funny", "dramatic")}
+        except Exception:
+            raise HTTPException(502, "Couldn't write lines right now. Try again.")
+
+    @r.post("/invites")
+    async def create_invite(body: InviteIn):
+        t = await db.templates.find_one({"id": body.template_id, "approved": True, "kind": "template"})
+        if not t:
+            raise HTTPException(400, "That look isn't available")
+        if t["occasion"] != "house_party":
+            raise HTTPException(400, "Only house parties are open for now")
+        song = None
+        if body.song_url and body.song_url.strip():
+            song = parse_song(body.song_url)
+            if not song:
+                raise HTTPException(400, SONG_HELP)
+        token = secrets.token_urlsafe(32)
+        doc = {"occasion": t["occasion"], "template_id": t["id"], "variant": min(body.variant, len(t["variants"]) - 1),
+               "fields": body.fields.model_dump(), "song": song, "created_at": now_iso(),
+               "manage_token_hash": sha(token)}
+        for _ in range(5):
+            doc["id"] = "".join(secrets.choice(ALPHABET) for _ in range(7))
+            try:
+                await db.invites.insert_one(dict(doc))
+                break
+            except DuplicateKeyError:
+                continue
+        return {"id": doc["id"], "manage_token": token}
+
+    # ----- guest -----
+    async def guest_payload(inv: Invite, me: Optional[Rsvp]) -> dict:
+        t = await get_template(inv.template_id)
+        opening = await db.templates.find_one({"occasion": inv.occasion, "kind": "opening", "approved": True,
+                                               "image_version": {"$ne": None}}, {"_id": 0})
+        rsvps = await rsvps_for(inv.id)
+        claimed = {x.claim: first_name(x.name) for x in rsvps if x.claim}
+        f = inv.fields
+        return {
+            "id": inv.id, "occasion": inv.occasion, "variant": inv.variant,
+            "template": Template.from_mongo(t).public(), "bg": await template_bg(t),
+            "opening": Template.from_mongo(opening).public() if opening else None,
+            "title": f.title, "line": f.line, "when": f.when, "when_label": format_when(f.when),
+            "dress_code": f.dress_code, "song": inv.song,
+            "bring": [{"item": i, "claimed_by": claimed.get(i)} for i in f.bring],
+            "notes": [{"name": first_name(x.name), "note": x.note} for x in rsvps if x.note],
+            "me": me.mine() if me else None,
+            "where": f.where if me and me.answer == "in" else None,
+        }
+
+    async def find_me(invite_id: str, token: Optional[str]) -> Optional[Rsvp]:
+        if not token:
+            return None
+        doc = await db.rsvps.find_one({"invite_id": invite_id, "guest_token_hash": sha(token)}, {"_id": 0})
+        return Rsvp.from_mongo(doc) if doc else None
+
+    @r.get("/invites/{invite_id}")
+    async def guest_invite(invite_id: str, x_guest_token: Annotated[Optional[str], Header()] = None):
+        inv = await get_invite(invite_id)
+        return await guest_payload(inv, await find_me(invite_id, x_guest_token))
+
+    @r.post("/invites/{invite_id}/rsvp")
+    async def rsvp(invite_id: str, body: RsvpIn, x_guest_token: Annotated[Optional[str], Header()] = None):
+        inv = await get_invite(invite_id)
+        claim = body.claim if body.answer != "out" else None
+        if claim:
+            match = next((i for i in inv.fields.bring if i.lower() == claim.lower()), None)
+            if not match:
+                raise HTTPException(400, "That item isn't on the list")
+            claim = match
+        me = await find_me(invite_id, x_guest_token)
+        token = x_guest_token if me else secrets.token_urlsafe(24)
+        fields = {"name": body.name, "answer": body.answer, "plus_ones": body.plus_ones if body.answer != "out" else 0,
+                  "claim": claim, "note": body.note, "updated_at": now_iso()}
+        try:
+            if me:
+                await db.rsvps.update_one({"id": me.id}, {"$set": fields})
+            else:
+                await db.rsvps.insert_one({**fields, "id": uuid.uuid4().hex, "invite_id": invite_id,
+                                           "guest_token_hash": sha(token), "created_at": now_iso()})
+        except DuplicateKeyError:
+            raise HTTPException(409, "Someone just claimed that item. Pick another.")
+        payload = await guest_payload(inv, await find_me(invite_id, token))
+        return {"guest_token": token, **payload}
+
+    # ----- share -----
+    def base_url(request: Request) -> str:
+        proto = request.headers.get("x-forwarded-proto", request.url.scheme).split(",")[0].strip()
+        host = request.headers.get("x-forwarded-host") or request.headers.get("host")
+        return f"{proto}://{host}"
+
+    @r.get("/s/{invite_id}", response_class=HTMLResponse)
+    async def share_page(invite_id: str, request: Request):
+        inv = await get_invite(invite_id)
+        base = base_url(request)
+        title, line = escape(inv.fields.title), escape(inv.fields.line or "You're invited. Tap to open.")
+        target = f"/i/{inv.id}"
+        return HTMLResponse(f"""<!doctype html><html><head><meta charset="utf-8">
+<title>{title}</title>
+<meta property="og:type" content="website"><meta property="og:title" content="{title}">
+<meta property="og:description" content="{line}"><meta property="og:url" content="{base}/api/s/{inv.id}">
+<meta property="og:image" content="{base}/api/s/{inv.id}/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{base}/api/s/{inv.id}/preview.jpg">
+<meta http-equiv="refresh" content="0;url={target}"><script>location.replace("{target}")</script>
+</head><body><a href="{target}">open the invite</a></body></html>""")
+
+    async def cached_render(key: str, make) -> bytes:
+        path = RENDER_CACHE / key
+        if path.exists():
+            return path.read_bytes()
+        data = await make()
+        path.write_bytes(data)
+        return data
+
+    @r.get("/s/{invite_id}/preview.jpg")
+    async def og_image(invite_id: str):
+        inv = await get_invite(invite_id)
+        t = await get_template(inv.template_id)
+
+        async def make():
+            art = await load_art(t)
+            return await run_in_threadpool(render_og, art, t, inv.variant, inv.fields.title, inv.fields.line,
+                                           await template_bg(t))
+        data = await cached_render(f"og-{inv.id}-{t['image_version']}.jpg", make)
+        return Response(data, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=3600"})
+
+    @r.get("/invites/{invite_id}/image.jpg")
+    async def tall_image(invite_id: str):
+        inv = await get_invite(invite_id)
+        t = await get_template(inv.template_id)
+        content = {"title": inv.fields.title, "line": inv.fields.line,
+                   "when": format_when(inv.fields.when), "where": HIDDEN_WHERE}
+
+        async def make():
+            art = await load_art(t)
+            return await run_in_threadpool(render_tall, art, t, inv.variant, content)
+        data = await cached_render(f"tall-{inv.id}-{t['image_version']}.jpg", make)
+        safe = re.sub(r"[^a-z0-9]+", "-", inv.fields.title.lower()).strip("-") or "invite"
+        return Response(data, media_type="image/jpeg",
+                        headers={"Content-Disposition": f'attachment; filename="{safe}-invite.jpg"',
+                                 "Cache-Control": "public, max-age=3600"})
+
+    # ----- host -----
+    def counts(rsvps: list[Rsvp]) -> dict:
+        c = {"in": 0, "maybe": 0, "out": 0}
+        for x in rsvps:
+            c[x.answer] += 1
+        c["heads"] = sum(1 + x.plus_ones for x in rsvps if x.answer == "in")
+        return c
+
+    @r.get("/manage/{invite_id}")
+    async def manage(invite_id: str, x_manage_token: Annotated[Optional[str], Header()] = None):
+        await check_manage(invite_id, x_manage_token)
+        inv = await get_invite(invite_id)
+        t = await get_template(inv.template_id)
+        rsvps = await rsvps_for(invite_id)
+        claimed = {x.claim: x.name for x in rsvps if x.claim}
+        return {"invite": inv.model_dump(), "when_label": format_when(inv.fields.when),
+                "template": Template.from_mongo(t).public(),
+                "guests": [x.model_dump(exclude={"invite_id"}) for x in rsvps], "counts": counts(rsvps),
+                "bring": [{"item": i, "claimed_by": claimed.get(i)} for i in inv.fields.bring]}
+
+    @r.get("/manage/{invite_id}/guests.csv")
+    async def manage_csv(invite_id: str, x_manage_token: Annotated[Optional[str], Header()] = None):
+        await check_manage(invite_id, x_manage_token)
+        labels = {"in": "I'm in", "maybe": "maybe", "out": "can't"}
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(["name", "answer", "plus ones", "bringing", "note", "answered at"])
+        for x in await rsvps_for(invite_id):
+            w.writerow([csv_safe(c) for c in (x.name, labels[x.answer], x.plus_ones, x.claim or "", x.note, x.updated_at)])
+        return Response(buf.getvalue(), media_type="text/csv",
+                        headers={"Content-Disposition": f'attachment; filename="guests-{invite_id}.csv"'})
+
+    return r

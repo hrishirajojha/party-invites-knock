@@ -1,0 +1,98 @@
+import { useState } from "react";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import { api, errorText } from "@/lib/api";
+import { formatWhen } from "@/lib/format";
+import { useTemplates } from "@/lib/queries";
+import { HIDDEN_WHERE } from "@/config/occasions";
+import { MAKER } from "@/constants/testIds";
+import { MakerTop } from "@/components/maker/MakerTop";
+import { Field } from "@/components/maker/Field";
+import { BringList } from "@/components/maker/BringList";
+import { ToneWriter } from "@/components/maker/ToneWriter";
+import { SongField } from "@/components/maker/SongField";
+import { VariantPicker } from "@/components/maker/VariantPicker";
+import { ArtFrame } from "@/components/invite/ArtFrame";
+import { InviteText } from "@/components/invite/InviteText";
+
+const EMPTY = { title: "", line: "", when: "", where: "", dress_code: "", bring: [] };
+
+const TextInput = ({ id, value, onChange, testId, ...rest }) => (
+  <input id={id} className="ink-input" value={value} onChange={(e) => onChange(e.target.value)} data-testid={testId} {...rest} />
+);
+
+const Preview = ({ template, variant, fields }) => (
+  <div className="editor-preview" data-testid={MAKER.preview}>
+    <ArtFrame template={template}>
+      <InviteText template={template} variantIndex={variant} content={{
+        title: fields.title || "Your party name", line: fields.line,
+        when: formatWhen(fields.when) || "the day · the time", where: fields.where ? HIDDEN_WHERE : "",
+      }} />
+    </ArtFrame>
+  </div>
+);
+
+export default function EditorPage() {
+  const { occasion, templateId } = useParams();
+  const navigate = useNavigate();
+  const { data, isLoading } = useTemplates(occasion);
+  const [fields, setFields] = useState(EMPTY);
+  const [variant, setVariant] = useState(0);
+  const [song, setSong] = useState("");
+  const [songOk, setSongOk] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const set = (k) => (v) => setFields((f) => ({ ...f, [k]: v }));
+
+  if (isLoading) return <main className="maker"><MakerTop /><p className="mono-label">loading…</p></main>;
+  const template = data?.find((t) => t.id === templateId);
+  if (!template) return <Navigate to={`/make/${occasion}`} replace />;
+
+  const ready = fields.title.trim() && fields.when && fields.where.trim() && songOk !== false;
+  const create = async () => {
+    setBusy(true); setError("");
+    try {
+      const { data: inv } = await api.post("/invites", { template_id: template.id, variant, fields, song_url: song.trim() || null });
+      localStorage.setItem(`kk_manage_${inv.id}`, inv.manage_token);
+      navigate(`/manage/${inv.id}?key=${encodeURIComponent(inv.manage_token)}`, { state: { fresh: true } });
+    } catch (e) { setError(errorText(e)); setBusy(false); }
+  };
+
+  return (
+    <main className="maker maker-wide fade-in">
+      <MakerTop back={`/make/${occasion}`} />
+      <h1 className="headline">Make it <em>yours</em></h1>
+      <div className="editor">
+        <div className="editor-left">
+          <Preview template={template} variant={variant} fields={fields} />
+          <VariantPicker template={template} value={variant} onChange={setVariant} />
+        </div>
+        <div className="editor-fields">
+          <Field label="party name" htmlFor="f-title">
+            <TextInput id="f-title" value={fields.title} onChange={set("title")} maxLength={60} placeholder="Rooftop Riot" testId={MAKER.title} />
+          </Field>
+          <Field label="one line" htmlFor="f-line">
+            <TextInput id="f-line" value={fields.line} onChange={set("line")} maxLength={120} placeholder="bring your loudest laugh" testId={MAKER.line} />
+            <ToneWriter fields={fields} onPick={set("line")} />
+          </Field>
+          <Field label="when" htmlFor="f-when">
+            <TextInput id="f-when" type="datetime-local" value={fields.when} onChange={set("when")} testId={MAKER.when} />
+          </Field>
+          <Field label="where" htmlFor="f-where" hint="only guests who say “I'm in” get to see the address">
+            <TextInput id="f-where" value={fields.where} onChange={set("where")} maxLength={200} placeholder="flat 4, 12 lime street" testId={MAKER.where} />
+          </Field>
+          <Field label="dress code (optional)" htmlFor="f-dress">
+            <TextInput id="f-dress" value={fields.dress_code} onChange={set("dress_code")} maxLength={80} placeholder="all black, one sparkle" testId={MAKER.dress} />
+          </Field>
+          <BringList items={fields.bring} onChange={set("bring")} />
+          <SongField value={song} onChange={setSong} onStatus={setSongOk} />
+          {error && <p className="form-error" role="alert" data-testid={MAKER.formError}>{error}</p>}
+          <button type="button" className="pill pill-ink pill-big" disabled={!ready || busy} onClick={create} data-testid={MAKER.create}>
+            {busy && <Loader2 size={16} className="spin" />} make my invite
+          </button>
+          {!ready && <p className="field-hint">party name, when and where are needed</p>}
+        </div>
+      </div>
+    </main>
+  );
+}

@@ -1,0 +1,217 @@
+import io
+import re
+from datetime import datetime
+from functools import lru_cache
+from pathlib import Path
+from typing import Optional
+
+from PIL import Image, ImageDraw, ImageFont
+
+FONT_DIR = Path(__file__).parent / "fonts"
+DEVANAGARI = re.compile(r"[\u0900-\u097F]")
+
+# family -> (regular, italic, variable weight)
+FONT_FILES = {
+    "Anton": ("Anton-Regular.ttf", None, None),
+    "Instrument Serif": ("InstrumentSerif-Regular.ttf", "InstrumentSerif-Italic.ttf", None),
+    "Bebas Neue": ("BebasNeue-Regular.ttf", None, None),
+    "Playfair Display": ("PlayfairDisplay[wght].ttf", "PlayfairDisplay-Italic[wght].ttf", 500),
+    "Archivo Black": ("ArchivoBlack-Regular.ttf", None, None),
+    "Cormorant Garamond": ("CormorantGaramond[wght].ttf", "CormorantGaramond-Italic[wght].ttf", 600),
+    "DM Serif Display": ("DMSerifDisplay-Regular.ttf", "DMSerifDisplay-Italic.ttf", None),
+    "Alfa Slab One": ("AlfaSlabOne-Regular.ttf", None, None),
+    "Marcellus": ("Marcellus-Regular.ttf", None, None),
+    "Caveat": ("Caveat[wght].ttf", None, 700),
+    "Kalam": ("Kalam-Bold.ttf", None, None),
+    "Gochi Hand": ("GochiHand-Regular.ttf", None, None),
+    "Yellowtail": ("Yellowtail-Regular.ttf", None, None),
+    "Pacifico": ("Pacifico-Regular.ttf", None, None),
+    "Damion": ("Damion-Regular.ttf", None, None),
+    "Oswald": ("Oswald[wght].ttf", None, 600),
+    "Pinyon Script": ("PinyonScript-Regular.ttf", None, None),
+    "Great Vibes": ("GreatVibes-Regular.ttf", None, None),
+    "Cinzel": ("Cinzel[wght].ttf", None, 500),
+    "DM Mono": ("DMMono-Regular.ttf", None, None),
+}
+SERIF = {"Cormorant Garamond", "Playfair Display", "Instrument Serif", "DM Serif Display", "Marcellus", "Cinzel"}
+SCRIPT = {"Pinyon Script", "Great Vibes", "Yellowtail", "Pacifico", "Damion"}
+HAND = {"Caveat", "Kalam", "Gochi Hand"}
+
+
+@lru_cache(maxsize=256)
+def _font(family: str, italic: bool, size: int, hindi: bool) -> ImageFont.FreeTypeFont:
+    if hindi:
+        if family in HAND:
+            return ImageFont.truetype(str(FONT_DIR / "Kalam-Bold.ttf"), size, layout_engine=ImageFont.Layout.RAQM)
+        if family in SERIF or family in SCRIPT:
+            name = "TiroDevanagariHindi-Italic.ttf" if italic else "TiroDevanagariHindi-Regular.ttf"
+            return ImageFont.truetype(str(FONT_DIR / name), size, layout_engine=ImageFont.Layout.RAQM)
+        return ImageFont.truetype(str(FONT_DIR / "Mukta-Bold.ttf"), size, layout_engine=ImageFont.Layout.RAQM)
+    regular, ital, weight = FONT_FILES.get(family, FONT_FILES["Instrument Serif"])
+    f = ImageFont.truetype(str(FONT_DIR / (ital if italic and ital else regular)), size)
+    if weight:
+        try:
+            f.set_variation_by_axes([weight])
+        except OSError:
+            pass
+    return f
+
+
+def font_for(family: str, text: str, size: int, italic: bool = False) -> ImageFont.FreeTypeFont:
+    return _font(family, italic, max(8, int(size)), bool(DEVANAGARI.search(text or "")))
+
+
+def is_script(family: str) -> bool:
+    return family in SCRIPT or family in HAND
+
+
+def format_when(when: Optional[str]) -> str:
+    if not when:
+        return ""
+    try:
+        d = datetime.fromisoformat(when)
+    except ValueError:
+        return when
+    hour = d.strftime("%I").lstrip("0") + (f":{d.minute:02d}" if d.minute else "")
+    return f"{d.strftime('%a')} {d.day} {d.strftime('%b')} · {hour} {d.strftime('%p').lower()}"
+
+
+def _wrap(draw, text, font, width):
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        test = f"{cur} {w}".strip()
+        if draw.textlength(test, font=font) <= width or not cur:
+            cur = test
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def _hex(c: str) -> tuple:
+    c = c.lstrip("#")
+    return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def _blocks(t: dict, v: dict, content: dict, area_index: int, n_areas: int, aw: float, scale: float):
+    blocks = []
+    if area_index == 0:
+        title = content.get("title") or ""
+        title = title.upper() if v["caps"] else title
+        k = 0.18 if is_script(v["display"]) else 0.14 if v["caps"] else 0.16
+        blocks.append((title, v["display"], False, k * aw * scale, v["color"], 0.95))
+        if content.get("line"):
+            blocks.append((content["line"], v["accent"], True, 0.075 * aw * scale, v["accent_color"], 1.2))
+    if n_areas == 1 or area_index == 1:
+        k = 0.09 if area_index == 1 else 0.054
+        for m in (content.get("when"), content.get("where")):
+            if m:
+                blocks.append((m.upper(), v["accent"], False, k * 0.82 * aw * scale, v["accent_color"], 1.3))
+    return blocks
+
+
+def _draw_area(draw, t, v, content, i, n, box):
+    ax, ay, aw, ah = box
+    pad_x, pad_y = 0.04 * aw, 0.03 * aw
+    iw, ih = aw - 2 * pad_x, ah - 2 * pad_y
+    if t.get("plate"):
+        draw.rectangle([ax, ay, ax + aw, ay + ah], fill=_hex(t["plate"]))
+    scale = 1.0
+    while True:
+        laid, total = [], 0
+        for text, fam, ital, size, color, lh in _blocks(t, v, content, i, n, aw, scale):
+            font = font_for(fam, text, size, ital)
+            lines = _wrap(draw, text, font, iw)
+            laid.append((lines, font, color, size * lh))
+            total += size * lh * len(lines)
+        total += 0.025 * aw * max(0, len(laid) - 1)
+        if total <= ih or scale < 0.4:
+            break
+        scale *= 0.9
+    y = ay + pad_y + (ih - total) / 2
+    for lines, font, color, step in laid:
+        for ln in lines:
+            w = draw.textlength(ln, font=font)
+            x = ax + pad_x if t["align"] == "left" else ax + pad_x + (iw - w) / 2
+            draw.text((x, y + step / 2), ln, font=font, fill=_hex(color), anchor="lm")
+            y += step
+        y += 0.025 * aw
+
+
+def _footer(draw, W, H):
+    font = font_for("DM Mono", "made with emergent", int(W * 0.024))
+    text = "made with emergent"
+    tw = draw.textlength(text, font=font)
+    ph, pw = W * 0.05, tw + W * 0.06
+    x0, y0 = (W - pw) / 2, H - ph - W * 0.04
+    draw.rounded_rectangle([x0, y0, x0 + pw, y0 + ph], radius=ph / 2, fill=(244, 239, 228), outline=(21, 19, 15), width=2)
+    draw.text((W / 2, y0 + ph / 2), text, font=font, fill=(21, 19, 15), anchor="mm")
+
+
+def render_tall(art: bytes, template: dict, variant: int, content: dict) -> bytes:
+    img = Image.open(io.BytesIO(art)).convert("RGB").resize((1080, 1920))
+    draw = ImageDraw.Draw(img)
+    v = template["variants"][variant] if variant < len(template["variants"]) else template["variants"][0]
+    areas = template["text_areas"]
+    for i, a in enumerate(areas):
+        box = (a["x"] / 100 * 1080, a["y"] / 100 * 1920, a["w"] / 100 * 1080, a["h"] / 100 * 1920)
+        _draw_area(draw, template, v, content, i, len(areas), box)
+    _footer(draw, 1080, 1920)
+    out = io.BytesIO()
+    img.save(out, "JPEG", quality=90)
+    return out.getvalue()
+
+
+def dominant_color(art: bytes) -> str:
+    img = Image.open(io.BytesIO(art)).convert("RGB").resize((90, 160))
+    pal = img.quantize(colors=5).convert("RGB").getcolors(90 * 160)
+    r, g, b = max(pal)[1]
+    return f"#{r:02x}{g:02x}{b:02x}"
+
+
+def _lum(hex_color: str) -> float:
+    def ch(c):
+        c /= 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = _hex(hex_color)
+    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+
+
+def _contrast(a: str, b: str) -> float:
+    la, lb = sorted((_lum(a), _lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def render_og(art: bytes, template: dict, variant: int, title: str, line: str, bg: str) -> bytes:
+    W, H = 1200, 630
+    img = Image.new("RGB", (W, H), _hex(bg))
+    panel = Image.open(io.BytesIO(art)).convert("RGB").resize((354, 630))
+    img.paste(panel, (0, 0))
+    draw = ImageDraw.Draw(img)
+    v = template["variants"][variant] if variant < len(template["variants"]) else template["variants"][0]
+    ink = (21, 19, 15) if _contrast(bg, "#15130F") >= _contrast(bg, "#F4EFE4") else (244, 239, 228)
+    x0, width = 420, W - 420 - 70
+    shown = title.upper() if v["caps"] else title
+    size = 96
+    font = font_for(v["display"], shown, size)
+    lines = _wrap(draw, shown, font, width)
+    while len(lines) > 3 and size > 40:
+        size -= 8
+        font = font_for(v["display"], shown, size)
+        lines = _wrap(draw, shown, font, width)
+    lf = font_for(v["accent"], line or "", 40, True)
+    llines = _wrap(draw, line, lf, width)[:2] if line else []
+    total = size * 1.0 * len(lines) + (30 + 48 * len(llines) if llines else 0)
+    y = (H - total) / 2
+    for ln in lines:
+        draw.text((x0, y + size / 2), ln, font=font, fill=ink, anchor="lm")
+        y += size
+    y += 30
+    for ln in llines:
+        draw.text((x0, y + 24), ln, font=lf, fill=ink, anchor="lm")
+        y += 48
+    out = io.BytesIO()
+    img.save(out, "JPEG", quality=88)
+    return out.getvalue()

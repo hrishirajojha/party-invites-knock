@@ -28,6 +28,7 @@ from emergentintegrations.llm.chat import LlmChat, UserMessage  # noqa: E402
 
 from storage import APP_NAME, get_object, put_object  # noqa: E402
 from templates_seed import IMAGE_RULES, seed_templates  # noqa: E402
+from invites import create_invite_router  # noqa: E402
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
@@ -46,6 +47,13 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("expires_at", ASCENDING)], name="expires_ttl", expireAfterSeconds=0),
     ],
     "studio_attempts": [IndexModel([("ip", ASCENDING)], name="ip", unique=True)],
+    "invites": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
+    "rsvps": [
+        IndexModel([("invite_id", ASCENDING), ("guest_token_hash", ASCENDING)], name="invite_guest", unique=True),
+        IndexModel([("invite_id", ASCENDING), ("claim", ASCENDING)], name="invite_claim_unique", unique=True,
+                   partialFilterExpression={"claim": {"$type": "string"}}),
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+    ],
 }
 
 IMAGE_MODELS = {"detailed": "gemini-3-pro-image-preview", "fast": "gemini-3.1-flash-image-preview"}
@@ -297,20 +305,24 @@ async def public_templates(occasion: str):
     return [Template.from_mongo(d).public() for d in docs]
 
 
+async def load_art(doc: dict) -> bytes:
+    cached = ART_CACHE / f"{doc['image_version']}.jpg"
+    if cached.exists():
+        return cached.read_bytes()
+    data, _ = await run_in_threadpool(get_object, doc["image_path"])
+    cached.write_bytes(data)
+    return data
+
+
 @api.get("/art/{template_id}")
 async def art(template_id: str):
     doc = await db.templates.find_one({"id": template_id}, {"image_path": 1, "image_version": 1})
     if not doc or not doc.get("image_path"):
         raise HTTPException(404, "Artwork pending")
-    cached = ART_CACHE / f"{doc['image_version']}.jpg"
-    if cached.exists():
-        data = cached.read_bytes()
-    else:
-        try:
-            data, _ = await run_in_threadpool(get_object, doc["image_path"])
-        except Exception:
-            raise HTTPException(502, "Artwork temporarily unavailable")
-        cached.write_bytes(data)
+    try:
+        data = await load_art(doc)
+    except Exception:
+        raise HTTPException(502, "Artwork temporarily unavailable")
     return Response(content=data, media_type="image/jpeg",
                     headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
@@ -327,6 +339,7 @@ async def root():
 
 
 app.include_router(api)
+app.include_router(create_invite_router(db, Template, load_art))
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
