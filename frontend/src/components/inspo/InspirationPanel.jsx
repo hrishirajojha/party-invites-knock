@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { api, errorText } from "@/lib/api";
@@ -6,6 +6,7 @@ import { inspoStore } from "@/lib/inspoStore";
 import { INSPO } from "@/constants/testIds";
 import { SourcePicker } from "@/components/inspo/SourcePicker";
 import { InspoResults } from "@/components/inspo/InspoResults";
+import { RefStrip } from "@/components/inspo/RefStrip";
 
 const useInspoSession = (saved) =>
   useQuery({
@@ -22,7 +23,8 @@ export const InspirationPanel = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [cap, setCap] = useState("");
-  const { data: s } = useInspoSession(saved);
+  const { data: s, isError } = useInspoSession(saved);
+  useEffect(() => { if (isError && saved) { inspoStore.clear(); setSaved(null); } }, [isError, saved]);
   const setRefs = (r) => { inspoStore.setRefs(r); setRefsState(r); };
 
   const analyze = async () => {
@@ -32,19 +34,22 @@ export const InspirationPanel = () => {
     refs.filter((r) => r.kind === "upload").forEach((r) => form.append("files", r.file));
     try {
       const { data } = await api.post("/inspo/analyze", form);
-      const next = { id: data.session_id, token: data.token };
+      const next = { id: data.session_id, token: data.token, refCount: data.ref_count };
       inspoStore.setSession(next);
       qc.setQueryData(["inspo", next.id], data);
       setSaved(next);
     } catch (e) { setError(errorText(e)); } finally { setBusy(false); }
   };
 
-  const generate = async () => {
+  const generate = async (keep, decorations) => {
     setBusy(true); setCap("");
     try {
-      const { data } = await api.post(`/inspo/${saved.id}/generate`, null, { headers: { "X-Inspo-Token": saved.token } });
+      const { data } = await api.post(`/inspo/${saved.id}/generate`, { keep, decorations }, { headers: { "X-Inspo-Token": saved.token } });
       qc.setQueryData(["inspo", saved.id], data);
-    } catch (e) { setCap(errorText(e)); } finally { setBusy(false); }
+    } catch (e) {
+      setCap(errorText(e));
+      qc.invalidateQueries({ queryKey: ["inspo", saved.id] });
+    } finally { setBusy(false); }
   };
 
   const restart = () => { inspoStore.clear(); setSaved(null); setRefsState([]); setCap(""); };
@@ -62,9 +67,7 @@ export const InspirationPanel = () => {
       )}
       {s && (
         <>
-          {refs.length > 0 && (
-            <div className="ref-row small">{refs.map((r) => <img key={r.url} src={r.url} alt="your inspiration" />)}</div>
-          )}
+          <RefStrip />
           <InspoResults s={s} onGenerate={generate} busy={busy} capMessage={cap} />
           <button type="button" className="back-link" onClick={restart} data-testid={INSPO.restart}>start over with other images</button>
         </>

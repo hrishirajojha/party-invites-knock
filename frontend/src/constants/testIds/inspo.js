@@ -18,4 +18,7 @@ export const INSPO = {
   cap: "inspo-cap-message",
   restart: "inspo-restart",
   editorRefs: "editor-inspiration-refs",
+  brief: "inspo-brief",
+  chip: (kind, i) => `inspo-chip-${kind}-${i}`,
+  qaNote: (id) => `inspo-qa-note-${id}`,
 };

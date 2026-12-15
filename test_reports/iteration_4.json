@@ -1,0 +1,48 @@
+{
+  "summary": "Tested the 'My own inspiration' feature on /make/house_party (390x844) from start to finish, plus regression. Backend: new tests/test_inspo_api.py has 22 tests. All 22 pass in the final run, along with test_invites_api.py (39/39 in total). UI flow worked: error messages for not_pinterest, instagram, board and video, each with an 'upload instead' button. Added the pin.it short link, the full .ca pin link and 1 upload, so 3 'your inspiration' thumbs. The 3-source cap and the duplicate-pin message work. Analyze returns 5 swatches, a style note and 1 instant look. I ran ONE real generation round: the 'making your look' state appeared and both tiles were ready in about 25 s. Both artworks are original with no text and are not a copy of the pin. Clicking a look opens the editor with the editor-inspiration-refs strip (3 imgs). Creating the invite goes to /manage. The guest page /i/{id} loads only /api/art/cx-… and never /api/inspo; the share HTML has no inspo or pin URL; the pin jpgs return 404 afterwards. Caps: round cap returns 429 'both rounds' and the UI shows inspo-cap-message. Daily cap returns 429 'made new artwork for 3 invites today' and the instant look is still made. Security: a wrong or missing token gives 404 on GET and on generate; a cx invite without or with the wrong inspo_token gives 400; cx looks are absent from /api/templates (8 approved) and /api/studio/templates. Found 1 real bug: video-pin detection is flaky. Found 3 minor issues: deleting the shared pin cache, colour artifacts in the recolour, and an unstable visitor key.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/inspo/pin (fetch_pin_image/_is_video)", "issue": "Video detection is flaky. Pinterest serves 2 page variants for the same pin. The camelCase one (\"videoList\", \"videoUrls\", '.m3u8', v1.pinimg.com) has no '\"id\":\"PIN\"' anchor and no '\"video_list\":{\"V_'. On it _is_video returns False and the video's oEmbed thumbnail is accepted as a normal image. Fresh fetch of video pin 890586895050660269 was misread 3 of 5 times (about 60%), and test_fetch_pin_image_fresh failed in 1 of 2 runs. The 'video' result is cached for only 1 h; after that a misread caches the pin as status 'ok' with no expiry. Fix: also detect the camelCase markers, e.g. '\"videoList\":{', 'videoUrls', or v1.pinimg.com/videos / .m3u8 in the page.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "finish_session (inspo.py)", "issue": "The pin cache files /tmp/knock_pin_cache/{pin_id}.jpg are shared by pin id across all visitors. Making one invite deletes the file for every other open session using that pin. Their thumbs and editor ref strip break, and their analyze fails with 'One of the pins needs to be added again.' I saw this happen to E1's sessions ecc6081d and 736f88c5. Re-adding the pin re-downloads it, so it recovers. Consider per-session copies, or only delete when no other session that has not become an invite still references the pin."},
+      {"endpoint": "recolour() instant look", "issue": "The Reinhard Lab transfer brings in hues that are not in the palette. The cream linework of 'Red line art' became bright cyan (#5ff) on a brown background, while the palette was browns, reds and cream. Clamping the chroma and hue shift, or mapping to the nearest palette colour, would keep it on-palette."},
+      {"endpoint": "palette_of()", "issue": "MEDIANCUT on the composite gives near-duplicate swatches (e.g. #a7202e and #a51c2b; an all-red upload gave 4 reds) and drops strong minority hues: the teal pin got no teal swatch. A k-means pass or a minimum Lab distance between swatches would help."},
+      {"endpoint": "visitor()/client_ip (caps key)", "issue": "The ip_hash for the same test container changed between requests minutes apart (cdac4e… vs d028cb…). My first daily-cap test run failed because of this and started a real generation. The sessions of E1 and my browser also share hash d028cb…. Spoofed X-Forwarded-For was correctly ignored. Check that hops[-3] is the right hop for this ingress, or the per-visitor caps may be shared or bypassed."},
+      {"endpoint": "verify_custom_look", "issue": "It does not reject a session whose invite_id is already set. The same cx look and token can make any number of invites (generate does correctly return 400 after an invite exists)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "InspoResults after 429", "issue": "After a 429 cap, the 'make 2 more (last round)' button stays visible next to the cap message until reload, because the session query is not refetched or invalidated in the catch.", "selector": "[data-testid='inspo-generate']", "priority": "LOW"},
+      {"component": "InspirationPanel / Editor refs", "issue": "inspoStore keeps refs only in memory. After a page reload the 'your inspiration' thumbs on the results view and the editor-inspiration-refs strip disappear, while the session survives in sessionStorage.", "selector": "[data-testid='editor-inspiration-refs']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Instant look tile", "issues": ["The recoloured 'Red line art' has cyan hands that do not match the palette shown above it, which looks like a glitch rather than 'your colours'."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_inspo_api.py", "/app/backend/tests/debug_video_pin.py", "/app/backend/tests/debug_ip_hash.py", "/app/test_reports/pytest/pytest_inspo.xml"],
+  "action_items": [
+    "Make _is_video detect the camelCase Pinterest page variant (videoList/videoUrls/.m3u8/v1.pinimg.com/videos), then re-run tests/debug_video_pin.py (5 fresh fetches should all be True)",
+    "Do not delete shared pin cache files that other sessions still use (or copy per session)",
+    "Constrain recolour so it stays on-palette (no cyan from cream)",
+    "Improve palette_of to avoid near-duplicate swatches",
+    "Check that the client_ip hop index gives a stable per-visitor key in this ingress",
+    "Optional: refetch the session after a generate error; reject a cx invite when session.invite_id is already set; keep refs (pin ids) in sessionStorage so they survive a reload"
+  ],
+  "critical_code_review_comments": [
+    "inspo.py _is_video only handles one Pinterest HTML variant (root cause of the flaky video detection)",
+    "finish_session unlinks global pin cache files keyed by pin_id",
+    "The daily cap check plus the $inc is not atomic across sessions: parallel first-generates from one visitor can go over 3 (low risk)",
+    "generate_one does 'from server import to_portrait_jpeg' inside the function, which is a circular import smell",
+    "The background asyncio.create_task has no stored reference, so it could be garbage-collected (CPython weak-ref caveat); keep tasks in a set"
+  ],
+  "updated_files": ["/app/backend/tests/test_inspo_api.py", "/app/backend/tests/debug_video_pin.py", "/app/backend/tests/debug_ip_hash.py"],
+  "success_rate": {"backend": "95% (21/22 stable; the video-pin fresh fetch is flaky)", "frontend": "95%"},
+  "seed_data_creation": "None kept. Deleted by id: invites pslntuW and mEjipoq, and my sessions 433bc861, 95a4ca16, f1164dab, 2728713d plus their cx templates; pytest sessions are deleted in teardown. Sessions ecc6081d, 736f88c5, 7ac5a363 and 8db4b2cb are not mine and were left alone. Because of a test mistake, 2 real generation rounds ran in total: 1 from the UI as planned, and 1 by accident when my first daily-cap test run hit the unstable ip_hash.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with: REACT_APP_BACKEND_URL=... pytest tests/test_inspo_api.py -n 0. The tests never trigger generation, except that test_daily_cap would if its precondition guard fails (it asserts used>=3 first). Videos: use tests/debug_video_pin.py. The browser tool can read local files such as /tmp/hp.jpg but has no pymongo. Generation took about 25 s per round.",
+  "rca of the issue": "Video pin misread: Pinterest A/B-serves a relay/camelCase HTML (keys videoList/videoUrls; no '\"id\":\"<pin>\"' and no 'video_list':{'V_'). _is_video looks only for og:video and the snake_case video_list near the id anchor, so it returns False. fetch_pin_image then keeps the oEmbed thumbnail and returns 200. Reproduce: python tests/debug_video_pin.py, which shows mixed True and False across 5 fetches."
+}

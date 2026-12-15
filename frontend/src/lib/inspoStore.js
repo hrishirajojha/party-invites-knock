@@ -10,6 +10,12 @@ export const inspoStore = {
   getSession: () => load(),
   setSession: (s) => sessionStorage.setItem(KEY, JSON.stringify(s)),
   getRefs: () => refs,
+  refUrls: () => {
+    const s = load();
+    if (!s?.refCount) return [];
+    return Array.from({ length: s.refCount }, (_, i) =>
+      `${process.env.REACT_APP_BACKEND_URL}/api/inspo/${s.id}/refs/${i}.jpg?token=${encodeURIComponent(s.token)}`);
+  },
   setRefs: (r) => { refs = r; },
   clear: () => {
     refs.forEach((r) => r.kind === "upload" && URL.revokeObjectURL(r.url));

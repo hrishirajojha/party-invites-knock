@@ -5,7 +5,7 @@ import { api, errorText } from "@/lib/api";
 import { formatWhen } from "@/lib/format";
 import { useLook, useTemplates } from "@/lib/queries";
 import { inspoStore } from "@/lib/inspoStore";
-import { INSPO } from "@/constants/testIds";
+import { RefStrip } from "@/components/inspo/RefStrip";
 import { HIDDEN_WHERE } from "@/config/occasions";
 import { MAKER } from "@/constants/testIds";
 import { MakerTop } from "@/components/maker/MakerTop";
@@ -95,12 +95,7 @@ export default function EditorPage() {
           </div>
         </div>
         <div className="editor-fields">
-          {custom && inspoStore.getRefs().length > 0 && (
-            <div className="editor-refs" data-testid={INSPO.editorRefs}>
-              <span className="mono-label">your inspiration, only you see this</span>
-              <div className="ref-row small">{inspoStore.getRefs().map((r) => <img key={r.url} src={r.url} alt="your inspiration" />)}</div>
-            </div>
-          )}
+          {custom && <RefStrip label="your inspiration, only you see this" />}
           <Field label="party name" htmlFor="f-title">
             <TextInput id="f-title" value={fields.title} onChange={set("title")} maxLength={60} placeholder="Rooftop Riot" testId={MAKER.title} />
           </Field>
