@@ -1,0 +1,35 @@
+{
+  "summary": "Iteration 3: tested all 8 fixes and the guest flow regression, on the backend (pytest) and in the UI at 390x844. Backend: the new tests/test_rsvp_limits.py passed 8/8. The iteration 2 suite test_invites_api.py passed 17/17 after I updated its stale template count from 9 to 8. Fix 1: when the same guest token posts again, it updates the same row (the host sees 1 row, even after 6 more updates). On a dedicated invite, 5 new RSVPs got 200 and the 6th got 429 with a clear 'connection' message. A bogus token still got 429, and a different invite was not affected. Sending a fake X-Forwarded-For header (1, 2 or 3 hops) did not get around the limit. In the UI, the 429 message shows in rsvp-error and the submit button is enabled again. Fix 2: guest B had the page open when guest A claimed 'ice' through the API. When B submitted, B saw 'Someone just claimed that item. Pick another.', the list refreshed to 'ice · taken' (disabled), the selection reset to 'nothing, just me', and B's name was kept. B could then claim chips. Fix 3: the API returns claim null for maybe + claim. Changing from in to maybe or to can't releases the claim: the host shows it unclaimed and another guest can claim it. In the UI, the claim picker shows only for I'm in. For maybe, rsvp-claim-hint shows (with 'chips goes back on the list' when the guest held chips). Nothing shows for can't. Fix 4: with only the song link wrong, the hint reads 'the song link doesn't work...' and create is disabled. Clearing the song removes the hint and enables create. With the name missing, the hint reads 'party name, when and where are needed'. Fix 5: the editor-preview stayed sticky at y≈10, 112x199, while scrolled to the song field. Tapping it opens editor-preview-full at 343x608 with the full-size art. Fix 6: there are 8 tiles, each with /thumb, loading=lazy and naturalWidth 400. The editor image and the guest invite image are full size (no /thumb, naturalWidth 1080). Fix 7: hp-scrapbook-note is not in the API or the grid. Its approved flag is still false (read only), and creating an invite with it returns 400. Fix 8: each variant has its own aria-label (Main pairing: Anton headline with Instrument Serif italic / Alternate 1: Bebas Neue + Playfair Display / Alternate 2: Archivo Black + Cormorant Garamond). Regression: door bell -> invite -> I'm in unlocks the address. Maybe locks it again, reload keeps the answer, and in unlocks it again. The host page shows the rows, counts 2/0/0/heads 2, and who's bringing what.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/invites/{id}/rsvp", "issue": "The rate limit counts first, then inserts. Parallel requests at the limit could go 1-2 over 5. Low risk."},
+      {"endpoint": "GET /api/art/{id}/thumb", "issue": "It does not check approval, so it serves art for unapproved templates such as hp-scrapbook-note if someone knows the id (same as /api/art/{id}). Low risk."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Editor at 390x844", "issues": ["The sticky preview block (art + variant row) takes about 218px, or 26% of the phone height, while scrolling. This is acceptable, but a slimmer sticky bar would leave more room for the fields.", "In the editor-preview-full dialog, the close X sits on top of the art in the top-right with low contrast, and the backdrop barely dims the page."]},
+      {"screen": "Guest RSVP", "issues": ["The 409 error text stays visible after the guest picks another item. It could clear as soon as the guest picks a new item."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_rsvp_limits.py", "/app/backend/tests/test_invites_api.py", "/app/test_reports/pytest/pytest_iter3.xml"],
+  "action_items": [
+    "Optional: clear rsvp-error when the guest picks a different item",
+    "Optional: make the close button in the preview dialog more visible"
+  ],
+  "critical_code_review_comments": [
+    "invites.py rsvp: the rate limit check and the insert are not atomic, so a race can go past RSVP_LIMIT. This is acceptable for the MVP.",
+    "server.py: the art and thumb routes don't filter on approved. The ids are guessable slugs, so unapproved art can be fetched directly. It is not listed anywhere.",
+    "client_ip uses hops[-3]. Spoofed X-Forwarded-For headers did not get around the limit in the preview. If the production ingress adds a different number of hops, this needs checking again."
+  ],
+  "updated_files": ["/app/backend/tests/test_rsvp_limits.py (new)", "/app/backend/tests/test_invites_api.py (template count 9 -> 8)"],
+  "success_rate": {"backend": "100% (25/25)", "frontend": "100% of requested flows"},
+  "test_credentials": "Studio passcode not used; studio not touched",
+  "seed_data_creation": "None left behind. I deleted 8 TEST_ invites by id (aVTqtgZ, nVSgzQF, 8VNMB1b, EsuSnGI, PddcoVE, 1iLPnP2, HdRpDM1, 5E0Ojan) and their RSVPs by invite_id. Templates were not changed: there are still 9 approved docs, and hp-scrapbook-note still has approved=false.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: REACT_APP_BACKEND_URL=... pytest tests/test_rsvp_limits.py tests/test_invites_api.py -n 0 -p no:randomly. test_rsvp_limits logs the invite ids it creates to /tmp/t3_created_invites, and test_invites_api logs to /tmp/t1_created_invites. Clean up in mongo by id. The rate limit is per invite per IP, so use a new invite for each RSVP-heavy test. The house_party template list now has 8 items."
+}

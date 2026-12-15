@@ -15,7 +15,7 @@ def _template_id():
     r = requests.get(f"{API}/templates", params={"occasion": "house_party"}, timeout=30)
     assert r.status_code == 200
     data = r.json()
-    assert len(data) == 9
+    assert len(data) == 8  # hp-scrapbook-note unapproved since iteration 3
     return data[0]["id"]
 
 

@@ -75,7 +75,7 @@ export const RsvpBlock = ({ inv, token, onSaved, onConflict }) => {
           <div className="rsvp-line"><span className="mono-label">plus-ones</span><Stepper value={form.plus_ones} onChange={set("plus_ones")} /></div>
           {inv.bring.length > 0 && form.answer === "in" && (
             <div className="rsvp-stack"><span className="mono-label">i'll bring</span>
-              <ClaimPicker bring={inv.bring} mine={me?.claim} value={form.claim} onChange={set("claim")} />
+              <ClaimPicker bring={inv.bring} mine={me?.claim} value={form.claim} onChange={(v) => { setError(""); set("claim")(v); }} />
             </div>
           )}
           {inv.bring.length > 0 && form.answer === "maybe" && (
