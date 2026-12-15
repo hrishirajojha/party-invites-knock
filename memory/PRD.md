@@ -1,0 +1,21 @@
+# knock knock — PRD
+
+## Original problem statement
+Invite maker for house parties, outdoor parties, Indian weddings and US weddings (full v3 brief from the user: 32 templates of generated artwork, maker flow, editor, song embed, share link, guest openings, RSVP by occasion, host view with CSV, a private passcode studio for approving artwork). Build order: 1) 9 house party images + studio, then STOP for approval; 2) house party maker + guest invite; 3) other occasions + openings; 4) my own inspiration + word search.
+
+## User choices
+- Image models: Gemini Nano Banana + OpenAI. OpenAI image (gpt-image-1.5) is not served by the Universal Key proxy, so Gemini is used: "detailed" = gemini-3-pro-image-preview, "fast" = gemini-3.1-flash-image-preview.
+- Studio: passcode in env (STUDIO_PASSCODE), checked on server; 5 wrong tries -> 10 min lockout per visitor (+ site-wide lock after 20 fails so spoofed headers can't bypass it). Not linked anywhere.
+- Missing art -> plain "artwork pending" panel. No text in images. Guests never log in. Brand name in one place (frontend/src/config/brand.js). Link sharing only. No extra features without asking. Emergent credit link exactly as given.
+
+## Architecture
+- FastAPI + MongoDB (templates, studio_sessions, studio_attempts). Art stored in Emergent Object Storage (knock-knock/art/{id}/{version}.jpg), served at /api/art/{id}?v= with disk cache, cropped to 1080x1920 JPEG.
+- React: /studio (passcode gate, grid, per-card prompt edit, regenerate, drag/resize text areas, font variant preview, approved toggle, save). "/" is a holding page.
+
+## Implemented (2026-12-15)
+- Stage 1 done: 9 house party artworks generated and reviewed (4 regenerated for edge-to-edge/outline quality); studio fully working; public GET /api/templates?occasion= returns approved only.
+
+## Backlog
+- P0 (after approval): Stage 2 — occasion picker, presets grid, editor, Write-it-for-me (LLM), song embed, share link/WhatsApp/9:16 download/OG image, door opening art, house party RSVP (address hidden server-side until "I'm in"), notes, host manage link + CSV.
+- P1: Stage 3 — outdoor, Indian wedding, US wedding templates + openings and RSVP variants.
+- P2: Stage 4 — my own inspiration (uploads, palette, 3 collage layouts), word-search template.

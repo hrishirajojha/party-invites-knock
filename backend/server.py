@@ -53,6 +53,8 @@ ART_W, ART_H = 1080, 1920
 ART_CACHE = Path("/tmp/knock_art_cache")
 ART_CACHE.mkdir(exist_ok=True)
 MAX_FAILS = 5
+MAX_GLOBAL_FAILS = 20
+GLOBAL_KEY = "__all__"
 LOCK_MINUTES = 10
 SESSION_HOURS = 12
 
@@ -132,7 +134,10 @@ def now_iso() -> str:
 # ---------- studio auth ----------
 def client_ip(request: Request) -> str:
     fwd = request.headers.get("x-forwarded-for")
-    return fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "unknown")
+    hops = [h.strip() for h in fwd.split(",")] if fwd else []
+    if hops:
+        return hops[-3] if len(hops) >= 3 else hops[0]
+    return request.client.host if request.client else "unknown"
 
 
 def hash_token(token: str) -> str:
@@ -147,22 +152,35 @@ async def require_studio(x_studio_token: Annotated[Optional[str], Header()] = No
         raise HTTPException(401, "Studio session expired")
 
 
-@api.post("/studio/login")
-async def studio_login(body: LoginIn, request: Request):
-    ip = client_ip(request)
-    now = datetime.now(timezone.utc)
-    rec = await db.studio_attempts.find_one({"ip": ip}) or {}
+async def check_locked(key: str, now: datetime) -> None:
+    rec = await db.studio_attempts.find_one({"ip": key}) or {}
     locked = rec.get("locked_until")
     if locked and locked.replace(tzinfo=timezone.utc) > now:
         wait = int((locked.replace(tzinfo=timezone.utc) - now).total_seconds())
         raise HTTPException(429, f"Too many wrong tries. Try again in {max(1, wait // 60 + 1)} min.")
+
+
+async def record_fail(key: str, limit: int, now: datetime) -> int:
+    rec = await db.studio_attempts.find_one({"ip": key}) or {}
+    fails = rec.get("fails", 0) + 1
+    update = {"fails": fails, "locked_until": None}
+    if fails >= limit:
+        update = {"fails": 0, "locked_until": now + timedelta(minutes=LOCK_MINUTES)}
+    await db.studio_attempts.update_one({"ip": key}, {"$set": update}, upsert=True)
+    return fails
+
+
+@api.post("/studio/login")
+async def studio_login(body: LoginIn, request: Request):
+    ip = client_ip(request)
+    now = datetime.now(timezone.utc)
+    # per-visitor lock, plus a site-wide lock so spoofed forwarding headers can't buy unlimited tries
+    await check_locked(GLOBAL_KEY, now)
+    await check_locked(ip, now)
     if not hmac.compare_digest(body.passcode.encode(), os.environ["STUDIO_PASSCODE"].encode()):
-        fails = rec.get("fails", 0) + 1
-        update = {"fails": fails, "locked_until": None}
-        if fails >= MAX_FAILS:
-            update = {"fails": 0, "locked_until": now + timedelta(minutes=LOCK_MINUTES)}
-        await db.studio_attempts.update_one({"ip": ip}, {"$set": update}, upsert=True)
-        if fails >= MAX_FAILS:
+        fails = await record_fail(ip, MAX_FAILS, now)
+        global_fails = await record_fail(GLOBAL_KEY, MAX_GLOBAL_FAILS, now)
+        if fails >= MAX_FAILS or global_fails >= MAX_GLOBAL_FAILS:
             raise HTTPException(429, f"Too many wrong tries. Try again in {LOCK_MINUTES} min.")
         raise HTTPException(401, f"Wrong passcode. {MAX_FAILS - fails} tries left.")
     await db.studio_attempts.update_one({"ip": ip}, {"$set": {"fails": 0, "locked_until": None}}, upsert=True)

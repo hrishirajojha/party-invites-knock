@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="1.189" timestamp="2026-12-15T11:54:41.176727+00:00" hostname="agent-env-ff6adaba-20d2-400e-9e40-d243dacf73d2"><testcase classname="tests.test_studio_lockout" name="test_lockout_after_5_wrong" time="0.977" /><testcase classname="tests.test_studio_lockout" name="test_lockout_not_bypassable_with_spoofed_xff" time="0.141"><failure message="AssertionError: lockout bypassed by sending a fake X-Forwarded-For header&#10;assert 200 == 429&#10; +  where 200 = &lt;Response [200]&gt;.status_code">tests/test_studio_lockout.py:28: in test_lockout_not_bypassable_with_spoofed_xff
+    assert r.status_code == 429, "lockout bypassed by sending a fake X-Forwarded-For header"
+E   AssertionError: lockout bypassed by sending a fake X-Forwarded-For header
+E   assert 200 == 429
+E    +  where 200 = &lt;Response [200]&gt;.status_code</failure></testcase></testsuite></testsuites>

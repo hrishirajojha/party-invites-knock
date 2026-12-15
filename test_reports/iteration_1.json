@@ -1,0 +1,39 @@
+{
+  "summary": "Iteration 1: tested stage 1 (studio backend + /studio UI). Backend: 27/27 functional API tests pass (login, 401 on every studio route without a token or with a bad one, 9 house_party templates with image_url/prompt/text_areas/3 variants/approved, /api/art returns a 1080x1920 JPEG for all 9, PATCH prompt/areas/approved with validation, approve->public grid->unapprove, one real 'fast' regenerate of hp-sticker-party -> ready with a new image_version, model gemini-3.1-flash-image-preview, 409 while generating). Lockout: 5 wrong tries -> 429 'Too many wrong tries', and the correct code is also refused while locked. SECURITY FAIL: you can get past the lockout by sending a fake X-Forwarded-For header. UI: passcode gate with error, 9-card grid with 'Rooftop Riot' overlay, main/alt1/alt2 font switch, dashed boxes that can be dragged and resized, Save enables when there are changes and persists after reload, approve+save updates the public grid and the header count, lockout message shown, home page has no /studio link. All templates restored to approved=false with their original prompts and text_areas, and lockout records cleared.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/studio/login", "issue": "Lockout can be bypassed. client_ip() trusts the FIRST X-Forwarded-For entry, which the client controls. When locked out (429), a request with header 'X-Forwarded-For: 10.x.y.z' plus the correct passcode returned 200 with a token. An attacker can rotate fake IPs to make unlimited passcode guesses. Fix: take the client IP from the entry the ingress appends (the right-most / trusted-hop entry), not split(',')[0]. Check what the ingress actually sends before choosing the index.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/studio/login", "issue": "Fail counter is read-modify-write and not atomic. Parallel wrong guesses can get more than 5 tries before the lock. Use find_one_and_update with $inc."},
+      {"endpoint": "queue_generation", "issue": "asyncio.create_task result is not kept. Tasks with no reference can be garbage-collected mid-run. Keep them in a set."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/studio Scrapbook note card", "issues": ["Area 2 (x30,y45,w27,h22) does not line up with the yellow sticky note in the artwork (the note sits lower right). Its date/RSVP lines render at about 3px (computed font-size 3.18px), so they cannot be read. Area 1's subtitle is also about 8px. The text scale for small areas needs a minimum size, or the areas need to be bigger or moved."]},
+      {"screen": "/studio Carpet and velvet card", "issues": ["Meta lines are very small and low-contrast gold on maroon at card size."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_studio_api.py", "/app/backend/tests/test_studio_lockout.py", "/app/backend/tests/restore_check.py", "/app/test_reports/pytest/pytest_results.xml", "/app/test_reports/pytest/pytest_lockout.xml"],
+  "action_items": [
+    "HIGH: fix client_ip() so a spoofed X-Forwarded-For cannot get past the 5-tries lockout (test_studio_lockout.py::test_lockout_not_bypassable_with_spoofed_xff fails today)",
+    "Make the fail counter atomic ($inc via find_one_and_update)",
+    "Keep references to the generation tasks",
+    "Fix the Scrapbook note text areas and the minimum font size so the meta text can be read"
+  ],
+  "critical_code_review_comments": [
+    "server.py client_ip: split(',')[0] trusts client-supplied XFF (confirmed bypass)",
+    "StudioCard: prompt/areas local state is never re-synced from props, only approved is. If the server copy changes (another tab, or after regenerate with a server-side prompt change), the card shows stale data and 'save recipe' looks dirty.",
+    "/app/memory/test_credentials.md has no studio passcode. Add 'Studio passcode: studio-1012027' (the passcode itself lives in env STUDIO_PASSCODE)."
+  ],
+  "updated_files": ["/app/backend/tests/test_studio_api.py", "/app/backend/tests/test_studio_lockout.py", "/app/backend/tests/restore_check.py"],
+  "success_rate": {"backend": "96% (28/29 incl. lockout; 1 security failure)", "frontend": "100% of requested flows"},
+  "test_credentials": "Studio passcode studio-1012027 (from the review request; test_credentials.md is empty)",
+  "seed_data_creation": "None. One regeneration of hp-sticker-party (fast), so its image_version is now 903c83e663774dce8e477fa902fe4ec4. All approved flags are false, and prompts/text_areas match the pre-test snapshot. Lockout records are reset, and the spoofed-IP attempt record is deleted.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run test_studio_api.py (regenerate test performs one real fast generation, about 10-60s) then test_studio_lockout.py LAST with -n 0, then reset: mongosh test_database --eval 'db.studio_attempts.updateMany({}, {$set:{fails:0, locked_until:null}})' and delete any spoofed-IP records. Snapshot templates before testing and use tests/restore_check.py (reads /tmp/templates_backup.json) to restore. The browser and the pytest client share the same egress IP, so a lockout from pytest also locks the browser. Drag tests: scroll the box into view and move the mouse in steps with small waits."
+}
