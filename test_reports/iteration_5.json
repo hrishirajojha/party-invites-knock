@@ -1,0 +1,45 @@
+{
+  "summary": "Tested the redesigned 'My own inspiration' tab (brief first, no preset) on the backend and in the UI at 390x844, using the customer's case (lantern pins 895160863450428980, 1055599909600302, 895160863450472299). I ran ONE real generation round. Backend: 25 of 27 pytest checks pass. Pins: the 3 lantern links read fine. pin.it/1I8EjfvXA and the uk.pinterest video pin give 422 'video' every time: 3/3 through the API (cached) and 3/3 on fresh fetches that skip the cache, for both pins. Non-Pinterest, Instagram and fake-domain (evil.io) links are rejected. The brief has keep, decorations, drop, medium, composition and mood, plus 5 distinct swatches including a warm gold (#f2c46d / #f3c77a). No preset or 'in your colours' tile, and no look docs are made on analyze. Chips toggle with aria-pressed. With all keep chips off the button is disabled and shows its hint. The chosen subset was stored correctly (one deco turned off was excluded). Real round: making state appeared, both options were ready in about 40s. QA failed on both attempts for both options (extras), so both show 'heads up' notes. The options clearly belong with the references (lanterns, night sky, arched pillars, tiled floor, flower arches), copy none of them, have no letters, and have a calm sky area. Sample text is readable (paper colour on the dark sky). Editor shows the strip 'your inspiration, only you see this' with 3 refs from /api/inspo/{sid}/refs. Invite created. Guest /i and /api/s have no inspo or pinimg references, refs return 404 afterwards, and generate gives 400. Caps work in the API and in the UI: both 429 messages, and the generate button disappears after the 429. Wrong token gives 404 on session, generate and refs. Regression: 8 approved presets, no cx- in /api/templates or /api/studio/templates, and the preset invite flow works.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/inspo/{sid}/generate", "issue": "keep: [] returns 422 with the raw Pydantic error list (GenIn keep min_length=1), not the requested 400 'Keep at least one main element.' The frontend disables the button, so users don't see it, but the API contract differs. Fix: drop min_length and rely on the existing 'if not keep' 400."},
+      {"endpoint": "generate_one (inspo.py)", "issue": "After 2 failed QA attempts the app always keeps the 2nd image, even when it is worse. Seen live: Option 2 attempt 1 had extras=['clouds'], attempt 2 had 4 extras (benches, planters, floor lanterns, balustrades), and attempt 2 was shown. It should keep the attempt with the fewest problems."},
+      {"endpoint": "gen_prompt (inspo.py)", "issue": "brief['drop'] items are never named as exclusions in the generation prompt. Dropped items came back: 'carved stone arch frame' appears in Option 1 and sofas/benches ('pink sofa' was dropped) in Option 2. Add 'Do not include: <drop>' to the prompt."},
+      {"endpoint": "check_art QA strictness", "issue": "QA flagged both options on both attempts for natural parts of the chosen scene (balustrades on a pavilion, clouds in a night sky, floor lanterns when 'glowing lanterns' is kept). Every option then carries a long 'heads up' note even though the art matches the brief. Consider telling the QA model to ignore small structural or ambient details, or only flag prominent new objects."},
+      {"endpoint": "POST /api/inspo/analyze (palette)", "issue": "An upload with a flat two-colour image (/tmp/hp.jpg, red + cream) gives only 2 palette colours instead of 5, because merge_palette/distinct_palette drop near colours and never top up. The spec says 5 colours. The lantern pins did give 5."},
+      {"endpoint": "REF_DIR /tmp/knock_inspo_refs", "issue": "Reference copies are only deleted when an invite is made. Sessions that never become an invite keep their refs on disk forever (no TTL purge like purge_old_pins), and deleting a session in Mongo does not remove its folder."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SourcePicker thumbs", "issue": "Right after the 3rd pin was added, its thumbnail was blank for a moment (image still loading, no placeholder or spinner). It loads afterwards (the RefStrip showed all 3).", "selector": "[data-testid='inspo-ref-2'] img", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Brief chips", "issues": ["A chip that is off but hovered or focused keeps a lime tint close to the 'on' colour, so its state reads mainly from the strikethrough.", "QA notes ('heads up: has extra balustrade railings with wisteria, standing lanterns on the floor, ...') are long italic paragraphs under each tile at 390px and push the generate button down."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_inspo_api.py", "/app/test_reports/pytest/pytest_inspo.xml"],
+  "action_items": [
+    "Generate: return 400 (not a 422 Pydantic list) for keep=[] by removing min_length=1 on GenIn.keep",
+    "Generate: when both QA attempts fail, keep the attempt with the fewest problems, not always the 2nd",
+    "Generate prompt: list brief['drop'] items as explicit exclusions",
+    "QA: soften check_art so natural scene details (railings, clouds, floor lanterns) are not 'extras'; at present almost every option gets a heads-up note",
+    "Palette: top up to 5 colours when the references have few distinct colours (e.g. add lighter or darker tints)",
+    "Add a TTL purge for /tmp/knock_inspo_refs/{sid} of sessions never turned into invites"
+  ],
+  "critical_code_review_comments": [
+    "inspo.py generate: the keep filter runs before the invite_id, generating and cap checks; ordering is fine. Brief-subset filtering works (verified: unknown keep -> 400, rounds unchanged).",
+    "session_payload queries templates before checking 'brief', so old sessions do an extra query before the 404. Trivial.",
+    "Backend log at 17:44 shows 'inspo generation failed: NoneType object is not subscriptable' twice (before my run, probably the main agent's earlier code). Not reproduced in my round.",
+    "pins.py: the video verdict is cached for 1h in pin_cache, but an 'ok' verdict is cached forever. If detection ever misfires on a video pin, it stays readable permanently."
+  ],
+  "updated_files": ["/app/backend/tests/test_inspo_api.py (rewritten for the brief flow; the old instant-preset tests were removed)"],
+  "success_rate": {"backend": "93% (25/27)", "frontend": "100% of tested flows"},
+  "seed_data_creation": "None left behind. Deleted by id: invites loEwdsp and I65okW0, sessions d2ff3346..., 88c7d8f3... and TEST_t1capfake, and the 2 cx- looks of d2ff. pytest deletes its own sessions and the TEST_ fake cap sessions by id.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest with: export REACT_APP_BACKEND_URL=$(grep REACT_APP_BACKEND_URL /app/frontend/.env | cut -d= -f2); cd /app/backend && pytest tests/test_inspo_api.py -n 0. It never starts a real generation. IMPORTANT: the egress IP hash d028cb1d81... (shared by this container and the browser tool) now has 3 sessions with first_generated_at today (2 from the main agent + mine), so real rounds from this IP give 429 'made new artwork for 3 invites today' for about 24h unless those sessions are edited. view_file on /tmp images can show stale or other-agent files; use the browser tool with set_content to inspect art.",
+  "rca of the issue": "The video pin works because _is_video looks for both snake_case ('video_list':{'V_') and camelCase ('videoList':{) markers near the pin id. It was stable on 6/6 fresh fetches. The 'heads up' notes on every option come from strict QA plus showing the last attempt rather than the best one."
+}

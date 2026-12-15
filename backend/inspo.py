@@ -197,6 +197,8 @@ def gen_prompt(brief: dict, keep: list[str], decorations: list[str], palette: li
         f"Main elements (all must appear): {', '.join(keep)}.\n{deco}"
         "Use only the listed elements. Nothing else: no other objects, people, characters, animals, furniture, borders, "
         "frames, light effects or patterns that are not listed.\n"
+        + (f"Do not include: {', '.join(brief['drop'])}.\n" if brief.get("drop") else "")
+        + 
         f"Medium and finish: {brief['medium']}. One consistent medium across the whole image.\n"
         f"Composition: {brief['composition']}. One clear focal structure. Leave a large calm empty area in the middle "
         "of the page, about a third of the page tall, with nothing in it, for the invitation text.\n"
@@ -210,7 +212,9 @@ async def check_art(art: bytes, keep: list[str], decorations: list[str]) -> dict
         f"Must include: {', '.join(keep)}. Allowed decorations: {', '.join(decorations) or 'none'}.\n"
         "Reply with JSON only: {"
         '"keep_missing": [required elements that are absent], '
-        '"extras": [clearly visible objects or effects that are neither required nor allowed decorations], '
+        '"extras": [prominent, clearly separate objects or characters that are neither required nor allowed. '
+        'Do NOT count natural parts of a listed element (railings or steps of a pavilion, clouds in a sky, the glow of lanterns, '
+        'more of the same listed object) or small ambient details], '
         '"text_area_empty": true if there is a large calm empty area suitable for invitation text, '
         '"empty_area": {"x": left %, "y": top %, "w": width %, "h": height %} of that calm area, '
         '"warped": true if anything is melted, warped or malformed, '
@@ -252,7 +256,7 @@ class PinIn(BaseModel):
 
 
 class GenIn(BaseModel):
-    keep: list[str] = Field(min_length=1, max_length=5)
+    keep: list[str] = Field(default=[], max_length=5)
     decorations: list[str] = Field(default=[], max_length=5)
 
 
@@ -392,7 +396,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
     async def generate_one(s: dict, look_id: str, take: int, keep: list[str], decorations: list[str], refs: list[bytes]) -> None:
         prompt = gen_prompt(s["brief"], keep, decorations, s["palette"], take)
         try:
-            art, qa = None, None
+            tries = []
             for attempt in range(2):
                 art = await render_once(prompt, refs)
                 try:
@@ -401,8 +405,11 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
                     logger.error("qa failed: %s", str(exc)[:200])
                     qa = {"pass": True, "area": DEFAULT_AREA, "font_mood": "storybook", "missing": [], "extras": [], "note": ""}
                 logger.info("inspo %s attempt %d qa=%s", look_id, attempt + 1, {k: qa[k] for k in ("pass", "missing", "extras")})
+                tries.append((art, qa))
                 if qa["pass"]:
                     break
+            # keep the attempt with the fewest problems
+            art, qa = min(tries, key=lambda t: (not t[1]["pass"], len(t[1]["missing"]) * 2 + len(t[1]["extras"])))
             area = qa["area"]
             colour, accent, plate = text_colours(await run_in_threadpool(area_colour, art, area), s["palette"])
             variants = [{"display": d, "accent": a, "color": colour, "accent_color": accent, "caps": caps}
