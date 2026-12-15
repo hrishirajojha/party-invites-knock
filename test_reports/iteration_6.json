@@ -1,0 +1,39 @@
+{
+  "summary": "Tested the 'Style your text' step, style API validation, the tall-image QR and the guest 'play our song' control, at 390x844 and through the backend. Both lantern options: readable and clear of the arch. Option 1 has light text in the empty sky between the lantern band and the pavilion. Option 2 has a paper panel inside the arch opening. Their style meta offers only 'middle' (top and bottom hidden). The QR on the downloaded tall image decodes to {BACKEND}/api/s/{id}, that page redirects to /i/{id}, the QR sits clear of the text, ?qr=0 has no QR, and share-qr-switch flips the link between qr=1 and qr=0. Spotify: guest-play-song shows 'Never Gonna Give You Up', there is no iframe before the tap, and the open.spotify.com embed loads and plays after it. Apple: the 'open in Apple Music' link and the embed after the tap both work. The live invite has no QR. The preset regression (megaphone: style, details, create, host, door, invite, RSVP 'in', address shown) passes. Problems found: (1) the Apple track name is garbled and too long; (2) some positions offer only 2 colours; (3) long words break mid-word in the live preview and the pairing cards.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/invites (songs.song_title, Apple)", "issue": "Apple title is stored as 'Blank Space by Taylor Swift on AppleÂ\\xa0Music' instead of 'Blank Space'. RCA: (a) music.apple.com sends 'text/html' without a charset, so requests decodes r.text as ISO-8859-1 and the nbsp becomes 'Â'. (b) og:title has the form '<song> by <artist> on Apple Music', which has no ' - ', so split(' - ') removes nothing. Fix: decode r.content as utf-8 (or set r.encoding='utf-8'), then strip the suffix with a regex such as r'^(.*?) by .* on Apple\\s*Music$'. The guest sees the garbled text in guest-play-song."},
+      {"endpoint": "GET /api/looks/{id}/style", "issue": "The spec asks for 3 text colours, but some positions offer only 2: lantern Option 1 middle (#F4EFE4 7.6, #c6bdc2 4.76), hp-carpet-velvet 'saved' (2) and hp-megaphone-collage 'middle' (2). Every contrast is >= 4.5 and sorted strongest first, which is correct. In Option 1 the top colour is PAPER #F4EFE4, a fallback rather than a palette tint. Consider more tint steps, such as mixes at 0.5, 0.85 and 0.9, before giving up on a third colour."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "InviteText live preview / guest (narrow plate positions)", "issue": "A long single word breaks mid-word: lantern Option 2 with 'TEST_Lantern Night' in Pinyon Script shows 'TEST_Lante / rn Night' in the 44%-wide plate. The tall JPG wraps cleanly. Normal names like 'Lantern Night' look fine. Shrink the title font to fit, or use word-break normal with font-size clamping.", "selector": ".inv-title", "priority": "LOW"},
+      {"component": "StyleControls pairing cards", "issue": "Caps display fonts break long words mid-word: 'TEST_LAN / TERN / NIGHT' in Alfa Slab One.", "selector": "[data-testid^=style-pairing-] .pairing-head", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Guest song bar", "issues": ["The track title is cut off with an ellipsis ('Never Gonna Give Y…') at 390px. This is acceptable, but a second line or a smaller font would show the whole name."]},
+      {"screen": "Details step", "issues": ["'when' still uses the browser's own datetime-local picker. This was already the case before this change."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_text_style_qr.py", "/app/test_reports/pytest/it6_style_qr.xml"],
+  "action_items": [
+    "Fix songs.song_title for Apple: decode as utf-8 and strip ' by <artist> on Apple Music' so the title is 'Blank Space'.",
+    "Offer 3 passing colours per position where possible (more tint steps); spec says 3 choices.",
+    "Stop mid-word breaks of long party names in narrow plates and pairing cards, for example by auto-shrinking the title font."
+  ],
+  "critical_code_review_comments": [
+    "render._qr: if both bottom corners hit a text area it falls back to the top-right corner at y=44 without checking that spot against the text areas, so it could overlap a top text area. Check it too, or fall back to a smaller QR.",
+    "invites.tall_image caches by invite id + image_version + qr. The QR URL comes from the request host, so the first host to ask is baked into the cached file. That is fine for one domain but stale if the domain changes.",
+    "Editor: if useLookStyle errors, the style step shows 'reading the artwork…' forever and next stays disabled. There is no error state.",
+    "create_invite with a custom look calls finish_session, which overwrites inspo_sessions.invite_id each time an invite is made from that session."
+  ],
+  "updated_files": ["/app/backend/tests/test_text_style_qr.py"],
+  "success_rate": {"backend": "84% (16/19; the 3 failures are the 3-colour spec check)", "frontend": "95%"},
+  "seed_data_creation": "Created only TEST_ invites (5 through pytest, zSiwyBh through the UI, eP9LeQI for Apple) and one RSVP. All were deleted by id. The inspo session invite_id was restored to K5Sxpn9. No image generation was run.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: export REACT_APP_BACKEND_URL=$(grep REACT_APP_BACKEND_URL /app/frontend/.env | cut -d= -f2); cd /app/backend && pytest tests/test_text_style_qr.py -n 0. The module fixture deletes the invites it creates and restores the session invite_id. The lantern looks need inspo_token from /tmp/an3.json. test_three_colour_choices checks the 3-colour spec and is expected to fail until that is fixed. An empty-src iframe on guest pages comes from the platform, not the app."
+}

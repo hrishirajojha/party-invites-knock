@@ -46,7 +46,12 @@ def song_title(song: dict) -> Optional[str]:
             r = requests.get(f"https://open.spotify.com/oembed?url={quote(song['url'], safe='')}", timeout=6)
             return (r.json().get("title") or None) if r.ok else None
         r = requests.get(song["url"], timeout=6, headers={"User-Agent": "Mozilla/5.0"})
+        r.encoding = "utf-8"
         m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', r.text) if r.ok else None
-        return unescape(m.group(1)).split(" - ")[0][:80] if m else None
+        if not m:
+            return None
+        title = re.sub(r"\s+", " ", unescape(m.group(1)).replace("\xa0", " "))
+        title = re.sub(r"^(.*?) by .+ on Apple Music$", r"\1", title).split(" - ")[0]
+        return title.strip()[:80] or None
     except (requests.RequestException, ValueError):
         return None

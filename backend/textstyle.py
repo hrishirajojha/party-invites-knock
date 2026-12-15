@@ -71,7 +71,7 @@ def _mix(c: str, to: tuple, t: float) -> str:
 
 def colour_choices(palette: list[str], backgrounds: list[str]) -> list[dict]:
     """Palette colours first, then light and dark tints of them, keeping only ones that pass 4.5:1 everywhere."""
-    family = palette + [_mix(c, (255, 250, 240), 0.72) for c in palette] + [_mix(c, (10, 8, 6), 0.7) for c in palette]
+    family = palette + [_mix(c, to, t) for t in (0.55, 0.72, 0.85) for to in ((255, 250, 240), (10, 8, 6)) for c in palette]
     scored, seen = [], []
     for c in family:
         if any(_contrast(c, o) < 1.25 for o in seen):
@@ -158,7 +158,7 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
 
 
 def meta_key(template: dict) -> str:
-    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:v3"
+    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:v4"
 
 
 def resolve_style(meta: dict, choice: dict) -> Optional[dict]:
