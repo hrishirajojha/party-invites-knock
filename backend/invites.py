@@ -10,7 +10,7 @@ import string
 import time
 import uuid
 from collections import defaultdict, deque
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 from typing import Annotated, Literal, Optional
@@ -138,6 +138,7 @@ def csv_safe(v) -> str:
 
 
 LINE_LIMIT, LINE_WINDOW = 15, 600
+RSVP_LIMIT, RSVP_WINDOW = 5, 3600  # new answers per connection per invite per hour
 _line_hits: dict[str, deque] = defaultdict(deque)
 
 
@@ -279,15 +280,23 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         return await guest_payload(inv, await find_me(invite_id, x_guest_token))
 
     @r.post("/invites/{invite_id}/rsvp")
-    async def rsvp(invite_id: str, body: RsvpIn, x_guest_token: Annotated[Optional[str], Header()] = None):
+    async def rsvp(invite_id: str, body: RsvpIn, request: Request,
+                   x_guest_token: Annotated[Optional[str], Header()] = None):
         inv = await get_invite(invite_id)
-        claim = body.claim if body.answer != "out" else None
+        # only "I'm in" guests hold an item; any other answer releases it
+        claim = body.claim if body.answer == "in" else None
         if claim:
             match = next((i for i in inv.fields.bring if i.lower() == claim.lower()), None)
             if not match:
                 raise HTTPException(400, "That item isn't on the list")
             claim = match
         me = await find_me(invite_id, x_guest_token)
+        ip_hash = sha(client_ip(request))
+        if not me:
+            since = (datetime.now(timezone.utc) - timedelta(seconds=RSVP_WINDOW)).isoformat()
+            recent = await db.rsvps.count_documents({"invite_id": invite_id, "ip_hash": ip_hash, "created_at": {"$gte": since}})
+            if recent >= RSVP_LIMIT:
+                raise HTTPException(429, "Lots of answers from this connection already. If you've answered before, open the invite on that phone to change it, or try again in an hour.")
         token = x_guest_token if me else secrets.token_urlsafe(24)
         fields = {"name": body.name, "answer": body.answer, "plus_ones": body.plus_ones if body.answer != "out" else 0,
                   "claim": claim, "note": body.note, "updated_at": now_iso()}
@@ -296,7 +305,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
                 await db.rsvps.update_one({"id": me.id}, {"$set": fields})
             else:
                 await db.rsvps.insert_one({**fields, "id": uuid.uuid4().hex, "invite_id": invite_id,
-                                           "guest_token_hash": sha(token), "created_at": now_iso()})
+                                           "guest_token_hash": sha(token), "ip_hash": ip_hash, "created_at": now_iso()})
         except DuplicateKeyError:
             raise HTTPException(409, "Someone just claimed that item. Pick another.")
         payload = await guest_payload(inv, await find_me(invite_id, token))

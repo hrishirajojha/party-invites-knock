@@ -51,7 +51,8 @@ export default function GuestPage() {
             <div className="g-body">
               <InviteDetails inv={inv} />
               {inv.song && <SongPlayer song={inv.song} />}
-              <RsvpBlock key={token || "new"} inv={inv} token={token} onSaved={saved} />
+              <RsvpBlock key={token || "new"} inv={inv} token={token} onSaved={saved}
+                onConflict={() => qc.invalidateQueries({ queryKey: ["invite", id] })} />
               <Notes notes={inv.notes} />
             </div>
             <EmergentFooter />

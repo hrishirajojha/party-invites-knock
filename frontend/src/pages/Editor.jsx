@@ -62,7 +62,10 @@ export default function EditorPage() {
   const template = data?.find((t) => t.id === templateId);
   if (!template) return <Navigate to={`/make/${occasion}`} replace />;
 
-  const ready = fields.title.trim() && fields.when && fields.where.trim() && songOk !== false;
+  const basicsDone = fields.title.trim() && fields.when && fields.where.trim();
+  const ready = basicsDone && songOk !== false;
+  const hint = !basicsDone ? "party name, when and where are needed"
+    : songOk === false ? "the song link doesn't work. fix it or clear the field to continue" : null;
   const create = async () => {
     setBusy(true); setError("");
     try {
@@ -107,7 +110,7 @@ export default function EditorPage() {
           <button type="button" className="pill pill-ink pill-big" disabled={!ready || busy} onClick={create} data-testid={MAKER.create}>
             {busy && <Loader2 size={16} className="spin" />} make my invite
           </button>
-          {!ready && <p className="field-hint">party name, when and where are needed</p>}
+          {hint && <p className="field-hint" data-testid={MAKER.createHint}>{hint}</p>}
         </div>
       </div>
     </main>

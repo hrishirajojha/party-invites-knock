@@ -22,6 +22,7 @@ export const MAKER = {
   songError: "song-error",
   create: "create-invite-button",
   formError: "editor-form-error",
+  createHint: "editor-create-hint",
 };
 
 export const GUEST = {
@@ -43,6 +44,7 @@ export const GUEST = {
   plusCount: "rsvp-plus-count",
   claim: (i) => `rsvp-claim-${i}`,
   claimNone: "rsvp-claim-none",
+  claimHint: "rsvp-claim-hint",
   note: "rsvp-note",
   submit: "rsvp-submit",
   error: "rsvp-error",

@@ -53,6 +53,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("invite_id", ASCENDING), ("claim", ASCENDING)], name="invite_claim_unique", unique=True,
                    partialFilterExpression={"claim": {"$type": "string"}}),
         IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("invite_id", ASCENDING), ("ip_hash", ASCENDING), ("created_at", ASCENDING)], name="invite_ip_created"),
     ],
 }
 

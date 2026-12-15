@@ -37,7 +37,7 @@ const Confirmation = ({ me, onChange }) => (
   </div>
 );
 
-export const RsvpBlock = ({ inv, token, onSaved }) => {
+export const RsvpBlock = ({ inv, token, onSaved, onConflict }) => {
   const me = inv.me;
   const [editing, setEditing] = useState(!me);
   const [form, setForm] = useState({ name: me?.name || "", answer: me?.answer || "", plus_ones: me?.plus_ones || 0, claim: me?.claim || null, note: me?.note || "" });
@@ -52,10 +52,13 @@ export const RsvpBlock = ({ inv, token, onSaved }) => {
     setBusy(true); setError("");
     try {
       const headers = token ? { "X-Guest-Token": token } : {};
-      const { data } = await api.post(`/invites/${inv.id}/rsvp`, { ...form, claim: form.answer === "out" ? null : form.claim }, { headers });
+      const { data } = await api.post(`/invites/${inv.id}/rsvp`, { ...form, claim: form.answer === "in" ? form.claim : null }, { headers });
       onSaved(data);
       setEditing(false);
-    } catch (err) { setError(errorText(err)); } finally { setBusy(false); }
+    } catch (err) {
+      setError(errorText(err));
+      if (err?.response?.status === 409) { set("claim")(null); onConflict(); }
+    } finally { setBusy(false); }
   };
 
   return (
@@ -70,10 +73,13 @@ export const RsvpBlock = ({ inv, token, onSaved }) => {
       {form.answer && form.answer !== "out" && (
         <>
           <div className="rsvp-line"><span className="mono-label">plus-ones</span><Stepper value={form.plus_ones} onChange={set("plus_ones")} /></div>
-          {inv.bring.length > 0 && (
+          {inv.bring.length > 0 && form.answer === "in" && (
             <div className="rsvp-stack"><span className="mono-label">i'll bring</span>
               <ClaimPicker bring={inv.bring} mine={me?.claim} value={form.claim} onChange={set("claim")} />
             </div>
+          )}
+          {inv.bring.length > 0 && form.answer === "maybe" && (
+            <p className="field-hint" data-testid={GUEST.claimHint}>say “I'm in” to claim something to bring{me?.claim ? `. ${me.claim} goes back on the list` : ""}.</p>
           )}
         </>
       )}
