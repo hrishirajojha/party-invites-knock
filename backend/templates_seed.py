@@ -70,13 +70,25 @@ HOUSE_PARTY = [
 ]
 
 
+MODERN_DOOR = (
+    "A straight-on photograph of a modern front door, closed. Matte white door with a flat, smooth surface and one slim vertical "
+    "handle in brushed steel. Clean white plaster wall around it, with a small modern doorbell button with a soft light ring on "
+    "the wall to the right of the door. Soft, even daylight with a gentle shadow under the door frame. Minimal, calm, new. "
+    "Tall portrait, 9 by 16. The door fills most of the frame, perfectly front-facing, with its edges vertical and parallel to "
+    "the frame.\nNot wanted: wood grain, panels, carvings, aged or rustic finish, brass, knockers, wreaths, plants, numbers, "
+    "letters, extra objects, illustration or cartoon style. It must look like a real photograph."
+)
+
 OPENINGS = [
+] + [
     {
-        "id": "open-house-door", "name": "Front door with doorbell", "occasion": "house_party",
-        "prompt": "A single closed front door photographed straight on with flat, even daylight. The door leaf fills the entire frame edge to edge, no wall or frame visible. Old wooden door with chalky deep-green paint, worn edges, visible wood grain and brush marks, two recessed panels, a brass knob on the left, and a round brass doorbell button with a worn brass back plate mounted on the right side at mid height. No house number, no letters, no signage.",
-        "text_areas": [_area(78, 46, 14, 8)], "align": "center", "plate": None, "variants": [],
-    },
+        "id": f"open-house-door-modern-{n}", "name": f"Modern white door {n}", "occasion": "house_party", "photo": True,
+        "prompt": MODERN_DOOR,
+        # door leaf, then the bell; the vision check replaces these with measured boxes after each generation
+        "text_areas": [_area(18, 10, 64, 80), _area(86, 46, 8, 5)], "align": "center", "plate": None, "variants": [],
+    } for n in (1, 2, 3)
 ]
+
 
 
 def seed_templates():

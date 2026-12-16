@@ -2,33 +2,59 @@ import { useRef, useState } from "react";
 import { artUrl } from "@/lib/api";
 import { GUEST } from "@/constants/testIds";
 
-const SWING_MS = 1150;
+const T_OPEN = 240, T_ENTER = 980, T_DONE = 1560;
 const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const pct = (v) => `${v}%`;
+const rect = (a) => ({ left: pct(a.x), top: pct(a.y), width: pct(a.w), height: pct(a.h) });
 
-// The door art covers the invite; tapping the bell swings it open on its hinge.
+// The photo stays as the wall; the door leaf is the same photo cropped to the door, turned in 3D on its left hinge.
+const Leaf = ({ src, door }) => (
+  <div className="leaf" style={rect(door)}>
+    <div className="leaf-front" style={{
+      backgroundImage: `url(${src})`,
+      backgroundSize: `${(100 / door.w) * 100}% ${(100 / door.h) * 100}%`,
+      backgroundPosition: `${door.w < 100 ? (door.x / (100 - door.w)) * 100 : 0}% ${door.h < 100 ? (door.y / (100 - door.h)) * 100 : 0}%`,
+    }} />
+    <div className="leaf-shade" />
+    <div className="leaf-edge" />
+  </div>
+);
+
 export const DoorOpening = ({ opening, children, onOpened }) => {
-  const [open, setOpen] = useState(false);
+  const [stage, setStage] = useState("closed");
   const done = useRef(false);
-  const zone = opening.text_areas[0];
+  const [door, bell] = opening.text_areas.length > 1 ? opening.text_areas : [{ x: 0, y: 0, w: 100, h: 100 }, opening.text_areas[0]];
+  const src = artUrl(opening.image_url);
+  const finish = () => { if (!done.current) { done.current = true; onOpened(); } };
   const ring = () => {
-    if (open) return;
-    setOpen(true);
-    setTimeout(() => { if (!done.current) { done.current = true; onOpened(); } }, reduced() ? 250 : SWING_MS);
+    if (stage !== "closed") return;
+    if (reduced()) { setStage("fade"); setTimeout(finish, 350); return; }
+    setStage("ring");
+    setTimeout(() => setStage("open"), T_OPEN);
+    setTimeout(() => setStage("enter"), T_ENTER);
+    setTimeout(finish, T_DONE);
   };
+  // the invite starts as a small card in the doorway and comes forward to fill the screen
+  const s = door.h / 100;
+  const from = `translate(${door.x + door.w / 2 - 50}%, ${door.y + door.h / 2 - 50}%) scale(${s})`;
+  // on tall phones the photo is cropped at the sides; keep the door and the bell both in view
+  const fx = Math.min(59, Math.max(41, (door.x + bell.x + bell.w) / 2));
   return (
     <div className="door-wrap">
-      <div className="door-stage" data-testid={GUEST.door}>
-        <div className="door-inner">
-        <div className="door-behind">{children}</div>
-        <div className={`door-leaf ${open ? "is-open" : ""}`}>
-          <img src={artUrl(opening.image_url)} alt="A closed front door" draggable={false} />
-        </div>
-        <button type="button" className="door-bell" aria-label="ring the doorbell" onClick={ring}
-          style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
-          data-testid={GUEST.bell} />
+      <div className={`door-stage is-${stage}`} data-testid={GUEST.door} data-stage={stage}>
+        <div className="door-inner" style={{ "--fx": fx }}>
+          <img className="door-wall" src={src} alt="A closed modern front door" draggable={false} />
+          <div className="doorway" style={rect(door)}><div className="doorway-shadow" /></div>
+          <div className="door-spill" style={{ left: pct(door.x), top: pct(door.y + door.h), width: pct(door.w) }} />
+          <div className="door-3d"><Leaf src={src} door={door} /></div>
+          <div className="door-invite" style={{ "--from": from }}>{children}</div>
+          <button type="button" className="door-bell" aria-label="ring the doorbell" onClick={ring}
+            style={{ left: pct(bell.x + bell.w / 2), top: pct(bell.y + bell.h / 2), width: `max(44px, ${bell.w}%)`, height: `max(44px, ${bell.h}%)` }} data-testid={GUEST.bell}>
+            <span className="bell-ring" />
+          </button>
         </div>
       </div>
-      <p className={`door-hint ${open ? "is-gone" : ""}`}>ring the bell to come in</p>
+      <p className={`door-hint ${stage !== "closed" ? "is-gone" : ""}`}>ring the bell to come in</p>
     </div>
   );
 };

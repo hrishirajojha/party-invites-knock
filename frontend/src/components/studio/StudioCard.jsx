@@ -66,7 +66,7 @@ export const StudioCard = ({ t, token, onChanged }) => {
       </header>
       <ArtFrame template={t} testId={STUDIO.art(t.id)} pendingTestId={STUDIO.pending(t.id)}>
         {!isOpening && <InviteText template={t} variantIndex={variant} areas={areas} content={SAMPLE[t.occasion] || SAMPLE.house_party} />}
-        {editing && <AreaHandles templateId={t.id} areas={areas} onChange={setAreas} label={isOpening ? "tap zone" : "area"} />}
+        {editing && <AreaHandles templateId={t.id} areas={areas} onChange={setAreas} label={isOpening ? "door, then bell" : "area"} />}
         {generating && <div className="gen-veil"><Loader2 className="spin" size={22} /></div>}
       </ArtFrame>
       {t.error && <p className="form-error">{t.error}</p>}
@@ -90,7 +90,7 @@ export const StudioCard = ({ t, token, onChanged }) => {
       </div>
       <div className="s-row">
         <button type="button" className={`pill ${editing ? "pill-lime" : ""}`} onClick={() => setEditing(!editing)}
-          data-testid={STUDIO.editArea(t.id)}><Move size={15} /> {editing ? "done adjusting" : isOpening ? "adjust tap zone" : "adjust text area"}</button>
+          data-testid={STUDIO.editArea(t.id)}><Move size={15} /> {editing ? "done adjusting" : isOpening ? "adjust door and bell" : "adjust text area"}</button>
         <button type="button" role="switch" aria-checked={approved} className={`toggle ${approved ? "is-on" : ""}`}
           onClick={() => setApproved(!approved)} disabled={!t.image_url} data-testid={STUDIO.approved(t.id)}>
           <span className="toggle-dot" /> approved

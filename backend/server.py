@@ -233,11 +233,13 @@ async def generate_art(template_id: str, model_key: str) -> None:
         if not doc:
             return
         try:
+            role = ("You are a photographer making architectural product photos." if doc.get("photo")
+                    else "You are an illustrator making invitation artwork.")
             chat = (LlmChat(api_key=os.environ["EMERGENT_LLM_KEY"], session_id=str(uuid.uuid4()),
-                            system_message="You are an illustrator making invitation artwork. You return only an image.")
+                            system_message=f"{role} You return only an image.")
                     .with_model("gemini", IMAGE_MODELS[model_key])
                     .with_params(modalities=["image", "text"], image_config={"aspect_ratio": "9:16"}))
-            prompt = f"{doc['prompt']}\n\n{IMAGE_RULES}"
+            prompt = doc["prompt"] if doc.get("photo") else f"{doc['prompt']}\n\n{IMAGE_RULES}"
             text, images = await chat.send_message_multimodal_response(UserMessage(text=prompt))
             if not images:
                 raise RuntimeError(text or "No image came back")
@@ -251,12 +253,78 @@ async def generate_art(template_id: str, model_key: str) -> None:
                          "image_version": version, "model": IMAGE_MODELS[model_key], "updated_at": now_iso()},
                 "$push": {"history": {"path": result["path"], "at": now_iso()}}})
             logger.info("art ready for %s", template_id)
+            if doc.get("photo"):
+                await measure_door(template_id, jpeg)
         except Exception as exc:
             logger.error("art failed for %s: %s", template_id, str(exc)[:300])
             fields = {"status": "failed", "error": str(exc)[:300], "updated_at": now_iso()}
             if doc.get("image_version"):
                 fields["status"] = "ready"
             await db.templates.update_one({"id": template_id}, {"$set": fields})
+
+
+def _box(b) -> Optional[dict]:
+    try:
+        x, y, w, h = (round(float(b[k]), 1) for k in ("x", "y", "w", "h"))
+    except (TypeError, KeyError, ValueError):
+        return None
+    return {"x": x, "y": y, "w": w, "h": h} if w > 0 and h > 0 and x >= 0 and y >= 0 and x + w <= 100.5 and y + h <= 100.5 else None
+
+
+def refine_door(jpeg: bytes, door: dict, bell: dict) -> tuple[dict, dict]:
+    """Snap the vision boxes to the photo: door edges to the strongest straight seams, bell to the small object on the wall."""
+    import numpy as np
+    g = np.asarray(Image.open(io.BytesIO(jpeg)).convert("L").resize((270, 480)), dtype=float)
+    H, W = g.shape
+    gx, gy = np.abs(np.diff(g, axis=1)), np.abs(np.diff(g, axis=0))
+
+    def snap(profile, guess, span):
+        lo, hi = max(0, int(guess - span)), min(len(profile) - 1, int(guess + span))
+        return lo + int(np.argmax(profile[lo:hi + 1]))
+    y0, y1 = int(door["y"] / 100 * H), int((door["y"] + door["h"]) / 100 * H)
+    cols = gx[max(0, y0):min(H, y1)].mean(0)
+    left = snap(cols, door["x"] / 100 * W, 0.06 * W)
+    right = snap(cols, (door["x"] + door["w"]) / 100 * W, 0.06 * W)
+    rows = gy[:, max(0, left):min(W - 1, right)].mean(1)
+    top = snap(rows, door["y"] / 100 * H, 0.06 * H)
+    bottom = snap(rows, (door["y"] + door["h"]) / 100 * H, 0.04 * H)
+    if right - left > 0.3 * W and bottom - top > 0.4 * H:
+        door = {"x": round(left / W * 100, 1), "y": round(top / H * 100, 1),
+                "w": round((right - left) / W * 100, 1), "h": round((bottom - top) / H * 100, 1)}
+    # the bell: the most contrasting small spot on the wall right of the door
+    x_from = min(W - 10, int((door["x"] + door["w"] + 7) / 100 * W))  # past the door frame
+    r0 = int((door["y"] + door["h"] * 0.25) / 100 * H)
+    wall = g[r0:int((door["y"] + door["h"] * 0.85) / 100 * H), x_from:W - 2]
+    if wall.size:
+        dev = np.abs(wall - np.median(wall))
+        k = 7
+        from numpy.lib.stride_tricks import sliding_window_view
+        win = sliding_window_view(dev, (k, k)).mean((-1, -2))
+        r, c = np.unravel_index(int(np.argmax(win)), win.shape)
+        cy, cx = r + k / 2 + r0, c + k / 2 + x_from
+        bw, bh = max(bell["w"], 4.0), max(bell["h"], 2.5)
+        bell = {"x": round(cx / W * 100 - bw / 2, 1), "y": round(cy / H * 100 - bh / 2, 1), "w": bw, "h": bh}
+    return door, bell
+
+
+async def measure_door(template_id: str, jpeg: bytes) -> None:
+    """Find the door leaf and the bell so the opening can cut the door out as its own layer."""
+    from emergentintegrations.llm.chat import ImageContent
+    prompt = ("This photo shows a closed front door in a wall. Give the exact boxes in percent of the image width and height. "
+              'Reply with JSON only: {"door": {"x": left %, "y": top %, "w": width %, "h": height %} of the door leaf itself, '
+              'inside its frame, not the frame or wall; "bell": {"x", "y", "w", "h"} of the doorbell button with its light ring}')
+    try:
+        chat = LlmChat(api_key=os.environ["EMERGENT_LLM_KEY"], session_id=str(uuid.uuid4()),
+                       system_message="You measure photos precisely. You answer with JSON only.").with_model("anthropic", "claude-sonnet-5-5")
+        text = await chat.send_message(UserMessage(text=prompt, file_contents=[ImageContent(image_base64=base64.b64encode(jpeg).decode())]))
+        import json, re
+        data = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
+        door, bell = _box(data.get("door")), _box(data.get("bell"))
+        if door and bell:
+            door, bell = await run_in_threadpool(refine_door, jpeg, door, bell)
+            await db.templates.update_one({"id": template_id}, {"$set": {"text_areas": [door, bell]}})
+    except Exception as exc:
+        logger.error("door measure failed for %s: %s", template_id, str(exc)[:200])
 
 
 def queue_generation(template_id: str, model_key: str) -> None:
@@ -396,7 +464,7 @@ async def ensure_indexes() -> None:
                 logger.error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
 
 
-RETIRED_LOOKS = ["hp-sticker-party", "hp-desi-pop", "hp-carpet-velvet"]
+RETIRED_LOOKS = ["hp-sticker-party", "hp-desi-pop", "hp-carpet-velvet", "open-house-door"]
 
 
 async def retire_looks() -> None:

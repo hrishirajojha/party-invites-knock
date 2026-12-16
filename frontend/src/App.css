@@ -204,14 +204,34 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .door-inner { position: absolute; inset: 0; perspective: 1700px; }
 @media (max-width: 639px) {
   .door-stage { aspect-ratio: auto; height: 100svh; }
-  .door-inner { inset: auto; left: 50%; top: 50%; width: max(100%, calc(100svh * 9 / 16)); aspect-ratio: 9 / 16; transform: translate(-50%, -50%); }
+  .door-inner { inset: auto; left: 50%; top: 50%; width: max(100%, calc(100svh * 9 / 16)); aspect-ratio: 9 / 16; transform: translate(calc(-1% * var(--fx, 50)), -50%); }
 }
-.door-behind { position: absolute; inset: 0; }
-.door-leaf { position: absolute; inset: 0; transform-origin: 100% 50%; transition: transform 1.1s cubic-bezier(0.6, 0.05, 0.3, 1), opacity 0.3s ease 0.8s; backface-visibility: hidden; }
-.door-leaf img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.door-leaf.is-open { transform: rotateY(-100deg); opacity: 0; }
-.door-bell { position: absolute; border-radius: 999px; background: transparent; cursor: pointer; min-width: 44px; min-height: 44px; outline-offset: 4px; }
+.door-wall { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.doorway { position: absolute; background: #3a2a18; transition: background-color 0.4s ease; overflow: hidden; }
+.doorway-shadow { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #000; opacity: 0.3; filter: blur(8px); transition: width 0.9s cubic-bezier(0.42, 0, 0.2, 1); }
+.door-spill { position: absolute; height: 9%; background: #FFD9A0; opacity: 0; filter: blur(14px); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); transition: opacity 0.8s ease 0.2s; }
+.door-3d { position: absolute; inset: 0; perspective: 1400px; perspective-origin: 50% 50%; pointer-events: none; }
+.leaf { position: absolute; transform-origin: 0% 50%; transform-style: preserve-3d; transition: transform 0.85s cubic-bezier(0.42, 0, 0.2, 1); will-change: transform; }
+.leaf-front, .leaf-shade { position: absolute; inset: 0; }
+.leaf-front { background-repeat: no-repeat; }
+.leaf-shade { background: #000; opacity: 0; transition: opacity 0.9s ease; }
+.leaf-edge { position: absolute; top: 0; right: 0; width: 5%; height: 100%; background: #CFCBC4; transform-origin: 100% 50%; transform: rotateY(90deg); }
+.door-invite { position: absolute; inset: 0; opacity: 0; transform: var(--from); transform-origin: 50% 50%; pointer-events: none;
+  transition: transform 0.55s cubic-bezier(0.2, 0, 0, 1), opacity 0.18s ease; }
+.door-bell { position: absolute; display: grid; place-items: center; border-radius: 999px; background: transparent; cursor: pointer; min-width: 44px; min-height: 44px; outline-offset: 4px; transform: translate(-50%, -50%); }
 .door-bell:focus-visible { outline: 2px solid var(--lime); }
+.bell-ring { width: 60%; aspect-ratio: 1; border-radius: 999px; box-shadow: 0 0 0 0 rgba(255, 236, 190, 0); transition: box-shadow 0.25s ease; }
+.is-ring .bell-ring, .is-open .bell-ring, .is-enter .bell-ring { box-shadow: 0 0 0 3px rgba(255, 240, 205, 0.95), 0 0 18px 6px rgba(255, 226, 160, 0.8); }
+.is-open .leaf, .is-enter .leaf { transform: rotateY(78deg); }
+.is-open .leaf-shade, .is-enter .leaf-shade { opacity: 0.38; }
+.is-open .doorway, .is-enter .doorway { background-color: #FFE3B0; }
+.is-enter .door-bell { opacity: 0; pointer-events: none; }
+.door-bell { transition: opacity 0.2s ease; }
+.is-open .doorway-shadow, .is-enter .doorway-shadow { width: 16%; }
+.is-open .door-spill, .is-enter .door-spill { opacity: 0.7; }
+.is-enter .door-invite { opacity: 1; transform: none; }
+.is-fade .door-invite { opacity: 1; transform: none; transition: opacity 0.3s ease; }
+@media (prefers-reduced-motion: reduce) { .leaf, .door-invite, .doorway, .door-spill { transition: opacity 0.3s ease; } }
 .door-hint { position: absolute; left: 0; right: 0; bottom: 1.25rem; text-align: center; font: 500 0.85rem/1 "DM Mono", monospace; color: #F4EFE4; transition: opacity 0.3s ease; }
 .door-hint.is-gone { opacity: 0; }
 .door-plain { position: absolute; left: 50%; bottom: 1.5rem; transform: translateX(-50%); }
