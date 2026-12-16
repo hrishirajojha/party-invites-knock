@@ -1,0 +1,40 @@
+{
+  "summary": "Frontend-only test of the reworked 'my own inspiration' source picker on /make/house_party at 1280x800 and 390x844 (Playwright). All requested checks PASSED. Generation NOT run (out of scope). Backend not tested (unchanged per brief), but /api/inspo/pin was exercised through the UI.",
+  "passed": [
+    "Order top->bottom at both sizes: drop area (inspo-upload-button 'add up to 3 images') -> inspo-limit-hint 'up to 3 images in total' -> Pinterest help line -> 'or try a pinterest link' label -> inspo-pin-input/inspo-pin-add -> 'works for some pins'",
+    "1280: drop area shows 'tap to choose, or paste or drop them here'; 390: '.src-tip' hidden, only 'tap to choose' shown; no horizontal overflow at 390 (scrollWidth 390)",
+    "Click drop area opens a file chooser (multiple=true, input accept=image/*); 2 PNGs -> inspo-ref-0 and inspo-ref-1 appear, inspo-analyze enabled",
+    "Paste (ClipboardEvent with DataTransfer file on body) adds a 3rd thumbnail",
+    "Cap: 4th image via drop and via file chooser (2 files when 2 already present) -> only 3 kept, inspo-source-error 'Up to 3 images in total.'; drop area disabled with '3 images added'",
+    "dragover on body shows inspo-drop-overlay; drop adds the thumbnail and removes the overlay",
+    "inspo-ref-remove-0 removes a thumbnail and re-enables the drop area ('add up to 3 images' again)",
+    "https://pin.it/5NdHOmOZk -> inspo-signin-note with exact text 'Pinterest keeps this pin behind a sign-in, so we can't read it. Save the image and add it here.', inside the .src-link section under the field, field cleared, no inspo-error-upload, no inspo-source-error, no buttons in the note, calm paper background",
+    "https://example.com/x and an Instagram link -> inspo-link-note calm note under the field, no red box, no upload button (field not cleared in these cases, as coded)"
+  ],
+  "failed": [],
+  "not_tested": [
+    "Use my inspiration analysis / generation (excluded by brief)",
+    "A real phone's photo library picker (only verified accept=image/* + multiple in desktop/mobile-emulated Chromium)",
+    "Real OS clipboard paste / real OS drag (simulated with synthetic events)",
+    "A Pinterest link that succeeds (Pinterest currently blocks pins with 403)"
+  ],
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SourcePicker", "issue": "After the cap error 'Up to 3 images in total.' appears, removing a thumbnail leaves the red error box visible (stale) even though there is room again. It only clears on the next add. Fix: clear the error in the remove handler.", "selector": "[data-testid=inspo-source-error]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "inspiration tab", "issues": ["The link note shows below the 'works for some pins' hint, not right under the input. It is still inside the link section, so this is fine.", "The example.com note says '...or upload the image.' This is text only, with no button, so it meets the requirement."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["(Optional, low) clear the inspo-source-error state when a thumbnail is removed"],
+  "critical_code_review_comments": ["SourcePicker.jsx: the remove handler (onChange(refs.filter(...))) does not reset `error`, which causes the stale red cap message.", "addFiles: when a mix of non-images and too many images is added, the second setError overwrites the first. Minor."],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested", "frontend": "100% of requested checks"},
+  "seed_data_creation": "none (uploads are client-side only until analysis, which was not run)",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Test images are generated at /tmp/ti0-3.png with PIL. Paste and drop are simulated with ClipboardEvent/DragEvent on document.body, using a File fetched from an existing thumbnail blob URL. The pin.it link reliably returns code 'signin'."
+}

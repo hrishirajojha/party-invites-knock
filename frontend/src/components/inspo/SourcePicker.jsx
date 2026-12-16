@@ -100,8 +100,8 @@ export const SourcePicker = ({ refs, onChange }) => {
             {busy ? <Loader2 size={15} className="spin" /> : <Link2 size={15} />} add
           </button>
         </div>
-        <p className="field-hint">works for some pins</p>
         {note && <div className="src-note" role="status" data-testid={note.signin ? INSPO.signinNote : INSPO.linkNote}><p>{note.text}</p></div>}
+        <p className="field-hint">works for some pins</p>
       </div>
       {dragging && !full && <div className="drop-overlay" data-testid={INSPO.dropZone}><ImagePlus size={28} /><span>drop to add your images</span></div>}
     </section>
