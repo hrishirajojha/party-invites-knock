@@ -6,6 +6,8 @@ export const INSPO = {
   upload: "inspo-upload-button",
   error: "inspo-source-error",
   signinNote: "inspo-signin-note",
+  linkNote: "inspo-link-note",
+  limitHint: "inspo-limit-hint",
   dropZone: "inspo-drop-overlay",
   errorUpload: "inspo-error-upload",
   ref: (i) => `inspo-ref-${i}`,

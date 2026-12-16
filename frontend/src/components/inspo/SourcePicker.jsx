@@ -17,7 +17,7 @@ export const SourcePicker = ({ refs, onChange }) => {
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(null);
   const [dragging, setDragging] = useState(false);
   const fileRef = useRef(null);
   const addRef = useRef(null);
@@ -25,19 +25,21 @@ export const SourcePicker = ({ refs, onChange }) => {
 
   const addPin = async () => {
     if (!link.trim() || full) return;
-    setBusy(true); setError(""); setNote("");
+    setBusy(true); setError(""); setNote(null);
     try {
       const { data } = await api.post("/inspo/pin", { url: link.trim() });
-      if (refs.some((r) => r.pinId === data.pin_id)) setError("That pin is already added.");
+      if (refs.some((r) => r.pinId === data.pin_id)) setNote({ text: "That pin is already added." });
       else onChange([...refs, { kind: "pin", pinId: data.pin_id, url: artUrl(data.image_url) }]);
       setLink("");
     } catch (e) {
-      if (e.response?.data?.code === "signin") { setNote(errorText(e)); setLink(""); } else setError(errorText(e));
+      const signin = e.response?.data?.code === "signin";
+      setNote({ text: errorText(e), signin });
+      if (signin) setLink("");
     } finally { setBusy(false); }
   };
 
   const addFiles = (list) => {
-    setError(""); setNote("");
+    setError(""); setNote(null);
     if (!list.length) return;
     const room = MAX - refs.length;
     const picked = [...list].filter((f) => f.type.startsWith("image/"));
@@ -72,12 +74,25 @@ export const SourcePicker = ({ refs, onChange }) => {
     };
   }, []);
 
-  const uploadInstead = !full && <button type="button" className="pill" onClick={() => fileRef.current?.click()} data-testid={INSPO.errorUpload}><ImagePlus size={15} /> upload instead</button>;
-
   return (
     <section className="src">
-      <div className="field">
-        <label className="mono-label" htmlFor="pin-link">paste a pinterest pin link</label>
+      <input ref={fileRef} type="file" accept="image/*" multiple hidden
+        onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} data-testid={INSPO.fileInput} />
+      <button type="button" className="drop-area" disabled={full} onClick={() => fileRef.current?.click()} data-testid={INSPO.upload}>
+        <ImagePlus size={26} />
+        <span className="drop-title">{full ? "3 images added" : "add up to 3 images"}</span>
+        <span className="mono-label drop-sub">tap to choose<span className="src-tip">, or paste or drop them here</span></span>
+      </button>
+      <p className="field-hint" data-testid={INSPO.limitHint}>up to {MAX} images in total</p>
+      <p className="field-hint src-help">Saving from Pinterest? Open the pin, tap the three dots, then Download image.</p>
+      {error && <div className="src-error" role="alert" data-testid={INSPO.error}><p>{error}</p></div>}
+      {refs.length > 0 && (
+        <div className="ref-row">
+          {refs.map((r, i) => <Thumb key={r.url} r={r} i={i} onRemove={() => onChange(refs.filter((x) => x !== r))} />)}
+        </div>
+      )}
+      <div className="field src-link">
+        <label className="mono-label" htmlFor="pin-link">or try a pinterest link</label>
         <div className="inline-row">
           <input id="pin-link" className="ink-input" value={link} disabled={full} placeholder="pin.it/… or pinterest.com/pin/…"
             onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addPin()} data-testid={INSPO.pinInput} />
@@ -85,33 +100,9 @@ export const SourcePicker = ({ refs, onChange }) => {
             {busy ? <Loader2 size={15} className="spin" /> : <Link2 size={15} />} add
           </button>
         </div>
+        <p className="field-hint">works for some pins</p>
+        {note && <div className="src-note" role="status" data-testid={note.signin ? INSPO.signinNote : INSPO.linkNote}><p>{note.text}</p></div>}
       </div>
-      <div className="src-or mono-label">or</div>
-      <input ref={fileRef} type="file" accept="image/*" multiple hidden
-        onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} data-testid={INSPO.fileInput} />
-      <button type="button" className="pill" disabled={full} onClick={() => fileRef.current?.click()} data-testid={INSPO.upload}>
-        <ImagePlus size={15} /> upload images
-      </button>
-      <p className="field-hint">up to {MAX} images in total. Some pins and all Instagram links can't be read, so save the image and upload it instead.</p>
-      <p className="mono-label src-tip">you can also paste or drop images here</p>
-      {note && (
-        <div className="src-note" role="status" data-testid={INSPO.signinNote}>
-          <p>{note}</p>
-          <p className="field-hint">In Pinterest, open the pin, tap the three dots, then Download image.</p>
-          {uploadInstead}
-        </div>
-      )}
-      {error && (
-        <div className="src-error" role="alert" data-testid={INSPO.error}>
-          <p>{error}</p>
-          {uploadInstead}
-        </div>
-      )}
-      {refs.length > 0 && (
-        <div className="ref-row">
-          {refs.map((r, i) => <Thumb key={r.url} r={r} i={i} onRemove={() => onChange(refs.filter((x) => x !== r))} />)}
-        </div>
-      )}
       {dragging && !full && <div className="drop-overlay" data-testid={INSPO.dropZone}><ImagePlus size={28} /><span>drop to add your images</span></div>}
     </section>
   );
