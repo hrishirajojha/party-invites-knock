@@ -85,7 +85,12 @@ async def notify_host(db, invite_id: str, base: str) -> None:
         if not n:
             return
         subject, html = _reply_email(inv["fields"]["title"], n, f"{base}/parties/{invite_id}", f"{base}/api/unsubscribe/{host['unsub_token']}")
-        await send_email(to=[host["email"]], subject=subject, html=html, idempotency_key=f"replies-{invite_id}-{now:%Y%m%d%H}")
+        try:
+            await send_email(to=[host["email"]], subject=subject, html=html, idempotency_key=f"replies-{invite_id}-{now:%Y%m%d%H}")
+        except Exception:
+            # give the slot back so the next reply tries again
+            await db.invites.update_one({"id": invite_id, "last_notified_at": now.isoformat()}, {"$set": {"last_notified_at": inv.get("last_notified_at")}})
+            raise
     except Exception:  # a failed email never affects the guest's reply
         logger.exception("reply email failed for %s", invite_id)
 

@@ -432,7 +432,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .host-menu-link { min-height: 44px; display: inline-flex; align-items: center; background: none; border: 0; padding: 0; color: #15130F; font: 500 0.8rem/1 "DM Mono", monospace; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; transition: color 0.15s; }
 .host-menu-link:hover { color: #1F3FD6; }
 .host-initial { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #1F3FD6; color: #F4EFE4; font: 600 0.9rem/1 "Archivo", sans-serif; }
-.sign-line { font: 400 1rem/1.4 "Archivo", sans-serif; margin: 0 0 1.5rem; }
+.sign-line { font: 400 1rem/1.4 "Archivo", sans-serif; margin: 0.9rem 0 1.5rem; }
 .sign-box { display: flex; justify-content: center; }
 .sign-privacy { max-width: 400px; margin: 1.25rem auto 0; text-align: center; font: 400 0.75rem/1.45 "DM Mono", monospace; opacity: 0.75; }
 .parties-new { margin-bottom: 1.5rem; display: inline-flex; gap: 0.4rem; align-items: center; text-decoration: none; }
@@ -447,3 +447,8 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .host-credit { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1.5px solid rgba(21,19,15,0.15); }
 .host-credit a { color: #15130F; font: 400 0.78rem/1.4 "DM Mono", monospace; text-underline-offset: 4px; }
 @media (min-width: 768px) { .party-thumb { width: 160px; height: 84px; } }
+.plus-limit-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.plus-limit-pills .pill { min-width: 44px; min-height: 44px; justify-content: center; }
+.h-over { display: inline-block; margin-left: 0.5rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: #15130F; color: #D7F24A; font: 500 0.7rem/1.3 "DM Mono", monospace; }
+.stepper .pill:disabled { opacity: 0.35; cursor: not-allowed; }
+.sign-page .sign-line, .party-refused-gap { margin-top: 0.9rem; }

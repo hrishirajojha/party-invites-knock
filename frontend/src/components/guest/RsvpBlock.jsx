@@ -7,11 +7,11 @@ import { EmergentLine } from "@/components/guest/EmergentCredit";
 const ANSWERS = [["in", "I'm in"], ["maybe", "maybe"], ["out", "can't"]];
 const CONFIRM = { in: "you're in", maybe: "noted as a maybe", out: "sorry you can't make it" };
 
-const Stepper = ({ value, onChange }) => (
+const Stepper = ({ value, max, onChange }) => (
   <div className="stepper">
     <button type="button" className="pill icon-pill" onClick={() => onChange(Math.max(0, value - 1))} aria-label="fewer plus-ones" data-testid={GUEST.plusMinus}><Minus size={16} /></button>
     <span className="stepper-n" data-testid={GUEST.plusCount}>+{value}</span>
-    <button type="button" className="pill icon-pill" onClick={() => onChange(Math.min(4, value + 1))} aria-label="more plus-ones" data-testid={GUEST.plusPlus}><Plus size={16} /></button>
+    <button type="button" className="pill icon-pill" disabled={value >= max} onClick={() => onChange(Math.min(max, value + 1))} aria-label="more plus-ones" data-testid={GUEST.plusPlus}><Plus size={16} /></button>
   </div>
 );
 
@@ -72,7 +72,12 @@ export const RsvpBlock = ({ inv, token, onSaved, onConflict }) => {
       </div>
       {form.answer && form.answer !== "out" && (
         <>
-          <div className="rsvp-line"><span className="mono-label">plus-ones</span><Stepper value={form.plus_ones} onChange={set("plus_ones")} /></div>
+          {inv.plus_ones_max > 0 && (
+            <div className="rsvp-line" data-testid={GUEST.plusRow}>
+              <span className="mono-label" data-testid={GUEST.plusLabel}>plus-ones · up to {inv.plus_ones_max}</span>
+              <Stepper value={form.plus_ones} max={inv.plus_ones_max} onChange={set("plus_ones")} />
+            </div>
+          )}
           {inv.bring.length > 0 && form.answer === "in" && (
             <div className="rsvp-stack"><span className="mono-label">i'll bring</span>
               <ClaimPicker bring={inv.bring} mine={me?.claim} value={form.claim} onChange={(v) => { setError(""); set("claim")(v); }} />

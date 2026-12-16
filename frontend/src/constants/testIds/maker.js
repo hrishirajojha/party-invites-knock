@@ -68,6 +68,8 @@ export const GUEST = {
   when: "guest-when",
   where: "guest-where",
   whereLocked: "guest-where-locked",
+  plusRow: "rsvp-plus-ones-row",
+  plusLabel: "rsvp-plus-ones-label",
   whereArea: "guest-where-area",
   whereMapLink: "guest-map-link",
   whereThumb: "guest-map-thumb",
@@ -120,6 +122,9 @@ export const HOSTAUTH = {
 
 export const HOST = {
   legacyPage: "host-legacy-page",
+  overLimit: (i) => `host-guest-over-limit-${i}`,
+  plusPill: (k) => `plus-limit-${k}`,
+  plusSaved: "plus-limit-saved",
   page: "host-page",
   shareLink: "share-link",
   copyLink: "share-copy-link",

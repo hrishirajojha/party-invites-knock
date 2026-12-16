@@ -64,6 +64,7 @@ class PartyFields(BaseModel):
     place: Optional[PlaceIn] = None
     dress_code: str = Field(default="", max_length=80)
     bring: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default=[], max_length=15)
+    plus_ones_max: Optional[int] = Field(default=None, ge=0, le=5)  # None means the default of 5
 
     @field_validator("title", "line", "where", "area", "dress_code", "when")
     @classmethod
@@ -122,7 +123,7 @@ class Invite(BaseModel):
 class RsvpIn(BaseModel):
     name: str = Field(min_length=1, max_length=40)
     answer: Literal["in", "maybe", "out"]
-    plus_ones: int = Field(default=0, ge=0, le=4)
+    plus_ones: int = Field(default=0, ge=0, le=99)
     claim: Optional[str] = Field(default=None, max_length=40)
     note: str = Field(default="", max_length=80)
 
@@ -188,6 +189,21 @@ def allow_line_call(ip: str) -> bool:
         return False
     hits.append(now)
     return True
+
+
+PLUS_DEFAULT = 5
+
+
+class PlusLimitIn(BaseModel):
+    max: Optional[int] = Field(default=None, ge=0, le=5)
+
+
+def plus_limit(f: "PartyFields") -> int:
+    return PLUS_DEFAULT if f.plus_ones_max is None else f.plus_ones_max
+
+
+def plus_error(n: int) -> str:
+    return "this party doesn't allow plus-ones" if n == 0 else f"this party allows up to {n} plus-one{'' if n == 1 else 's'}"
 
 
 def first_name(name: str) -> str:
@@ -386,7 +402,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             "template": apply_style(Template.from_mongo(t).public(), inv.style), "bg": await template_bg(t), "layout": layout,
             "opening": Template.from_mongo(opening).public() if opening else None,
             "title": f.title, "line": f.line, "when": f.when, "when_label": format_when(f.when),
-            "dress_code": f.dress_code, "song": inv.song,
+            "dress_code": f.dress_code, "song": inv.song, "plus_ones_max": plus_limit(f),
             "bring": [{"item": i, "claimed_by": claimed.get(i)} for i in f.bring],
             "notes": [{"name": first_name(x.name), "note": x.note} for x in rsvps if x.note],
             "me": me.mine() if me else None,
@@ -420,6 +436,10 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
                 raise HTTPException(400, "That item isn't on the list")
             claim = match
         me = await find_me(invite_id, x_guest_token)
+        limit = plus_limit(inv.fields)
+        # a reply sent before the host lowered the limit may keep its number, never go higher
+        if body.answer != "out" and body.plus_ones > max(limit, me.plus_ones if me else 0):
+            raise HTTPException(400, plus_error(limit))
         ip_hash = sha(client_ip(request))
         if not me:
             since = (datetime.now(timezone.utc) - timedelta(seconds=RSVP_WINDOW)).isoformat()
@@ -525,6 +545,13 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
                 "guests": [x.model_dump(exclude={"invite_id"}) for x in rsvps], "counts": counts(rsvps),
                 "bring": [{"item": i, "claimed_by": claimed.get(i)} for i in inv.fields.bring],
                 "owned": bool(user and doc.get("owner_id") == user["user_id"]), "has_owner": bool(doc.get("owner_id"))}
+
+    @r.put("/manage/{invite_id}/plus-ones")
+    async def set_plus_limit(invite_id: str, body: PlusLimitIn, x_manage_token: Annotated[Optional[str], Header()] = None,
+                             user: Optional[dict] = Depends(optional_user)):
+        await check_manage(invite_id, x_manage_token, user)
+        await db.invites.update_one({"id": invite_id}, {"$set": {"fields.plus_ones_max": body.max}})
+        return {"plus_ones_max": body.max}
 
     @r.get("/manage/{invite_id}/guests.csv")
     async def manage_csv(invite_id: str, x_manage_token: Annotated[Optional[str], Header()] = None,

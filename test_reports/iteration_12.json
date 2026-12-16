@@ -1,0 +1,41 @@
+{
+  "summary": "Tested host sign-in (Emergent-managed Clerk) end to end. Backend: 10/10 pytest pass (tests/test_host_signin.py). Checked: POST /api/invites gives 401 without a token and an owned invite with one. /api/me returns exactly {name,email,notify}. /api/my/parties lists only the host's own invites, newest first, with counts and thumbnails that load. /api/manage/{id} and guests.csv answer 404 with no auth, as Host B or with a bad token, and 200 for the owner or the legacy X-Manage-Token. Claim answers 404 for a wrong token, 401 with no auth, 200 for an owner-less invite (owner_id set) and 409 for an invite owned by someone else. Reply email: the first RSVP sent one email (log shows POST .../email/send 202) and set last_notified_at; a second RSVP within 24h sent nothing. Unsubscribe set hosts.notify=false; after that, an RSVP on an invite made eligible again sent nothing. Host A's notify was set back to true. The email template passes email_guard (https links, no form or input, footer names knock knock) and the subject reads '3 new replies for House Party'. Frontend at 1280px and 390px: signed out, picked a look, set the style, then the details (date strip, quick time and ruler, where, area, dress code, bring items). The sign-in hint showed. 'make my invite' saved the draft to sessionStorage and went to /sign-in?next=/make/house_party/<look>?resume=1, which shows the sign-in-line and sign-in-privacy text. Ticket sign-in, then navigating to next: the editor resumed and created the invite automatically; it landed on /parties/:id/out with every field kept (390px run: 9pm, where, area and 2 bring items all matched). The draft was then cleared. The out page has no private link box and has the see-your-guest-list button. A guest in a fresh context with no sign-in (Clerk never loaded on /i/:id) opened the door, RSVPed 'in' with +1 and a note, and saw the address. The host's guest list showed the guest, the +1 and the note. Claims showed after an API RSVP with claim=cups. CSV downloaded as guests-<id>.csv with the guest row. /parties: make-another is at the top, rows/names/counts are right, all thumbnails load (1200px wide) and the credit href is correct. The host menu shows on the home page, the look picker, the parties pages and the out page, with initial 'A'. Sign out leads to the signed-out UI. Refusals: signed out, /parties/:id and /parties both redirect to /sign-in?next=...; as Host B, /parties/:id and /parties/:id/out show party-refused with 'This party isn't on your account.' and no guest data or address. Host B's my parties is empty. Legacy /manage/:id?key= signed out shows host-legacy-page with no private link box and the 'sign in to keep this party in my parties' link. After Host B signed in through that link, the party was attached and B was redirected to /parties/:id. Host A holding the same link sees 'This party is on another account.' Not publishing was respected. All TEST_ invites and RSVPs I created were deleted by id.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/unsubscribe/{bad_token}", "issue": "Returns 200 with 'That link didn't work.' rather than 404. Cosmetic."},
+      {"endpoint": "notify_host (hosts.py)", "issue": "last_notified_at is set before the send. If send_email fails (429/502/503), that day's email is lost and nothing retries; it is only logged."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "HostMenu sign out from /parties pages", "issue": "signOut({redirectUrl:'/'}) runs but SignInGate redirects first, so the host lands on /sign-in?next=/parties instead of the home page. The UI is still signed out (menu gone, Clerk.user null), but this is odd UX.", "selector": "[data-testid='host-menu-sign-out']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/sign-in and party-refused", "issues": ["The headline and the line under it (sign-in-line / party-refused-text) touch, with no vertical gap.", "On desktop the sign-in headline is left-aligned while the Clerk card is centred, so they look misaligned."]},
+      {"screen": "Legacy /manage page", "issues": ["The 'sign in to keep this party in my parties' pill sits directly against the share panel with no gap; at 390px its text wraps tightly in the pill."]},
+      {"screen": "My parties at 390px", "issues": ["The counts line wraps ('0 can't' drops to its own line). Acceptable, but could be tightened."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_host_signin.py", "/app/backend/tests/mk_tickets.py", "/app/test_reports/pytest/host_signin.xml"],
+  "action_items": [
+    "Optional: when signing out on a SignInGate page, navigate to '/' first (or skip the gate redirect while signing out) so sign out lands on home.",
+    "Optional: set last_notified_at only after send_email succeeds, or roll it back on failure, so a provider error doesn't lose the day's notification.",
+    "Optional: add spacing between the headline and the sign-in line / refused text, and between the legacy keep-party pill and the share panel.",
+    "Older regression tests (test_house_party_full.py, test_invites_api.py, etc.) POST /api/invites with no auth and will now get 401. Update them to send a Clerk host token."
+  ],
+  "critical_code_review_comments": [
+    "Manage.jsx useAttach: any claim failure (network, 502) shows 'This party is on another account.' Only a 409 should say that.",
+    "A signed-in host holding a legacy link to another account's party loses the legacy view; it works only when signed out. Intentional per isolation, but a co-host would be confused.",
+    "base_url() trusts X-Forwarded-Host/Proto. The ingress overrides them, which I verified with a spoofed header on /api/s/{id}, so the email links are safe here.",
+    "notify_host counts RSVPs with updated_at > since, so a guest changing an earlier answer counts as a 'new reply'. Fine, but the wording may overstate it."
+  ],
+  "updated_files": ["/app/backend/tests/test_host_signin.py", "/app/backend/tests/mk_tickets.py"],
+  "success_rate": {"backend": "100%", "frontend": "100% of requested flows (minor UX/design notes only)"},
+  "seed_data_creation": "None kept. TEST_ invites 5ZYLpxv, YvVIPWP and iMTEauU plus their RSVPs were deleted by id; the pytest module cleans its own. Host A's notify was set back to true. Host A still owns merNLo9.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run the backend tests with: cd /app/backend && REACT_APP_BACKEND_URL=... python -m pytest tests/test_host_signin.py -c /dev/null --rootdir=/app/backend (pytest.ini adds xdist args). Each pytest run sends 1 reply email. UI sign-in: python tests/mk_tickets.py [legacy] writes /tmp/tickets.json (4 tickets each for Hosts A and B; 'legacy' also creates an owner-less TEST_ invite you must delete afterwards). After window.Clerk.setActive on /sign-in, the page stays on /sign-in; navigate to the ?next= URL by hand. In my test on the desktop editor, clicking a day and then a quick time with no wait saved 7pm instead of 8pm (probably a test-timing race; the mobile run with 500ms waits kept the time). Guest page: click guest-open-button. Use exact rsvp-claim-<i> ids (a prefix selector can match rsvp-claim-none or rsvp-claim-hint).",
+  "rca of the issue": ""
+}

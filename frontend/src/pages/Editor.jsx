@@ -16,6 +16,7 @@ import { MAKER } from "@/constants/testIds";
 import { MakerTop } from "@/components/maker/MakerTop";
 import { Field } from "@/components/maker/Field";
 import { BringList } from "@/components/maker/BringList";
+import { PlusLimit } from "@/components/maker/PlusLimit";
 import { ToneWriter } from "@/components/maker/ToneWriter";
 import { SongField } from "@/components/maker/SongField";
 import { StyleControls } from "@/components/maker/StyleControls";
@@ -24,7 +25,7 @@ import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText } from "@/components/invite/InviteText";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-const EMPTY = { title: "", line: "", when: "", where: "", area: "", place: null, dress_code: "", bring: [] };
+const EMPTY = { title: "", line: "", when: "", where: "", area: "", place: null, dress_code: "", bring: [], plus_ones_max: null };
 
 const TextInput = ({ id, value, onChange, testId, ...rest }) => (
   <input id={id} className="ink-input" value={value} onChange={(e) => onChange(e.target.value)} data-testid={testId} {...rest} />
@@ -167,6 +168,7 @@ export default function EditorPage() {
             <TextInput id="f-dress" value={fields.dress_code} onChange={set("dress_code")} maxLength={80} placeholder="all black, one sparkle" testId={MAKER.dress} />
           </Field>
           <BringList items={fields.bring} onChange={set("bring")} />
+          <PlusLimit value={fields.plus_ones_max ?? null} onChange={set("plus_ones_max")} />
           <SongField value={song} onChange={setSong} onStatus={setSongOk} />
           {error && <p className="form-error" role="alert" data-testid={MAKER.formError}>{error}</p>}
           <button type="button" className="pill pill-ink pill-big" disabled={!ready || busy} onClick={create} data-testid={MAKER.create}>

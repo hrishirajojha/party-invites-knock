@@ -13,7 +13,7 @@ export const Counts = ({ counts }) => (
   </div>
 );
 
-export const GuestList = ({ guests }) => (
+export const GuestList = ({ guests, limit = 5 }) => (
   <section>
     <h2 className="h-title">guest <em>list</em></h2>
     {!guests.length && <p className="field-hint">no answers yet. share the link.</p>}
@@ -22,6 +22,7 @@ export const GuestList = ({ guests }) => (
         <li key={g.id} className="h-guest" data-testid={HOST.guestRow(i)}>
           <div className="h-guest-top">
             <span className="h-guest-name">{g.name}{g.plus_ones ? ` +${g.plus_ones}` : ""}</span>
+            {g.answer !== "out" && g.plus_ones > limit && <span className="h-over" data-testid={HOST.overLimit(i)}>over the limit of {limit}</span>}
             <span className={`ans ans-${g.answer}`}>{LABEL[g.answer]}</span>
           </div>
           {g.claim && <span className="mono-label keep-case">bringing {g.claim}</span>}

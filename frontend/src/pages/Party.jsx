@@ -1,4 +1,9 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { toast } from "sonner";
+import { errorText } from "@/lib/api";
+import { useHostApi } from "@/lib/host";
+import { PlusLimit } from "@/components/maker/PlusLimit";
 import { FileDown, Share2 } from "lucide-react";
 import { HOST, HOSTAUTH } from "@/constants/testIds";
 import { useCsv, useParty } from "@/lib/useParty";
@@ -7,8 +12,16 @@ import { Claims, Counts, GuestList } from "@/components/host/GuestList";
 
 export default function PartyPage() {
   const { id } = useParams();
-  const { data, isLoading, isError, error } = useParty(id);
+  const { data, isLoading, isError, error, refetch } = useParty(id);
   const csv = useCsv();
+  const hostApi = useHostApi();
+  const [saving, setSaving] = useState(false);
+  const setLimit = async (max) => {
+    setSaving(true);
+    try { await hostApi("put", `/manage/${id}/plus-ones`, { data: { max } }); await refetch(); toast.success("plus-ones limit saved"); }
+    catch (e) { toast.error(errorText(e)); }
+    finally { setSaving(false); }
+  };
   if (isError) return <Refused error={error} />;
   if (isLoading) return <HostShell><p className="mono-label">loading…</p></HostShell>;
   return (
@@ -17,7 +30,8 @@ export default function PartyPage() {
       <h1 className="headline">{data.invite.fields.title} <em>guest list</em></h1>
       <p className="mono-label keep-case h-when">{data.when_label} · {data.invite.fields.where}</p>
       <Counts counts={data.counts} />
-      <GuestList guests={data.guests} />
+      <GuestList guests={data.guests} limit={data.invite.fields.plus_ones_max ?? 5} />
+      <PlusLimit value={data.invite.fields.plus_ones_max ?? null} onChange={setLimit} disabled={saving} />
       <Claims bring={data.bring} />
       <div className="s-row">
         <button type="button" className="pill pill-ink" onClick={() => csv(id)} data-testid={HOST.csv}><FileDown size={15} /> download guest list</button>

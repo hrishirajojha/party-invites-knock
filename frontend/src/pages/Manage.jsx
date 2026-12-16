@@ -19,7 +19,8 @@ const useAttach = (id, key) => {
   useEffect(() => {
     if (!isLoaded || !isSignedIn || !key || state !== "idle") return;
     setState("busy");
-    hostApi("post", `/my/claim/${id}`, { headers: { "X-Manage-Token": key } }).then(() => setState("done")).catch(() => setState("failed"));
+    hostApi("post", `/my/claim/${id}`, { headers: { "X-Manage-Token": key } }).then(() => setState("done"))
+      .catch((e) => setState(e?.response?.status === 409 ? "taken" : "failed"));
   }, [isLoaded, isSignedIn, key, id, state, hostApi]);
   return { state, signedIn: isSignedIn };
 };
@@ -40,8 +41,10 @@ export default function ManagePage() {
   });
 
   if (state === "done") return <Navigate to={`/parties/${id}`} replace />;
-  if (!key || isError || state === "failed") {
-    return <main className="maker"><MakerTop /><p className="form-error" data-testid={HOST.error}>{!key ? "This page needs your private link, or sign in to see your parties." : state === "failed" ? "This party is on another account." : errorText(error)}</p></main>;
+  if (!key || isError || state === "failed" || state === "taken") {
+    const msg = !key ? "This page needs your private link, or sign in to see your parties."
+      : state === "taken" ? "This party is on another account." : state === "failed" ? "Couldn't open this party. Refresh to try again." : errorText(error);
+    return <main className="maker"><MakerTop /><p className="form-error" data-testid={HOST.error}>{msg}</p></main>;
   }
   if (isLoading || signedIn) return <main className="maker"><MakerTop /><p className="mono-label">loading…</p></main>;
 
@@ -53,7 +56,7 @@ export default function ManagePage() {
       <Link to={`/sign-in?next=${encodeURIComponent(`/manage/${id}`)}`} className="pill pill-ink" data-testid={HOSTAUTH.keepParty}>sign in to keep this party in my parties</Link>
       <SharePanel invite={data.invite} />
       <Counts counts={data.counts} />
-      <GuestList guests={data.guests} />
+      <GuestList guests={data.guests} limit={data.invite.fields.plus_ones_max ?? 5} />
       <Claims bring={data.bring} />
       <button type="button" className="pill" onClick={() => csv(id, { "X-Manage-Token": key })} data-testid={HOST.csv}><FileDown size={15} /> download guest list</button>
     </main>
