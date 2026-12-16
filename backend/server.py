@@ -227,7 +227,7 @@ def to_portrait_jpeg(raw: bytes) -> bytes:
     return out.getvalue()
 
 
-async def generate_art(template_id: str, model_key: str) -> None:
+async def generate_art(template_id: str, model_key: str, refs: Optional[list[bytes]] = None) -> None:
     async with gen_lock:
         doc = await db.templates.find_one({"id": template_id})
         if not doc:
@@ -240,7 +240,13 @@ async def generate_art(template_id: str, model_key: str) -> None:
                     .with_model("gemini", IMAGE_MODELS[model_key])
                     .with_params(modalities=["image", "text"], image_config={"aspect_ratio": "9:16"}))
             prompt = doc["prompt"] if doc.get("photo") else f"{doc['prompt']}\n\n{IMAGE_RULES}"
-            text, images = await chat.send_message_multimodal_response(UserMessage(text=prompt))
+            files = None
+            if refs:
+                from emergentintegrations.llm.chat import ImageContent
+                prompt += ("\nThe attached photo is a style reference only: make an original photo in the same spirit, "
+                           "do not copy it.")
+                files = [ImageContent(image_base64=base64.b64encode(r).decode()) for r in refs]
+            text, images = await chat.send_message_multimodal_response(UserMessage(text=prompt, file_contents=files))
             if not images:
                 raise RuntimeError(text or "No image came back")
             jpeg = await run_in_threadpool(to_portrait_jpeg, base64.b64decode(images[0]["data"]))
@@ -283,23 +289,34 @@ def refine_door(jpeg: bytes, door: dict, bell: dict) -> tuple[dict, dict]:
         return lo + int(np.argmax(profile[lo:hi + 1]))
     y0, y1 = int(door["y"] / 100 * H), int((door["y"] + door["h"]) / 100 * H)
     cols = gx[max(0, y0):min(H, y1)].mean(0)
+    def inner(profile, edge, step, span):
+        """A same-colour frame: the leaf's own seam is a weaker line just inside the frame's outer edge."""
+        lo, hi = sorted((edge + step, edge + step * span))
+        lo, hi = max(0, lo), min(len(profile) - 1, hi)
+        if hi <= lo:
+            return edge
+        i = lo + int(np.argmax(profile[lo:hi + 1]))
+        return i if profile[i] >= 0.35 * profile[edge] else edge
     left = snap(cols, door["x"] / 100 * W, 0.06 * W)
     right = snap(cols, (door["x"] + door["w"]) / 100 * W, 0.06 * W)
+    left, right = inner(cols, left, 2, 7), inner(cols, right, -2, 7)
     rows = gy[:, max(0, left):min(W - 1, right)].mean(1)
     top = snap(rows, door["y"] / 100 * H, 0.06 * H)
+    top = inner(rows, top, 2, 9)
     bottom = snap(rows, (door["y"] + door["h"]) / 100 * H, 0.04 * H)
     if right - left > 0.3 * W and bottom - top > 0.4 * H:
         door = {"x": round(left / W * 100, 1), "y": round(top / H * 100, 1),
                 "w": round((right - left) / W * 100, 1), "h": round((bottom - top) / H * 100, 1)}
     # the bell: the most contrasting small spot on the wall right of the door
-    x_from = min(W - 10, int((door["x"] + door["w"] + 7) / 100 * W))  # past the door frame
-    r0 = int((door["y"] + door["h"] * 0.25) / 100 * H)
-    wall = g[r0:int((door["y"] + door["h"] * 0.85) / 100 * H), x_from:W - 2]
-    if wall.size:
-        dev = np.abs(wall - np.median(wall))
+    # search near the vision guess, past the door frame, so a patch of sunlight isn't mistaken for the bell
+    gx_c, gy_c = (bell["x"] + bell["w"] / 2) / 100 * W, (bell["y"] + bell["h"] / 2) / 100 * H
+    x_from = max(min(W - 10, int((door["x"] + door["w"] + 5) / 100 * W)), int(gx_c - 0.08 * W))
+    r0 = max(0, int(gy_c - 0.14 * H))
+    wall = g[r0:min(H, int(gy_c + 0.14 * H)), x_from:min(W - 2, int(gx_c + 0.1 * W))]
+    if wall.size > 100:
         k = 7
         from numpy.lib.stride_tricks import sliding_window_view
-        win = sliding_window_view(dev, (k, k)).mean((-1, -2))
+        win = sliding_window_view(wall, (k, k)).std((-1, -2))  # a small button with a ring, not a soft patch of light
         r, c = np.unravel_index(int(np.argmax(win)), win.shape)
         cy, cx = r + k / 2 + r0, c + k / 2 + x_from
         bw, bh = max(bell["w"], 4.0), max(bell["h"], 2.5)
@@ -464,7 +481,8 @@ async def ensure_indexes() -> None:
                 logger.error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
 
 
-RETIRED_LOOKS = ["hp-sticker-party", "hp-desi-pop", "hp-carpet-velvet", "open-house-door"]
+RETIRED_LOOKS = ["hp-sticker-party", "hp-desi-pop", "hp-carpet-velvet", "open-house-door",
+                 "open-house-door-modern-1", "open-house-door-modern-2", "open-house-door-modern-3"]
 
 
 async def retire_looks() -> None:

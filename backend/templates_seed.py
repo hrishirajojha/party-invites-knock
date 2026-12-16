@@ -70,20 +70,22 @@ HOUSE_PARTY = [
 ]
 
 
-MODERN_DOOR = (
-    "A straight-on photograph of a modern front door, closed. Matte white door with a flat, smooth surface and one slim vertical "
-    "handle in brushed steel. Clean white plaster wall around it, with a small modern doorbell button with a soft light ring on "
-    "the wall to the right of the door. Soft, even daylight with a gentle shadow under the door frame. Minimal, calm, new. "
-    "Tall portrait, 9 by 16. The door fills most of the frame, perfectly front-facing, with its edges vertical and parallel to "
-    "the frame.\nNot wanted: wood grain, panels, carvings, aged or rustic finish, brass, knockers, wreaths, plants, numbers, "
-    "letters, extra objects, illustration or cartoon style. It must look like a real photograph."
+WALNUT_DOOR = (
+    "A straight-on photograph of a tall modern interior door, closed. A flat slab door in warm walnut, with fine engraved lines "
+    "inlaid in thin brass that fan out like a sunburst from the handle across the whole door. A single pill-shaped handle in "
+    "brushed brass on the right side. A slim matching walnut frame. Plain warm-white wall around it, pale oak floor below. "
+    "A small round brass doorbell button with a soft light ring on the wall to the right of the door, at handle height. "
+    "Soft, low, warm sunlight from the right, with a gentle patch of light on the wall. Calm, minimal, expensive-looking. "
+    "Tall portrait, 9 by 16. The door fills most of the frame, perfectly front-facing, with its edges vertical and parallel "
+    "to the frame.\nNot wanted: aged or rustic wood, panels, carvings, knockers, wreaths, plants, furniture, numbers, letters, "
+    "extra objects, illustration or cartoon style. It must look like a real photograph."
 )
 
 OPENINGS = [
 ] + [
     {
-        "id": f"open-house-door-modern-{n}", "name": f"Modern white door {n}", "occasion": "house_party", "photo": True,
-        "prompt": MODERN_DOOR,
+        "id": f"open-house-door-walnut-{n}", "name": f"Walnut sunburst door {n}", "occasion": "house_party", "photo": True,
+        "prompt": WALNUT_DOOR,
         # door leaf, then the bell; the vision check replaces these with measured boxes after each generation
         "text_areas": [_area(18, 10, 64, 80), _area(86, 46, 8, 5)], "align": "center", "plate": None, "variants": [],
     } for n in (1, 2, 3)

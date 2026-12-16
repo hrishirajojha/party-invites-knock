@@ -212,7 +212,10 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .door-spill { position: absolute; height: 9%; background: #FFD9A0; opacity: 0; filter: blur(14px); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); transition: opacity 0.8s ease 0.2s; }
 .door-3d { position: absolute; inset: 0; perspective: 1400px; perspective-origin: 50% 50%; pointer-events: none; }
 .leaf { position: absolute; transform-origin: 0% 50%; transform-style: preserve-3d; transition: transform 0.85s cubic-bezier(0.42, 0, 0.2, 1); will-change: transform; }
-.leaf-front, .leaf-shade { position: absolute; inset: 0; }
+.leaf-front, .leaf-shade, .leaf-glint { position: absolute; inset: 0; }
+.leaf-glint { background: #FFE2A8; mix-blend-mode: overlay; opacity: 0; }
+.is-open .leaf-glint, .is-enter .leaf-glint { animation: brassGlint 0.85s ease forwards; }
+@keyframes brassGlint { 0% { opacity: 0; } 35% { opacity: 0.5; } 100% { opacity: 0; } }
 .leaf-front { background-repeat: no-repeat; }
 .leaf-shade { background: #000; opacity: 0; transition: opacity 0.9s ease; }
 .leaf-edge { position: absolute; top: 0; right: 0; width: 5%; height: 100%; background: #CFCBC4; transform-origin: 100% 50%; transform: rotateY(90deg); }
@@ -223,7 +226,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .bell-ring { width: 60%; aspect-ratio: 1; border-radius: 999px; box-shadow: 0 0 0 0 rgba(255, 236, 190, 0); transition: box-shadow 0.25s ease; }
 .is-ring .bell-ring, .is-open .bell-ring, .is-enter .bell-ring { box-shadow: 0 0 0 3px rgba(255, 240, 205, 0.95), 0 0 18px 6px rgba(255, 226, 160, 0.8); }
 .is-open .leaf, .is-enter .leaf { transform: rotateY(78deg); }
-.is-open .leaf-shade, .is-enter .leaf-shade { opacity: 0.38; }
+.is-open .leaf-shade, .is-enter .leaf-shade { opacity: 0.42; transition-delay: 0.25s; }
 .is-open .doorway, .is-enter .doorway { background-color: #FFE3B0; }
 .is-enter .door-bell { opacity: 0; pointer-events: none; }
 .door-bell { transition: opacity 0.2s ease; }
@@ -231,7 +234,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .is-open .door-spill, .is-enter .door-spill { opacity: 0.7; }
 .is-enter .door-invite { opacity: 1; transform: none; }
 .is-fade .door-invite { opacity: 1; transform: none; transition: opacity 0.3s ease; }
-@media (prefers-reduced-motion: reduce) { .leaf, .door-invite, .doorway, .door-spill { transition: opacity 0.3s ease; } }
+@media (prefers-reduced-motion: reduce) { .leaf, .door-invite, .doorway, .door-spill { transition: opacity 0.3s ease; } .leaf-glint { animation: none; } }
 .door-hint { position: absolute; left: 0; right: 0; bottom: 1.25rem; text-align: center; font: 500 0.85rem/1 "DM Mono", monospace; color: #F4EFE4; transition: opacity 0.3s ease; }
 .door-hint.is-gone { opacity: 0; }
 .door-plain { position: absolute; left: 50%; bottom: 1.5rem; transform: translateX(-50%); }

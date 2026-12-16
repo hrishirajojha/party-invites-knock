@@ -15,6 +15,7 @@ const Leaf = ({ src, door }) => (
       backgroundSize: `${(100 / door.w) * 100}% ${(100 / door.h) * 100}%`,
       backgroundPosition: `${door.w < 100 ? (door.x / (100 - door.w)) * 100 : 0}% ${door.h < 100 ? (door.y / (100 - door.h)) * 100 : 0}%`,
     }} />
+    <div className="leaf-glint" />
     <div className="leaf-shade" />
     <div className="leaf-edge" />
   </div>
@@ -43,7 +44,7 @@ export const DoorOpening = ({ opening, children, onOpened }) => {
     <div className="door-wrap">
       <div className={`door-stage is-${stage}`} data-testid={GUEST.door} data-stage={stage}>
         <div className="door-inner" style={{ "--fx": fx }}>
-          <img className="door-wall" src={src} alt="A closed modern front door" draggable={false} />
+          <img className="door-wall" src={src} alt="A closed walnut door" draggable={false} />
           <div className="doorway" style={rect(door)}><div className="doorway-shadow" /></div>
           <div className="door-spill" style={{ left: pct(door.x), top: pct(door.y + door.h), width: pct(door.w) }} />
           <div className="door-3d"><Leaf src={src} door={door} /></div>
