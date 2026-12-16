@@ -1,4 +1,6 @@
 import { fontStack } from "@/lib/fonts";
+import { coloursFor, pickFor, usesPanel } from "@/lib/style";
+import { Switch } from "@/components/ui/switch";
 import { MAKER } from "@/constants/testIds";
 import { Field } from "@/components/maker/Field";
 
@@ -13,7 +15,10 @@ const PairingCard = ({ p, i, on, name, onPick }) => (
 
 export const StyleControls = ({ meta, pick, setPick, name }) => {
   const pos = meta.positions.find((p) => p.key === pick.position);
-  const choosePosition = (p) => setPick({ ...pick, position: p.key, colour: p.colours[0]?.hex });
+  const choosePosition = (p) => setPick(pickFor(p, pick));
+  const panel = usesPanel(pos, pick);
+  const colours = coloursFor(pos, panel);
+  const togglePanel = (on) => setPick({ ...pick, panel: on, colour: coloursFor(pos, on)[0]?.hex });
   return (
     <div className="style-controls">
       <Field label="font pairing (best matches first)">
@@ -26,7 +31,7 @@ export const StyleControls = ({ meta, pick, setPick, name }) => {
       </Field>
       <Field label="text colour" hint="only colours that stay readable on this part of the artwork">
         <div className="swatch-row" role="radiogroup">
-          {pos.colours.map((c, i) => (
+          {colours.map((c, i) => (
             <button key={c.hex} type="button" role="radio" aria-checked={pick.colour === c.hex} data-testid={MAKER.colour(i)}
               aria-label={`text colour ${c.hex}, contrast ${c.contrast} to 1`} onClick={() => setPick({ ...pick, colour: c.hex })}
               className={`colour-pick ${pick.colour === c.hex ? "is-on" : ""}`}>
@@ -36,6 +41,16 @@ export const StyleControls = ({ meta, pick, setPick, name }) => {
           ))}
         </div>
       </Field>
+      {pos.panel && (
+        <div className="panel-toggle" data-testid={MAKER.panelRow}>
+          <Switch id="text-panel" checked={panel} disabled={!pos.colours.length} onCheckedChange={togglePanel} data-testid={MAKER.panelSwitch} />
+          <label htmlFor="text-panel">
+            <span className="mono-label">paper panel behind the text</span>
+            <span className="field-hint">{!pos.colours.length ? "needed here: no colour reads on this part of the artwork"
+              : pos.panel_needed ? "on because this part of the artwork is busy or low in contrast" : "optional here"}</span>
+          </label>
+        </div>
+      )}
       <Field label="text position" hint={meta.positions.length < 4 ? "positions over busy parts of the artwork are hidden" : null}>
         <div className="answer-row" role="radiogroup">
           {meta.positions.map((p) => (

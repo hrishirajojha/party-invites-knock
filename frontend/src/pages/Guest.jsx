@@ -16,7 +16,7 @@ const tokenKey = (id) => `kk_guest_${id}`;
 
 const Card = ({ inv }) => (
   <ArtFrame template={inv.template}>
-    <InviteText template={inv.template} variantIndex={inv.variant}
+    <InviteText template={inv.template} variantIndex={inv.variant} layout={inv.layout}
       content={{ title: inv.title, line: inv.line, when: inv.when_label, where: inv.where || HIDDEN_WHERE }} />
   </ArtFrame>
 );

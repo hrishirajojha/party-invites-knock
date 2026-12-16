@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { api, errorText } from "@/lib/api";
 import { formatWhen } from "@/lib/format";
-import { useLook, useLookStyle, useTemplates } from "@/lib/queries";
+import { useLook, useLookStyle, useServerLayout, useTemplates } from "@/lib/queries";
 import { inspoStore } from "@/lib/inspoStore";
 import { RefStrip } from "@/components/inspo/RefStrip";
 import { HIDDEN_WHERE } from "@/config/occasions";
@@ -25,12 +25,21 @@ const TextInput = ({ id, value, onChange, testId, ...rest }) => (
   <input id={id} className="ink-input" value={value} onChange={(e) => onChange(e.target.value)} data-testid={testId} {...rest} />
 );
 
-const PreviewArt = ({ template, variant, fields }) => (
+const Counted = ({ value, max, testId, ...rest }) => (
+  <div className="counted">
+    <TextInput value={value} maxLength={max} testId={testId} {...rest} />
+    <span className={`char-count mono-label ${value.length >= max ? "is-full" : ""}`} aria-live="polite" data-testid={`${testId}-count`}>{value.length}/{max}</span>
+  </div>
+);
+
+const previewContent = (fields) => ({
+  title: fields.title || "Your party name", line: fields.line,
+  when: formatWhen(fields.when) || "the day · the time", where: fields.where ? HIDDEN_WHERE : "",
+});
+
+const PreviewArt = ({ template, variant, fields, layout }) => (
   <ArtFrame template={template}>
-    <InviteText template={template} variantIndex={variant} content={{
-      title: fields.title || "Your party name", line: fields.line,
-      when: formatWhen(fields.when) || "the day · the time", where: fields.where ? HIDDEN_WHERE : "",
-    }} />
+    <InviteText template={template} variantIndex={variant} content={previewContent(fields)} layout={layout} />
   </ArtFrame>
 );
 
@@ -66,11 +75,13 @@ export default function EditorPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (k) => (v) => setFields((f) => ({ ...f, [k]: v }));
+  const serverLayout = useServerLayout(pick ? { template_id: templateId, style: pick, ...previewContent(fields) } : null);
 
   if (isLoading) return <main className="maker"><MakerTop /><p className="mono-label">loading…</p></main>;
   const base = custom ? (lookMissing ? null : look) : data?.find((t) => t.id === templateId);
   if (!base) return <Navigate to={`/make/${occasion}`} replace />;
   const template = applyStyle(base, meta, pick);
+  const layout = serverLayout;
 
   const basicsDone = fields.title.trim() && fields.when && fields.where.trim();
   const ready = basicsDone && songOk !== false;
@@ -93,7 +104,7 @@ export default function EditorPage() {
       <h1 className="headline">{step === "style" ? <>Style your <em>text</em></> : <>Make it <em>yours</em></>}</h1>
       <div className="editor">
         <div className="editor-left">
-          <Preview template={template} variant={0} fields={fields} />
+          <Preview template={template} variant={0} fields={fields} layout={layout} />
           <div className="editor-side">
             {step === "details" && (
               <button type="button" className="pill" onClick={() => setStep("style")} data-testid={MAKER.editStyle}>change text style</button>
@@ -105,7 +116,7 @@ export default function EditorPage() {
           <div className="editor-fields style-step" data-testid={MAKER.styleStep}>
             {custom && <RefStrip label="your inspiration, only you see this" />}
             <Field label="party name" htmlFor="f-title">
-              <TextInput id="f-title" value={fields.title} onChange={set("title")} maxLength={60} placeholder="Rooftop Riot" testId={MAKER.title} />
+              <Counted id="f-title" value={fields.title} onChange={set("title")} max={40} placeholder="Rooftop Riot" testId={MAKER.title} />
             </Field>
             {meta && pick ? <StyleControls meta={meta} pick={pick} setPick={setPick} name={fields.title} /> : <p className="mono-label">reading the artwork…</p>}
             <button type="button" className="pill pill-ink pill-big" disabled={!fields.title.trim() || !pick}
@@ -114,7 +125,7 @@ export default function EditorPage() {
         ) : (
         <div className="editor-fields">
           <Field label="one line" htmlFor="f-line">
-            <TextInput id="f-line" value={fields.line} onChange={set("line")} maxLength={120} placeholder="bring your loudest laugh" testId={MAKER.line} />
+            <Counted id="f-line" value={fields.line} onChange={set("line")} max={90} placeholder="bring your loudest laugh" testId={MAKER.line} />
             <ToneWriter fields={fields} onPick={set("line")} />
           </Field>
           <Field label="when" htmlFor="f-when">

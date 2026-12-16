@@ -10,6 +10,7 @@ from render import _contrast
 INK, PAPER = "#15130F", "#F4EFE4"
 MIN_CONTRAST = 4.5
 BUSY_MAX = 16
+PANEL_BUSY = 10
 
 PAIRINGS = {
     "storybook": [("Cormorant Garamond", "Cormorant Garamond", False), ("Playfair Display", "Playfair Display", False)],
@@ -53,11 +54,25 @@ def busyness(gray: np.ndarray, a: dict) -> float:
     return float(np.abs(np.diff(g, axis=0)).mean() + np.abs(np.diff(g, axis=1)).mean())
 
 
-def bg_extremes(rgb: np.ndarray, areas: list[dict]) -> list[str]:
+def bg_extremes(rgb: np.ndarray, areas: list[dict], qs=(0.1, 0.5, 0.9)) -> list[str]:
     px = np.concatenate([_crop(rgb, a).reshape(-1, 3) for a in areas])
     lum = px @ np.array([0.2126, 0.7152, 0.0722])
     order = np.argsort(lum)
-    return [_hex(px[order[int(len(order) * q)]]) for q in (0.1, 0.5, 0.9)]
+    return [_hex(px[order[int(len(order) * q)]]) for q in qs]
+
+
+def panel_colour(palette: list[str]) -> str:
+    """A soft paper tint of the artwork's lightest colour."""
+    return _mix(max(palette, key=lambda c: _contrast(c, INK)), (244, 239, 228), 0.7)
+
+
+def with_panel(p: dict, rgb: np.ndarray, palette: list[str]) -> dict:
+    """Measure behind the text; when it's busy or any part reads below 4.5:1, a panel goes on by default."""
+    panel = panel_colour(palette)
+    strict = bg_extremes(rgb, p["areas"], (0.03, 0.5, 0.97))
+    best = p["colours"][0]["hex"] if p["colours"] else None
+    needed = not best or p["busy"] > PANEL_BUSY or worst_contrast(best, strict) < MIN_CONTRAST
+    return {**p, "plate": None, "panel": panel, "panel_colours": colour_choices(palette, [panel]), "panel_needed": needed}
 
 
 def worst_contrast(colour: str, backgrounds: list[str]) -> float:
@@ -135,12 +150,8 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
             continue  # the generated look's checked area replaces its matching band below
         plate = template.get("plate") if key == "saved" else None
         backgrounds = [plate] if plate else bg_extremes(rgb, areas)
-        colours = colour_choices(palette, backgrounds)
-        if not colours:
-            plate = PAPER
-            colours = colour_choices(palette, [PAPER])
         positions.append({"key": key, "label": LABELS[key], "areas": areas, "plate": plate,
-                          "colours": colours, "busy": round(busy[key], 1)})
+                          "colours": colour_choices(palette, backgrounds), "busy": round(busy[key], 1)})
     if "calm" in candidates:
         # a generated look already knows its empty area: use it for the band it sits in
         a = candidates["calm"][0]
@@ -149,16 +160,15 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
         for p in positions:
             if p["key"] == band:
                 p["areas"] = candidates["calm"]
-                backgrounds = bg_extremes(rgb, p["areas"])
-                cols = colour_choices(palette, backgrounds)
-                p.update(colours=cols or colour_choices(palette, [PAPER]), plate=None if cols else PAPER)
+                p["colours"] = colour_choices(palette, bg_extremes(rgb, p["areas"]))
+    positions = [p if p["key"] == "saved" else with_panel(p, rgb, palette) for p in positions]
     default = "saved" if "saved" in candidates else min(
         (p for p in positions if p["key"] in BANDS), key=lambda p: p["busy"])["key"]
     return {"palette": palette, "pairings": pairings_for(template), "positions": positions, "default_position": default}
 
 
 def meta_key(template: dict) -> str:
-    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:v4"
+    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:v5"
 
 
 def resolve_style(meta: dict, choice: dict) -> Optional[dict]:
@@ -166,13 +176,16 @@ def resolve_style(meta: dict, choice: dict) -> Optional[dict]:
     pos = next((p for p in meta["positions"] if p["key"] == choice.get("position")), None)
     if not pos or not 0 <= choice.get("pairing", -1) < len(meta["pairings"]):
         return None
-    colour = next((c["hex"] for c in pos["colours"] if c["hex"] == choice.get("colour")), None)
+    panel = pos.get("panel") and (choice.get("panel") or not pos["colours"])
+    offered = pos["panel_colours"] if panel else pos["colours"]
+    colour = next((c["hex"] for c in offered if c["hex"] == choice.get("colour")), None)
     if not colour:
         return None
     pairing = meta["pairings"][choice["pairing"]]
+    plate = pos["panel"] if panel else pos["plate"]
     return {"display": pairing["display"], "accent": pairing["accent"], "caps": pairing["caps"],
-            "color": colour, "accent_color": colour, "areas": pos["areas"], "plate": pos["plate"],
-            "plate_fit": bool(pos["plate"]) and pos["key"] != "saved"}
+            "color": colour, "accent_color": colour, "areas": pos["areas"], "plate": plate,
+            "plate_fit": bool(plate) and pos["key"] != "saved"}
 
 
 def apply_style(template: dict, style: Optional[dict]) -> dict:

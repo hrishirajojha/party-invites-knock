@@ -1,46 +1,68 @@
-import { fontStack, isScript } from "@/lib/fonts";
+import { useEffect, useRef, useState } from "react";
+import { fontCss, fromServer, layoutArea, placeLines } from "@/lib/fit";
 
-const areaStyle = (a, plate, align) => ({
-  left: `${a.x}%`, top: `${a.y}%`, width: `${a.w}%`, height: `${a.h}%`,
-  background: plate || "transparent", textAlign: align,
-  alignItems: align === "left" ? "flex-start" : "center",
-});
+// Re-measure once web fonts arrive so wrapping matches the downloaded image.
+const useFontsTick = () => {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!document.fonts) return undefined;
+    const bump = () => setTick((t) => t + 1);
+    document.fonts.ready.then(bump);
+    document.fonts.addEventListener("loadingdone", bump);
+    return () => document.fonts.removeEventListener("loadingdone", bump);
+  }, []);
+};
 
-const Title = ({ v, text }) => (
-  <div className="inv-title" style={{
-    fontFamily: fontStack(v.display), color: v.color,
-    textTransform: v.caps ? "uppercase" : "none",
-    fontSize: isScript(v.display) ? "18cqw" : v.caps ? "14cqw" : "16cqw",
-  }}>{text}</div>
-);
+const useWidth = (ref) => {
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return w;
+};
 
-const Line = ({ v, text }) => (
-  <div className="inv-line" style={{ fontFamily: fontStack(v.accent), color: v.accent_color }}>{text}</div>
-);
+const Area = ({ L, lines, template }) => {
+  const [ax, ay, aw, ah] = L.box;
+  const plate = template.plate;
+  const fit = plate && template.plate_fit;
+  const bw = L.widest + 0.14 * aw;
+  const bx = template.align === "left" ? ax : ax + (aw - bw) / 2;
+  return (
+    <>
+      <div className="inv-area" style={{ left: ax, top: ay, width: aw, height: ah, background: plate && !fit ? plate : "transparent" }} />
+      {fit && <div className="inv-plate" style={{ left: bx, top: L.top - 0.05 * aw, width: bw, height: L.total + 0.1 * aw, background: plate }} />}
+      {lines.map((l, i) => (
+        <div key={i} className={`inv-text inv-${l.kind}`} style={{
+          left: l.x, top: l.y, height: l.step, lineHeight: `${l.step}px`, font: fontCss(l.family, l.italic, l.size), color: l.color,
+        }}>{l.text}</div>
+      ))}
+    </>
+  );
+};
 
-const Meta = ({ v, items, solo }) => (
-  <div className="inv-meta" style={{ fontFamily: fontStack(v.accent), color: v.accent_color, fontSize: solo ? "9cqw" : undefined }}>
-    {items.filter(Boolean).map((t) => <span key={t}>{t}</span>)}
-  </div>
-);
+const local = (v, content, i, n, a, W, H, align) => {
+  const L = layoutArea(v, content, i, n, [a.x / 100 * W, a.y / 100 * H, a.w / 100 * W, a.h / 100 * H], W, H);
+  return { L, lines: placeLines(L, align) };
+};
 
-// A paper panel hugging the text, used when no colour reads on the artwork itself.
-const PlateWrap = ({ plate, align, children }) => plate ? (
-  <div className="inv-plate" style={{ background: plate, alignItems: align === "left" ? "flex-start" : "center" }}>{children}</div>
-) : children;
-
-// Live HTML text laid over the artwork inside the recipe's text areas.
-export const InviteText = ({ template, variantIndex = 0, areas, content }) => {
+// Live HTML text laid over the artwork. `layout` is the server's fitted layout; without it we fit locally the same way.
+export const InviteText = ({ template, variantIndex = 0, areas, content, layout }) => {
+  const ref = useRef(null);
+  const W = useWidth(ref);
+  useFontsTick();
   const v = template.variants[variantIndex] || template.variants[0];
   const list = areas || template.text_areas;
-  const meta = [content.when, content.where];
-  return list.map((a, i) => (
-    <div key={i} className="inv-area" style={areaStyle(a, template.plate_fit ? null : template.plate, template.align)}>
-      <PlateWrap plate={template.plate_fit && template.plate} align={template.align}>
-      {i === 0 && <Title v={v} text={content.title} />}
-      {i === 0 && <Line v={v} text={content.line} />}
-      {(list.length === 1 || i === 1) && <Meta v={v} items={meta} solo={i === 1} />}
-      </PlateWrap>
+  const H = (W * 16) / 9;
+  return (
+    <div className="inv-layer" ref={ref}>
+      {W > 0 && list.map((a, i) => (
+        <Area key={i} template={template} {...(layout?.[i] ? fromServer({ ...layout[i], align: template.align }, W)
+          : local(v, content, i, list.length, a, W, H, template.align))} />
+      ))}
     </div>
-  ));
+  );
 };

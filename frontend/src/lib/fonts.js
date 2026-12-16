@@ -10,3 +10,10 @@ export const fontStack = (family) => {
 };
 
 export const isScript = (family) => SCRIPT.has(family) || HAND.has(family);
+
+const WEIGHTS = { "Playfair Display": 500, "Cormorant Garamond": 600, Caveat: 700, Kalam: 700, Oswald: 600, Cinzel: 500 };
+const ITALICS = new Set(["Instrument Serif", "Playfair Display", "Cormorant Garamond", "DM Serif Display"]);
+
+// same weights and italics as the server's font files
+export const fontWeight = (family) => WEIGHTS[family] || 400;
+export const hasItalic = (family) => ITALICS.has(family);

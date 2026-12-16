@@ -22,7 +22,7 @@ from pymongo.errors import DuplicateKeyError
 from starlette.concurrency import run_in_threadpool
 
 from emergentintegrations.llm.chat import LlmChat, UserMessage
-from render import dominant_color, format_when, render_og, render_tall
+from render import dominant_color, format_when, layout_json, render_og, render_tall
 from songs import SONG_HELP, parse_song, song_title
 from textstyle import apply_style, compute_style_meta, meta_key, resolve_style
 
@@ -46,8 +46,8 @@ def clean(s: Optional[str]) -> str:
 
 # ---------- models ----------
 class PartyFields(BaseModel):
-    title: str = Field(min_length=1, max_length=60)
-    line: str = Field(default="", max_length=120)
+    title: str = Field(min_length=1, max_length=40)
+    line: str = Field(default="", max_length=90)
     when: str = Field(min_length=1, max_length=40)
     where: str = Field(min_length=1, max_length=200)
     dress_code: str = Field(default="", max_length=80)
@@ -72,6 +72,7 @@ class StyleIn(BaseModel):
     position: str = Field(max_length=20)
     pairing: int = Field(ge=0, le=5)
     colour: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
+    panel: bool = False
 
 
 class InviteIn(BaseModel):
@@ -225,6 +226,26 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
     def styled(t: dict, inv: Invite) -> tuple[dict, int]:
         return (apply_style(t, inv.style), 0) if inv.style else (t, inv.variant)
 
+    class LayoutIn(BaseModel):
+        template_id: str
+        style: Optional[StyleIn] = None
+        title: str = Field(default="", max_length=40)
+        line: str = Field(default="", max_length=90)
+        when: str = Field(default="", max_length=60)
+        where: str = Field(default="", max_length=60)
+
+    @r.post("/layout")
+    async def layout(body: LayoutIn):
+        t = await db.templates.find_one({"id": body.template_id, "$or": [
+            {"kind": "template", "approved": True, "retired": {"$ne": True}}, {"kind": "custom", "status": "ready"}]}, {"_id": 0})
+        if not t:
+            raise HTTPException(404, "Look not found")
+        style = resolve_style(await style_meta(t), body.style.model_dump()) if body.style else None
+        if body.style and not style:
+            raise HTTPException(400, "That text style isn't available for this look")
+        content = {"title": clean(body.title), "line": clean(body.line), "when": body.when, "where": body.where}
+        return await run_in_threadpool(layout_json, apply_style(t, style), 0, content)
+
     # ----- maker -----
     @r.post("/song/check")
     async def song_check(body: SongIn):
@@ -248,7 +269,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         try:
             text = await chat.send_message(UserMessage(text=prompt))
             data = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
-            return {k: clean(str(data[k]))[:120] for k in ("sweet", "funny", "dramatic")}
+            return {k: clean(str(data[k]))[:90] for k in ("sweet", "funny", "dramatic")}
         except Exception:
             raise HTTPException(502, "Couldn't write lines right now. Try again.")
 
@@ -296,16 +317,19 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         rsvps = await rsvps_for(inv.id)
         claimed = {x.claim: first_name(x.name) for x in rsvps if x.claim}
         f = inv.fields
+        where = f.where if me and me.answer == "in" else None
+        st, var = styled(t, inv)
+        layout = layout_json(st, var, {"title": f.title, "line": f.line, "when": format_when(f.when), "where": where or HIDDEN_WHERE})
         return {
             "id": inv.id, "occasion": inv.occasion, "variant": 0 if inv.style else inv.variant,
-            "template": apply_style(Template.from_mongo(t).public(), inv.style), "bg": await template_bg(t),
+            "template": apply_style(Template.from_mongo(t).public(), inv.style), "bg": await template_bg(t), "layout": layout,
             "opening": Template.from_mongo(opening).public() if opening else None,
             "title": f.title, "line": f.line, "when": f.when, "when_label": format_when(f.when),
             "dress_code": f.dress_code, "song": inv.song,
             "bring": [{"item": i, "claimed_by": claimed.get(i)} for i in f.bring],
             "notes": [{"name": first_name(x.name), "note": x.note} for x in rsvps if x.note],
             "me": me.mine() if me else None,
-            "where": f.where if me and me.answer == "in" else None,
+            "where": where,
         }
 
     async def find_me(invite_id: str, token: Optional[str]) -> Optional[Rsvp]:
@@ -406,7 +430,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             meta = await style_meta(t)
             qr_url = f"{base_url(request)}/api/s/{inv.id}" if qr else None
             return await run_in_threadpool(render_tall, art, st, var, content, qr_url, meta["palette"])
-        data = await cached_render(f"tall-{inv.id}-{t['image_version']}-qr{1 if qr else 0}.jpg", make)
+        data = await cached_render(f"tall2-{inv.id}-{t['image_version']}-qr{1 if qr else 0}.jpg", make)
         safe = re.sub(r"[^a-z0-9]+", "-", inv.fields.title.lower()).strip("-") or "invite"
         return Response(data, media_type="image/jpeg",
                         headers={"Content-Disposition": f'attachment; filename="{safe}-invite.jpg"',

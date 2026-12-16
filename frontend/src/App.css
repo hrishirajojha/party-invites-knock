@@ -90,13 +90,10 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.inv-area {
-  position: absolute; display: flex; flex-direction: column; justify-content: center; gap: 2.5cqw;
-  padding: 3cqw 4cqw; container-type: inline-size; overflow: hidden;
-}
-.inv-title { line-height: 0.92; letter-spacing: -0.005em; overflow-wrap: anywhere; }
-.inv-line { font-style: italic; font-size: 7.5cqw; line-height: 1.15; }
-.inv-meta { display: flex; flex-direction: column; gap: 1cqw; font-size: 5.4cqw; line-height: 1.2; letter-spacing: 0.06em; font-variant: small-caps; }
+.inv-layer { position: absolute; inset: 0; pointer-events: none; }
+.inv-area, .inv-plate, .inv-text { position: absolute; }
+.inv-plate { border-radius: 3px; }
+.inv-text { white-space: pre; overflow: visible; }
 
 .area-layer { position: absolute; inset: 0; }
 .area-box { position: absolute; border: 2px dashed var(--cobalt); background: rgba(31, 63, 214, 0.08); cursor: move; touch-action: none; }
@@ -317,4 +314,9 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .song-open { min-height: 40px; font-size: 0.75rem; }
 .song-frame-holder { margin-top: 0.75rem; border-radius: 12px; overflow: hidden; }
 .g-song .song-frame { margin-top: 0.75rem; }
-.inv-plate { display: flex; flex-direction: column; gap: 2.5cqw; padding: 5cqw 7cqw; border-radius: 3px; max-width: 100%; }
+
+.counted { display: grid; gap: 0.3rem; }
+.char-count { justify-self: end; color: #5b564c; }
+.char-count.is-full { color: var(--cobalt); }
+.panel-toggle { display: flex; align-items: flex-start; gap: 0.8rem; min-height: 44px; }
+.panel-toggle label { display: grid; gap: 0.2rem; cursor: pointer; }

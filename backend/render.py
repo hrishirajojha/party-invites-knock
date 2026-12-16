@@ -77,10 +77,20 @@ def format_when(when: Optional[str]) -> str:
 
 
 def _wrap(draw, text, font, width):
+    def fits(t):
+        return draw.textlength(t, font=font) <= width
+
     words, lines, cur = text.split(), [], ""
     for w in words:
+        while not fits(w) and len(w) > 1:  # a single word wider than the area breaks by letters
+            cut = next((i for i in range(len(w) - 1, 0, -1) if fits(w[:i])), 1)
+            if cur:
+                lines.append(cur)
+                cur = ""
+            lines.append(w[:cut])
+            w = w[cut:]
         test = f"{cur} {w}".strip()
-        if draw.textlength(test, font=font) <= width or not cur:
+        if fits(test) or not cur:
             cur = test
         else:
             lines.append(cur)
@@ -95,53 +105,117 @@ def _hex(c: str) -> tuple:
     return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
 
 
-def _blocks(t: dict, v: dict, content: dict, area_index: int, n_areas: int, aw: float, scale: float):
+# Text fitting, mirrored exactly in frontend/src/lib/fit.js. Sizes are fractions of the area width (aw)
+# or of the invite width (W, for the readable minimums).
+FIT_STEP, FIT_ROUNDS = 0.92, 40
+MIN_TITLE, MIN_LINE, MIN_META = 0.058, 0.037, 0.031
+
+
+def _lh(kind: str, family: str, text: str) -> float:
+    hindi = bool(DEVANAGARI.search(text or ""))
+    if kind == "title":
+        return 1.4 if hindi else 1.25 if is_script(family) else 1.14
+    return 1.5 if hindi else 1.3
+
+
+def _blocks(v: dict, content: dict, area_index: int, n_areas: int, aw: float, W: float):
     blocks = []
     if area_index == 0:
         title = content.get("title") or ""
         title = title.upper() if v["caps"] else title
         k = 0.18 if is_script(v["display"]) else 0.14 if v["caps"] else 0.16
-        blocks.append((title, v["display"], False, k * aw * scale, v["color"], 0.95))
+        blocks.append((title, v["display"], False, k * aw, MIN_TITLE * W, v["color"], _lh("title", v["display"], title), "title"))
         if content.get("line"):
-            blocks.append((content["line"], v["accent"], True, 0.075 * aw * scale, v["accent_color"], 1.2))
+            blocks.append((content["line"], v["accent"], True, 0.075 * aw, MIN_LINE * W, v["accent_color"],
+                           _lh("line", v["accent"], content["line"]), "line"))
     if n_areas == 1 or area_index == 1:
         k = 0.09 if area_index == 1 else 0.054
         for m in (content.get("when"), content.get("where")):
             if m:
-                blocks.append((m.upper(), v["accent"], False, k * 0.82 * aw * scale, v["accent_color"], 1.3))
+                blocks.append((m.upper(), v["accent"], False, k * 0.82 * aw, MIN_META * W, v["accent_color"], _lh("meta", v["accent"], m), "meta"))
     return blocks
 
 
-def _draw_area(draw, t, v, content, i, n, box):
+def layout_area(measure, v, content, i, n, box, W, H):
+    """Shrink in small steps to the readable minimum, then grow the area. Never clips."""
     ax, ay, aw, ah = box
-    pad_x, pad_y = 0.04 * aw, 0.03 * aw
+    pad_x, pad_y, gap = 0.04 * aw, 0.03 * aw, 0.025 * aw
     iw, ih = aw - 2 * pad_x, ah - 2 * pad_y
+    blocks = _blocks(v, content, i, n, aw, W)
+    scale = 1.0
+    for _ in range(FIT_ROUNDS):
+        laid, total, widest = [], 0.0, 0.0
+        for text, fam, ital, base, low, color, lh, kind in blocks:
+            size = max(base * scale, min(base, low))
+            lines = measure.wrap(text, fam, ital, size, iw)
+            widest = max([widest] + [measure.width(ln, fam, ital, size) for ln in lines])
+            laid.append({"lines": lines, "family": fam, "italic": ital, "size": size, "color": color, "step": size * lh, "kind": kind})
+            total += size * lh * len(lines)
+        total += gap * max(0, len(laid) - 1)
+        at_min = all(max(b[3] * scale, min(b[3], b[4])) <= min(b[3], b[4]) + 0.01 for b in blocks)
+        if (total <= ih and widest <= iw + 0.5) or at_min:
+            break
+        scale *= FIT_STEP
+    if total > ih:  # still too tall at the minimum: the area grows, staying centred and on the page
+        ah = total + 2 * pad_y
+        ay = min(max(ay - (ah - box[3]) / 2, 0.01 * H), 0.99 * H - ah)
+        ih = total
+    return {"box": (ax, ay, aw, ah), "laid": laid, "total": total, "widest": widest,
+            "top": ay + pad_y + (ih - total) / 2, "pad_x": pad_x, "iw": iw, "gap": gap}
+
+
+class _PilMeasure:
+    def __init__(self, draw):
+        self.draw = draw
+
+    def width(self, text, fam, ital, size):
+        return self.draw.textlength(text, font=font_for(fam, text, size, ital))
+
+    def wrap(self, text, fam, ital, size, width):
+        return _wrap(self.draw, text, font_for(fam, text, size, ital), width)
+
+
+def layout_json(template: dict, variant: int, content: dict) -> list[dict]:
+    """The exact layout the download uses, in units of the invite width, for the live page to draw."""
+    draw = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    m = _PilMeasure(draw)
+    v = template["variants"][variant] if variant < len(template["variants"]) else template["variants"][0]
+    areas, W, H = template["text_areas"], 1080, 1920
+    out = []
+    for i, a in enumerate(areas):
+        box = (a["x"] / 100 * W, a["y"] / 100 * H, a["w"] / 100 * W, a["h"] / 100 * H)
+        L = layout_area(m, v, content, i, len(areas), box, W, H)
+        u = lambda x: round(x / W, 5)  # noqa: E731
+        lines = []
+        for b in L["laid"]:
+            for ln in b["lines"]:
+                lines.append({"text": ln, "size": u(b["size"]), "step": u(b["step"]), "family": b["family"], "italic": b["italic"],
+                              "color": b["color"], "kind": b["kind"], "w": u(m.width(ln, b["family"], b["italic"], b["size"]))})
+            if lines:
+                lines[-1]["gap_after"] = True
+        out.append({"box": [u(x) for x in L["box"]], "top": u(L["top"]), "total": u(L["total"]), "widest": u(L["widest"]),
+                    "pad_x": u(L["pad_x"]), "iw": u(L["iw"]), "gap": u(L["gap"]), "lines": lines})
+    return out
+
+
+def _draw_area(draw, t, v, content, i, n, box, W, H):
+    L = layout_area(_PilMeasure(draw), v, content, i, n, box, W, H)
+    ax, ay, aw, ah = L["box"]
+    y = L["top"]
     if t.get("plate") and not t.get("plate_fit"):
         draw.rectangle([ax, ay, ax + aw, ay + ah], fill=_hex(t["plate"]))
-    scale = 1.0
-    while True:
-        laid, total = [], 0
-        for text, fam, ital, size, color, lh in _blocks(t, v, content, i, n, aw, scale):
-            font = font_for(fam, text, size, ital)
-            lines = _wrap(draw, text, font, iw)
-            laid.append((lines, font, color, size * lh))
-            total += size * lh * len(lines)
-        total += 0.025 * aw * max(0, len(laid) - 1)
-        if total <= ih or scale < 0.4:
-            break
-        scale *= 0.9
-    y = ay + pad_y + (ih - total) / 2
     if t.get("plate") and t.get("plate_fit"):
-        bw = max(draw.textlength(ln, font=f) for lines, f, _, _ in laid for ln in lines) + 0.14 * aw
+        bw = L["widest"] + 0.14 * aw
         bx = ax + (aw - bw) / 2 if t["align"] != "left" else ax
-        draw.rounded_rectangle([bx, y - 0.05 * aw, bx + bw, y + total + 0.05 * aw], radius=4, fill=_hex(t["plate"]))
-    for lines, font, color, step in laid:
-        for ln in lines:
+        draw.rounded_rectangle([bx, y - 0.05 * aw, bx + bw, y + L["total"] + 0.05 * aw], radius=4, fill=_hex(t["plate"]))
+    for b in L["laid"]:
+        for ln in b["lines"]:
+            font = font_for(b["family"], ln, b["size"], b["italic"])
             w = draw.textlength(ln, font=font)
-            x = ax + pad_x if t["align"] == "left" else ax + pad_x + (iw - w) / 2
-            draw.text((x, y + step / 2), ln, font=font, fill=_hex(color), anchor="lm")
-            y += step
-        y += 0.025 * aw
+            x = ax + L["pad_x"] if t["align"] == "left" else ax + L["pad_x"] + (L["iw"] - w) / 2
+            draw.text((x, y + b["step"] / 2), ln, font=font, fill=_hex(b["color"]), anchor="lm")
+            y += b["step"]
+        y += L["gap"]
 
 
 def _footer(draw, W, H):
@@ -189,7 +263,7 @@ def render_tall(art: bytes, template: dict, variant: int, content: dict,
     areas = template["text_areas"]
     for i, a in enumerate(areas):
         box = (a["x"] / 100 * 1080, a["y"] / 100 * 1920, a["w"] / 100 * 1080, a["h"] / 100 * 1920)
-        _draw_area(draw, template, v, content, i, len(areas), box)
+        _draw_area(draw, template, v, content, i, len(areas), box, 1080, 1920)
     _footer(draw, 1080, 1920)
     if qr_url:
         _qr(draw, img, qr_url, palette or [], areas, 1080, 1920)
