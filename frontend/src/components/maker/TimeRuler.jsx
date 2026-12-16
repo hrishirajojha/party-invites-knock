@@ -26,17 +26,21 @@ export const TimeRuler = ({ value, onChange }) => {
     setShown((s) => (s === min ? s : min));
   };
   useLayoutEffect(() => { if (!drag.current) paint((value - START) / STEP); }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  const target = useRef(null), frame = useRef(0);
   const ease = (to) => {
+    cancelAnimationFrame(frame.current);  // one ease at a time, aimed at the latest target
+    target.current = to;
     const from = pos.current, t0 = performance.now();
     const step = (now) => {
       const k = Math.min(1, (now - t0) / 220), e = 1 - (1 - k) ** 3;
       paint(from + (to - from) * e);
-      if (k < 1) requestAnimationFrame(step); else onChange(START + to * STEP);
+      if (k < 1) frame.current = requestAnimationFrame(step);
+      else { target.current = null; onChange(START + to * STEP); }
     };
-    requestAnimationFrame(step);
+    frame.current = requestAnimationFrame(step);
   };
   const set = (i) => { const n = clampI(i); navigator.vibrate?.(5); ease(n); };
-  const down = (e) => { root.current.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, i: pos.current, last: Math.round(pos.current) }; };
+  const down = (e) => { cancelAnimationFrame(frame.current); target.current = null; root.current.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, i: pos.current, last: Math.round(pos.current) }; };
   const move = (e) => {
     const d = drag.current;
     if (!d) return;
@@ -49,7 +53,7 @@ export const TimeRuler = ({ value, onChange }) => {
     const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
     if (d === undefined) return;
     e.preventDefault();
-    set(Math.round(pos.current) + d * (e.shiftKey ? 4 : 1));
+    set((target.current ?? Math.round(pos.current)) + d * (e.shiftKey ? 4 : 1));
   };
   const p = parts(shown);
   return (

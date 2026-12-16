@@ -22,6 +22,7 @@ from pymongo.errors import DuplicateKeyError
 from starlette.concurrency import run_in_threadpool
 
 from emergentintegrations.llm.chat import LlmChat, UserMessage
+from maps import maps_link
 from render import dominant_color, format_when, layout_json, render_og, render_tall
 from songs import SONG_HELP, parse_song, song_title
 from textstyle import analyse_spot, apply_style, at_start, compute_style_meta, meta_key, pixels, resolve_style
@@ -45,15 +46,23 @@ def clean(s: Optional[str]) -> str:
 
 
 # ---------- models ----------
+class PlaceIn(BaseModel):
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
+    place_id: Optional[str] = Field(default=None, max_length=300)
+
+
 class PartyFields(BaseModel):
     title: str = Field(min_length=1, max_length=40)
     line: str = Field(default="", max_length=90)
     when: str = Field(min_length=1, max_length=40)
     where: str = Field(min_length=1, max_length=200)
+    area: str = Field(default="", max_length=80)
+    place: Optional[PlaceIn] = None
     dress_code: str = Field(default="", max_length=80)
     bring: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default=[], max_length=15)
 
-    @field_validator("title", "line", "where", "dress_code", "when")
+    @field_validator("title", "line", "where", "area", "dress_code", "when")
     @classmethod
     def _clean(cls, v):
         return clean(v)
@@ -374,6 +383,10 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             "notes": [{"name": first_name(x.name), "note": x.note} for x in rsvps if x.note],
             "me": me.mine() if me else None,
             "where": where,
+            "area": f.area or None,
+            # the exact spot and its link leave the server only after "I'm in"
+            "place": ({**f.place.model_dump(), "url": maps_link(f.place.model_dump(), f.where)} if f.place else
+                      {"url": maps_link(None, f.where)}) if where else None,
         }
 
     async def find_me(invite_id: str, token: Optional[str]) -> Optional[Rsvp]:

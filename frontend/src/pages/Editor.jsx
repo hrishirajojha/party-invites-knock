@@ -5,6 +5,7 @@ import { api, errorText } from "@/lib/api";
 import { formatWhen } from "@/lib/format";
 import { useLook, useLookStyle, useServerLayout, useSpot, useTemplates } from "@/lib/queries";
 import { useTextMove } from "@/lib/useTextMove";
+import { WhereField } from "@/components/maps/WhereField";
 import { WhenPicker } from "@/components/maker/WhenPicker";
 import { inspoStore } from "@/lib/inspoStore";
 import { RefStrip } from "@/components/inspo/RefStrip";
@@ -21,7 +22,7 @@ import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText } from "@/components/invite/InviteText";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-const EMPTY = { title: "", line: "", when: "", where: "", dress_code: "", bring: [] };
+const EMPTY = { title: "", line: "", when: "", where: "", area: "", place: null, dress_code: "", bring: [] };
 
 const TextInput = ({ id, value, onChange, testId, ...rest }) => (
   <input id={id} className="ink-input" value={value} onChange={(e) => onChange(e.target.value)} data-testid={testId} {...rest} />
@@ -141,7 +142,7 @@ export default function EditorPage() {
             <WhenPicker value={fields.when} onChange={set("when")} />
           </Field>
           <Field label="where" htmlFor="f-where" hint="only guests who say “I'm in” get to see the address">
-            <TextInput id="f-where" value={fields.where} onChange={set("where")} maxLength={200} placeholder="flat 4, 12 lime street" testId={MAKER.where} />
+            <WhereField fields={fields} setFields={setFields} />
           </Field>
           <Field label="dress code (optional)" htmlFor="f-dress">
             <TextInput id="f-dress" value={fields.dress_code} onChange={set("dress_code")} maxLength={80} placeholder="all black, one sparkle" testId={MAKER.dress} />

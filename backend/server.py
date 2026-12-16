@@ -28,6 +28,7 @@ from emergentintegrations.llm.chat import LlmChat, UserMessage  # noqa: E402
 
 from storage import APP_NAME, get_object, put_object  # noqa: E402
 from templates_seed import IMAGE_RULES, seed_templates  # noqa: E402
+from maps import create_maps_router
 from invites import create_invite_router  # noqa: E402
 from inspo import create_inspo_router  # noqa: E402
 
@@ -461,6 +462,7 @@ async def root():
 
 
 app.include_router(api)
+app.include_router(create_maps_router(db))
 app.include_router(create_invite_router(db, Template, load_art))
 app.include_router(create_inspo_router(db, Template, load_art))
 app.add_middleware(

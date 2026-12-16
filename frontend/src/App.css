@@ -398,3 +398,27 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .tick.is-hour { height: 30px; opacity: 1; }
 .tick-label { position: absolute; top: 36px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 .time-needle { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--cobalt); pointer-events: none; }
+
+/* where field + maps */
+.where-field { display: grid; gap: 0.6rem; }
+.where-input { position: relative; }
+.where-suggest { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 0.25rem; list-style: none; background: var(--cream, #F4EFE4); border: 1.5px solid #15130F; border-radius: 10px; box-shadow: 4px 4px 0 #15130F; }
+.where-suggest button { width: 100%; min-height: 44px; text-align: left; padding: 0.55rem 0.7rem; background: none; border: 0; border-radius: 6px; font: 400 0.9rem/1.3 "Archivo", sans-serif; color: #15130F; cursor: pointer; transition: background-color 0.15s; }
+.where-suggest button:hover, .where-suggest button:focus-visible { background: #D7F24A; outline: none; }
+.map-btn { justify-self: start; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 1rem; border: 1.5px solid #15130F; border-radius: 999px; background: transparent; color: #15130F; font: 500 0.82rem/1 "DM Mono", monospace; cursor: pointer; transition: background-color 0.15s, transform 0.15s; }
+.map-btn:hover { background: #D7F24A; }
+.map-btn:active { transform: translateY(1px); }
+.map-btn.is-main { background: #1F3FD6; border-color: #1F3FD6; color: #F4EFE4; }
+.map-btn:disabled { opacity: 0.45; cursor: default; }
+.pin-map { display: grid; gap: 0.6rem; padding: 0.6rem; border: 1.5px solid #15130F; border-radius: 12px; background: #fff; }
+.pin-map-canvas { height: 300px; border-radius: 8px; background: #e8e2d4; }
+.pin-map-addr { margin: 0; display: flex; gap: 0.4rem; align-items: center; font: 400 0.88rem/1.35 "Archivo", sans-serif; }
+.pin-map-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+.where-picked { display: flex; align-items: center; gap: 1rem; }
+.map-thumb { position: relative; width: 160px; height: 96px; flex: none; border: 1.5px solid #15130F; border-radius: 10px; background-color: #e8e2d4; background-repeat: no-repeat; overflow: hidden; }
+.map-thumb-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); color: #1F3FD6; fill: #D7F24A; }
+.map-thumb-credit { position: absolute; right: 2px; bottom: 1px; font: 400 0.55rem/1 "DM Mono", monospace; background: rgba(244,239,228,0.85); padding: 1px 3px; }
+.where-area { display: grid; gap: 0.3rem; }
+.where-area > span { font: 400 0.75rem/1.2 "DM Mono", monospace; opacity: 0.7; }
+.g-area { display: block; font-weight: 600; margin-bottom: 0.2rem; }
+.g-details .map-thumb { margin: 0.5rem 0 0.2rem; width: 100%; max-width: 280px; height: 120px; }

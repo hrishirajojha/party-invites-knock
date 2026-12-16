@@ -1,3 +1,4 @@
+import { MapThumb } from "@/components/maps/MapThumb";
 import { Lock, MapPin } from "lucide-react";
 import { GUEST } from "@/constants/testIds";
 
@@ -14,12 +15,16 @@ export const InviteDetails = ({ inv }) => (
     {inv.where ? (
       <Row label="where" testId={GUEST.where}>
         {inv.where}
-        <a className="g-map" href={`https://maps.google.com/?q=${encodeURIComponent(inv.where)}`} target="_blank" rel="noopener noreferrer">
-          <MapPin size={14} /> map
+        {inv.place?.lat != null && <MapThumb lat={inv.place.lat} lng={inv.place.lng} testId={GUEST.whereThumb} />}
+        <a className="g-map" href={inv.place?.url} target="_blank" rel="noopener noreferrer" data-testid={GUEST.whereMapLink}>
+          <MapPin size={14} /> open in Google Maps
         </a>
       </Row>
     ) : (
-      <Row label="where" testId={GUEST.whereLocked}><Lock size={14} /> the address unlocks when you say “I'm in”</Row>
+      <Row label="where" testId={GUEST.whereLocked}>
+        {inv.area && <span className="g-area" data-testid={GUEST.whereArea}>{inv.area}</span>}
+        <span><Lock size={14} /> the exact address unlocks when you say “I'm in”</span>
+      </Row>
     )}
     {inv.dress_code && <Row label="dress code" testId={GUEST.dress}>{inv.dress_code}</Row>}
     {inv.bring.length > 0 && (
