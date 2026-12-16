@@ -1,0 +1,72 @@
+{
+  "summary": "Full report-only test of the house party flow at 390x844 and 1280x800. No app code was changed. Covered: presets grid, uploading inspiration (upload, paste, drop) with ONE generation run per viewport, the style step for a preset and a generated look (every pairing, colour and position clicked), details (LLM 'write it for me', Spotify, Apple, rejected links), creating the invite, share/host page, the tall image QR (decoded with OpenCV), the guest door, song embeds, RSVP in/maybe/can't in separate contexts, claims (release and 409), notes, the emergent line, the host counts, guest list and CSV, and the desktop phone frame. 4 invites were made through the UI plus 1 through the API; all were deleted afterwards. Almost everything passes. Main FAILURE: on the live guest invite (and the editor preview), the text on the 'as designed' plate is cut off at the top and bottom when the party name wraps to 2 lines.",
+  "passed": [
+    "0. .src-tip 'you can also paste or drop images here' is visible at 1280 and hidden at 390 (display:none under 1024px)",
+    "1. /make/house_party shows the 5 approved looks (megaphone, retro editorial, red line art, disco burgundy, mint champagne). Every thumbnail comes from /api/art/{id}/thumb and loads. The grid is 2 per row at 390 and 3 per row at 1280. The 4 occasion pills are all visible: they wrap at 390 and sit on one row at 1280, and the 3 'soon' pills are disabled spans. Tapping a tile opens the editor. Scrapbook note does not show (/api/looks/hp-scrapbook-note returns 404)",
+    "2. Inspiration at 390: upload (disco.png), paste (a synthetic ClipboardEvent with garden.jpg) and drop (the drag overlay shows, then retro.png lands) gave 3 refs. 'use my inspiration' showed the brief: 5 keep chips, 3 decoration chips, a 'leaving out' line, a style note and a 5-swatch palette. Generate showed 'making your look'. Both options were ready in about 2 minutes, the session survives a reload and 'make 2 more (last round)' is offered. At 1280: upload 2 files, remove 1, re-add, toggle off a decoration chip, generate gave 2 options. Picking an option opens the editor with the 'your inspiration' strip. Once an invite is made from a session, generating again gives 400 'already became an invite', and a custom look without its token gives 400",
+    "3. Style step, preset (megaphone, retro) and generated (2 looks): 6 ranked pairing cards each show the typed party name. Every pairing, colour and position click updated the preview and set aria-checked. Colours are sorted strongest first and all are at least 4.5:1 (per GET /looks/{id}/style and the aria-labels). Presets show 'as designed' plus safe positions only (megaphone saved/middle, retro saved/bottom, red line saved/top/bottom, disco and mint saved/middle). The generated looks offer top/middle and top/middle/bottom, each with 3 colours",
+    "4. Details: 'write it for me' returned sweet, funny and dramatic lines; the weekday matched (Sun 14 Feb 2027); picking a tone fills the line. The what-to-bring list works with the + button and with Enter. A YouTube link, example.com and a bad Spotify album link are each rejected with 'Paste a song, album or playlist link from open.spotify.com or music.apple.com.' Spotify gave 'spotify · looks good'. The Apple link gave 'apple music · looks good' with the stored title 'Blank Space'. Create goes to /manage/{id}?key=…",
+    "5. Share: the share link is {BACKEND}/api/s/{id}. Copy link puts the same URL on the clipboard and shows a 'Link copied' toast. The WhatsApp href is wa.me with the title and link. 'tall image' downloads '{slug}-invite.jpg'. share-qr-switch flips the link between ?qr=1 and ?qr=0. The QR decodes to {BACKEND}/api/s/{id} on 4 invites. /api/s/{id} has og tags and redirects to /i/{id}, and the guest invite loads. With qr=0 there is no QR. The QR sits on a cream card with 'scan to RSVP and hear the song', clear of the text. The 'made with emergent' credit is on every download. The live invite never shows a QR",
+    "6. Guest: no invite shows before the tap; after 3 s with no tap the door is still there; the doorbell opens it. Spotify: the control shows 'Never Gonna Give You Up', there is no provider iframe before the tap, open.spotify.com/embed/track/… loads after one tap, and 'open in spotify' sits next to it. Apple: 'Blank Space', and embed.music.apple.com loads after the tap with 'open in apple music' beside it. Checked at both viewports",
+    "7. RSVP (3 separate contexts at 390, plus 1 at 1280): in +2 with chips, maybe, and can't, each with the right confirmation. The address is hidden for maybe and can't and anonymous, and shows (with a map link) after 'I'm in'. Claims are offered only with I'm in; with maybe or can't the hint says 'say I'm in…', and switching to maybe shows 'chips goes back on the list' and releases the claim. A stale claim gives 'Someone just claimed that item. Pick another.' and the list refreshes to 'chips · taken'. Notes show as 'signed by the guests' with the name. The quiet line reads 'this invite maker was vibe-coded with emergent. make yours' and links to https://app.emergent.sh/?utm_source=viral_build&utm_medium=organic_viral_build",
+    "8. Host: counts for in, maybe and can't plus heads including plus-ones are right. The guest list shows status, +N, the item and the note, and 'who's bringing what' is listed. The CSV 'guests-{id}.csv' has the header and the right rows. A wrong manage token is refused",
+    "9. At 1280 the guest invite sits in a 428px phone frame, centred. No horizontal overflow on any page at either viewport (scrollWidth equals the viewport)",
+    "Backend pytest tests/test_house_party_full.py: 13/13 pass (create, song check, non-house-party 400, address gating, 409 conflict, 400 for an item not on the list, maybe ignores claim, out releases claim and zeroes plus-ones, manage 404, counts and CSV, QR decode qr=1 and qr=0, short link)"
+  ],
+  "failed": [
+    {
+      "item": "Live guest invite (and editor preview): text is cut off on the 'as designed' plate",
+      "steps": "Megaphone collage, as designed, pairing 0 (Anton). Party name 'TEST_Rooftop Riot 390' (21 chars) and the 66-char funny line from 'write it for me'. Create, then open /i/{id} and ring the bell.",
+      "result": "The .inv-area (overflow:hidden) is taller than its box: scrollHeight 185 vs clientHeight 166 at 390, and 203 vs 183 at 1280. The tops of the title letters and the bottom line 'address unlocks when you RSVP' are cut off. The server-rendered tall image fits the same text fine. Retro editorial (as designed) also clipped in the editor preview at 1280 on the details step.",
+      "priority": "HIGH"
+    }
+  ],
+  "not_tested": [
+    "Actual audio playback inside the Spotify and Apple embeds (cross-origin iframe, headless). Only the iframe src and the embed UI were checked",
+    "The second generation round, and hitting the 2-rounds and 3-invites-per-day caps: not triggered on purpose (one run per viewport, as asked). 2 sessions were used today from this IP. The 400 for a session that already became an invite was confirmed",
+    "Pinterest pin links (out of scope; upload, paste and drop only)",
+    "The real WhatsApp share (only the href was checked) and the native datetime-local picker (deferred)",
+    "Paste and drop used synthetic DOM events (ClipboardEvent and DragEvent with a DataTransfer), not real OS clipboard or drag"
+  ],
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/invites/{id}/image.jpg?qr=1", "issue": "For retro editorial (text at the bottom), the QR goes to the TOP-right corner, not a bottom corner as the spec says. It is clear of the text, so this is probably intended, but it differs from the spec."},
+      {"endpoint": "/api/inspo/analyze (brief)", "issue": "The 'drop' list contradicts the palette and the output. In run 1 it said leave out 'dark navy night background', but the palette's first swatch is #150f40 and Option 1 has a navy background. In run 2 it said leave out 'green grass background, cream background', but the palette has green and cream and Option 1 is green, Option 2 cream."},
+      {"endpoint": "/api/looks/{id}/style", "issue": "Several preset positions still offer only 2 colours: megaphone middle, retro (both), red line (all). This fits 'up to 3'."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "InviteText .inv-area (guest invite and editor preview)", "issue": "The plate text is cut off when the title wraps (see failed)", "selector": "[data-testid=guest-invite] .inv-area", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Inspiration brief", "issues": ["'Drop' items are a plain 'leaving out:' text line, not chips like Keep and Decorations (the request describes Keep, Decorations and Drop chips)"]},
+      {"screen": "Generated look option 2 (run 1), middle position", "issues": ["The default middle text plate covers the main subject (the centred house body). The brief asked for 'one centered house', which clashes with the middle text area"]},
+      {"screen": "Generated look option 1 (run 2), bottom position + last pairing + 3rd colour (#4c422b, 4.71:1)", "issues": ["Script text sits over cream, yellow and red ovals and is hard to read, even though it passes the contrast check"]},
+      {"screen": "Style step", "issues": ["'next: the details' stays disabled until the party name (on the same step) is filled, with no hint explaining why"]},
+      {"screen": "Host 390 count tiles", "issues": ["'heads incl. plus-ones' wraps onto 4 lines in the narrow tile"]},
+      {"screen": "Inspiration results after reload (390)", "issues": ["The option thumbnails showed as empty placeholders briefly after a reload (probably lazy loading or the rise animation); they were fine when opened"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_house_party_full.py", "/app/test_reports/pytest/iteration_7.xml"],
+  "action_items": [
+    "Fix the plate text clipping on the guest invite and editor preview: shrink-to-fit the title or line, or grow the area, like the server-side render_tall does. Repro: megaphone, as designed, 21-char title plus a 66-char line",
+    "Keep the inspo brief consistent: don't list as 'drop' something that is in the palette or will be generated (navy, green and cream backgrounds)",
+    "Optional: make Drop items chips, add a hint for the disabled 'next', and avoid default text positions over the main subject of generated looks"
+  ],
+  "critical_code_review_comments": [
+    "invites.py: RSVP 'maybe' keeps plus_ones (only 'out' zeroes them). The CSV shows them and heads ignore them; confirm this is intended",
+    "invites.py tall_image cache key is tall-{id}-{image_version}-qr{n}. If an invite's fields or style could ever be edited, stale images would be served (there is no edit endpoint today)",
+    "Editor 'next' button has no feedback when it is disabled because the name is empty"
+  ],
+  "updated_files": ["/app/backend/tests/test_house_party_full.py (new test file only; no app code changed)"],
+  "success_rate": {"backend": "100% (13/13 API tests)", "frontend": "~95% (1 HIGH visual failure: text clipping)"},
+  "test_credentials": "No login needed. The studio was not tested.",
+  "seed_data_creation": "Created and deleted (by id) 4 UI invites (uUs983h, RUNYYxx, vInxlSR, NhJF84S) with their RSVPs, plus 1 API invite (deleted by the fixture). Left in place: 2 inspo sessions (7c609fbe849d4a70ad196ec1085c8a6a, 969c30bf0aae4faaabccefd80516df45) and their 4 custom cx- looks (cx-1bcb15ce…, cx-7450cfc0…, cx-d762be5a…, cx-b1eb6ffe…). They are reachable only with their tokens and count toward today's limit of 3 per visitor.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: export REACT_APP_BACKEND_URL=$(grep REACT_APP_BACKEND_URL /app/frontend/.env | cut -d= -f2); cd /app/backend && pytest tests/test_house_party_full.py -n 0. It creates 1 megaphone invite and deletes it. Note RSVP_LIMIT is 5 new answers per IP per invite per hour. To check the clipping fix, look at .inv-area scrollHeight vs clientHeight on /i/{id} for megaphone 'as designed' with a 2-line title. QR decoding uses opencv-python-headless (installed in this run). The empty-src iframe on guest pages comes from the platform.",
+  "rca of the issue": "The client-side InviteText renders into a fixed-percentage text area (.inv-area, overflow:hidden) using CSS font sizes that don't shrink when the title wraps. The server render_tall fits text to the box, so the download looks right while the live page clips."
+}
