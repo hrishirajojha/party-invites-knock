@@ -265,7 +265,7 @@ def queue_generation(template_id: str, model_key: str) -> None:
 # ---------- studio routes ----------
 @api.get("/studio/templates", dependencies=[Depends(require_studio)])
 async def studio_templates():
-    docs = await db.templates.find({"kind": {"$ne": "custom"}}, {"_id": 0}).sort([("occasion", 1), ("order", 1)]).to_list(200)
+    docs = await db.templates.find({"kind": {"$ne": "custom"}, "retired": {"$ne": True}}, {"_id": 0}).sort([("occasion", 1), ("order", 1)]).to_list(200)
     return [Template.from_mongo(d).studio() for d in docs]
 
 
@@ -299,7 +299,7 @@ async def studio_regenerate(template_id: str, body: RegenIn):
 
 @api.post("/studio/generate-missing", dependencies=[Depends(require_studio)])
 async def studio_generate_missing(body: RegenIn):
-    docs = await db.templates.find({"image_version": None, "status": {"$ne": "generating"}}, {"id": 1}).to_list(200)
+    docs = await db.templates.find({"image_version": None, "status": {"$ne": "generating"}, "retired": {"$ne": True}}, {"id": 1}).to_list(200)
     ids = [d["id"] for d in docs]
     if ids:
         await db.templates.update_many({"id": {"$in": ids}}, {"$set": {"status": "generating", "error": None}})
@@ -311,7 +311,7 @@ async def studio_generate_missing(body: RegenIn):
 # ---------- public routes ----------
 @api.get("/templates")
 async def public_templates(occasion: str):
-    docs = await db.templates.find({"occasion": occasion, "approved": True, "kind": "template"}, {"_id": 0}).sort("order", 1).to_list(100)
+    docs = await db.templates.find({"occasion": occasion, "approved": True, "kind": "template", "retired": {"$ne": True}}, {"_id": 0}).sort("order", 1).to_list(100)
     return [Template.from_mongo(d).public() for d in docs]
 
 
@@ -395,6 +395,25 @@ async def ensure_indexes() -> None:
                 logger.error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
 
 
+RETIRED_LOOKS = ["hp-sticker-party", "hp-desi-pop", "hp-carpet-velvet"]
+
+
+async def retire_looks() -> None:
+    for tid in RETIRED_LOOKS:
+        doc = await db.templates.find_one({"id": tid}, {"_id": 0, "image_version": 1, "history": 1})
+        if not doc:
+            continue
+        if await db.invites.count_documents({"template_id": tid}, limit=1):
+            await db.templates.update_one({"id": tid}, {"$set": {"retired": True}})
+            continue
+        versions = {doc.get("image_version")} | {Path(h["path"]).stem for h in doc.get("history") or []}
+        for v in filter(None, versions):
+            for f in ART_CACHE.glob(f"{v}*"):
+                f.unlink(missing_ok=True)
+        await db.templates.delete_one({"id": tid})
+        logger.info("retired look %s removed", tid)
+
+
 async def seed() -> None:
     for t in seed_templates():
         await db.templates.update_one({"id": t["id"]}, {"$setOnInsert": {
@@ -411,6 +430,7 @@ async def seed() -> None:
 @app.on_event("startup")
 async def startup():
     await seed()
+    await retire_looks()
     app.state.index_task = asyncio.create_task(ensure_indexes())
 
 

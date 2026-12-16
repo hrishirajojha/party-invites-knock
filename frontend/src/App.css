@@ -136,10 +136,12 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .pill-tab.is-on { background: var(--ink); color: var(--paper); }
 .pill-tab:disabled { opacity: 0.5; cursor: not-allowed; }
 .soon { margin-left: 0.3rem; padding: 2px 6px; border-radius: 999px; background: var(--lime); color: var(--ink); font-size: 0.68rem; }
-.occ-pills { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.4rem; margin-bottom: 2rem; }
+.occ-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
 .occ-pills .pill { white-space: nowrap; text-decoration: none; }
 .pill.is-disabled { opacity: 0.45; border-style: dashed; cursor: not-allowed; }
 .look-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
+.maker-looks { max-width: 1100px; }
+@media (min-width: 1024px) { .look-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; } }
 .look-tile { display: grid; gap: 0.6rem; color: var(--ink); text-decoration: none; }
 .look-tile .art-frame { transition: transform 0.25s ease; }
 .look-tile:hover .art-frame { transform: translateY(-3px); }

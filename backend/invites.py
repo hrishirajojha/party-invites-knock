@@ -217,7 +217,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
     @r.get("/looks/{look_id}/style")
     async def look_style(look_id: str):
         t = await db.templates.find_one({"id": look_id, "$or": [
-            {"kind": "template", "approved": True}, {"kind": "custom", "status": "ready"}]}, {"_id": 0})
+            {"kind": "template", "approved": True, "retired": {"$ne": True}}, {"kind": "custom", "status": "ready"}]}, {"_id": 0})
         if not t:
             raise HTTPException(404, "Look not found")
         return await style_meta(t)
@@ -255,7 +255,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
     @r.post("/invites")
     async def create_invite(body: InviteIn):
         t = await db.templates.find_one({"id": body.template_id, "$or": [
-            {"approved": True, "kind": "template"}, {"kind": "custom"}]})
+            {"approved": True, "kind": "template", "retired": {"$ne": True}}, {"kind": "custom"}]})
         if not t:
             raise HTTPException(400, "That look isn't available")
         from inspo import finish_session, verify_custom_look

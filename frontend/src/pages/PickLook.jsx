@@ -35,7 +35,7 @@ export default function PickLookPage() {
   const [tab, setTab] = useState(() => (sessionStorage.getItem("kk_inspo") ? "inspiration" : "presets"));
   if (!live) return <Navigate to="/" replace />;
   return (
-    <main className="maker fade-in">
+    <main className="maker maker-looks fade-in">
       <MakerTop back="/" />
       <h1 className="headline">Pick a <em>look</em></h1>
       <Tabs tab={tab} setTab={setTab} />
