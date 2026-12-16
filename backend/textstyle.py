@@ -137,13 +137,74 @@ def pairings_for(template: dict) -> list[dict]:
     return out[:6]
 
 
-def compute_style_meta(art: bytes, template: dict) -> dict:
+def pixels(art: bytes) -> tuple[np.ndarray, np.ndarray, list[str]]:
     img = Image.open(io.BytesIO(art)).convert("RGB").resize((270, 480))
     rgb = np.asarray(img, dtype=float)
     gray = rgb @ np.array([0.299, 0.587, 0.114])
     q = img.quantize(colors=8, method=Image.Quantize.MEDIANCUT)
     pal = q.getpalette()
-    palette = [_hex(pal[i * 3:i * 3 + 3]) for _, i in sorted(q.getcolors(), reverse=True)][:6]
+    return rgb, gray, [_hex(pal[i * 3:i * 3 + 3]) for _, i in sorted(q.getcolors(), reverse=True)][:6]
+
+
+MARGIN, FOOTER_TOP = 3, 93
+
+
+def _union(areas: list[dict]) -> dict:
+    x0, y0 = min(a["x"] for a in areas), min(a["y"] for a in areas)
+    x1, y1 = max(a["x"] + a["w"] for a in areas), max(a["y"] + a["h"] for a in areas)
+    return {"x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0}
+
+
+def slider_frame(template: dict, start_areas: list[dict]) -> dict:
+    """Size of the moving text box, the range it may travel, and the sliders' starting values."""
+    u = _union(start_areas)
+    if template.get("object_bounds"):
+        b = template["object_bounds"]  # text belongs on a note, card or frame in the artwork
+    elif template.get("on_object") and template.get("text_areas"):
+        b = _union(template["text_areas"])
+    else:  # the bottom edge stops above the "made with emergent" footer
+        b = {"x": MARGIN, "y": MARGIN, "w": 100 - 2 * MARGIN, "h": FOOTER_TOP - MARGIN}
+    # a narrower box leaves room to travel sideways; the big bold text of generated looks keeps its full width
+    w = min(84 if template.get("kind") == "custom" else min(u["w"], 64), b["w"])
+    h = min(u["h"], 45, b["h"])
+    f = {"w": round(w, 2), "h": round(h, 2), "bounds": b}
+    cx, cy = u["x"] + u["w"] / 2, u["y"] + u["h"] / 2
+    f["start"] = {"x": round(_to_slider(cx, b["x"], b["w"], w), 1), "y": round(_to_slider(cy, b["y"], b["h"], h), 1)}
+    return f
+
+
+def _to_slider(c, lo, span, size):
+    room = span - size
+    return 50.0 if room <= 0.01 else min(100.0, max(0.0, (c - lo - size / 2) / room * 100))
+
+
+def spot_box(frame: dict, x: float, y: float) -> dict:
+    b, w, h = frame["bounds"], frame["w"], frame["h"]
+    return {"x": round(b["x"] + (b["w"] - w) * x / 100, 2), "y": round(b["y"] + (b["h"] - h) * y / 100, 2), "w": w, "h": h}
+
+
+def align_for(x: float) -> str:
+    return "left" if x < 100 / 3 else "right" if x > 200 / 3 else "center"
+
+
+def valign_for(y: float) -> str:
+    return "top" if y < 100 / 3 else "bottom" if y > 200 / 3 else "middle"
+
+
+def analyse_spot(rgb, gray, palette: list[str], meta: dict, x: float, y: float, template: dict) -> dict:
+    """Colours, busyness and panel need for the text box at slider values x, y (0-100)."""
+    box = spot_box(meta["slider"], x, y)
+    minimum = TITLE_CONTRAST if template.get("kind") == "custom" else MIN_CONTRAST
+    p = {"key": "spot", "areas": [box], "busy": round(busyness(gray, box), 1),
+         "colours": colour_choices(palette, bg_extremes(rgb, [box]), minimum)}
+    p = with_panel(p, rgb, palette, minimum)
+    if template.get("kind") == "template" and template.get("plate"):  # the preset's own text panel travels with the text
+        p.update(panel=template["plate"], panel_colours=colour_choices(palette, [template["plate"]], minimum), panel_needed=True)
+    return {**p, "box": box, "align": align_for(x), "valign": valign_for(y), "x": x, "y": y}
+
+
+def compute_style_meta(art: bytes, template: dict) -> dict:
+    rgb, gray, palette = pixels(art)
 
     minimum = TITLE_CONTRAST if template.get("kind") == "custom" else MIN_CONTRAST
     candidates = {}
@@ -179,15 +240,36 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
     positions = [p if p["key"] == "saved" else with_panel(p, rgb, palette, minimum) for p in positions]
     default = "saved" if "saved" in candidates else min(
         (p for p in positions if p["key"] in BANDS), key=lambda p: p["busy"])["key"]
-    return {"palette": palette, "pairings": pairings_for(template), "positions": positions, "default_position": default}
+    start = next(p for p in positions if p["key"] == default)["areas"]
+    return {"palette": palette, "pairings": pairings_for(template), "positions": positions, "default_position": default,
+            "slider": slider_frame(template, start)}
 
 
 def meta_key(template: dict) -> str:
-    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:v9"
+    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:v12"
 
 
-def resolve_style(meta: dict, choice: dict) -> Optional[dict]:
-    """Turn the host's picks into a stored style; None if any pick isn't one we offered."""
+def at_start(meta: dict, choice: dict) -> bool:
+    st = meta["slider"]["start"]
+    return abs(choice["x"] - st["x"]) < 0.5 and abs(choice["y"] - st["y"]) < 0.5
+
+
+def resolve_style(meta: dict, choice: dict, spot: Optional[dict] = None) -> Optional[dict]:
+    """Turn the host's picks into a stored style; None if any pick isn't one we offered.
+    With slider values, `spot` is the server's own reading of that exact box."""
+    if spot:
+        if not 0 <= choice.get("pairing", -1) < len(meta["pairings"]):
+            return None
+        panel = bool(choice.get("panel")) or not spot["colours"]
+        offered = spot["panel_colours"] if panel else spot["colours"]
+        colour = next((c["hex"] for c in offered if c["hex"] == choice.get("colour")), offered[0]["hex"] if offered else None)
+        if not colour:
+            return None
+        pairing = meta["pairings"][choice["pairing"]]
+        plate = spot["panel"] if panel else None
+        return {"display": pairing["display"], "accent": pairing["accent"], "caps": pairing["caps"], "color": colour,
+                "accent_color": colour, "areas": [spot["box"]], "plate": plate, "plate_fit": bool(plate), "align": spot["align"],
+                "valign": spot["valign"]}
     pos = next((p for p in meta["positions"] if p["key"] == choice.get("position")), None)
     if not pos or not 0 <= choice.get("pairing", -1) < len(meta["pairings"]):
         return None
@@ -208,5 +290,5 @@ def apply_style(template: dict, style: Optional[dict]) -> dict:
         return template
     v = {k: style[k] for k in ("display", "accent", "caps", "color", "accent_color")}
     return {**template, "text_areas": style["areas"], "plate": style["plate"], "variants": [v],
-            "plate_fit": style.get("plate_fit", False),
-            "align": template.get("align", "center") if style["areas"] == template.get("text_areas") else "center"}
+            "plate_fit": style.get("plate_fit", False), "valign": style.get("valign", "middle"),
+            "align": style.get("align") or (template.get("align", "center") if style["areas"] == template.get("text_areas") else "center")}

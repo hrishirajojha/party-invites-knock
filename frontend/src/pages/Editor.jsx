@@ -3,7 +3,8 @@ import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { api, errorText } from "@/lib/api";
 import { formatWhen } from "@/lib/format";
-import { useLook, useLookStyle, useServerLayout, useTemplates } from "@/lib/queries";
+import { useLook, useLookStyle, useServerLayout, useSpot, useTemplates } from "@/lib/queries";
+import { useTextMove } from "@/lib/useTextMove";
 import { inspoStore } from "@/lib/inspoStore";
 import { RefStrip } from "@/components/inspo/RefStrip";
 import { HIDDEN_WHERE } from "@/config/occasions";
@@ -14,7 +15,7 @@ import { BringList } from "@/components/maker/BringList";
 import { ToneWriter } from "@/components/maker/ToneWriter";
 import { SongField } from "@/components/maker/SongField";
 import { StyleControls } from "@/components/maker/StyleControls";
-import { applyStyle, defaultPick } from "@/lib/style";
+import { applyStyle, defaultPick, reconcile, stylePayload } from "@/lib/style";
 import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText } from "@/components/invite/InviteText";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -69,18 +70,24 @@ export default function EditorPage() {
   const [step, setStep] = useState("style");
   const [pick, setPick] = useState(null);
   const { data: meta } = useLookStyle(templateId);
-  useEffect(() => { if (meta && !pick) setPick(defaultPick(meta)); }, [meta, pick]);
+  const [spot, requestSpot] = useSpot(templateId);
+  useEffect(() => {
+    if (meta && !pick) { const p = defaultPick(meta); setPick(p); requestSpot(p.x, p.y, true); }
+  }, [meta, pick, requestSpot]);
+  useEffect(() => { if (spot) setPick((p) => (p ? reconcile(p, spot) : p)); }, [spot]);
+  const { root, move } = useTextMove(meta, pick, setPick, requestSpot);
+  const ready_ = pick && spot && pick.colour;
   const [song, setSong] = useState("");
   const [songOk, setSongOk] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (k) => (v) => setFields((f) => ({ ...f, [k]: v }));
-  const serverLayout = useServerLayout(pick ? { template_id: templateId, style: pick, ...previewContent(fields) } : null);
+  const serverLayout = useServerLayout(ready_ ? { template_id: templateId, style: stylePayload(pick), ...previewContent(fields) } : null);
 
   if (isLoading) return <main className="maker"><MakerTop /><p className="mono-label">loading…</p></main>;
   const base = custom ? (lookMissing ? null : look) : data?.find((t) => t.id === templateId);
   if (!base) return <Navigate to={`/make/${occasion}`} replace />;
-  const template = applyStyle(base, meta, pick);
+  const template = applyStyle(base, meta, pick, spot);
   const layout = serverLayout;
 
   const basicsDone = fields.title.trim() && fields.when && fields.where.trim();
@@ -91,7 +98,7 @@ export default function EditorPage() {
     setBusy(true); setError("");
     try {
       const inspoToken = custom ? inspoStore.getSession()?.token : null;
-      const { data: inv } = await api.post("/invites", { template_id: template.id, style: pick, fields, song_url: song.trim() || null, inspo_token: inspoToken });
+      const { data: inv } = await api.post("/invites", { template_id: template.id, style: stylePayload(pick), fields, song_url: song.trim() || null, inspo_token: inspoToken });
       if (custom) inspoStore.clear();
       localStorage.setItem(`kk_manage_${inv.id}`, inv.manage_token);
       navigate(`/manage/${inv.id}?key=${encodeURIComponent(inv.manage_token)}`, { state: { fresh: true } });
@@ -102,7 +109,7 @@ export default function EditorPage() {
     <main className="maker maker-wide fade-in">
       <MakerTop back={`/make/${occasion}`} />
       <h1 className="headline">{step === "style" ? <>Style your <em>text</em></> : <>Make it <em>yours</em></>}</h1>
-      <div className="editor">
+      <div className="editor" ref={root}>
         <div className="editor-left">
           <Preview template={template} variant={0} fields={fields} layout={layout} />
           <div className="editor-side">
@@ -118,8 +125,9 @@ export default function EditorPage() {
             <Field label="party name" htmlFor="f-title">
               <Counted id="f-title" value={fields.title} onChange={set("title")} max={40} placeholder="Rooftop Riot" testId={MAKER.title} />
             </Field>
-            {meta && pick ? <StyleControls meta={meta} pick={pick} setPick={setPick} name={fields.title} /> : <p className="mono-label">reading the artwork…</p>}
-            <button type="button" className="pill pill-ink pill-big" disabled={!fields.title.trim() || !pick}
+            {meta && ready_ && move ? <StyleControls meta={meta} pick={pick} setPick={setPick} spot={spot} name={fields.title} move={move} />
+              : <p className="mono-label">reading the artwork…</p>}
+            <button type="button" className="pill pill-ink pill-big" disabled={!fields.title.trim() || !ready_}
               onClick={() => { setStep("details"); window.scrollTo({ top: 0 }); }} data-testid={MAKER.styleNext}>next: the details</button>
           </div>
         ) : (

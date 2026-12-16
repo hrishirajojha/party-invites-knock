@@ -177,7 +177,7 @@ def _bold_blocks(measure, v: dict, content: dict, area_index: int, n_areas: int,
     return blocks
 
 
-def layout_area(measure, v, content, i, n, box, W, H, bold=False):
+def layout_area(measure, v, content, i, n, box, W, H, bold=False, valign="middle"):
     """Shrink in small steps to the readable minimum, then grow the area. Never clips."""
     ax, ay, aw, ah = box
     if bold and aw < BOLD_WIDTH * W:  # big text needs a wide area, centred where the calm area is
@@ -203,12 +203,14 @@ def layout_area(measure, v, content, i, n, box, W, H, bold=False):
         if (total <= room and widest <= iw + 0.5) or at_min:
             break
         scale *= FIT_STEP
-    if total > ih:  # still too tall at the minimum: the area grows, staying centred and on the page
+    if total > ih:  # still too tall at the minimum: the area grows away from its anchored edge, staying on the page
         ah = total + 2 * pad_y
-        ay = min(max(ay - (ah - box[3]) / 2, 0.01 * H), 0.99 * H - ah)
+        grow = {"top": 0, "bottom": ah - box[3]}.get(valign, (ah - box[3]) / 2)
+        ay = min(max(ay - grow, 0.01 * H), 0.99 * H - ah)
         ih = total
+    top = {"top": ay + pad_y, "bottom": ay + pad_y + ih - total}.get(valign, ay + pad_y + (ih - total) / 2)
     return {"box": (ax, ay, aw, ah), "laid": laid, "total": total, "widest": widest,
-            "top": ay + pad_y + (ih - total) / 2, "pad_x": pad_x, "iw": iw, "gap": gap}
+            "top": top, "pad_x": pad_x, "iw": iw, "gap": gap}
 
 
 class _PilMeasure:
@@ -231,7 +233,7 @@ def layout_json(template: dict, variant: int, content: dict) -> list[dict]:
     out = []
     for i, a in enumerate(areas):
         box = (a["x"] / 100 * W, a["y"] / 100 * H, a["w"] / 100 * W, a["h"] / 100 * H)
-        L = layout_area(m, v, content, i, len(areas), box, W, H, template.get("kind") == "custom")
+        L = layout_area(m, v, content, i, len(areas), box, W, H, template.get("kind") == "custom", template.get("valign", "middle"))
         u = lambda x: round(x / W, 5)  # noqa: E731
         lines = []
         for b in L["laid"]:
@@ -247,20 +249,21 @@ def layout_json(template: dict, variant: int, content: dict) -> list[dict]:
 
 
 def _draw_area(draw, t, v, content, i, n, box, W, H):
-    L = layout_area(_PilMeasure(draw), v, content, i, n, box, W, H, t.get("kind") == "custom")
+    L = layout_area(_PilMeasure(draw), v, content, i, n, box, W, H, t.get("kind") == "custom", t.get("valign", "middle"))
     ax, ay, aw, ah = L["box"]
     y = L["top"]
     if t.get("plate") and not t.get("plate_fit"):
         draw.rectangle([ax, ay, ax + aw, ay + ah], fill=_hex(t["plate"]))
     if t.get("plate") and t.get("plate_fit"):
         bw = L["widest"] + 0.14 * aw
-        bx = ax + (aw - bw) / 2 if t["align"] != "left" else ax
+        bx = ax if t["align"] == "left" else ax + aw - bw if t["align"] == "right" else ax + (aw - bw) / 2
         draw.rounded_rectangle([bx, y - 0.05 * aw, bx + bw, y + L["total"] + 0.05 * aw], radius=4, fill=_hex(t["plate"]))
     for b in L["laid"]:
         for ln in b["lines"]:
             font = font_for(b["family"], ln, b["size"], b["italic"], b["heavy"])
             w = draw.textlength(ln, font=font)
-            x = ax + L["pad_x"] if t["align"] == "left" else ax + L["pad_x"] + (L["iw"] - w) / 2
+            x = ax + L["pad_x"] if t["align"] == "left" else ax + L["pad_x"] + L["iw"] - w if t["align"] == "right" \
+                else ax + L["pad_x"] + (L["iw"] - w) / 2
             draw.text((x, y + b["step"] / 2), ln, font=font, fill=_hex(b["color"]), anchor="lm")
             y += b["step"]
         y += L["gap"]
@@ -290,13 +293,14 @@ def _qr(draw, img, url: str, palette: list[str], areas: list[dict], W: int, H: i
     lines = ["scan to RSVP and", "hear the song"]
     pw, ph, pad = 230, 190 + 64, 20
     y0 = H - 110 - ph
-    def hits(x0):
-        return any(not (x0 + pw < a["x"] / 100 * W or x0 > (a["x"] + a["w"]) / 100 * W or
-                        y0 + ph < a["y"] / 100 * H or y0 > (a["y"] + a["h"]) / 100 * H) for a in areas)
-    x0 = next((x for x in (W - pw - 44, 44) if not hits(x)), None)
-    if x0 is None:
-        y0 = 44
-        x0 = W - pw - 44
+    def overlap(x0):
+        tot = 0.0
+        for a in areas:
+            ax0, ax1 = a["x"] / 100 * W, (a["x"] + a["w"]) / 100 * W
+            ay0, ay1 = a["y"] / 100 * H, (a["y"] + a["h"]) / 100 * H
+            tot += max(0, min(x0 + pw, ax1) - max(x0, ax0)) * max(0, min(y0 + ph, ay1) - max(y0, ay0))
+        return tot
+    x0 = min((W - pw - 44, 44), key=overlap)  # whichever bottom corner is clear of the text
     draw.rounded_rectangle([x0, y0, x0 + pw, y0 + ph], radius=18, fill=_hex(light))
     img.paste(code, (int(x0 + (pw - 190) / 2), int(y0 + pad - 10)))
     for i, ln in enumerate(lines):
@@ -343,7 +347,9 @@ def _contrast(a: str, b: str) -> float:
 def render_og(art: bytes, template: dict, variant: int, title: str, line: str, bg: str) -> bytes:
     W, H = 1200, 630
     img = Image.new("RGB", (W, H), _hex(bg))
-    panel = Image.open(io.BytesIO(art)).convert("RGB").resize((354, 630))
+    # the artwork shows the text where the host placed it, as on the invite
+    styled = render_tall(art, template, variant, {"title": title, "line": line})
+    panel = Image.open(io.BytesIO(styled)).convert("RGB").resize((354, 630))
     img.paste(panel, (0, 0))
     draw = ImageDraw.Draw(img)
     v = template["variants"][variant] if variant < len(template["variants"]) else template["variants"][0]

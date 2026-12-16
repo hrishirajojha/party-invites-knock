@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
@@ -52,4 +52,27 @@ export const useServerLayout = (body) => {
     queryFn: async () => (await api.post("/layout", JSON.parse(settled))).data,
   });
   return settled === key ? data : null;
+};
+
+// Reads contrast and busyness behind the text box at slider values; throttled while dragging, latest answer wins.
+export const useSpot = (lookId) => {
+  const [spot, setSpot] = useState(null);
+  const seq = useRef(0), last = useRef(0), timer = useRef(null), pending = useRef(null);
+  const fetchNow = useCallback(async (x, y) => {
+    const n = ++seq.current;
+    last.current = Date.now();
+    try {
+      const { data } = await api.post(`/looks/${lookId}/spot`, { x, y });
+      if (n === seq.current) setSpot(data);
+    } catch { /* keep the last reading */ }
+  }, [lookId]);
+  const request = useCallback((x, y, now = false) => {
+    pending.current = [x, y];
+    if (now) { clearTimeout(timer.current); timer.current = null; fetchNow(x, y); return; }
+    const wait = 160 - (Date.now() - last.current);
+    if (wait <= 0) fetchNow(x, y);
+    else if (!timer.current) timer.current = setTimeout(() => { timer.current = null; fetchNow(...pending.current); }, wait);
+  }, [fetchNow]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return [spot, request];
 };

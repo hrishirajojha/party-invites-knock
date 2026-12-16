@@ -352,3 +352,14 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .char-count.is-full { color: var(--cobalt); }
 .panel-toggle { display: flex; align-items: flex-start; gap: 0.8rem; min-height: 44px; }
 .panel-toggle label { display: grid; gap: 0.2rem; cursor: pointer; }
+.inv-move { transform: translate3d(var(--tx, 0%), var(--ty, 0%), 0); will-change: transform; }
+.place-sliders { display: grid; gap: 1.4rem; }
+.place-slider { display: grid; gap: 0.35rem; }
+.place-track { --v: 50; position: relative; height: 48px; touch-action: none; cursor: grab; outline: none; user-select: none; }
+.place-track:active { cursor: grabbing; }
+.place-rail { position: absolute; left: 22px; right: 22px; top: 50%; height: 14px; transform: translateY(-50%); border: 1.5px solid var(--ink); border-radius: 999px; background: #FBF8F1; overflow: hidden; }
+.place-fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v) * 1%); background: var(--lime); }
+.place-thumb { position: absolute; top: 50%; left: calc(22px + (100% - 44px) * var(--v) / 100); width: 44px; height: 44px; margin-left: -22px; transform: translateY(-50%); border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper); box-shadow: 0 2px 0 var(--ink); transition: box-shadow 0.15s ease; }
+.place-track:focus-visible .place-thumb { outline: 2px solid var(--cobalt); outline-offset: 3px; }
+.place-track:active .place-thumb { box-shadow: 0 0 0 var(--ink); }
+.place-stops { display: flex; justify-content: space-between; padding: 0 6px; color: #5b564c; }

@@ -91,7 +91,7 @@ const boldBlocks = (v, content, i, n, iw, W) => {
   return out;
 };
 
-export const layoutArea = (v, content, i, n, box0, W, H, bold = false) => {
+export const layoutArea = (v, content, i, n, box0, W, H, bold = false, valign = "middle") => {
   let box = box0;
   if (bold && box[2] < BOLD_WIDTH * W) {
     const ax = Math.min(Math.max(box[0] + box[2] / 2 - (BOLD_WIDTH * W) / 2, 0.02 * W), 0.98 * W - BOLD_WIDTH * W);
@@ -122,11 +122,15 @@ export const layoutArea = (v, content, i, n, box0, W, H, bold = false) => {
   }
   if (total > ih) {
     ah = total + 2 * padY;
-    ay = Math.min(Math.max(ay - (ah - ah0) / 2, 0.01 * H), 0.99 * H - ah);
+    const grow = valign === "top" ? 0 : valign === "bottom" ? ah - ah0 : (ah - ah0) / 2;
+    ay = Math.min(Math.max(ay - grow, 0.01 * H), 0.99 * H - ah);
     ih = total;
   }
-  return { box: [ax, ay, aw, ah], laid, total, widest, top: ay + padY + (ih - total) / 2, padX, iw, gap };
+  const top = valign === "top" ? ay + padY : valign === "bottom" ? ay + padY + ih - total : ay + padY + (ih - total) / 2;
+  return { box: [ax, ay, aw, ah], laid, total, widest, top, padX, iw, gap };
 };
+
+const alignX = (align, left, iw, w) => (align === "left" ? left : align === "right" ? left + iw - w : left + (iw - w) / 2);
 
 // Positions every line in px; widths come from the same measuring rules as the server.
 export const placeLines = (L, align) => {
@@ -136,7 +140,7 @@ export const placeLines = (L, align) => {
   L.laid.forEach((b) => {
     b.lines.forEach((ln) => {
       const w = width(ln, b.family, b.italic, b.size, b.heavy);
-      const x = align === "left" ? ax + L.padX : ax + L.padX + (L.iw - w) / 2;
+      const x = alignX(align, ax + L.padX, L.iw, w);
       out.push({ text: ln, x, y, w, size: b.size, step: b.step, family: b.family, italic: b.italic, heavy: b.heavy, color: b.color, kind: b.kind });
       y += b.step;
     });
@@ -152,7 +156,7 @@ export const fromServer = (a, W) => {
   let y = L.top;
   const lines = a.lines.map((l) => {
     const w = k(l.w);
-    const x = a.align === "left" ? L.box[0] + L.padX : L.box[0] + L.padX + (L.iw - w) / 2;
+    const x = alignX(a.align, L.box[0] + L.padX, L.iw, w);
     const out = { ...l, x, y, w, size: k(l.size), step: k(l.step) };
     y += out.step + (l.gap_after ? L.gap : 0);
     return out;

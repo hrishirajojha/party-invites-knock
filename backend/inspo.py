@@ -469,13 +469,14 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         art, qa = min(tries, key=lambda t: (not t[1]["pass"], len(t[1]["missing"]) * 2 + len(t[1]["extras"])))
         return art, qa, prompt
 
-    async def save_look(s: dict, look_id: str, art: bytes, qa: dict, prompt: str, name: str) -> None:
+    async def save_look(s: dict, look_id: str, art: bytes, qa: dict, prompt: str, name: str, on_object: bool = False) -> None:
         area, variants, plate = await run_in_threadpool(default_text, art, qa["area"], qa["font_mood"])
         version = uuid.uuid4().hex
         res = await run_in_threadpool(put_object, f"{APP_NAME}/custom/{s['id']}/{version}.jpg", art, "image/jpeg")
         await db.templates.update_one({"id": look_id}, {"$set": {
             "status": "ready", "image_path": res["path"], "image_version": version, "prompt": prompt, "name": name,
             "text_areas": [area], "variants": variants, "plate": plate, "plate_fit": bool(plate), "model": GEN_MODEL,
+            "on_object": on_object,
             "qa_note": None if qa["pass"] else qa_note(qa), "updated_at": now_utc().isoformat()}})
 
     async def run_round(s: dict, look_ids: list[str], keep: list[str], decorations: list[str], round_no: int) -> None:
@@ -502,7 +503,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
             if name.lower() in names:
                 name = d["name"]
             names.append(name.lower())
-            await save_look(s, lid, art, qa, prompt, name)
+            await save_look(s, lid, art, qa, prompt, name, bool(d.get("frame")))
         await db.inspo_sessions.update_one({"id": s["id"]}, {"$set": {"generating": False}})
 
     @r.post("/inspo/{sid}/generate")

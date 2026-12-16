@@ -30,7 +30,7 @@ const Area = ({ L, lines, template }) => {
   const plate = template.plate;
   const fit = plate && template.plate_fit;
   const bw = L.widest + 0.14 * aw;
-  const bx = template.align === "left" ? ax : ax + (aw - bw) / 2;
+  const bx = template.align === "left" ? ax : template.align === "right" ? ax + aw - bw : ax + (aw - bw) / 2;
   return (
     <>
       <div className="inv-area" style={{ left: ax, top: ay, width: aw, height: ah, background: plate && !fit ? plate : "transparent" }} />
@@ -44,8 +44,8 @@ const Area = ({ L, lines, template }) => {
   );
 };
 
-const local = (v, content, i, n, a, W, H, align, bold) => {
-  const L = layoutArea(v, content, i, n, [a.x / 100 * W, a.y / 100 * H, a.w / 100 * W, a.h / 100 * H], W, H, bold);
+const local = (v, content, i, n, a, W, H, align, bold, valign) => {
+  const L = layoutArea(v, content, i, n, [a.x / 100 * W, a.y / 100 * H, a.w / 100 * W, a.h / 100 * H], W, H, bold, valign);
   return { L, lines: placeLines(L, align) };
 };
 
@@ -58,10 +58,10 @@ export const InviteText = ({ template, variantIndex = 0, areas, content, layout 
   const list = areas || template.text_areas;
   const H = (W * 16) / 9;
   return (
-    <div className="inv-layer" ref={ref}>
+    <div className="inv-layer inv-move" ref={ref}>
       {W > 0 && list.map((a, i) => (
         <Area key={i} template={template} {...(layout?.[i] ? fromServer({ ...layout[i], align: template.align }, W)
-          : local(v, content, i, list.length, a, W, H, template.align, template.kind === "custom"))} />
+          : local(v, content, i, list.length, a, W, H, template.align, template.kind === "custom", template.valign))} />
       ))}
     </div>
   );

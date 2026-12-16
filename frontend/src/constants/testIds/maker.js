@@ -1,6 +1,9 @@
 export const MAKER = {
   panelRow: "style-panel-row",
   panelSwitch: "style-panel-switch",
+  panelHint: "style-panel-hint",
+  sliderX: "style-slider-x",
+  sliderY: "style-slider-y",
   occasionCard: (id) => `occasion-card-${id}`,
   lookTab: (t) => `look-tab-${t}`,
   occasionPill: (id) => `occasion-pill-${id}`,

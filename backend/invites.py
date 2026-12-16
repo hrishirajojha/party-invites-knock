@@ -24,7 +24,7 @@ from starlette.concurrency import run_in_threadpool
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 from render import dominant_color, format_when, layout_json, render_og, render_tall
 from songs import SONG_HELP, parse_song, song_title
-from textstyle import apply_style, compute_style_meta, meta_key, resolve_style
+from textstyle import analyse_spot, apply_style, at_start, compute_style_meta, meta_key, pixels, resolve_style
 
 RENDER_CACHE = Path("/tmp/knock_render_cache")
 RENDER_CACHE.mkdir(exist_ok=True)
@@ -69,10 +69,17 @@ class PartyFields(BaseModel):
 
 
 class StyleIn(BaseModel):
-    position: str = Field(max_length=20)
+    position: str = Field(default="spot", max_length=20)
     pairing: int = Field(ge=0, le=5)
     colour: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
     panel: bool = False
+    x: Optional[float] = Field(default=None, ge=0, le=100)
+    y: Optional[float] = Field(default=None, ge=0, le=100)
+
+
+class SpotIn(BaseModel):
+    x: float = Field(ge=0, le=100)
+    y: float = Field(ge=0, le=100)
 
 
 class InviteIn(BaseModel):
@@ -215,6 +222,43 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         await db.templates.update_one({"id": t["id"]}, {"$set": {"style_meta": meta, "style_meta_key": key}})
         return meta
 
+    _pixels: dict = {}
+
+    async def look_pixels(t: dict):
+        key = t["image_version"]
+        if key not in _pixels:
+            if len(_pixels) > 24:
+                _pixels.pop(next(iter(_pixels)))
+            _pixels[key] = await run_in_threadpool(pixels, await load_art(t))
+        return _pixels[key]
+
+    async def read_spot(t: dict, meta: dict, x: float, y: float) -> dict:
+        """The text box at slider values x, y; a preset left at its starting spot keeps its own designed layout."""
+        if meta["default_position"] == "saved" and at_start(meta, {"x": x, "y": y}):
+            pos = next(p for p in meta["positions"] if p["key"] == "saved")
+            return {**pos, "saved": True, "x": x, "y": y, "align": t.get("align", "center"),
+                    "panel": None, "panel_colours": [], "panel_needed": False}
+        rgb, gray, palette = await look_pixels(t)
+        return await run_in_threadpool(analyse_spot, rgb, gray, palette, meta, x, y, t)
+
+    async def resolve(t: dict, style: "StyleIn") -> Optional[dict]:
+        meta = await style_meta(t)
+        choice = style.model_dump()
+        if style.x is None or style.y is None:
+            return resolve_style(meta, choice)
+        spot = await read_spot(t, meta, style.x, style.y)
+        if spot.get("saved"):
+            return resolve_style(meta, {**choice, "position": "saved"})
+        return resolve_style(meta, choice, spot)
+
+    @r.post("/looks/{look_id}/spot")
+    async def look_spot(look_id: str, body: SpotIn):
+        t = await db.templates.find_one({"id": look_id, "$or": [
+            {"kind": "template", "approved": True, "retired": {"$ne": True}}, {"kind": "custom", "status": "ready"}]}, {"_id": 0})
+        if not t:
+            raise HTTPException(404, "Look not found")
+        return await read_spot(t, await style_meta(t), body.x, body.y)
+
     @r.get("/looks/{look_id}/style")
     async def look_style(look_id: str):
         t = await db.templates.find_one({"id": look_id, "$or": [
@@ -240,7 +284,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             {"kind": "template", "approved": True, "retired": {"$ne": True}}, {"kind": "custom", "status": "ready"}]}, {"_id": 0})
         if not t:
             raise HTTPException(404, "Look not found")
-        style = resolve_style(await style_meta(t), body.style.model_dump()) if body.style else None
+        style = await resolve(t, body.style) if body.style else None
         if body.style and not style:
             raise HTTPException(400, "That text style isn't available for this look")
         content = {"title": clean(body.title), "line": clean(body.line), "when": body.when, "where": body.where}
@@ -291,7 +335,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             song["title"] = await run_in_threadpool(song_title, song)
         style = None
         if body.style:
-            style = resolve_style(await style_meta(t), body.style.model_dump())
+            style = await resolve(t, body.style)
             if not style:
                 raise HTTPException(400, "That text style isn't available for this look. Pick again.")
         token = secrets.token_urlsafe(32)
@@ -414,7 +458,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             st, var = styled(t, inv)
             return await run_in_threadpool(render_og, art, st, var, inv.fields.title, inv.fields.line,
                                            await template_bg(t))
-        data = await cached_render(f"og-{inv.id}-{t['image_version']}.jpg", make)
+        data = await cached_render(f"og2-{inv.id}-{t['image_version']}.jpg", make)
         return Response(data, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=3600"})
 
     @r.get("/invites/{invite_id}/image.jpg")
@@ -430,7 +474,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             meta = await style_meta(t)
             qr_url = f"{base_url(request)}/api/s/{inv.id}" if qr else None
             return await run_in_threadpool(render_tall, art, st, var, content, qr_url, meta["palette"])
-        data = await cached_render(f"tall2-{inv.id}-{t['image_version']}-qr{1 if qr else 0}.jpg", make)
+        data = await cached_render(f"tall3-{inv.id}-{t['image_version']}-qr{1 if qr else 0}.jpg", make)
         safe = re.sub(r"[^a-z0-9]+", "-", inv.fields.title.lower()).strip("-") or "invite"
         return Response(data, media_type="image/jpeg",
                         headers={"Content-Disposition": f'attachment; filename="{safe}-invite.jpg"',

@@ -501,6 +501,9 @@ async def retire_looks() -> None:
         logger.info("retired look %s removed", tid)
 
 
+ON_OBJECT = ["hp-scrapbook-note", "hp-mint-champagne"]  # text belongs on a note or frame in the artwork
+
+
 async def seed() -> None:
     for t in seed_templates():
         await db.templates.update_one({"id": t["id"]}, {"$setOnInsert": {
@@ -517,6 +520,9 @@ async def seed() -> None:
 @app.on_event("startup")
 async def startup():
     await seed()
+    await db.templates.update_many({"id": {"$in": ON_OBJECT}}, {"$set": {"on_object": True}})
+    # the mint frame's open centre, between the chandelier and the champagne tower
+    await db.templates.update_one({"id": "hp-mint-champagne"}, {"$set": {"object_bounds": {"x": 16, "y": 30, "w": 68, "h": 42}}})
     await retire_looks()
     app.state.index_task = asyncio.create_task(ensure_indexes())
 
