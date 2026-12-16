@@ -24,6 +24,7 @@ from starlette.concurrency import run_in_threadpool
 
 from emergentintegrations.llm.chat import ImageContent, LlmChat, UserMessage
 from invites import client_ip, sha
+from textstyle import BOLD_PAIRINGS, compute_style_meta
 from pins import MAX_UPLOAD, MESSAGES, PinError, download_pin_image, fetch_pin_image, resolve_pin_id, to_jpeg
 from render import _contrast
 from storage import APP_NAME, put_object
@@ -123,13 +124,24 @@ def area_colour(art: bytes, area: dict) -> str:
     return f"#{int(r):02x}{int(g):02x}{int(b):02x}"
 
 
+def default_text(art: bytes, area: dict, mood: str) -> tuple[dict, list[dict], Optional[str]]:
+    """The editor's default text style for a new look, so the option tile shows exactly that."""
+    pairs = BOLD_PAIRINGS[mood]
+    meta = compute_style_meta(art, {"kind": "custom", "text_areas": [area], "variants": [{"display": pairs[0][0]}]})
+    pos = next(p for p in meta["positions"] if p["key"] == meta["default_position"])
+    panel = pos["panel_needed"] or not pos["colours"]
+    colour = (pos["panel_colours"] if panel else pos["colours"])[0]["hex"]
+    variants = [{"display": d, "accent": a, "color": colour, "accent_color": colour, "caps": caps} for d, a, caps in pairs]
+    return pos["areas"][0], variants, pos["panel"] if panel else None
+
+
 def text_colours(bg: str, palette: list[str]) -> tuple[str, str, Optional[str]]:
-    """Main + accent text colour that read on bg (4.5:1); if nothing does, ink on a paper plate."""
-    ranked = sorted(palette + [INK, PAPER], key=lambda c: _contrast(bg, c), reverse=True)
-    if _contrast(bg, ranked[0]) < 4.5:
-        return INK, INK, PAPER
-    accent = next((c for c in ranked[1:] if c not in (INK, PAPER) and _contrast(bg, c) >= 4.5), ranked[0])
-    return ranked[0], accent, None
+    """The colour that stands out most (name needs 7:1); if nothing does, ink on a soft palette panel."""
+    ranked = sorted(palette + [PAPER], key=lambda c: _contrast(bg, c), reverse=True)
+    if _contrast(bg, ranked[0]) < 7:
+        from textstyle import panel_colour
+        return INK, INK, panel_colour(palette)
+    return ranked[0], ranked[0], None
 
 
 # ---------- vision ----------
@@ -186,24 +198,67 @@ def merge_palette(suggested: list[str], measured: list[str]) -> list[str]:
     return out
 
 
-def gen_prompt(brief: dict, keep: list[str], decorations: list[str], palette: list[str], take: int) -> str:
-    angle = ("Take 1: stay close to the shared composition." if take == 0 else
-             "Take 2: same elements and medium, a different viewpoint or arrangement of the same composition.")
+# Each round makes two clearly different art directions from the same brief; round 2 never repeats round 1.
+DIRECTIONS = [
+    {"key": "scene", "name": "Painted scene", "text": (
+        "Art direction: THE SCENE. A painted scene with real depth, seen from a distance, foreground to background, "
+        "with rich painterly detail. Composition: {composition}. Let {dom} be the dominant colour covering most of the picture. "
+        "Leave a large calm open area in the middle of the page (open sky, wall or floor), about a third of the page tall, "
+        "with nothing in it, for the invitation text.")},
+    {"key": "frame", "name": "Decorated frame", "frame": True, "text": (
+        "Art direction: THE FRAME. A flat, print-like close-up design seen straight on, with no perspective, no depth and no "
+        "background scene. Arrange the elements and decorations as a border around all four edges, thicker at the top and bottom. "
+        "Inside the border: one large calm plain centre filled with a single flat colour, {dom}, covering about half of the page, "
+        "with nothing in it. Far less detail than a painting: bold simple shapes, few colours, like a screen print or linocut.")},
+    {"key": "closeup", "name": "Close-up", "text": (
+        "Art direction: THE CLOSE-UP. Two or three of the main elements shown very large, seen up close at eye level and "
+        "cropped by the page edges, soft painterly texture and shallow depth. Let {dom} be the dominant colour. "
+        "Leave one big plain calm area of {dom} across the middle third of the page for the invitation text.")},
+    {"key": "papercut", "name": "Paper cut", "text": (
+        "Art direction: THE PAPER CUT. Layered cut-paper silhouettes of the elements in three or four flat colours, stacked along "
+        "the bottom third and hanging from the top edge, with crisp paper edges and soft paper shadows, no painted detail. "
+        "The large middle of the page is plain {dom} paper with nothing on it, for the invitation text.")},
+]
+
+
+def dominant_colours(palette: list[str], n: int) -> list[str]:
+    """Palette colours as far apart as possible, so each option is led by a different colour."""
+    lab = {c: _lab(np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)]], dtype=float))[0] for c in palette}
+    out = [palette[0]]
+    while len(out) < n:
+        rest = [c for c in palette if c not in out] or palette
+        out.append(max(rest, key=lambda c: min(np.linalg.norm(lab[c] - lab[o]) for o in out)))
+    return out
+
+
+def gen_prompt(brief: dict, keep: list[str], decorations: list[str], palette: list[str], direction: dict, dom: str,
+               differ: bool = False) -> str:
     deco = f"Small secondary decorations: {', '.join(decorations)}.\n" if decorations else "No extra decorations.\n"
+    forbidden = "light effects or patterns" if direction.get("frame") else "borders, frames, light effects or patterns"
     return (
         "Create ONE new original artwork: the background of a party invitation, tall portrait 9:16.\n"
-        "The attached images are style references only. Match their medium, finish, palette and feeling so the new image "
-        "clearly belongs with them, but compose a new image. Do not copy or trace any single reference.\n"
+        "The attached images are style references only. Match their palette and feeling so the new image clearly belongs with them, "
+        "but compose a new image. Do not copy or trace any single reference.\n"
         f"Main elements (all must appear): {', '.join(keep)}.\n{deco}"
-        "Use only the listed elements. Nothing else: no other objects, people, characters, animals, furniture, borders, "
-        "frames, light effects or patterns that are not listed.\n"
+        f"Use only the listed elements. Nothing else: no other objects, people, characters, animals, furniture, {forbidden} "
+        "that are not listed.\n"
         + (f"Do not include: {', '.join(brief['drop'])}.\n" if brief.get("drop") else "")
-        + 
-        f"Medium and finish: {brief['medium']}. One consistent medium across the whole image.\n"
-        f"Composition: {brief['composition']}. One clear focal structure. Leave a large calm empty area in the middle "
-        "of the page, about a third of the page tall, with nothing in it, for the invitation text.\n"
-        f"Palette: {', '.join(palette)}. Mood: {brief['mood']}.\n{angle}\n\n{IMAGE_RULES}"
+        + direction["text"].format(composition=brief["composition"], dom=dom) + "\n"
+        + ("This must look completely different from the other option: a different layout, viewpoint, dominant colour "
+           "and amount of detail. Not the same picture with small changes.\n" if differ else "")
+        + f"Reference medium for texture: {brief['medium']}.\n"
+        f"Palette: {', '.join(palette)}. Mood: {brief['mood']}.\n\n{IMAGE_RULES}"
     )
+
+
+async def compare_options(a: bytes, b: bytes) -> bool:
+    """True when the two options look like the same picture with small changes."""
+    prompt = ("Two invitation backgrounds, Image 1 and Image 2, side by side. Do they differ clearly in layout, viewpoint, "
+              "dominant colour and amount of detail? Reply with JSON only: "
+              '{"same_picture": true if they look like the same picture with small changes, "note": "one short sentence"}')
+    data = parse_json(await vision_chat().send_message(UserMessage(
+        text=prompt, file_contents=[ImageContent(image_base64=b64(a, 768)), ImageContent(image_base64=b64(b, 768))])))
+    return bool(data.get("same_picture"))
 
 
 async def check_art(art: bytes, keep: list[str], decorations: list[str]) -> dict:
@@ -220,6 +275,7 @@ async def check_art(art: bytes, keep: list[str], decorations: list[str]) -> dict
         '"warped": true if anything is melted, warped or malformed, '
         '"letters": true if any words, letters or numbers appear, '
         f'"font_mood": one of {list(FONT_SETS)} that suits the artwork, '
+        '"name": "two or three plain words naming what this picture is, like Painted scene, Flower frame or Lantern close-up", '
         '"note": "one short plain sentence naming what is off, or empty"}'
     )
     data = parse_json(await vision_chat().send_message(
@@ -228,6 +284,7 @@ async def check_art(art: bytes, keep: list[str], decorations: list[str]) -> dict
     ok = not missing and not extras and bool(data.get("text_area_empty")) and not data.get("warped") and not data.get("letters")
     return {"pass": ok, "missing": missing, "extras": extras, "area": clean_area(data.get("empty_area")),
             "font_mood": data.get("font_mood") if data.get("font_mood") in FONT_SETS else "storybook",
+            "name": re.sub(r"[^A-Za-z '\-]", "", str(data.get("name") or "")).strip()[:28].capitalize(),
             "note": str(data.get("note") or "")[:160]}
 
 
@@ -393,40 +450,59 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         from server import to_portrait_jpeg
         return await run_in_threadpool(to_portrait_jpeg, base64.b64decode(imgs[0]["data"]))
 
-    async def generate_one(s: dict, look_id: str, take: int, keep: list[str], decorations: list[str], refs: list[bytes]) -> None:
-        prompt = gen_prompt(s["brief"], keep, decorations, s["palette"], take)
-        try:
-            tries = []
-            for attempt in range(2):
-                art = await render_once(prompt, refs)
-                try:
-                    qa = await check_art(art, keep, decorations)
-                except Exception as exc:
-                    logger.error("qa failed: %s", str(exc)[:200])
-                    qa = {"pass": True, "area": DEFAULT_AREA, "font_mood": "storybook", "missing": [], "extras": [], "note": ""}
-                logger.info("inspo %s attempt %d qa=%s", look_id, attempt + 1, {k: qa[k] for k in ("pass", "missing", "extras")})
-                tries.append((art, qa))
-                if qa["pass"]:
-                    break
-            # keep the attempt with the fewest problems
-            art, qa = min(tries, key=lambda t: (not t[1]["pass"], len(t[1]["missing"]) * 2 + len(t[1]["extras"])))
-            area = qa["area"]
-            colour, accent, plate = text_colours(await run_in_threadpool(area_colour, art, area), s["palette"])
-            variants = [{"display": d, "accent": a, "color": colour, "accent_color": accent, "caps": caps}
-                        for d, a, caps in FONT_SETS[qa["font_mood"]]]
-            version = uuid.uuid4().hex
-            res = await run_in_threadpool(put_object, f"{APP_NAME}/custom/{s['id']}/{version}.jpg", art, "image/jpeg")
-            await db.templates.update_one({"id": look_id}, {"$set": {
-                "status": "ready", "image_path": res["path"], "image_version": version, "prompt": prompt,
-                "text_areas": [area], "variants": variants, "plate": plate, "model": GEN_MODEL,
-                "qa_note": None if qa["pass"] else qa_note(qa), "updated_at": now_utc().isoformat()}})
-        except Exception as exc:
-            logger.error("inspo generation failed: %s", str(exc)[:200])
-            await db.templates.update_one({"id": look_id}, {"$set": {"status": "failed", "error": "generation failed"}})
+    async def make_art(s: dict, look_id: str, keep: list[str], decorations: list[str], refs: list[bytes],
+                       direction: dict, dom: str, differ: bool = False) -> tuple[bytes, dict, str]:
+        prompt = gen_prompt(s["brief"], keep, decorations, s["palette"], direction, dom, differ)
+        tries = []
+        for attempt in range(2):
+            art = await render_once(prompt, refs)
+            try:
+                qa = await check_art(art, keep, decorations)
+            except Exception as exc:
+                logger.error("qa failed: %s", str(exc)[:200])
+                qa = {"pass": True, "area": DEFAULT_AREA, "font_mood": "storybook", "missing": [], "extras": [], "note": "", "name": ""}
+            logger.info("inspo %s %s attempt %d qa=%s", look_id, direction["key"], attempt + 1,
+                        {k: qa[k] for k in ("pass", "missing", "extras")})
+            tries.append((art, qa))
+            if qa["pass"]:
+                break
+        art, qa = min(tries, key=lambda t: (not t[1]["pass"], len(t[1]["missing"]) * 2 + len(t[1]["extras"])))
+        return art, qa, prompt
 
-    async def run_round(s: dict, look_ids: list[str], keep: list[str], decorations: list[str]) -> None:
+    async def save_look(s: dict, look_id: str, art: bytes, qa: dict, prompt: str, name: str) -> None:
+        area, variants, plate = await run_in_threadpool(default_text, art, qa["area"], qa["font_mood"])
+        version = uuid.uuid4().hex
+        res = await run_in_threadpool(put_object, f"{APP_NAME}/custom/{s['id']}/{version}.jpg", art, "image/jpeg")
+        await db.templates.update_one({"id": look_id}, {"$set": {
+            "status": "ready", "image_path": res["path"], "image_version": version, "prompt": prompt, "name": name,
+            "text_areas": [area], "variants": variants, "plate": plate, "plate_fit": bool(plate), "model": GEN_MODEL,
+            "qa_note": None if qa["pass"] else qa_note(qa), "updated_at": now_utc().isoformat()}})
+
+    async def run_round(s: dict, look_ids: list[str], keep: list[str], decorations: list[str], round_no: int) -> None:
         refs = [p.read_bytes() for p in ref_paths(s["id"], s["ref_count"]) if p.exists()]
-        await asyncio.gather(*(generate_one(s, lid, i, keep, decorations, refs) for i, lid in enumerate(look_ids)))
+        dirs = DIRECTIONS[(round_no - 1) * 2:(round_no - 1) * 2 + 2]
+        doms = dominant_colours(s["palette"], 4)[(round_no - 1) * 2:(round_no - 1) * 2 + 2]
+        results = await asyncio.gather(*(make_art(s, lid, keep, decorations, refs, d, dom)
+                                         for lid, d, dom in zip(look_ids, dirs, doms)), return_exceptions=True)
+        try:
+            if not any(isinstance(x, Exception) for x in results) and await compare_options(results[0][0], results[1][0]):
+                logger.info("inspo %s options too alike; remaking the second", s["id"])
+                results[1] = await make_art(s, look_ids[1], keep, decorations, refs, dirs[1], doms[1], differ=True)
+        except Exception as exc:
+            logger.error("inspo compare failed: %s", str(exc)[:200])
+        names = [d["name"].lower() async for d in db.templates.find(
+            {"session_id": s["id"], "kind": "custom", "status": "ready", "id": {"$nin": look_ids}}, {"name": 1})]
+        for lid, d, res in zip(look_ids, dirs, results):
+            if isinstance(res, Exception):
+                logger.error("inspo generation failed: %s", str(res)[:200])
+                await db.templates.update_one({"id": lid}, {"$set": {"status": "failed", "error": "generation failed"}})
+                continue
+            art, qa, prompt = res
+            name = qa.get("name") or d["name"]
+            if name.lower() in names:
+                name = d["name"]
+            names.append(name.lower())
+            await save_look(s, lid, art, qa, prompt, name)
         await db.inspo_sessions.update_one({"id": s["id"]}, {"$set": {"generating": False}})
 
     @r.post("/inspo/{sid}/generate")
@@ -461,12 +537,12 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
             look_ids.append(lid)
             await db.templates.insert_one({
                 "id": lid, "kind": "custom", "session_id": sid, "occasion": "house_party",
-                "order": round_no * 10 + i, "name": f"Option {round_no * 2 - 1 + i}", "source": "generated",
+                "order": round_no * 10 + i, "name": DIRECTIONS[(round_no - 1) * 2 + i]["name"], "source": "generated",
                 "prompt": "", "text_areas": [DEFAULT_AREA], "align": "center", "plate": None, "variants": [],
                 "approved": False, "status": "generating", "error": None, "image_path": None, "image_version": None,
                 "updated_at": now_utc().isoformat()})
         s = await db.inspo_sessions.find_one({"id": sid}, {"_id": 0})
-        asyncio.create_task(run_round(s, look_ids, keep, decorations))
+        asyncio.create_task(run_round(s, look_ids, keep, decorations, round_no))
         return await session_payload(s)
 
     # ----- looks for the editor -----

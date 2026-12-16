@@ -106,6 +106,7 @@ class Template(BaseModel):
     text_areas: list[TextArea]
     align: str
     plate: Optional[str] = None
+    plate_fit: bool = False
     variants: list[Variant] = []
     kind: Literal["template", "opening", "custom"] = "template"
     approved: bool = False

@@ -37,15 +37,15 @@ const Area = ({ L, lines, template }) => {
       {fit && <div className="inv-plate" style={{ left: bx, top: L.top - 0.05 * aw, width: bw, height: L.total + 0.1 * aw, background: plate }} />}
       {lines.map((l, i) => (
         <div key={i} className={`inv-text inv-${l.kind}`} style={{
-          left: l.x, top: l.y, height: l.step, lineHeight: `${l.step}px`, font: fontCss(l.family, l.italic, l.size), color: l.color,
+          left: l.x, top: l.y, height: l.step, lineHeight: `${l.step}px`, font: fontCss(l.family, l.italic, l.size, l.heavy), color: l.color,
         }}>{l.text}</div>
       ))}
     </>
   );
 };
 
-const local = (v, content, i, n, a, W, H, align) => {
-  const L = layoutArea(v, content, i, n, [a.x / 100 * W, a.y / 100 * H, a.w / 100 * W, a.h / 100 * H], W, H);
+const local = (v, content, i, n, a, W, H, align, bold) => {
+  const L = layoutArea(v, content, i, n, [a.x / 100 * W, a.y / 100 * H, a.w / 100 * W, a.h / 100 * H], W, H, bold);
   return { L, lines: placeLines(L, align) };
 };
 
@@ -61,7 +61,7 @@ export const InviteText = ({ template, variantIndex = 0, areas, content, layout 
     <div className="inv-layer" ref={ref}>
       {W > 0 && list.map((a, i) => (
         <Area key={i} template={template} {...(layout?.[i] ? fromServer({ ...layout[i], align: template.align }, W)
-          : local(v, content, i, list.length, a, W, H, template.align))} />
+          : local(v, content, i, list.length, a, W, H, template.align, template.kind === "custom"))} />
       ))}
     </div>
   );

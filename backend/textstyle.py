@@ -20,6 +20,16 @@ PAIRINGS = {
     "handmade": [("Caveat", "Caveat", False), ("Kalam", "Kalam", False)],
     "classic": [("Marcellus", "Cormorant Garamond", True), ("Cinzel", "Cormorant Garamond", False)],
 }
+# Generated looks: only faces whose strokes stay thick at a large size.
+BOLD_PAIRINGS = {
+    "bold": [("Anton", "DM Serif Display", True), ("Archivo Black", "Playfair Display", True)],
+    "retro": [("Alfa Slab One", "DM Serif Display", True), ("Oswald", "Playfair Display", True)],
+    "handmade": [("Caveat", "Caveat", False), ("Kalam", "Kalam", False)],
+    "storybook": [("Playfair Display", "Playfair Display", False), ("DM Serif Display", "DM Serif Display", False)],
+    "elegant": [("Pacifico", "Playfair Display", False), ("DM Serif Display", "Playfair Display", False)],
+    "classic": [("Oswald", "DM Serif Display", True), ("DM Serif Display", "Oswald", True)],
+}
+TITLE_CONTRAST = 7.0
 AFFINITY = {
     "storybook": ["storybook", "classic", "elegant", "handmade", "retro", "bold"],
     "elegant": ["elegant", "classic", "storybook", "handmade", "retro", "bold"],
@@ -66,13 +76,13 @@ def panel_colour(palette: list[str]) -> str:
     return _mix(max(palette, key=lambda c: _contrast(c, INK)), (244, 239, 228), 0.7)
 
 
-def with_panel(p: dict, rgb: np.ndarray, palette: list[str]) -> dict:
+def with_panel(p: dict, rgb: np.ndarray, palette: list[str], minimum: float) -> dict:
     """Measure behind the text; when it's busy or any part reads below 4.5:1, a panel goes on by default."""
     panel = panel_colour(palette)
     strict = bg_extremes(rgb, p["areas"], (0.03, 0.5, 0.97))
     best = p["colours"][0]["hex"] if p["colours"] else None
     needed = not best or p["busy"] > PANEL_BUSY or worst_contrast(best, strict) < MIN_CONTRAST
-    return {**p, "plate": None, "panel": panel, "panel_colours": colour_choices(palette, [panel]), "panel_needed": needed}
+    return {**p, "plate": None, "panel": panel, "panel_colours": colour_choices(palette, [panel], minimum), "panel_needed": needed}
 
 
 def worst_contrast(colour: str, backgrounds: list[str]) -> float:
@@ -84,19 +94,22 @@ def _mix(c: str, to: tuple, t: float) -> str:
     return _hex([a + (b - a) * t for a, b in zip(rgb, to)])
 
 
-def colour_choices(palette: list[str], backgrounds: list[str]) -> list[dict]:
-    """Palette colours first, then light and dark tints of them, keeping only ones that pass 4.5:1 everywhere."""
-    family = palette + [_mix(c, to, t) for t in (0.55, 0.72, 0.85) for to in ((255, 250, 240), (10, 8, 6)) for c in palette]
-    scored, seen = [], []
-    for c in family:
-        if any(_contrast(c, o) < 1.25 for o in seen):
-            continue
-        seen.append(c)
-        scored.append({"hex": c, "contrast": round(worst_contrast(c, backgrounds), 2)})
-    ok = sorted([c for c in scored if c["contrast"] >= MIN_CONTRAST], key=lambda c: -c["contrast"])
-    if len(ok) < 3:
+def colour_choices(palette: list[str], backgrounds: list[str], minimum: float = MIN_CONTRAST) -> list[dict]:
+    """Palette colours first, then light and dark tints of them, keeping only ones that pass 4.5:1 everywhere.
+    For the big bold text (7:1) only saturated palette colours, their deeper or lighter shades, and cream."""
+    steps = (0.35, 0.55) if minimum > MIN_CONTRAST else (0.55, 0.72, 0.85)
+    family = palette + [_mix(c, to, t) for t in steps for to in ((255, 250, 240), (10, 8, 6)) for c in palette]
+    if minimum > MIN_CONTRAST:
+        family.append(PAPER)
+    scored = [{"hex": c, "contrast": round(worst_contrast(c, backgrounds), 2)} for c in family]
+    ok, seen = [], []
+    for c in sorted([c for c in scored if c["contrast"] >= minimum], key=lambda c: -c["contrast"]):
+        if all(_contrast(c["hex"], o) >= 1.25 for o in seen):  # keep the offered colours clearly different
+            seen.append(c["hex"])
+            ok.append(c)
+    if len(ok) < (1 if minimum > MIN_CONTRAST else 3):
         extra = [{"hex": c, "contrast": round(worst_contrast(c, backgrounds), 2)} for c in (INK, PAPER)]
-        ok += sorted([c for c in extra if c["contrast"] >= MIN_CONTRAST and c["hex"] not in [o["hex"] for o in ok]],
+        ok += sorted([c for c in extra if c["contrast"] >= minimum and c["hex"] not in [o["hex"] for o in ok]],
                      key=lambda c: -c["contrast"])
     return sorted(ok[:3], key=lambda c: -c["contrast"])
 
@@ -116,10 +129,11 @@ def pairings_for(template: dict) -> list[dict]:
     if template.get("kind") == "template":
         for v in template["variants"]:
             add(v["display"], v["accent"], v["caps"])
+    sets = BOLD_PAIRINGS if template.get("kind") == "custom" else PAIRINGS
     order = AFFINITY[look_mood(template)]
     for rank in range(2):
         for mood in order:
-            add(*PAIRINGS[mood][rank])
+            add(*sets[mood][rank])
     return out[:6]
 
 
@@ -131,6 +145,7 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
     pal = q.getpalette()
     palette = [_hex(pal[i * 3:i * 3 + 3]) for _, i in sorted(q.getcolors(), reverse=True)][:6]
 
+    minimum = TITLE_CONTRAST if template.get("kind") == "custom" else MIN_CONTRAST
     candidates = {}
     if template.get("kind") == "template":
         candidates["saved"] = template["text_areas"]
@@ -151,7 +166,7 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
         plate = template.get("plate") if key == "saved" else None
         backgrounds = [plate] if plate else bg_extremes(rgb, areas)
         positions.append({"key": key, "label": LABELS[key], "areas": areas, "plate": plate,
-                          "colours": colour_choices(palette, backgrounds), "busy": round(busy[key], 1)})
+                          "colours": colour_choices(palette, backgrounds, minimum), "busy": round(busy[key], 1)})
     if "calm" in candidates:
         # a generated look already knows its empty area: use it for the band it sits in
         a = candidates["calm"][0]
@@ -160,15 +175,15 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
         for p in positions:
             if p["key"] == band:
                 p["areas"] = candidates["calm"]
-                p["colours"] = colour_choices(palette, bg_extremes(rgb, p["areas"]))
-    positions = [p if p["key"] == "saved" else with_panel(p, rgb, palette) for p in positions]
+                p["colours"] = colour_choices(palette, bg_extremes(rgb, p["areas"]), minimum)
+    positions = [p if p["key"] == "saved" else with_panel(p, rgb, palette, minimum) for p in positions]
     default = "saved" if "saved" in candidates else min(
         (p for p in positions if p["key"] in BANDS), key=lambda p: p["busy"])["key"]
     return {"palette": palette, "pairings": pairings_for(template), "positions": positions, "default_position": default}
 
 
 def meta_key(template: dict) -> str:
-    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:v5"
+    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:v9"
 
 
 def resolve_style(meta: dict, choice: dict) -> Optional[dict]:

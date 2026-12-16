@@ -7,16 +7,16 @@ const DEVANAGARI = /[\u0900-\u097F]/;
 
 const ctx = typeof document !== "undefined" ? document.createElement("canvas").getContext("2d") : null;
 
-export const fontCss = (family, italic, size) =>
-  `${italic && hasItalic(family) ? "italic " : ""}${fontWeight(family)} ${size}px ${fontStack(family)}`;
+export const fontCss = (family, italic, size, heavy = false) =>
+  `${italic && hasItalic(family) ? "italic " : ""}${fontWeight(family, heavy)} ${size}px ${fontStack(family)}`;
 
-const width = (text, family, italic, size) => {
-  ctx.font = fontCss(family, italic, size);
+const width = (text, family, italic, size, heavy) => {
+  ctx.font = fontCss(family, italic, size, heavy);
   return ctx.measureText(text).width;
 };
 
-const wrap = (text, family, italic, size, max) => {
-  const fits = (t) => width(t, family, italic, size) <= max;
+const wrap = (text, family, italic, size, max, heavy) => {
+  const fits = (t) => width(t, family, italic, size, heavy) <= max;
   const lines = [];
   let cur = "";
   for (let w of text.split(/\s+/).filter(Boolean)) {
@@ -58,27 +58,66 @@ const blocks = (v, content, i, n, aw, W) => {
   return out;
 };
 
-export const layoutArea = (v, content, i, n, box, W, H) => {
+// Generated looks: big, bold text; the name aims for about three quarters of the invite width.
+const BOLD_TARGET = 0.75, BOLD_MAX = 0.28, BOLD_ROOM = 0.42, BOLD_WIDTH = 0.84, BOLD_MIN_TITLE = 0.075, BOLD_MIN_LINE = 0.04, BOLD_MIN_META = 0.04, BOLD_META = 0.045;
+
+const BOLD_LINES = [[1, 0.1], [2, 0.085], [3, 0.075]];
+
+const boldBlocks = (v, content, i, n, iw, W) => {
+  const out = [];
+  const title = v.caps ? (content.title || "").toUpperCase() : content.title || "";
+  let size = BOLD_MAX * W;
+  const target = Math.min(iw, BOLD_TARGET * W);
+  if (i === 0 && title) {
+    const words = title.split(/\s+/).filter(Boolean);
+    const fits = (sz, k) => {
+      const lines = wrap(title, v.display, false, sz, target, true);
+      return lines.length <= k && words.every((w) => width(w, v.display, false, sz, true) <= target)
+        && Math.max(...lines.map((ln) => width(ln, v.display, false, sz, true))) <= target;
+    };
+    for (const [k, floor] of BOLD_LINES) {
+      size = BOLD_MAX * W;
+      while (size > floor * W && !fits(size, k)) size *= 0.95;
+      if (fits(size, k) && size >= floor * W) break;
+    }
+    out.push({ text: title, family: v.display, italic: false, base: size, low: BOLD_MIN_TITLE * W, color: v.color, lh: lineHeight("title", v.display, title), kind: "title", heavy: true });
+    if (content.line) out.push({ text: content.line, family: v.accent, italic: true, base: 0.5 * size, low: BOLD_MIN_LINE * W, color: v.accent_color, lh: lineHeight("line", v.accent, content.line), kind: "line", heavy: true });
+  }
+  if (n === 1 || i === 1) {
+    [content.when, content.where].filter(Boolean).forEach((m) => out.push({
+      text: m.toUpperCase(), family: v.accent, italic: false, base: Math.max(BOLD_META * W, 0.3 * size), low: BOLD_MIN_META * W, color: v.accent_color, lh: lineHeight("meta", v.accent, m), kind: "meta", heavy: true,
+    }));
+  }
+  return out;
+};
+
+export const layoutArea = (v, content, i, n, box0, W, H, bold = false) => {
+  let box = box0;
+  if (bold && box[2] < BOLD_WIDTH * W) {
+    const ax = Math.min(Math.max(box[0] + box[2] / 2 - (BOLD_WIDTH * W) / 2, 0.02 * W), 0.98 * W - BOLD_WIDTH * W);
+    box = [ax, box[1], BOLD_WIDTH * W, box[3]];
+  }
   const [ax, , aw, ah0] = box;
   let ay = box[1], ah = ah0;
   const padX = 0.04 * aw, padY = 0.03 * aw, gap = 0.025 * aw;
   const iw = aw - 2 * padX;
   let ih = ah - 2 * padY;
-  const bl = blocks(v, content, i, n, aw, W);
+  const bl = bold ? boldBlocks(v, content, i, n, iw, W) : blocks(v, content, i, n, aw, W);
+  const room = bold ? Math.max(ih, BOLD_ROOM * H - 2 * padY) : ih;
   const sizeOf = (b, s) => Math.max(b.base * s, Math.min(b.base, b.low));
   let scale = 1, laid = [], total = 0, widest = 0;
   for (let r = 0; r < FIT_ROUNDS; r += 1) {
     laid = []; total = 0; widest = 0;
     for (const b of bl) {
       const size = sizeOf(b, scale);
-      const lines = wrap(b.text, b.family, b.italic, size, iw);
-      lines.forEach((ln) => { widest = Math.max(widest, width(ln, b.family, b.italic, size)); });
+      const lines = wrap(b.text, b.family, b.italic, size, iw, b.heavy);
+      lines.forEach((ln) => { widest = Math.max(widest, width(ln, b.family, b.italic, size, b.heavy)); });
       laid.push({ ...b, lines, size, step: size * b.lh });
       total += size * b.lh * lines.length;
     }
     total += gap * Math.max(0, laid.length - 1);
     const atMin = bl.every((b) => sizeOf(b, scale) <= Math.min(b.base, b.low) + 0.01);
-    if ((total <= ih && widest <= iw + 0.5) || atMin) break;
+    if ((total <= room && widest <= iw + 0.5) || atMin) break;
     scale *= FIT_STEP;
   }
   if (total > ih) {
@@ -96,9 +135,9 @@ export const placeLines = (L, align) => {
   const out = [];
   L.laid.forEach((b) => {
     b.lines.forEach((ln) => {
-      const w = width(ln, b.family, b.italic, b.size);
+      const w = width(ln, b.family, b.italic, b.size, b.heavy);
       const x = align === "left" ? ax + L.padX : ax + L.padX + (L.iw - w) / 2;
-      out.push({ text: ln, x, y, w, size: b.size, step: b.step, family: b.family, italic: b.italic, color: b.color, kind: b.kind });
+      out.push({ text: ln, x, y, w, size: b.size, step: b.step, family: b.family, italic: b.italic, heavy: b.heavy, color: b.color, kind: b.kind });
       y += b.step;
     });
     y += L.gap;

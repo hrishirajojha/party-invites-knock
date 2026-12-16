@@ -38,8 +38,11 @@ SCRIPT = {"Pinyon Script", "Great Vibes", "Yellowtail", "Pacifico", "Damion"}
 HAND = {"Caveat", "Kalam", "Gochi Hand"}
 
 
-@lru_cache(maxsize=256)
-def _font(family: str, italic: bool, size: int, hindi: bool) -> ImageFont.FreeTypeFont:
+HEAVY = {"Playfair Display": 700, "Cormorant Garamond": 700, "Caveat": 700, "Oswald": 700, "Cinzel": 700}
+
+
+@lru_cache(maxsize=512)
+def _font(family: str, italic: bool, size: int, hindi: bool, heavy: bool = False) -> ImageFont.FreeTypeFont:
     if hindi:
         if family in HAND:
             return ImageFont.truetype(str(FONT_DIR / "Kalam-Bold.ttf"), size, layout_engine=ImageFont.Layout.RAQM)
@@ -49,6 +52,8 @@ def _font(family: str, italic: bool, size: int, hindi: bool) -> ImageFont.FreeTy
         return ImageFont.truetype(str(FONT_DIR / "Mukta-Bold.ttf"), size, layout_engine=ImageFont.Layout.RAQM)
     regular, ital, weight = FONT_FILES.get(family, FONT_FILES["Instrument Serif"])
     f = ImageFont.truetype(str(FONT_DIR / (ital if italic and ital else regular)), size)
+    if heavy and family in HEAVY:
+        weight = HEAVY[family]
     if weight:
         try:
             f.set_variation_by_axes([weight])
@@ -57,8 +62,8 @@ def _font(family: str, italic: bool, size: int, hindi: bool) -> ImageFont.FreeTy
     return f
 
 
-def font_for(family: str, text: str, size: int, italic: bool = False) -> ImageFont.FreeTypeFont:
-    return _font(family, italic, max(8, int(size)), bool(DEVANAGARI.search(text or "")))
+def font_for(family: str, text: str, size: int, italic: bool = False, heavy: bool = False) -> ImageFont.FreeTypeFont:
+    return _font(family, italic, max(8, int(size)), bool(DEVANAGARI.search(text or "")), heavy)
 
 
 def is_script(family: str) -> bool:
@@ -119,41 +124,83 @@ def _lh(kind: str, family: str, text: str) -> float:
 
 
 def _blocks(v: dict, content: dict, area_index: int, n_areas: int, aw: float, W: float):
+    """(text, family, italic, base size, minimum size, colour, line height, kind, heavy)"""
     blocks = []
     if area_index == 0:
         title = content.get("title") or ""
         title = title.upper() if v["caps"] else title
         k = 0.18 if is_script(v["display"]) else 0.14 if v["caps"] else 0.16
-        blocks.append((title, v["display"], False, k * aw, MIN_TITLE * W, v["color"], _lh("title", v["display"], title), "title"))
+        blocks.append((title, v["display"], False, k * aw, MIN_TITLE * W, v["color"], _lh("title", v["display"], title), "title", False))
         if content.get("line"):
             blocks.append((content["line"], v["accent"], True, 0.075 * aw, MIN_LINE * W, v["accent_color"],
-                           _lh("line", v["accent"], content["line"]), "line"))
+                           _lh("line", v["accent"], content["line"]), "line", False))
     if n_areas == 1 or area_index == 1:
         k = 0.09 if area_index == 1 else 0.054
         for m in (content.get("when"), content.get("where")):
             if m:
-                blocks.append((m.upper(), v["accent"], False, k * 0.82 * aw, MIN_META * W, v["accent_color"], _lh("meta", v["accent"], m), "meta"))
+                blocks.append((m.upper(), v["accent"], False, k * 0.82 * aw, MIN_META * W, v["accent_color"], _lh("meta", v["accent"], m), "meta", False))
     return blocks
 
 
-def layout_area(measure, v, content, i, n, box, W, H):
+# Big, bold text for generated looks: the name aims for about three quarters of the invite width.
+BOLD_TARGET, BOLD_MAX, BOLD_ROOM, BOLD_WIDTH = 0.75, 0.28, 0.42, 0.84
+BOLD_MIN_TITLE, BOLD_MIN_LINE, BOLD_MIN_META, BOLD_META = 0.075, 0.04, 0.04, 0.045
+BOLD_LINES = ((1, 0.1), (2, 0.085), (3, 0.075))
+
+
+def _bold_blocks(measure, v: dict, content: dict, area_index: int, n_areas: int, iw: float, W: float):
+    blocks = []
+    title = content.get("title") or ""
+    title = title.upper() if v["caps"] else title
+    size = BOLD_MAX * W
+    target = min(iw, BOLD_TARGET * W)
+    if area_index == 0 and title:
+        def fits(sz, k):
+            lines = measure.wrap(title, v["display"], False, sz, target, True)
+            return len(lines) <= k and all(measure.width(w, v["display"], False, sz, True) <= target for w in title.split()) \
+                and max(measure.width(ln, v["display"], False, sz, True) for ln in lines) <= target
+        for k, floor in BOLD_LINES:  # fewest lines first, so the name runs wide rather than tall
+            size = BOLD_MAX * W
+            while size > floor * W and not fits(size, k):
+                size *= 0.95
+            if fits(size, k) and size >= floor * W:
+                break
+        blocks.append((title, v["display"], False, size, BOLD_MIN_TITLE * W, v["color"], _lh("title", v["display"], title), "title", True))
+        if content.get("line"):
+            blocks.append((content["line"], v["accent"], True, 0.5 * size, BOLD_MIN_LINE * W, v["accent_color"],
+                           _lh("line", v["accent"], content["line"]), "line", True))
+    if n_areas == 1 or area_index == 1:
+        for m in (content.get("when"), content.get("where")):
+            if m:
+                blocks.append((m.upper(), v["accent"], False, max(BOLD_META * W, 0.3 * size), BOLD_MIN_META * W, v["accent_color"],
+                               _lh("meta", v["accent"], m), "meta", True))
+    return blocks
+
+
+def layout_area(measure, v, content, i, n, box, W, H, bold=False):
     """Shrink in small steps to the readable minimum, then grow the area. Never clips."""
     ax, ay, aw, ah = box
+    if bold and aw < BOLD_WIDTH * W:  # big text needs a wide area, centred where the calm area is
+        ax = min(max(ax + aw / 2 - BOLD_WIDTH * W / 2, 0.02 * W), 0.98 * W - BOLD_WIDTH * W)
+        aw = BOLD_WIDTH * W
+        box = (ax, ay, aw, ah)
     pad_x, pad_y, gap = 0.04 * aw, 0.03 * aw, 0.025 * aw
     iw, ih = aw - 2 * pad_x, ah - 2 * pad_y
-    blocks = _blocks(v, content, i, n, aw, W)
+    blocks = _bold_blocks(measure, v, content, i, n, iw, W) if bold else _blocks(v, content, i, n, aw, W)
+    room = max(ih, BOLD_ROOM * H - 2 * pad_y) if bold else ih  # bold text may grow the area before it shrinks
     scale = 1.0
     for _ in range(FIT_ROUNDS):
         laid, total, widest = [], 0.0, 0.0
-        for text, fam, ital, base, low, color, lh, kind in blocks:
+        for text, fam, ital, base, low, color, lh, kind, heavy in blocks:
             size = max(base * scale, min(base, low))
-            lines = measure.wrap(text, fam, ital, size, iw)
-            widest = max([widest] + [measure.width(ln, fam, ital, size) for ln in lines])
-            laid.append({"lines": lines, "family": fam, "italic": ital, "size": size, "color": color, "step": size * lh, "kind": kind})
+            lines = measure.wrap(text, fam, ital, size, iw, heavy)
+            widest = max([widest] + [measure.width(ln, fam, ital, size, heavy) for ln in lines])
+            laid.append({"lines": lines, "family": fam, "italic": ital, "size": size, "color": color, "step": size * lh,
+                         "kind": kind, "heavy": heavy})
             total += size * lh * len(lines)
         total += gap * max(0, len(laid) - 1)
         at_min = all(max(b[3] * scale, min(b[3], b[4])) <= min(b[3], b[4]) + 0.01 for b in blocks)
-        if (total <= ih and widest <= iw + 0.5) or at_min:
+        if (total <= room and widest <= iw + 0.5) or at_min:
             break
         scale *= FIT_STEP
     if total > ih:  # still too tall at the minimum: the area grows, staying centred and on the page
@@ -168,11 +215,11 @@ class _PilMeasure:
     def __init__(self, draw):
         self.draw = draw
 
-    def width(self, text, fam, ital, size):
-        return self.draw.textlength(text, font=font_for(fam, text, size, ital))
+    def width(self, text, fam, ital, size, heavy=False):
+        return self.draw.textlength(text, font=font_for(fam, text, size, ital, heavy))
 
-    def wrap(self, text, fam, ital, size, width):
-        return _wrap(self.draw, text, font_for(fam, text, size, ital), width)
+    def wrap(self, text, fam, ital, size, width, heavy=False):
+        return _wrap(self.draw, text, font_for(fam, text, size, ital, heavy), width)
 
 
 def layout_json(template: dict, variant: int, content: dict) -> list[dict]:
@@ -184,13 +231,14 @@ def layout_json(template: dict, variant: int, content: dict) -> list[dict]:
     out = []
     for i, a in enumerate(areas):
         box = (a["x"] / 100 * W, a["y"] / 100 * H, a["w"] / 100 * W, a["h"] / 100 * H)
-        L = layout_area(m, v, content, i, len(areas), box, W, H)
+        L = layout_area(m, v, content, i, len(areas), box, W, H, template.get("kind") == "custom")
         u = lambda x: round(x / W, 5)  # noqa: E731
         lines = []
         for b in L["laid"]:
             for ln in b["lines"]:
                 lines.append({"text": ln, "size": u(b["size"]), "step": u(b["step"]), "family": b["family"], "italic": b["italic"],
-                              "color": b["color"], "kind": b["kind"], "w": u(m.width(ln, b["family"], b["italic"], b["size"]))})
+                              "heavy": b["heavy"], "color": b["color"], "kind": b["kind"],
+                              "w": u(m.width(ln, b["family"], b["italic"], b["size"], b["heavy"]))})
             if lines:
                 lines[-1]["gap_after"] = True
         out.append({"box": [u(x) for x in L["box"]], "top": u(L["top"]), "total": u(L["total"]), "widest": u(L["widest"]),
@@ -199,7 +247,7 @@ def layout_json(template: dict, variant: int, content: dict) -> list[dict]:
 
 
 def _draw_area(draw, t, v, content, i, n, box, W, H):
-    L = layout_area(_PilMeasure(draw), v, content, i, n, box, W, H)
+    L = layout_area(_PilMeasure(draw), v, content, i, n, box, W, H, t.get("kind") == "custom")
     ax, ay, aw, ah = L["box"]
     y = L["top"]
     if t.get("plate") and not t.get("plate_fit"):
@@ -210,7 +258,7 @@ def _draw_area(draw, t, v, content, i, n, box, W, H):
         draw.rounded_rectangle([bx, y - 0.05 * aw, bx + bw, y + L["total"] + 0.05 * aw], radius=4, fill=_hex(t["plate"]))
     for b in L["laid"]:
         for ln in b["lines"]:
-            font = font_for(b["family"], ln, b["size"], b["italic"])
+            font = font_for(b["family"], ln, b["size"], b["italic"], b["heavy"])
             w = draw.textlength(ln, font=font)
             x = ax + L["pad_x"] if t["align"] == "left" else ax + L["pad_x"] + (L["iw"] - w) / 2
             draw.text((x, y + b["step"] / 2), ln, font=font, fill=_hex(b["color"]), anchor="lm")

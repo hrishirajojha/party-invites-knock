@@ -15,5 +15,6 @@ const WEIGHTS = { "Playfair Display": 500, "Cormorant Garamond": 600, Caveat: 70
 const ITALICS = new Set(["Instrument Serif", "Playfair Display", "Cormorant Garamond", "DM Serif Display"]);
 
 // same weights and italics as the server's font files
-export const fontWeight = (family) => WEIGHTS[family] || 400;
+const HEAVY = { "Playfair Display": 700, "Cormorant Garamond": 700, Caveat: 700, Oswald: 700, Cinzel: 700 };
+export const fontWeight = (family, heavy = false) => (heavy && HEAVY[family]) || WEIGHTS[family] || 400;
 export const hasItalic = (family) => ITALICS.has(family);
