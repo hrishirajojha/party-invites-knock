@@ -275,6 +275,9 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .src { display: grid; gap: 0.9rem; justify-items: start; }
 .src .field { width: 100%; }
 .src-or { margin: -0.2rem 0; }
+.src-tip { margin-top: -0.5rem; color: #5b564c; }
+.src-note { display: grid; gap: 0.5rem; justify-items: start; padding: 1rem 1.1rem; border: var(--line); border-radius: 14px; background: var(--paper); width: 100%; font: 400 0.88rem/1.5 "DM Mono", monospace; color: var(--ink); animation: fadeIn 0.25s ease; }
+.drop-overlay { position: fixed; inset: 0.75rem; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 0.6rem; border: 2px dashed var(--cobalt); border-radius: 18px; background: rgba(244, 239, 228, 0.94); color: var(--cobalt); font: 500 0.95rem/1 "DM Mono", monospace; pointer-events: none; }
 .src-error { display: grid; gap: 0.6rem; justify-items: start; padding: 0.9rem 1rem; border: 1.5px solid #B3261E; border-radius: 14px; background: #FBF1EE; font: 400 0.85rem/1.45 "DM Mono", monospace; color: #7a1a14; width: 100%; }
 .ref-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 .ref-row.small img { width: 56px; height: 76px; object-fit: cover; border: var(--line); border-radius: 6px; }

@@ -15,7 +15,7 @@ MESSAGES = {
     "video": "That pin is a video, so there's no still image to read. Save a screenshot of it and upload that instead.",
     "missing": "We couldn't open that pin. It may be private or deleted. Save the image and upload it instead.",
     "rate_limited": "Pinterest is asking us to slow down. Save the image from the pin and upload it, or try the link again in a few minutes.",
-    "signin": "Pinterest wants a sign-in before it shows that pin. Save the image and upload it instead.",
+    "signin": "Pinterest keeps this pin behind a sign-in, so we can't read it. Save the image and add it here.",
     "unreadable": "We couldn't read that pin. Save the image and upload it instead.",
 }
 
