@@ -1,3 +1,4 @@
+import asyncio
 import csv
 import hashlib
 import hmac
@@ -15,13 +16,15 @@ from html import escape
 from pathlib import Path
 from typing import Annotated, Literal, Optional
 
-from fastapi import APIRouter, Header, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pymongo.errors import DuplicateKeyError
 from starlette.concurrency import run_in_threadpool
 
 from emergentintegrations.llm.chat import LlmChat, UserMessage
+from clerk_auth import require_user
+from hosts import ensure_host, notify_host, optional_user
 from maps import maps_link
 from render import dominant_color, format_when, layout_json, render_og, render_tall
 from songs import SONG_HELP, parse_song, song_title
@@ -213,10 +216,13 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         await db.templates.update_one({"id": doc["id"]}, {"$set": {"bg": bg, "bg_version": doc["image_version"]}})
         return bg
 
-    async def check_manage(invite_id: str, token: Optional[str]) -> dict:
+    async def check_manage(invite_id: str, token: Optional[str], user: Optional[dict]) -> dict:
+        """The owner's session, or the private link from before sign-in existed; anyone else sees nothing."""
         doc = await db.invites.find_one({"id": invite_id})
-        if not doc or not token or not hmac.compare_digest(doc["manage_token_hash"], sha(token)):
-            raise HTTPException(404, "Invite not found")
+        owner = bool(doc and user and doc.get("owner_id") == user["user_id"])
+        linked = bool(doc and token and hmac.compare_digest(doc["manage_token_hash"], sha(token)))
+        if not (owner or linked):
+            raise HTTPException(404, "This party isn't on your account")
         return doc
 
     async def rsvps_for(invite_id: str) -> list[Rsvp]:
@@ -232,6 +238,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         return meta
 
     _pixels: dict = {}
+    _tasks: set = set()
 
     async def look_pixels(t: dict):
         key = t["image_version"]
@@ -327,7 +334,8 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             raise HTTPException(502, "Couldn't write lines right now. Try again.")
 
     @r.post("/invites")
-    async def create_invite(body: InviteIn):
+    async def create_invite(body: InviteIn, user: dict = Depends(require_user)):
+        await ensure_host(db, user["user_id"])
         t = await db.templates.find_one({"id": body.template_id, "$or": [
             {"approved": True, "kind": "template", "retired": {"$ne": True}}, {"kind": "custom"}]})
         if not t:
@@ -350,7 +358,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         token = secrets.token_urlsafe(32)
         doc = {"occasion": t["occasion"], "template_id": t["id"], "variant": min(body.variant, len(t["variants"]) - 1),
                "fields": body.fields.model_dump(), "song": song, "style": style, "created_at": now_iso(),
-               "manage_token_hash": sha(token)}
+               "manage_token_hash": sha(token), "owner_id": user["user_id"]}
         for _ in range(5):
             doc["id"] = "".join(secrets.choice(ALPHABET) for _ in range(7))
             try:
@@ -430,6 +438,9 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         except DuplicateKeyError:
             raise HTTPException(409, "Someone just claimed that item. Pick another.")
         payload = await guest_payload(inv, await find_me(invite_id, token))
+        task = asyncio.create_task(notify_host(db, invite_id, base_url(request)))
+        _tasks.add(task)
+        task.add_done_callback(_tasks.discard)
         return {"guest_token": token, **payload}
 
     # ----- share -----
@@ -502,8 +513,9 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         return c
 
     @r.get("/manage/{invite_id}")
-    async def manage(invite_id: str, x_manage_token: Annotated[Optional[str], Header()] = None):
-        await check_manage(invite_id, x_manage_token)
+    async def manage(invite_id: str, x_manage_token: Annotated[Optional[str], Header()] = None,
+                     user: Optional[dict] = Depends(optional_user)):
+        doc = await check_manage(invite_id, x_manage_token, user)
         inv = await get_invite(invite_id)
         t = await get_template(inv.template_id)
         rsvps = await rsvps_for(invite_id)
@@ -511,11 +523,13 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         return {"invite": inv.model_dump(), "when_label": format_when(inv.fields.when),
                 "template": Template.from_mongo(t).public(),
                 "guests": [x.model_dump(exclude={"invite_id"}) for x in rsvps], "counts": counts(rsvps),
-                "bring": [{"item": i, "claimed_by": claimed.get(i)} for i in inv.fields.bring]}
+                "bring": [{"item": i, "claimed_by": claimed.get(i)} for i in inv.fields.bring],
+                "owned": bool(user and doc.get("owner_id") == user["user_id"]), "has_owner": bool(doc.get("owner_id"))}
 
     @r.get("/manage/{invite_id}/guests.csv")
-    async def manage_csv(invite_id: str, x_manage_token: Annotated[Optional[str], Header()] = None):
-        await check_manage(invite_id, x_manage_token)
+    async def manage_csv(invite_id: str, x_manage_token: Annotated[Optional[str], Header()] = None,
+                         user: Optional[dict] = Depends(optional_user)):
+        await check_manage(invite_id, x_manage_token, user)
         labels = {"in": "I'm in", "maybe": "maybe", "out": "can't"}
         buf = io.StringIO()
         w = csv.writer(buf)

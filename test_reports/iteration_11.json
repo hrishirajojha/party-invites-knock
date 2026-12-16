@@ -1,0 +1,39 @@
+{
+  "summary": "Tested the Maps fallback and the where/area/place privacy on the backend and the frontend. The Google key is invalid, so only the fallback and privacy paths could be tested. Backend: 17 of 17 pytest tests pass (tests/test_maps_privacy.py). /maps/config, /maps/suggest?q=indiranagar, /maps/reverse and /maps/place all return 503 {detail.code: maps_off}, never 500, and the key is never in the response. Out-of-range lat and a q shorter than 3 characters get 422. Before RSVP, GET /api/invites/{id} has where=null, place=null and area='Indiranagar, Bengaluru'. There is no address, lat/lng, place_id or 'maps/search' anywhere in the body. The same holds for the /api/s/{id} HTML, preview.jpg and image.jpg. Answering maybe or out keeps where and place null. 'in' returns the full address and place {lat, lng, place_id, url=https://www.google.com/maps/search/?api=1&query=12.971234,77.641567&query_place_id=...}. A GET with the guest token matches. Switching in to maybe hides them again. A manual address answered 'in' gets {url: search link with the address encoded, & and , escaped}. Validation: area of 81 characters gets 422 and 80 is OK; lat 95, lng 181 and a place_id of 301 characters get 422; an invite with no area or place is created. Frontend at 390 and 1280: the details step on /make/house_party/hp-megaphone-collage loads. On focus, the where field calls /maps/config (503) and typing works. No where-suggestions list and no where-open-map button appear. field-where-area is visible and editable (maxlength 80). Create sent area plus place:null and went to /manage/{id}, which loaded. Guest /i/{id} at both widths: before RSVP it shows guest-where-area plus the locked text, and no address or link is in the DOM. After 'I'm in' it shows guest-where with the address, a guest-map-link with the right href (place link or search link), and for the invite with a place a guest-map-thumb with an OSM tile. Changing to maybe locks it again. Reloading keeps it unlocked. No horizontal overflow (scrollWidth 390). Regression: the quick time pills and Shift+Arrow on the ruler work, and the manage page loads. One visual bug: the map thumbnail.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/maps/* call() and key_works()", "issue": "requests.Timeout and ConnectionError from Google aren't caught, so a network hiccup returns 500 instead of 503 maps_off. Wrap them in try/except requests.RequestException and raise 503 maps_off."},
+      {"endpoint": "/api/maps/config", "issue": "spend() runs on every config call, before the hourly key_works cache is checked. Every editor focus (and anyone hitting the endpoint) counts against DAILY_CAP=1500, even when the key is known to be bad. An anonymous client can use up the shared daily cap. Consider checking the cached 'ok' before spend(), and a per-IP limit."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "MapThumb (guest-map-thumb and where-map-thumb)", "issue": "Only one 256px OSM tile is drawn, with no-repeat, in a 280x120 box. When the spot is near a tile edge (here fx≈38, fy≈12 for 12.9719,77.6412), most of the thumbnail is blank beige and only a corner shows map. The pin is centred correctly, but the thumbnail looks broken. Fix: draw the neighbouring tiles too (a 3x3 grid of x-1..x+1, y-1..y+1 as several background images or a positioned div grid), offset so the point sits at the centre.", "selector": "[data-testid='guest-map-thumb']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Guest page, locked where row", "issues": ["The lock icon sits on its own line above 'the exact address unlocks…' instead of in line with the text (at 390 and 1280)."]},
+      {"screen": "Guest page, unlocked where row at 390 (manual address, no thumb)", "issues": ["The 'open in Google Maps' pill sits in line next to the address. With a thumb it stacks under it. The layout is inconsistent and will squeeze long addresses. Stack the link under the address in both cases."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_maps_privacy.py", "/app/test_reports/pytest/maps_privacy.xml"],
+  "action_items": [
+    "MapThumb: draw a 3x3 tile grid (or at least the neighbouring tiles) so the 280x120 thumbnail is always full of map",
+    "maps.py: catch requests.RequestException in call() and key_works() and return 503 maps_off, not 500",
+    "Optional: don't spend the cap on /maps/config when the cached key check already failed; add a per-IP limit",
+    "Optional: put the lock icon in line in the locked row, and stack the map link under the address consistently"
+  ],
+  "critical_code_review_comments": [
+    "WhereField: after a failed /maps/suggest, off() sets on=false, but the mapsConfig() promise is cached as enabled. The next focus calls wake() and turns it back on, so every refocus retries suggest. Keep a module-level 'disabled' flag in lib/maps.js once any call fails.",
+    "/maps/config returns the raw key to the browser, which Maps JS needs. Make sure the key is restricted by HTTP referrer in Google Cloud.",
+    "tile.openstreetmap.org usage policy forbids heavy use. Fine for an MVP, but consider a tile provider with an SLA if traffic grows."
+  ],
+  "updated_files": ["/app/backend/tests/test_maps_privacy.py", "/app/test_reports/iteration_11.json"],
+  "success_rate": {"backend": "100% (17/17)", "frontend": "about 95% (one visual bug in the thumbnail)"},
+  "seed_data_creation": "TEST_ invites were created by the pytest suite (deleted by id in the fixture teardown) and two more for the UI tests (asCEJES via the UI, 9GDdY2K via the API), with their RSVPs deleted by id. 0 TEST_Maps invites are left. Nothing else was changed. Nothing was published.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The Google key is invalid, so every /api/maps/* call returns 503 maps_off. UNTESTED: autocomplete suggestions, picking a suggestion (/maps/place), the PinMap drag, reverse geocode, 'use this spot', the editor thumbnail and the 'change' link, and the DAILY_CAP cutoff (db.maps_usage {day, count}). Run the backend suite: cd /app/backend && REACT_APP_BACKEND_URL=... python -m pytest tests/test_maps_privacy.py. Guest flow: guest-open-button, then rsvp-name, rsvp-answer-in, rsvp-submit, and rsvp-change to edit. The RSVP limit is 5 new answers per IP per invite per hour.",
+  "not_tested": ["Autocomplete / place details / pin-drag map / reverse geocode (the key is invalid)", "Daily cap reached (a manual check is needed; it wasn't forced to avoid touching the shared maps_usage counter)", "The editor where-map-thumb and where-change-spot (need a working key to set a place)"]
+}

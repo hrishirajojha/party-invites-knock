@@ -29,6 +29,8 @@ from emergentintegrations.llm.chat import LlmChat, UserMessage  # noqa: E402
 from storage import APP_NAME, get_object, put_object  # noqa: E402
 from templates_seed import IMAGE_RULES, seed_templates  # noqa: E402
 from maps import create_maps_router
+from clerk_auth import clerk_router
+from hosts import create_host_router
 from invites import create_invite_router  # noqa: E402
 from inspo import create_inspo_router  # noqa: E402
 
@@ -49,7 +51,10 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("expires_at", ASCENDING)], name="expires_ttl", expireAfterSeconds=0),
     ],
     "studio_attempts": [IndexModel([("ip", ASCENDING)], name="ip", unique=True)],
-    "invites": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
+    "invites": [IndexModel([("id", ASCENDING)], name="id", unique=True),
+                IndexModel([("owner_id", ASCENDING), ("created_at", ASCENDING)], name="owner_created")],
+    "hosts": [IndexModel([("user_id", ASCENDING)], name="user_id", unique=True),
+              IndexModel([("unsub_token", ASCENDING)], name="unsub_token")],
     "inspo_sessions": [
         IndexModel([("id", ASCENDING)], name="id", unique=True),
         IndexModel([("ip_hash", ASCENDING), ("created_at", ASCENDING)], name="ip_created"),
@@ -463,6 +468,8 @@ async def root():
 
 app.include_router(api)
 app.include_router(create_maps_router(db))
+app.include_router(clerk_router)
+app.include_router(create_host_router(db))
 app.include_router(create_invite_router(db, Template, load_art))
 app.include_router(create_inspo_router(db, Template, load_art))
 app.add_middleware(

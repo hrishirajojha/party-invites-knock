@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useAuth } from "@clerk/react";
+import { draftStore, useHostApi } from "@/lib/host";
 import { Loader2 } from "lucide-react";
-import { api, errorText } from "@/lib/api";
+import { errorText } from "@/lib/api";
 import { formatWhen } from "@/lib/format";
 import { useLook, useLookStyle, useServerLayout, useSpot, useTemplates } from "@/lib/queries";
 import { useTextMove } from "@/lib/useTextMove";
@@ -68,22 +70,31 @@ export default function EditorPage() {
   const { data, isLoading: listLoading } = useTemplates(occasion);
   const { data: look, isLoading: lookLoading, isError: lookMissing } = useLook(custom ? templateId : null);
   const isLoading = custom ? lookLoading : listLoading;
-  const [fields, setFields] = useState(EMPTY);
-  const [step, setStep] = useState("style");
-  const [pick, setPick] = useState(null);
+  const [params] = useSearchParams();
+  const [draft] = useState(() => (params.get("resume") ? draftStore.load(templateId) : null));
+  const [fields, setFields] = useState(draft?.fields || EMPTY);
+  const [step, setStep] = useState(draft ? "details" : "style");
+  const [pick, setPick] = useState(draft?.pick || null);
+  const { isSignedIn, isLoaded } = useAuth();
+  const hostApi = useHostApi();
   const { data: meta } = useLookStyle(templateId);
   const [spot, requestSpot] = useSpot(templateId);
   useEffect(() => {
     if (meta && !pick) { const p = defaultPick(meta); setPick(p); requestSpot(p.x, p.y, true); }
   }, [meta, pick, requestSpot]);
+  useEffect(() => { if (meta && draft?.pick) requestSpot(draft.pick.x, draft.pick.y, true); }, [meta, draft, requestSpot]);
   useEffect(() => { if (spot) setPick((p) => (p ? reconcile(p, spot) : p)); }, [spot]);
   const { root, move } = useTextMove(meta, pick, setPick, requestSpot);
   const ready_ = pick && spot && pick.colour;
-  const [song, setSong] = useState("");
+  const [song, setSong] = useState(draft?.song || "");
   const [songOk, setSongOk] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (k) => (v) => setFields((f) => ({ ...f, [k]: v }));
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (draft && isLoaded && isSignedIn && ready_ && !resumed.current) { resumed.current = true; create(); }
+  }); // eslint-disable-line react-hooks/exhaustive-deps
   const serverLayout = useServerLayout(ready_ ? { template_id: templateId, style: stylePayload(pick), ...previewContent(fields) } : null);
 
   if (isLoading) return <main className="maker"><MakerTop /><p className="mono-label">loading…</p></main>;
@@ -96,16 +107,24 @@ export default function EditorPage() {
   const ready = basicsDone && songOk !== false;
   const hint = !basicsDone ? "party name, when and where are needed"
     : songOk === false ? "the song link doesn't work. fix it or clear the field to continue" : null;
-  const create = async () => {
+  function create() {
+    if (!isSignedIn) {
+      draftStore.save(templateId, { fields, pick, song });
+      navigate(`/sign-in?next=${encodeURIComponent(`/make/${occasion}/${templateId}?resume=1`)}`);
+      return;
+    }
+    send();
+  }
+  async function send() {
     setBusy(true); setError("");
     try {
       const inspoToken = custom ? inspoStore.getSession()?.token : null;
-      const { data: inv } = await api.post("/invites", { template_id: template.id, style: stylePayload(pick), fields, song_url: song.trim() || null, inspo_token: inspoToken });
+      const { data: inv } = await hostApi("post", "/invites", { data: { template_id: templateId, style: stylePayload(pick), fields, song_url: song.trim() || null, inspo_token: inspoToken } });
       if (custom) inspoStore.clear();
-      localStorage.setItem(`kk_manage_${inv.id}`, inv.manage_token);
-      navigate(`/manage/${inv.id}?key=${encodeURIComponent(inv.manage_token)}`, { state: { fresh: true } });
+      draftStore.clear(templateId);
+      navigate(`/parties/${inv.id}/out`, { replace: true });
     } catch (e) { setError(errorText(e)); setBusy(false); }
-  };
+  }
 
   return (
     <main className="maker maker-wide fade-in">
@@ -154,6 +173,7 @@ export default function EditorPage() {
             {busy && <Loader2 size={16} className="spin" />} make my invite
           </button>
           {hint && <p className="field-hint" data-testid={MAKER.createHint}>{hint}</p>}
+          {!hint && isLoaded && !isSignedIn && <p className="field-hint" data-testid={MAKER.createSignHint}>sign in to send your invite and keep your guest list</p>}
         </div>
         )}
       </div>

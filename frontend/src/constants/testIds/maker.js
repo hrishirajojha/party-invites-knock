@@ -32,6 +32,7 @@ export const MAKER = {
   timeShown: "when-time-shown",
   timeRuler: "when-time-ruler",
   where: "field-where",
+  createSignHint: "create-sign-in-hint",
   whereSuggest: "where-suggestions",
   whereSuggestItem: (i) => `where-suggestion-${i}`,
   whereMapBtn: "where-open-map",
@@ -93,7 +94,32 @@ export const GUEST = {
   footer: "emergent-footer",
 };
 
+export const HOSTAUTH = {
+  page: "sign-in-page",
+  line: "sign-in-line",
+  privacy: "sign-in-privacy",
+  menu: "host-menu",
+  myParties: "host-menu-my-parties",
+  initial: "host-menu-initial",
+  signOut: "host-menu-sign-out",
+  partiesPage: "parties-page",
+  makeAnother: "parties-make-another",
+  partyRow: (i) => `party-row-${i}`,
+  partyName: (i) => `party-name-${i}`,
+  partyCounts: (i) => `party-counts-${i}`,
+  empty: "parties-empty",
+  partyPage: "party-guest-list-page",
+  backToParties: "party-back-to-parties",
+  shareAgain: "party-share-again",
+  seeGuests: "see-your-guest-list",
+  keepParty: "legacy-sign-in-keep-party",
+  refused: "party-refused",
+  refusedText: "party-refused-text",
+  credit: "host-emergent-credit",
+};
+
 export const HOST = {
+  legacyPage: "host-legacy-page",
   page: "host-page",
   shareLink: "share-link",
   copyLink: "share-copy-link",

@@ -32,5 +32,8 @@ export const tileFor = (lat, lng, z = 16) => {
   const x = ((lng + 180) / 360) * n;
   const r = (lat * Math.PI) / 180;
   const y = ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n;
-  return { url: `https://tile.openstreetmap.org/${z}/${Math.floor(x)}/${Math.floor(y)}.png`, fx: (x % 1) * 256, fy: (y % 1) * 256 };
+  const tx = Math.floor(x), ty = Math.floor(y);
+  const tiles = [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => ({ key: `${dx}${dy}`, dx, dy,
+    url: `https://tile.openstreetmap.org/${z}/${(tx + dx + n) % n}/${ty + dy}.png` })));
+  return { tiles, fx: (x % 1) * 256, fy: (y % 1) * 256 };
 };

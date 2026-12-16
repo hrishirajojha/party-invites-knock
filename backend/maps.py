@@ -38,15 +38,21 @@ def create_maps_router(db) -> APIRouter:
         return key
 
     def call(method: str, url: str, key: str, **kw) -> dict:
-        res = requests.request(method, url, timeout=8, **kw)
-        if not res.ok:
+        try:
+            res = requests.request(method, url, timeout=8, **kw)
+        except requests.RequestException:
+            res = None
+        if res is None or not res.ok:
             raise HTTPException(503, detail={"code": "maps_off", "message": "Maps aren't available right now."})
         return res.json()
 
     checked = {"at": 0.0, "ok": False}
 
     def key_works(key: str) -> bool:
-        res = requests.get("https://maps.googleapis.com/maps/api/geocode/json", params={"address": "Bengaluru", "key": key}, timeout=8)
+        try:
+            res = requests.get("https://maps.googleapis.com/maps/api/geocode/json", params={"address": "Bengaluru", "key": key}, timeout=8)
+        except requests.RequestException:
+            return False
         return res.ok and res.json().get("status") == "OK"
 
     @r.get("/config")

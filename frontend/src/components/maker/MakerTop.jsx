@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { BRAND_NAME } from "@/config/brand";
+import { HostMenu } from "@/components/auth/HostMenu";
 
 export const MakerTop = ({ back }) => (
   <header className="maker-top">
@@ -8,5 +9,6 @@ export const MakerTop = ({ back }) => (
     {back && (
       <Link to={back} className="back-link" data-testid="back-link"><ArrowLeft size={16} /> back</Link>
     )}
+    <HostMenu />
   </header>
 );
