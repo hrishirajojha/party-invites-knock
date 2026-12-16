@@ -363,3 +363,38 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .place-track:focus-visible .place-thumb { outline: 2px solid var(--cobalt); outline-offset: 3px; }
 .place-track:active .place-thumb { box-shadow: 0 0 0 var(--ink); }
 .place-stops { display: flex; justify-content: space-between; padding: 0 6px; color: #5b564c; }
+
+.when-pick { display: grid; gap: 1.6rem; }
+.date-pick, .time-pick { display: grid; gap: 0.8rem; min-width: 0; }
+.quick-row { flex-wrap: wrap; }
+.day-strip { display: flex; gap: 0.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 4px 2px 10px; scrollbar-width: none; cursor: grab; overscroll-behavior-x: contain; -webkit-tap-highlight-color: transparent; }
+.day-strip::-webkit-scrollbar { display: none; }
+.day-strip.is-dragging { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; }
+.day-card { flex: 0 0 64px; min-height: 88px; scroll-snap-align: center; display: grid; justify-items: center; align-content: center; gap: 0.15rem; border: 1.5px solid var(--ink); border-radius: 14px; background: #FBF8F1; color: var(--ink); cursor: pointer; transition: background-color 0.2s ease; -webkit-tap-highlight-color: transparent; }
+.day-card:hover { background: #F0EBDD; }
+.day-card.is-on { background: var(--lime); }
+.day-card:focus-visible, .month-day:focus-visible, .time-ruler:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+.day-num { font: 800 1.6rem/1 "Archivo", sans-serif; }
+.day-mon { font: italic 400 0.95rem/1 "Instrument Serif", serif; }
+.link-btn { justify-self: start; min-height: 44px; background: none; border: 0; padding: 0; color: var(--cobalt); font: 500 0.85rem/1 "DM Mono", monospace; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.month-grid { border: 1.5px solid var(--ink); border-radius: 16px; padding: 0.9rem; background: #FBF8F1; animation: fadeIn 0.25s ease; max-width: 360px; }
+.month-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
+.month-title { font: 800 1.05rem/1 "Archivo", sans-serif; }
+.month-title em { font: italic 400 1.05rem/1 "Instrument Serif", serif; }
+.icon-pill { width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; }
+.icon-pill:disabled { opacity: 0.3; cursor: default; }
+.month-cells { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.month-wd { padding: 0.2rem 0; color: #5b564c; }
+.month-day { min-height: 44px; border: 1.5px solid transparent; border-radius: 999px; background: none; color: var(--ink); font: 600 0.95rem/1 "Archivo", sans-serif; cursor: pointer; }
+.month-day:hover:not(:disabled) { border-color: var(--ink); }
+.month-day.is-on { background: var(--lime); border-color: var(--ink); }
+.month-day:disabled { color: #b9b3a6; cursor: default; }
+.time-big { font: 800 2.6rem/1 "Archivo", sans-serif; letter-spacing: -0.02em; margin: 0.2rem 0 0; }
+.time-big em { font: italic 400 1.7rem/1 "Instrument Serif", serif; margin-left: 0.35rem; letter-spacing: 0; }
+.time-ruler { position: relative; height: 76px; overflow: hidden; border: 1.5px solid var(--ink); border-radius: 16px; background: #FBF8F1; touch-action: none; cursor: grab; user-select: none; outline: none; }
+.time-ruler:active { cursor: grabbing; }
+.time-band { position: absolute; left: 50%; top: 0; bottom: 0; transform: translate3d(var(--shift, 0px), 0, 0); will-change: transform; }
+.tick { position: absolute; top: 0; width: 1.5px; height: 18px; margin-left: -0.75px; background: var(--ink); opacity: 0.55; }
+.tick.is-hour { height: 30px; opacity: 1; }
+.tick-label { position: absolute; top: 36px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.time-needle { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--cobalt); pointer-events: none; }

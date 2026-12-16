@@ -46,7 +46,7 @@ export const useServerLayout = (body) => {
   const settled = useDebounced(key, 250);
   const { data } = useQuery({
     queryKey: ["layout", settled],
-    enabled: !!body,
+    enabled: !!body && settled !== "null",
     staleTime: Infinity,
     retry: false,
     queryFn: async () => (await api.post("/layout", JSON.parse(settled))).data,

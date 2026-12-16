@@ -5,6 +5,7 @@ import { api, errorText } from "@/lib/api";
 import { formatWhen } from "@/lib/format";
 import { useLook, useLookStyle, useServerLayout, useSpot, useTemplates } from "@/lib/queries";
 import { useTextMove } from "@/lib/useTextMove";
+import { WhenPicker } from "@/components/maker/WhenPicker";
 import { inspoStore } from "@/lib/inspoStore";
 import { RefStrip } from "@/components/inspo/RefStrip";
 import { HIDDEN_WHERE } from "@/config/occasions";
@@ -136,8 +137,8 @@ export default function EditorPage() {
             <Counted id="f-line" value={fields.line} onChange={set("line")} max={90} placeholder="bring your loudest laugh" testId={MAKER.line} />
             <ToneWriter fields={fields} onPick={set("line")} />
           </Field>
-          <Field label="when" htmlFor="f-when">
-            <TextInput id="f-when" type="datetime-local" value={fields.when} onChange={set("when")} testId={MAKER.when} />
+          <Field label="when">
+            <WhenPicker value={fields.when} onChange={set("when")} />
           </Field>
           <Field label="where" htmlFor="f-where" hint="only guests who say “I'm in” get to see the address">
             <TextInput id="f-where" value={fields.where} onChange={set("where")} maxLength={200} placeholder="flat 4, 12 lime street" testId={MAKER.where} />

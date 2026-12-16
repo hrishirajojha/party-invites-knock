@@ -2,19 +2,25 @@
 export const usesPanel = (spot, pick) => !!spot?.panel && (!!pick.panel || !spot.colours.length);
 export const coloursFor = (spot, panel) => (panel ? spot.panel_colours : spot.colours);
 
+// Same maths as the server's spot_box, so the box follows the committed sliders without waiting for a reply.
+const boxFor = (f, x, y) => ({ x: f.bounds.x + ((f.bounds.w - f.w) * x) / 100, y: f.bounds.y + ((f.bounds.h - f.h) * y) / 100, w: f.w, h: f.h });
+const atStart = (meta, pick) => Math.abs(pick.x - meta.slider.start.x) < 0.5 && Math.abs(pick.y - meta.slider.start.y) < 0.5;
+
 export const applyStyle = (template, meta, pick, spot) => {
   if (!meta || !pick || !spot) return template;
   const pairing = meta.pairings[pick.pairing] || meta.pairings[0];
-  const panel = usesPanel(spot, pick);
+  const saved = meta.default_position === "saved" && atStart(meta, pick);
+  const savedPos = saved && meta.positions.find((p) => p.key === "saved");
+  const panel = !saved && usesPanel(spot, pick);
   const colour = pick.colour || coloursFor(spot, panel)[0]?.hex;
-  const plate = spot.saved ? spot.plate : panel ? spot.panel : null;
+  const plate = saved ? savedPos.plate : panel ? spot.panel : null;
   return {
     ...template,
-    text_areas: spot.saved ? spot.areas : [spot.box],
+    text_areas: saved ? savedPos.areas : [boxFor(meta.slider, pick.x, pick.y)],
     plate,
-    plate_fit: !spot.saved && !!plate,
-    align: spot.align,
-    valign: spot.saved ? "middle" : spot.valign,
+    plate_fit: !saved && !!plate,
+    align: saved ? template.align : alignFor(pick.x),
+    valign: saved ? "middle" : valignFor(pick.y),
     variants: [{ display: pairing.display, accent: pairing.accent, caps: pairing.caps, color: colour, accent_color: colour }],
   };
 };

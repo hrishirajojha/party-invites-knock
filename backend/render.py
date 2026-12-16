@@ -267,6 +267,12 @@ def _draw_area(draw, t, v, content, i, n, box, W, H):
             draw.text((x, y + b["step"] / 2), ln, font=font, fill=_hex(b["color"]), anchor="lm")
             y += b["step"]
         y += L["gap"]
+    # what was actually drawn (grown area or fitted panel), in percent, for keeping the QR clear of it
+    if t.get("plate") and t.get("plate_fit"):
+        x0, y0, x1, y1 = bx, L["top"] - 0.05 * aw, bx + bw, L["top"] + L["total"] + 0.05 * aw
+    else:
+        x0, y0, x1, y1 = ax, min(ay, L["top"]), ax + aw, max(ay + ah, L["top"] + L["total"])
+    return {"x": x0 / W * 100, "y": y0 / H * 100, "w": (x1 - x0) / W * 100, "h": (y1 - y0) / H * 100}
 
 
 def _footer(draw, W, H):
@@ -293,14 +299,18 @@ def _qr(draw, img, url: str, palette: list[str], areas: list[dict], W: int, H: i
     lines = ["scan to RSVP and", "hear the song"]
     pw, ph, pad = 230, 190 + 64, 20
     y0 = H - 110 - ph
-    def overlap(x0):
+    def overlap_at(x0, y0):
         tot = 0.0
         for a in areas:
             ax0, ax1 = a["x"] / 100 * W, (a["x"] + a["w"]) / 100 * W
             ay0, ay1 = a["y"] / 100 * H, (a["y"] + a["h"]) / 100 * H
             tot += max(0, min(x0 + pw, ax1) - max(x0, ax0)) * max(0, min(y0 + ph, ay1) - max(y0, ay0))
         return tot
-    x0 = min((W - pw - 44, 44), key=overlap)  # whichever bottom corner is clear of the text
+    # whichever bottom corner is clear of the text; if the text spans both, the clearer top corner
+    corners = [(W - pw - 44, H - 110 - ph), (44, H - 110 - ph)]
+    x0, y0 = min(corners, key=lambda c: overlap_at(*c))
+    if overlap_at(x0, y0) > 0:
+        x0, y0 = min([(W - pw - 44, 44), (44, 44)] + corners, key=lambda c: overlap_at(*c))
     draw.rounded_rectangle([x0, y0, x0 + pw, y0 + ph], radius=18, fill=_hex(light))
     img.paste(code, (int(x0 + (pw - 190) / 2), int(y0 + pad - 10)))
     for i, ln in enumerate(lines):
@@ -313,12 +323,13 @@ def render_tall(art: bytes, template: dict, variant: int, content: dict,
     draw = ImageDraw.Draw(img)
     v = template["variants"][variant] if variant < len(template["variants"]) else template["variants"][0]
     areas = template["text_areas"]
+    drawn = []
     for i, a in enumerate(areas):
         box = (a["x"] / 100 * 1080, a["y"] / 100 * 1920, a["w"] / 100 * 1080, a["h"] / 100 * 1920)
-        _draw_area(draw, template, v, content, i, len(areas), box, 1080, 1920)
+        drawn.append(_draw_area(draw, template, v, content, i, len(areas), box, 1080, 1920))
     _footer(draw, 1080, 1920)
     if qr_url:
-        _qr(draw, img, qr_url, palette or [], areas, 1080, 1920)
+        _qr(draw, img, qr_url, palette or [], drawn, 1080, 1920)
     out = io.BytesIO()
     img.save(out, "JPEG", quality=90)
     return out.getvalue()
