@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { api, errorText } from "@/lib/api";
+import { FailNote } from "@/components/FailNote";
 import { MAKER } from "@/constants/testIds";
 
 // The third way to set the place: a link copied from Google Maps' Share button. Guests open it exactly as pasted.
@@ -25,7 +26,7 @@ export const ShareLinkInput = ({ onPlace, onCancel }) => {
         </button>
         <button type="button" className="link-btn" onClick={onCancel} data-testid={MAKER.shareCancel}>cancel</button>
       </div>
-      {error && <p className="form-error" role="alert" data-testid={MAKER.shareError}>{error}</p>}
+      {error && <FailNote text={error} onRetry={use} testId={MAKER.shareError} />}
     </div>
   );
 };

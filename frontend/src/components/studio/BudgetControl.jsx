@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, errorText } from "@/lib/api";
+import { api } from "@/lib/api";
+import { failToast } from "@/lib/failToast";
 import { STUDIO } from "@/constants/testIds";
 
 // The whole app's daily allowance of new inspiration artwork (invites per day, all visitors together).
@@ -15,7 +16,7 @@ export const BudgetControl = ({ token }) => {
     try {
       qc.setQueryData(["inspo-budget"], (await api.put("/studio/inspo-settings", { daily_budget: Number(value) }, { headers })).data);
       toast.success("daily budget saved");
-    } catch (e) { toast.error(errorText(e)); }
+    } catch (e) { failToast(e); }
   };
   if (!data) return null;
   return (

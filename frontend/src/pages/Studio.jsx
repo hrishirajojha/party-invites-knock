@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { BudgetControl } from "@/components/studio/BudgetControl";
 import { api, errorText } from "@/lib/api";
+import { FailNote } from "@/components/FailNote";
+import { failToast } from "@/lib/failToast";
 import { BRAND_NAME } from "@/config/brand";
 import { OCCASIONS } from "@/config/occasions";
 import { STUDIO } from "@/constants/testIds";
@@ -43,7 +45,7 @@ const DoorUpload = ({ token, refresh }) => {
       await api.post("/studio/openings", body, { headers: { "X-Studio-Token": token } });
       toast.success("Door uploaded: drag its corners and the bell to fit");
       refresh();
-    } catch (err) { toast.error(errorText(err)); } finally { setBusy(false); }
+    } catch (err) { failToast(err); } finally { setBusy(false); }
   };
   return (
     <label className={`pill s-upload ${busy ? "is-busy" : ""}`} data-testid={STUDIO.doorUpload}>
@@ -69,7 +71,7 @@ export default function StudioPage() {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const qc = useQueryClient();
   const expire = () => { localStorage.removeItem(TOKEN_KEY); setToken(null); };
-  const { data, isLoading, isError, error } = useStudioTemplates(token, expire);
+  const { data, isLoading, isError, error, refetch } = useStudioTemplates(token, expire);
   const refresh = () => qc.invalidateQueries({ queryKey: ["studio-templates"] });
 
   if (!token) return <PasscodeGate onToken={(t) => { localStorage.setItem(TOKEN_KEY, t); setToken(t); }} />;
@@ -79,7 +81,7 @@ export default function StudioPage() {
     try {
       await api.post("/studio/generate-missing", { model: "detailed" }, { headers: { "X-Studio-Token": token } });
       refresh();
-    } catch (e) { toast.error(errorText(e)); }
+    } catch (e) { failToast(e); }
   };
 
   return (
@@ -96,7 +98,7 @@ export default function StudioPage() {
         )}
       </header>
       {isLoading && <p className="mono-label">loading templates…</p>}
-      {isError && <p className="form-error">{errorText(error)}</p>}
+      {isError && <FailNote text={errorText(error)} onRetry={() => refetch()} testId="studio-load-failed" />}
       {data && OCCASIONS.map((o) => {
         const items = data.filter((t) => t.occasion === o.id && t.kind === "template");
         return items.length ? <Group key={o.id} occasion={o} items={items} token={token} refresh={refresh} /> : null;

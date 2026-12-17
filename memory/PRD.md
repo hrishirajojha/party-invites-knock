@@ -77,3 +77,10 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Sound: host's doorbell mp3 via public CDN URL (frontend/src/lib/doorSound.js); door-open sound removed. Door starts at 140 ms (second note); total ~1.64 s.
 - Review files: /app/frontend/public/review/door-390.mp4, door-1280.mp4, closed/half-open/fully-open-{390,1280}.jpg, pill-*.jpg.
 - Backlog: delete/retire uploaded openings in studio; show upload button even with no openings; gap above keep-party pill; door hint overlaps doormat at 390.
+
+## Dec 17 2026 — "My own inspiration" fix, no raw errors (not published)
+- 404 cause: never reached the backend (no 404 in its logs); came from the preview gateway while the preview was waking (services restarted 17:19), and errorText printed axios's raw message.
+- lib/api.js errorText: only our own plain 4xx messages, else "That didn't work. Try again."; components/FailNote.jsx (ink, try again) used in inspo, editor send, guest load, RSVP, song, maps link, manage, studio list; lib/failToast.js (toast + try again). .form-error now ink.
+- Inspiration: analyze needs sign-in or owner (server returns code signin); signed out shows "sign in to make your own look", images kept. Drop area solid ivory dashed; hints on ivory card; full = "3 of 3 added / remove one to add another", stops taking more (paste/drop too).
+- E2E test: /app/tests/e2e/test_inspiration_path.py (signed out x upload/paste/mix; signed in upload; owner mix). Review: /review/inspiration-path-390.mp4, inspiration-screen-1280.jpg.
+- Known: the "true to your images" option is often turned away by the art quality check (details panel too small / repeated / missing), so hosts often get 1 option + "try again".

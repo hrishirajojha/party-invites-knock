@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Loader2, PenLine } from "lucide-react";
 import { toast } from "sonner";
-import { api, errorText } from "@/lib/api";
+import { api } from "@/lib/api";
+import { failToast } from "@/lib/failToast";
 import { MAKER } from "@/constants/testIds";
 
 const TONES = ["sweet", "funny", "dramatic"];
@@ -15,7 +16,7 @@ export const ToneWriter = ({ fields, onPick }) => {
     try {
       const { data } = await api.post("/write-line", { title: fields.title, when: fields.when, dress_code: fields.dress_code });
       setOptions(data);
-    } catch (e) { toast.error(errorText(e)); } finally { setBusy(false); }
+    } catch (e) { failToast(e, write); } finally { setBusy(false); }
   };
   return (
     <div className="tone">

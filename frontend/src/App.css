@@ -14,7 +14,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .headline { font: 800 clamp(2.4rem, 7vw, 3.75rem)/0.95 "Archivo", sans-serif; letter-spacing: -0.035em; margin-top: 1.25rem; }
 .headline em { font-family: "Instrument Serif", serif; font-weight: 400; font-style: italic; letter-spacing: -0.01em; }
 .mono-label { font: 400 0.78rem/1.2 "DM Mono", monospace; text-transform: lowercase; letter-spacing: 0.02em; color: #4a463e; }
-.form-error { font: 400 0.82rem/1.35 "DM Mono", monospace; color: #B3261E; }
+.form-error { font: 400 0.82rem/1.35 "DM Mono", monospace; color: var(--ink, #15130F); }
 
 .fade-in { animation: fadeIn 0.5s ease-out both; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -326,7 +326,8 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .drop-area { display: grid; justify-items: center; gap: 0.5rem; width: 100%; min-height: 168px; padding: 2rem 1rem; border: 1.5px dashed var(--ink); border-radius: 18px; background: var(--card); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease; }
 .drop-area:hover:not(:disabled) { background: var(--lime); border-style: solid; }
 .drop-area:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; }
-.drop-area:disabled { opacity: 0.55; cursor: default; }
+.drop-area:disabled { opacity: 1; cursor: default; }
+.drop-area.is-full { background: var(--card); border-style: dashed; }
 .drop-title { font: 800 1.35rem/1.1 "Archivo", sans-serif; letter-spacing: -0.01em; }
 .drop-sub { color: #5b564c; }
 .src-help { margin-top: -0.6rem; }
@@ -335,7 +336,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 @media (max-width: 1023px) { .src-tip { display: none; } }
 .src-note { display: grid; gap: 0.5rem; justify-items: start; padding: 1rem 1.1rem; border: var(--line); border-radius: 14px; background: var(--paper); width: 100%; font: 400 0.88rem/1.5 "DM Mono", monospace; color: var(--ink); animation: fadeIn 0.25s ease; }
 .drop-overlay { position: fixed; inset: 0.75rem; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 0.6rem; border: 2px dashed var(--cobalt); border-radius: 18px; background: rgba(244, 239, 228, 0.94); color: var(--cobalt); font: 500 0.95rem/1 "DM Mono", monospace; pointer-events: none; }
-.src-error { display: grid; gap: 0.6rem; justify-items: start; padding: 0.9rem 1rem; border: 1.5px solid #B3261E; border-radius: 14px; background: #FBF1EE; font: 400 0.85rem/1.45 "DM Mono", monospace; color: #7a1a14; width: 100%; }
+.src-error { display: grid; gap: 0.6rem; justify-items: start; padding: 0.9rem 1rem; border: 1.5px solid var(--ink); border-radius: 14px; background: var(--card); font: 400 0.85rem/1.45 "DM Mono", monospace; color: var(--ink); width: 100%; }
 .ref-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 .ref-row.small img { width: 56px; height: 76px; object-fit: cover; border: var(--line); border-radius: 6px; }
 .ref-thumb { position: relative; display: grid; gap: 0.3rem; margin: 0; width: 104px; }
@@ -624,7 +625,7 @@ body.pearl .pill.is-disabled { opacity: 1; color: #5E584E; }  /* 6.5:1 on ivory;
 /* disabled: no fill and a dashed outline, in the section's own text colour, so it reads (7:1) and still looks off */
 .g-sheet .pill:disabled, .g-sheet .pill-ink:disabled { opacity: 1; background: transparent; color: var(--g-ink); border: 1.5px dashed var(--g-ink); }
 .g-sheet .ans-out { opacity: 1; }
-.g-sheet .form-error { color: #8E1F17; background: #FBF0EE; padding: 0.4rem 0.6rem; border-radius: 8px; }
+.g-sheet .form-error { color: #15130F; background: #FBF6EA; padding: 0.4rem 0.6rem; border-radius: 8px; }
 .g-sheet :is(.sig-note, .sig-name, .g-credit a) { color: var(--ink); }  /* --ink is the pair of whatever surface they sit on */
 .g-sheet .g-footer a { color: var(--g-ink); border: 1.5px solid var(--g-ink); background: transparent; }
 .g-sheet .g-footer a:hover { background: var(--g-ink); color: var(--g-bg); }
@@ -648,3 +649,12 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .try-door .door-stage { height: auto; aspect-ratio: 9 / 16; }
 .try-door .door-inner { inset: 0; left: 0; top: 0; width: 100%; transform: none; }
 .try-card { position: absolute; inset: 12%; display: grid; place-items: center; background: #FBF6EA; color: #15130F; font: 700 1.2rem/1 Archivo, sans-serif; border-radius: 12px; }
+
+/* failures read in ink, never red, never a status code */
+.form-error { color: var(--ink, #15130F); }
+.fail-note { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; padding: 0.75rem 0.9rem; border: 1.5px solid var(--ink, #15130F); border-radius: 12px; background: var(--card, #FBF6EA); color: var(--ink, #15130F); }
+.fail-note p { margin: 0; font: 500 0.92rem/1.35 "DM Mono", monospace; flex: 1 1 12rem; }
+/* hint lines on the gold background sit on solid ivory, ink text (about 15:1) */
+.hint-card { display: grid; gap: 0.25rem; width: 100%; margin: 0; padding: 0.7rem 0.9rem; border: 1.5px solid var(--ink, #15130F); border-radius: 12px; background: var(--card, #FBF6EA); color: var(--ink, #15130F); font: italic 400 0.98rem/1.35 "Instrument Serif", serif; }
+.hint-card p { margin: 0; }
+.hint-card-sm { width: auto; padding: 0.35rem 0.7rem; font-size: 0.92rem; justify-self: start; }

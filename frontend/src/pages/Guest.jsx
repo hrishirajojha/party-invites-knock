@@ -3,6 +3,7 @@ import { CoverHero } from "@/components/guest/CoverHero";
 import { useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorText } from "@/lib/api";
+import { FailNote } from "@/components/FailNote";
 import { HIDDEN_WHERE } from "@/config/occasions";
 import { GUEST } from "@/constants/testIds";
 import { ArtFrame } from "@/components/invite/ArtFrame";
@@ -43,7 +44,7 @@ export default function GuestPage() {
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
-  const { data: inv, isLoading, isError, error } = useQuery({
+  const { data: inv, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["invite", id, token],
     queryFn: async () => (await api.get(`/invites/${id}`, { headers: token ? { "X-Guest-Token": token } : {} })).data,
   });
@@ -55,7 +56,7 @@ export default function GuestPage() {
   };
 
   if (isLoading) return <div className="guest-bg"><div className="phone"><p className="mono-label g-pad">opening…</p></div></div>;
-  if (isError) return <div className="guest-bg"><div className="phone"><p className="form-error g-pad">{errorText(error)}</p></div></div>;
+  if (isError) return <div className="guest-bg"><div className="phone">{error?.response?.status === 404 ? <p className="form-error g-pad" data-testid="guest-missing">This invite isn't here any more.</p> : <FailNote className="g-pad" text={errorText(error)} onRetry={() => refetch()} testId="guest-load-failed" />}</div></div>;
 
   const theme = inv.theme || {};
   const down = () => body.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });

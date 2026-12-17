@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { BellRing, Loader2, Move, RefreshCw } from "lucide-react";
-import { api, errorText } from "@/lib/api";
+import { api } from "@/lib/api";
+import { failToast } from "@/lib/failToast";
 import { SAMPLE } from "@/config/occasions";
 import { STUDIO } from "@/constants/testIds";
 import { ArtFrame } from "@/components/invite/ArtFrame";
@@ -49,7 +50,7 @@ export const StudioCard = ({ t, token, onChanged }) => {
       await api.patch(`/studio/templates/${t.id}`, { prompt, text_areas: areas, approved, ...(isOpening && bell ? { bell } : {}) }, { headers });
       toast.success(`${t.name} saved`);
       onChanged();
-    } catch (e) { toast.error(errorText(e)); setApproved(t.approved); } finally { setBusy(false); }
+    } catch (e) { failToast(e); setApproved(t.approved); } finally { setBusy(false); }
   };
 
   const regenerate = async () => {
@@ -59,7 +60,7 @@ export const StudioCard = ({ t, token, onChanged }) => {
       await api.post(`/studio/templates/${t.id}/regenerate`, { model }, { headers });
       toast(`Regenerating ${t.name}`);
       onChanged();
-    } catch (e) { toast.error(errorText(e)); } finally { setBusy(false); }
+    } catch (e) { failToast(e); } finally { setBusy(false); }
   };
 
   return (
@@ -77,7 +78,7 @@ export const StudioCard = ({ t, token, onChanged }) => {
       {t.kind === "background" && (t.wide_url
         ? <img className="s-wide" src={`${process.env.REACT_APP_BACKEND_URL}${t.wide_url}`} alt={`${t.name}, laptop shape`} data-testid={STUDIO.wide(t.id)} />
         : t.image_url && <p className="mono-label">making the laptop shape…</p>)}
-      {t.error && <p className="form-error">{t.error}</p>}
+      {t.error && <p className="form-error">That didn't work. Try regenerating.</p>}
       {isOpening && <div className="s-row">
         <button type="button" className={`pill ${marking ? "pill-lime" : ""}`} onClick={() => setMarking(!marking)} disabled={!t.image_url}
           data-testid={STUDIO.markBell(t.id)}><BellRing size={15} /> {marking ? "done marking" : "mark the bell"}</button>

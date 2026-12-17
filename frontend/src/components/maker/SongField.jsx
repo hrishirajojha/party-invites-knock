@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, errorText } from "@/lib/api";
+import { FailNote } from "@/components/FailNote";
 import { MAKER } from "@/constants/testIds";
 import { Field } from "@/components/maker/Field";
 
@@ -20,7 +21,7 @@ export const SongField = ({ value, onChange, onStatus }) => {
       <input id="f-song" className="ink-input" value={value} inputMode="url" placeholder="spotify or apple music link"
         onChange={(e) => { onChange(e.target.value); setError(""); setSong(null); onStatus(null); }}
         onBlur={check} data-testid={MAKER.song} />
-      {error && <p className="form-error" role="alert" data-testid={MAKER.songError}>{error}</p>}
+      {error && <FailNote text={error} onRetry={check} testId={MAKER.songError} />}
       {song && (
         <div className="song-ok fade-in" data-testid={MAKER.songStatus}>
           <span className="mono-label">{song.provider === "spotify" ? "spotify" : "apple music"} · looks good</span>

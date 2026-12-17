@@ -725,6 +725,8 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
                       x_studio_token: Annotated[Optional[str], Header()] = None):
         v = visitor(request)
         owner = await is_owner(x_studio_token)
+        if not owner and not optional_user(request):  # your own look needs an account, so a stranger can't spend the budget
+            return capped("signin")
         pin_ids = [p.strip() for p in pins.split(",") if p.strip()]
         if not pin_ids and not files:
             raise HTTPException(400, "Add a pin link or an image first.")

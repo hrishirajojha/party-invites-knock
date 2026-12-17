@@ -2,7 +2,7 @@ import { useState } from "react";
 import { placeLine } from "@/lib/place";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
-import { errorText } from "@/lib/api";
+import { failToast } from "@/lib/failToast";
 import { useHostApi } from "@/lib/host";
 import { PlusLimit } from "@/components/maker/PlusLimit";
 import { FileDown, Share2 } from "lucide-react";
@@ -20,7 +20,7 @@ export default function PartyPage() {
   const setLimit = async (max) => {
     setSaving(true);
     try { await hostApi("put", `/manage/${id}/plus-ones`, { data: { max } }); await refetch(); toast.success("plus-ones limit saved"); }
-    catch (e) { toast.error(errorText(e)); }
+    catch (e) { failToast(e, () => setLimit(max)); }
     finally { setSaving(false); }
   };
   if (isError) return <Refused error={error} />;

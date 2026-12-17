@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@clerk/react";
 import { Loader2 } from "lucide-react";
 import { api, errorText } from "@/lib/api";
+import { FailNote } from "@/components/FailNote";
 import { inspoStore } from "@/lib/inspoStore";
 import { INSPO } from "@/constants/testIds";
 import { SourcePicker } from "@/components/inspo/SourcePicker";
@@ -60,18 +61,20 @@ export const InspirationPanel = ({ onPresets }) => {
   const setRefs = (r) => { inspoStore.setRefs(r); setRefsState(r); };
 
   const analyze = async () => {
-    setBusy(true); setError(""); setCap(null);
+    setError(""); setCap(null);
+    if (!isOwner && !isSignedIn) { setCap({ code: "signin" }); return; }  // the images stay where they are
+    setBusy(true);
     const form = new FormData();
     form.append("pins", refs.filter((r) => r.kind === "pin").map((r) => r.pinId).join(","));
     refs.filter((r) => r.kind === "upload").forEach((r) => form.append("files", r.file));
     try {
-      const { data } = await api.post("/inspo/analyze", form, { headers: owner() });
+      const { data } = await api.post("/inspo/analyze", form, { headers: { ...owner(), ...(await signedHeaders()) } });
       const next = { id: data.session_id, token: data.token, refCount: data.ref_count };
       inspoStore.setSession(next);
       qc.setQueryData(["inspo", next.id], data);
       setSaved(next);
     } catch (e) {
-      if (e.response?.data?.code) setCap({ code: e.response.data.code, text: errorText(e) });
+      if (e.response?.data?.code) setCap({ code: e.response.data.code, text: errorText(e), retry: analyze });
       else setError(errorText(e));
     } finally { setBusy(false); }
   };
@@ -84,7 +87,7 @@ export const InspirationPanel = ({ onPresets }) => {
         { headers: { "X-Inspo-Token": saved.token, ...owner(), ...(await signedHeaders()) } });
       qc.setQueryData(["inspo", saved.id], data);
     } catch (e) {
-      setCap({ code: e.response?.data?.code || "error", text: errorText(e) });
+      setCap({ code: e.response?.data?.code || "error", text: errorText(e), retry: () => generate(keep, decorations, bringBack) });
       qc.invalidateQueries({ queryKey: ["inspo", saved.id] });
     } finally { setBusy(false); }
   };
@@ -94,13 +97,13 @@ export const InspirationPanel = ({ onPresets }) => {
     try {
       const { data } = await api.post(`/inspo/${saved.id}/retry`, {}, { headers: { "X-Inspo-Token": saved.token, ...owner() } });
       qc.setQueryData(["inspo", saved.id], data);
-    } catch (e) { setCap({ code: "error", text: errorText(e) }); qc.invalidateQueries({ queryKey: ["inspo", saved.id] }); }
+    } catch (e) { setCap({ code: "error", text: errorText(e), retry }); qc.invalidateQueries({ queryKey: ["inspo", saved.id] }); }
     finally { setBusy(false); }
   };
 
   const restart = () => { inspoStore.clear(); setSaved(null); setRefsState([]); setCap(null); };
   const note = !cap ? null : cap.code === "signin" ? <SignInNote />
-    : cap.code === "error" ? <p className="form-error" role="alert" data-testid={INSPO.cap}>{cap.text}</p>
+    : cap.code === "error" ? <FailNote text={cap.text} onRetry={cap.retry} testId={INSPO.cap} />
       : <CapNote text={cap.text} onPresets={onPresets} />;
 
   return (
@@ -112,7 +115,7 @@ export const InspirationPanel = ({ onPresets }) => {
           <button type="button" className="pill pill-ink pill-big" disabled={!refs.length || busy} onClick={analyze} data-testid={INSPO.analyze}>
             {busy && <Loader2 size={16} className="spin" />} {busy ? "reading your inspiration…" : "use my inspiration"}
           </button>
-          {error && <p className="form-error" role="alert" data-testid={INSPO.analyzeError}>{error}</p>}
+          {error && <FailNote text={error} onRetry={analyze} testId={INSPO.analyzeError} />}
           {note}
         </>
       )}

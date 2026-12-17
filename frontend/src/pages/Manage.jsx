@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@clerk/react";
 import { FileDown } from "lucide-react";
 import { api, errorText } from "@/lib/api";
+import { FailNote } from "@/components/FailNote";
 import { useCsv } from "@/lib/useParty";
 import { useHostApi } from "@/lib/host";
 import { HOST, HOSTAUTH } from "@/constants/testIds";
@@ -44,8 +45,8 @@ export default function ManagePage() {
   if (state === "done") return <Navigate to={`/parties/${id}`} replace />;
   if (!key || isError || state === "failed" || state === "taken") {
     const msg = !key ? "This page needs your private link, or sign in to see your parties."
-      : state === "taken" ? "This party is on another account." : state === "failed" ? "Couldn't open this party. Refresh to try again." : errorText(error);
-    return <main className="maker"><MakerTop /><p className="form-error" data-testid={HOST.error}>{msg}</p></main>;
+      : state === "taken" ? "This party is on another account." : state === "failed" ? "Couldn't open this party. Try again." : errorText(error);
+    return <main className="maker"><MakerTop /><FailNote text={msg} onRetry={key && state !== "taken" ? () => window.location.reload() : null} testId={HOST.error} /></main>;
   }
   if (isLoading || signedIn) return <main className="maker"><MakerTop /><p className="mono-label">loading…</p></main>;
 

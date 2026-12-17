@@ -4,6 +4,7 @@ export const INSPO = {
   pinAdd: "inspo-pin-add",
   fileInput: "inspo-file-input",
   upload: "inspo-upload-button",
+  uploadTitle: "inspo-upload-title",
   error: "inspo-source-error",
   signinNote: "inspo-signin-note",
   linkNote: "inspo-link-note",

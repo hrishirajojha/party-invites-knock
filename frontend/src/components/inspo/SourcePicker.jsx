@@ -42,6 +42,7 @@ export const SourcePicker = ({ refs, onChange }) => {
     setError(""); setNote(null);
     if (!list.length) return;
     const room = MAX - refs.length;
+    if (room <= 0) return;  // full: nothing more is taken until one is removed
     const picked = [...list].filter((f) => f.type.startsWith("image/"));
     if (picked.length < list.length) setError("Only images can be uploaded.");
     if (picked.length > room) setError(`Up to ${MAX} images in total.`);
@@ -78,13 +79,15 @@ export const SourcePicker = ({ refs, onChange }) => {
     <section className="src">
       <input ref={fileRef} type="file" accept="image/*" multiple hidden
         onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} data-testid={INSPO.fileInput} />
-      <button type="button" className="drop-area" disabled={full} onClick={() => fileRef.current?.click()} data-testid={INSPO.upload}>
+      <button type="button" className={`drop-area ${full ? "is-full" : ""}`} disabled={full} onClick={() => fileRef.current?.click()} data-testid={INSPO.upload}>
         <ImagePlus size={26} />
-        <span className="drop-title">{full ? "3 images added" : "add up to 3 images"}</span>
-        <span className="mono-label drop-sub">tap to choose<span className="src-tip">, or paste or drop them here</span></span>
+        <span className="drop-title" data-testid={INSPO.uploadTitle}>{full ? `${MAX} of ${MAX} added` : refs.length ? `${refs.length} of ${MAX} added` : `add up to ${MAX} images`}</span>
+        <span className="mono-label drop-sub">{full ? "remove one to add another" : <>tap to choose<span className="src-tip">, or paste or drop them here</span></>}</span>
       </button>
-      <p className="field-hint" data-testid={INSPO.limitHint}>up to {MAX} images in total</p>
-      <p className="field-hint src-help">Saving from Pinterest? Open the pin, tap the three dots, then Download image.</p>
+      <div className="hint-card" data-testid={INSPO.limitHint}>
+        <p>up to {MAX} images in total</p>
+        <p>Saving from Pinterest? Open the pin, tap the three dots, then Download image.</p>
+      </div>
       {error && <div className="src-error" role="alert" data-testid={INSPO.error}><p>{error}</p></div>}
       {refs.length > 0 && (
         <div className="ref-row">
@@ -101,7 +104,7 @@ export const SourcePicker = ({ refs, onChange }) => {
           </button>
         </div>
         {note && <div className="src-note" role="status" data-testid={note.signin ? INSPO.signinNote : INSPO.linkNote}><p>{note.text}</p></div>}
-        <p className="field-hint">works for some pins</p>
+        <p className="hint-card hint-card-sm">works for some pins</p>
       </div>
       {dragging && !full && <div className="drop-overlay" data-testid={INSPO.dropZone}><ImagePlus size={28} /><span>drop to add your images</span></div>}
     </section>

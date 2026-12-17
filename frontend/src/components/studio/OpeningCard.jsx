@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DoorOpen, Loader2 } from "lucide-react";
-import { api, errorText } from "@/lib/api";
+import { api } from "@/lib/api";
+import { failToast } from "@/lib/failToast";
 import { STUDIO } from "@/constants/testIds";
 import { ArtFrame } from "@/components/invite/ArtFrame";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -51,7 +52,7 @@ export const OpeningCard = ({ t, token, onChanged }) => {
       await api.patch(`/studio/templates/${t.id}`, { corners, bell, hinge, approved }, { headers: { "X-Studio-Token": token } });
       toast.success(`${t.name} saved`);
       onChanged();
-    } catch (e) { toast.error(errorText(e)); setApproved(t.approved); } finally { setBusy(false); }
+    } catch (e) { failToast(e); setApproved(t.approved); } finally { setBusy(false); }
   };
 
   return (

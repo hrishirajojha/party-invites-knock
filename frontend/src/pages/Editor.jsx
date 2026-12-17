@@ -4,6 +4,7 @@ import { useAuth } from "@clerk/react";
 import { draftStore, useHostApi } from "@/lib/host";
 import { Loader2 } from "lucide-react";
 import { errorText } from "@/lib/api";
+import { FailNote } from "@/components/FailNote";
 import { formatWhen } from "@/lib/format";
 import { useLook, useLookStyle, useServerLayout, useTemplates } from "@/lib/queries";
 import { useTextMove } from "@/lib/useTextMove";
@@ -170,7 +171,7 @@ export default function EditorPage() {
           <BringList items={fields.bring} onChange={set("bring")} />
           <PlusLimit value={fields.plus_ones_max ?? null} onChange={set("plus_ones_max")} />
           <SongField value={song} onChange={setSong} onStatus={setSongOk} />
-          {error && <p className="form-error" role="alert" data-testid={MAKER.formError}>{error}</p>}
+          {error && <FailNote text={error} onRetry={send} testId={MAKER.formError} />}
           <button type="button" className="pill pill-ink pill-big" disabled={!ready || busy} onClick={create} data-testid={MAKER.create}>
             {busy && <Loader2 size={16} className="spin" />} make my invite
           </button>

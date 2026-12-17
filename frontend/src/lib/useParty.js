@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { api, errorText } from "@/lib/api";
+import { api } from "@/lib/api";
+import { failToast } from "@/lib/failToast";
 import { useHostApi } from "@/lib/host";
 
 export const useParty = (id) => {
@@ -15,13 +15,14 @@ export const useParty = (id) => {
 
 export const useCsv = () => {
   const hostApi = useHostApi();
-  return async (id, headers = {}) => {
+  const run = async (id, headers = {}) => {
     try {
       const opts = { headers, responseType: "blob" };
       const { data } = headers["X-Manage-Token"] ? await api.get(`/manage/${id}/guests.csv`, opts) : await hostApi("get", `/manage/${id}/guests.csv`, opts);
       const url = URL.createObjectURL(data);
       Object.assign(document.createElement("a"), { href: url, download: `guests-${id}.csv` }).click();
       URL.revokeObjectURL(url);
-    } catch (e) { toast.error(errorText(e)); }
+    } catch (e) { failToast(e, () => run(id, headers)); }
   };
+  return run;
 };

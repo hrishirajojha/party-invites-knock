@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Loader2, Minus, Plus } from "lucide-react";
 import { api, errorText } from "@/lib/api";
+import { FailNote } from "@/components/FailNote";
 import { GUEST } from "@/constants/testIds";
 import { EmergentLine } from "@/components/guest/EmergentCredit";
 
@@ -90,7 +91,7 @@ export const RsvpBlock = ({ inv, token, onSaved, onConflict }) => {
         </>
       )}
       <input className="ink-input" placeholder="leave a one-line note (optional)" maxLength={80} value={form.note} onChange={(e) => set("note")(e.target.value)} aria-label="note" data-testid={GUEST.note} />
-      {error && <p className="form-error" role="alert" data-testid={GUEST.error}>{error}</p>}
+      {error && <FailNote text={error} onRetry={() => submit({ preventDefault() {} })} testId={GUEST.error} />}
       <button type="submit" className="pill pill-ink pill-big" disabled={busy || !form.name.trim() || !form.answer} data-testid={GUEST.submit}>
         {busy && <Loader2 size={16} className="spin" />} send my answer
       </button>
