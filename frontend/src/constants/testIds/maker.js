@@ -14,6 +14,7 @@ export const MAKER = {
   colour: (i) => `style-colour-${i}`,
   position: (k) => `style-position-${k}`,
   styleNext: "style-next-button",
+  styleNameHint: "style-name-hint",
   editStyle: "edit-style-button",
   previewFull: "editor-preview-full",
   variant: (i) => `editor-variant-${i}`,
@@ -123,6 +124,7 @@ export const HOSTAUTH = {
 export const HOST = {
   legacyPage: "host-legacy-page",
   overLimit: (i) => `host-guest-over-limit-${i}`,
+  guestGroup: (k) => `host-guest-group-${k}`,
   plusPill: (k) => `plus-limit-${k}`,
   plusSaved: "plus-limit-saved",
   page: "host-page",

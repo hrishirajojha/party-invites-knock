@@ -41,10 +41,10 @@ export const InspirationPanel = () => {
     } catch (e) { setError(errorText(e)); } finally { setBusy(false); }
   };
 
-  const generate = async (keep, decorations) => {
+  const generate = async (keep, decorations, bringBack = []) => {
     setBusy(true); setCap("");
     try {
-      const { data } = await api.post(`/inspo/${saved.id}/generate`, { keep, decorations }, { headers: { "X-Inspo-Token": saved.token } });
+      const { data } = await api.post(`/inspo/${saved.id}/generate`, { keep, decorations, bring_back: bringBack }, { headers: { "X-Inspo-Token": saved.token } });
       qc.setQueryData(["inspo", saved.id], data);
     } catch (e) {
       setCap(errorText(e));

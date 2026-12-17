@@ -13,12 +13,25 @@ export const Counts = ({ counts }) => (
   </div>
 );
 
+const GROUPS = [["in", "I'm in"], ["maybe", "maybe"], ["out", "can't"]];
+
+// Listed by answer, so maybes sit apart from the confirmed guests.
 export const GuestList = ({ guests, limit = 5 }) => (
   <section>
     <h2 className="h-title">guest <em>list</em></h2>
     {!guests.length && <p className="field-hint">no answers yet. share the link.</p>}
+    {GROUPS.map(([k, label]) => {
+      const group = guests.map((g, i) => [g, i]).filter(([g]) => g.answer === k);
+      return group.length > 0 && <GuestGroup key={k} k={k} label={label} group={group} limit={limit} />;
+    })}
+  </section>
+);
+
+const GuestGroup = ({ k, label, group, limit }) => (
+  <div className="h-group" data-testid={HOST.guestGroup(k)}>
+    <h3 className="mono-label h-group-title">{label} · {group.length}</h3>
     <ul className="h-guests">
-      {guests.map((g, i) => (
+      {group.map(([g, i]) => (
         <li key={g.id} className="h-guest" data-testid={HOST.guestRow(i)}>
           <div className="h-guest-top">
             <span className="h-guest-name">{g.name}{g.plus_ones ? ` +${g.plus_ones}` : ""}</span>
@@ -30,7 +43,7 @@ export const GuestList = ({ guests, limit = 5 }) => (
         </li>
       ))}
     </ul>
-  </section>
+  </div>
 );
 
 export const Claims = ({ bring }) => bring.length > 0 && (

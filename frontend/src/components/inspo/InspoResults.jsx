@@ -47,13 +47,14 @@ const OptionTile = ({ look }) => {
 export const InspoResults = ({ s, onGenerate, busy, capMessage }) => {
   const [keep, setKeep] = useState(s.brief.keep);
   const [deco, setDeco] = useState(s.brief.decorations);
+  const [back, setBack] = useState([]);
   const flip = (list, set) => (it) => set(list.includes(it) ? list.filter((x) => x !== it) : [...list, it]);
   return (
     <section className="inspo-results fade-in">
       <div className="brief" data-testid={INSPO.brief}>
         <Chips label="keeping" items={s.brief.keep} on={keep} toggle={flip(keep, setKeep)} kind="keep" />
         <Chips label="decorations" items={s.brief.decorations} on={deco} toggle={flip(deco, setDeco)} kind="deco" />
-        {s.brief.drop.length > 0 && <p className="field-hint">leaving out: {s.brief.drop.join(", ")}</p>}
+        <Chips label="leaving out · tap one to bring it back" items={s.brief.drop} on={back} toggle={flip(back, setBack)} kind="drop" />
         <p className="style-note" data-testid={INSPO.styleNote}>{s.brief.medium}. {s.brief.composition}.</p>
         <div className="palette" data-testid={INSPO.palette}>
           {s.palette.map((c) => <span key={c} className="swatch" style={{ background: c }} title={c} />)}
@@ -64,7 +65,7 @@ export const InspoResults = ({ s, onGenerate, busy, capMessage }) => {
         {s.generating ? (
           <p className="making-line" data-testid={INSPO.making}><Loader2 size={16} className="spin" /> making your look. this takes a minute or two.</p>
         ) : s.rounds_left > 0 && !capMessage ? (
-          <button type="button" className="pill pill-ink pill-big" onClick={() => onGenerate(keep, deco)} disabled={busy || !keep.length} data-testid={INSPO.generate}>
+          <button type="button" className="pill pill-ink pill-big" onClick={() => onGenerate(keep, deco, back)} disabled={busy || !keep.length} data-testid={INSPO.generate}>
             <Sparkles size={15} /> {s.rounds_used === 0 ? "make my look" : "make 2 more (last round)"}
           </button>
         ) : null}

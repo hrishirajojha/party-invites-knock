@@ -6,16 +6,17 @@ import { formatWhen } from "@/lib/format";
 import { useHostApi } from "@/lib/host";
 import { HOSTAUTH } from "@/constants/testIds";
 import { HostShell } from "@/components/host/HostShell";
+import { Img } from "@/components/common/Img";
 
 const PartyRow = ({ p, i }) => (
   <li>
     <Link to={`/parties/${p.id}`} className="party-row" data-testid={HOSTAUTH.partyRow(i)}>
-      <img className="party-thumb" src={`${BACKEND_URL}${p.thumb}`} alt="" loading="lazy" />
+      <span className="party-thumb ph"><Img src={`${BACKEND_URL}${p.thumb}`} alt="" loading="lazy" /></span>
       <span className="party-text">
         <span className="party-name" data-testid={HOSTAUTH.partyName(i)}>{p.title}</span>
         <span className="mono-label keep-case">{formatWhen(p.when)}</span>
         <span className="party-counts" data-testid={HOSTAUTH.partyCounts(i)}>
-          <b>{p.counts.in}</b> I'm in · <b>{p.counts.maybe}</b> maybe · <b>{p.counts.out}</b> can't
+          <span><b>{p.counts.in}</b> I'm in</span><span><b>{p.counts.maybe}</b> maybe</span><span><b>{p.counts.out}</b> can't</span>
         </span>
       </span>
     </Link>

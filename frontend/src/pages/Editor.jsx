@@ -45,7 +45,7 @@ const previewContent = (fields) => ({
 
 const PreviewArt = ({ template, variant, fields, layout }) => (
   <ArtFrame template={template}>
-    <InviteText template={template} variantIndex={variant} content={previewContent(fields)} layout={layout} />
+    {layout && <InviteText template={template} variantIndex={variant} content={previewContent(fields)} layout={layout} />}
   </ArtFrame>
 );
 
@@ -151,6 +151,7 @@ export default function EditorPage() {
               : <p className="mono-label">reading the artwork…</p>}
             <button type="button" className="pill pill-ink pill-big" disabled={!fields.title.trim() || !ready_}
               onClick={() => { setStep("details"); window.scrollTo({ top: 0 }); }} data-testid={MAKER.styleNext}>next: the details</button>
+            {!fields.title.trim() && <p className="field-hint" data-testid={MAKER.styleNameHint}>add a party name to continue</p>}
           </div>
         ) : (
         <div className="editor-fields">

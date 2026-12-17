@@ -4,6 +4,7 @@ import { MAKER } from "@/constants/testIds";
 import { MakerTop } from "@/components/maker/MakerTop";
 import { useOpening } from "@/lib/queries";
 import { artUrl } from "@/lib/api";
+import { Img } from "@/components/common/Img";
 
 const CardBody = ({ o, thumb }) => (
   <>
@@ -12,7 +13,7 @@ const CardBody = ({ o, thumb }) => (
       <span className="oc-opens">{o.opens}</span>
       <span className="mono-label">{o.live ? "start here" : "coming soon"}</span>
     </div>
-    {thumb && <img className="oc-thumb" src={thumb} alt="" loading="lazy" />}
+    {o.live && <span className="oc-thumb ph">{thumb && <Img src={thumb} alt="" loading="lazy" />}</span>}
   </>
 );
 

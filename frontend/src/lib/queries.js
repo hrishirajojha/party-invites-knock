@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
 export const useTemplates = (occasion) =>
@@ -40,18 +40,20 @@ const useDebounced = (value, ms) => {
   return v;
 };
 
-// The server's fitted layout for the preview; null while typing so the local fit shows instantly.
+// The server's fitted layout (the same one the download uses) for every frame, so the preview never swaps layouts.
+// While a new one is on its way the last one stays up.
 export const useServerLayout = (body) => {
   const key = JSON.stringify(body);
-  const settled = useDebounced(key, 250);
+  const settled = useDebounced(key, 40);
   const { data } = useQuery({
     queryKey: ["layout", settled],
     enabled: !!body && settled !== "null",
     staleTime: Infinity,
     retry: false,
+    placeholderData: keepPreviousData,
     queryFn: async () => (await api.post("/layout", JSON.parse(settled))).data,
   });
-  return settled === key ? data : null;
+  return data || null;
 };
 
 // Reads contrast and busyness behind the text box at slider values; throttled while dragging, latest answer wins.

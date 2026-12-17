@@ -315,6 +315,7 @@ class PinIn(BaseModel):
 class GenIn(BaseModel):
     keep: list[str] = Field(default=[], max_length=5)
     decorations: list[str] = Field(default=[], max_length=5)
+    bring_back: list[str] = Field(default=[], max_length=6)  # "leaving out" items the host switched back on
 
 
 def create_inspo_router(db, Template, load_art) -> APIRouter:
@@ -511,7 +512,8 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         s = await session_for(sid, x_inspo_token)
         brief = s["brief"]
         keep = [k for k in body.keep if k in brief["keep"]]
-        decorations = [d for d in body.decorations if d in brief["decorations"]]
+        restored = [d for d in body.bring_back if d in brief.get("drop", [])]
+        decorations = [d for d in body.decorations if d in brief["decorations"]] + restored
         if not keep:
             raise HTTPException(400, "Keep at least one main element.")
         if s.get("invite_id"):
@@ -543,6 +545,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
                 "approved": False, "status": "generating", "error": None, "image_path": None, "image_version": None,
                 "updated_at": now_utc().isoformat()})
         s = await db.inspo_sessions.find_one({"id": sid}, {"_id": 0})
+        s["brief"] = {**s["brief"], "drop": [d for d in s["brief"].get("drop", []) if d not in restored]}
         asyncio.create_task(run_round(s, look_ids, keep, decorations, round_no))
         return await session_payload(s)
 
