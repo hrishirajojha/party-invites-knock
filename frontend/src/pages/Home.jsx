@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { OCCASIONS } from "@/config/occasions";
+import { OCCASIONS, SEASONAL } from "@/config/occasions";
 import { MAKER } from "@/constants/testIds";
 import { MakerTop } from "@/components/maker/MakerTop";
 import { useOpening } from "@/lib/queries";
@@ -23,8 +23,11 @@ export default function HomePage() {
     <main className="maker maker-looks home fade-in">
       <MakerTop />
       <h1 className="headline">What are we <em>celebrating?</em></h1>
+      <Link to={`/make/${SEASONAL.id}`} className="oc-card oc-wide is-live rise" data-testid={MAKER.occasionCard(SEASONAL.id)}>
+        <CardBody o={SEASONAL} />
+      </Link>
       <div className="oc-grid">
-        {OCCASIONS.map((o, i) => o.live ? (
+        {OCCASIONS.filter((o) => !o.wide).map((o, i) => o.live ? (
           <Link key={o.id} to={`/make/${o.id}`} className="oc-card is-live rise" style={{ animationDelay: `${i * 70}ms` }}
             data-testid={MAKER.occasionCard(o.id)}>
             <CardBody o={o} thumb={artUrl(opening?.thumb_url)} />

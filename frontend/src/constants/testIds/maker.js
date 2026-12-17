@@ -6,6 +6,8 @@ export const MAKER = {
   sliderY: "style-slider-y",
   occasionCard: (id) => `occasion-card-${id}`,
   lookTab: (t) => `look-tab-${t}`,
+  kindPill: (k) => `kind-pill-${k}`,
+  themePill: (k) => `theme-pill-${k}`,
   occasionPill: (id) => `occasion-pill-${id}`,
   lookTile: (id) => `look-tile-${id}`,
   preview: "editor-preview",

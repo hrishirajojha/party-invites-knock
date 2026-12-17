@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 import { errorText } from "@/lib/api";
 import { FailNote } from "@/components/FailNote";
 import { formatWhen } from "@/lib/format";
-import { useLook, useLookStyle, useServerLayout, useTemplates } from "@/lib/queries";
+import { useLook, useLookStyle, useServerLayout } from "@/lib/queries";
 import { useTextMove } from "@/lib/useTextMove";
 import { WhereField } from "@/components/maps/WhereField";
 import { WhenPicker } from "@/components/maker/WhenPicker";
@@ -70,9 +70,8 @@ export default function EditorPage() {
   const { occasion, templateId } = useParams();
   const navigate = useNavigate();
   const custom = templateId.startsWith("cx-");
-  const { data, isLoading: listLoading } = useTemplates(occasion);
-  const { data: look, isLoading: lookLoading, isError: lookMissing } = useLook(custom ? templateId : null);
-  const isLoading = custom ? lookLoading : listLoading;
+  // any look by id: presets of every theme and kind, and the host's own
+  const { data: look, isLoading, isError: lookMissing } = useLook(templateId);
   const [params] = useSearchParams();
   const [draft] = useState(() => (params.get("resume") ? draftStore.load(templateId) : null));
   const [fields, setFields] = useState(() => draft?.fields || (custom ? { ...EMPTY, ...earlyFields.get() } : EMPTY));
@@ -84,7 +83,7 @@ export default function EditorPage() {
   useFontsTick();
   useEffect(() => { if (meta && !pick) setPick(defaultPick(meta)); }, [meta, pick]);
   const { root, move } = useTextMove(meta, pick, setPick);
-  const base = custom ? (lookMissing ? null : look) : data?.find((t) => t.id === templateId);
+  const base = lookMissing ? null : look;
   // one reading per slider position, worked out here: the preview draws the same thing while dragging and after
   const spot = base && meta?.reading ? readSpot(base, meta, pick, previewContent(fields)) : null;
   const shown = spot ? effective(pick, spot) : null;

@@ -686,3 +686,8 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .np-btn { min-height: 44px; }
 .np-hint { margin: 0; max-width: 16rem; font: 500 0.9rem/1.35 "DM Mono", monospace; color: var(--g-ink, #15130F); }
 .now-playing .link-btn { color: var(--g-ink, #15130F); }
+.oc-wide { margin-top: 1.75rem; min-height: 0; }
+.home .oc-wide + .oc-grid { margin-top: 0.75rem; }
+.kind-pills { margin-top: 0.5rem; }
+.season-row { align-items: center; flex-wrap: wrap; gap: 0.6rem; }
+.season-date { width: 6.5rem; }

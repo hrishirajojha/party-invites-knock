@@ -32,8 +32,8 @@ const OptionTile = ({ look }) => {
     return null;  // an option that didn't come out is never shown as a tile
   }
   return (
-    <Link to={`/make/house_party/${look.id}`} className="look-tile rise" data-testid={INSPO.look(look.id)}>
-      <ArtFrame template={look} thumb><InviteText template={look} content={SAMPLE.house_party} /></ArtFrame>
+    <Link to={`/make/${look.occasion || "house_party"}/${look.id}`} className="look-tile rise" data-testid={INSPO.look(look.id)}>
+      <ArtFrame template={look} thumb><InviteText template={look} content={SAMPLE[look.occasion] || SAMPLE.house_party} /></ArtFrame>
       <span className="look-name">{look.name}</span>
       {look.qa_note && <span className="qa-note" data-testid={INSPO.qaNote(look.id)}>heads up: {look.qa_note}</span>}
     </Link>

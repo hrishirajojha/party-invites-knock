@@ -55,6 +55,46 @@ const DoorUpload = ({ token, refresh }) => {
   );
 };
 
+// looks grouped the way hosts meet them: occasions, the birthday theme, and each seasonal kind
+const SECTIONS = [
+  ...OCCASIONS.filter((o) => o.id !== "seasonal_party").map((o) => ({ label: o.label, match: (t) => t.occasion === o.id && !t.theme })),
+  { label: "Birthday (house and outdoor parties)", match: (t) => t.theme === "birthday" },
+  { label: "Seasonal party · Christmas", match: (t) => t.occasion === "seasonal_party" && t.group === "christmas" },
+  { label: "Seasonal party · New Year's Eve", match: (t) => t.occasion === "seasonal_party" && t.group === "new_year" },
+];
+
+// when each seasonal kind shows on "Pick a look" (month-day, every year)
+const SeasonDates = ({ token }) => {
+  const { data, refetch } = useQuery({ queryKey: ["studio-seasons"],
+    queryFn: async () => (await api.get("/studio/seasons", { headers: { "X-Studio-Token": token } })).data });
+  const [edit, setEdit] = useState({});
+  const save = async (id) => {
+    try {
+      await api.patch(`/studio/seasons/${id}`, edit[id], { headers: { "X-Studio-Token": token } });
+      toast.success("Dates saved"); setEdit((e) => ({ ...e, [id]: undefined })); refetch();
+    } catch (e) { failToast(e); }
+  };
+  return (
+    <section className="s-group" data-testid="studio-seasons">
+      <h2 className="s-group-title">Seasonal kinds <span className="mono-label">shown only between these dates (month-day)</span></h2>
+      {data?.map((s) => {
+        const v = { starts: s.starts, ends: s.ends, ...edit[s.id] };
+        const set = (k) => (e) => setEdit((x) => ({ ...x, [s.id]: { ...v, [k]: e.target.value } }));
+        return (
+          <div key={s.id} className="s-row season-row">
+            <span className="s-name">{s.label}</span>
+            <input className="ink-input season-date" value={v.starts} onChange={set("starts")} placeholder="12-01" aria-label={`${s.label} starts`} data-testid={`studio-season-starts-${s.id}`} />
+            <span className="mono-label">to</span>
+            <input className="ink-input season-date" value={v.ends} onChange={set("ends")} placeholder="01-01" aria-label={`${s.label} ends`} data-testid={`studio-season-ends-${s.id}`} />
+            <span className="mono-label">{s.in_season ? "showing now" : "hidden now"}</span>
+            <button type="button" className="pill" onClick={() => save(s.id)} disabled={!edit[s.id]} data-testid={`studio-season-save-${s.id}`}>save</button>
+          </div>
+        );
+      })}
+    </section>
+  );
+};
+
 const Group = ({ occasion, items, token, refresh }) => (
   <section className="s-group">
     <h2 className="s-group-title">{occasion.label} <span className="mono-label">{items.length} {{ opening: "opening", background: "background" }[items[0].kind] || "template"}{items.length === 1 ? "" : "s"} · {items.filter((t) => t.approved).length} approved</span></h2>
@@ -99,9 +139,10 @@ export default function StudioPage() {
       </header>
       {isLoading && <p className="mono-label">loading templates…</p>}
       {isError && <FailNote text={errorText(error)} onRetry={() => refetch()} testId="studio-load-failed" />}
-      {data && OCCASIONS.map((o) => {
-        const items = data.filter((t) => t.occasion === o.id && t.kind === "template");
-        return items.length ? <Group key={o.id} occasion={o} items={items} token={token} refresh={refresh} /> : null;
+      {data && <SeasonDates token={token} />}
+      {data && SECTIONS.map((sec) => {
+        const items = data.filter((t) => t.kind === "template" && sec.match(t));
+        return items.length ? <Group key={sec.label} occasion={sec} items={items} token={token} refresh={refresh} /> : null;
       })}
       {data?.some((t) => t.kind === "opening") && (
         <Group occasion={{ label: "Openings" }} items={data.filter((t) => t.kind === "opening")} token={token} refresh={refresh} />

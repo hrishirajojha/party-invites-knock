@@ -154,7 +154,7 @@ def house_fix(v: dict) -> dict:
 
 
 def pairings_for(template: dict) -> list[dict]:
-    if template.get("occasion") == "house_party":
+    if template.get("occasion") in ("house_party", "seasonal_party"):
         mood = look_mood(template)
         return [{"name": n, "display": d, "accent": a, "detail": dt, "caps": c} for n, d, a, dt, c in house_order(mood)]
     out, seen = [], set()

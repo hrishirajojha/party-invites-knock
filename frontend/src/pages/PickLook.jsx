@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { InspirationPanel } from "@/components/inspo/InspirationPanel";
-import { OCCASIONS, SAMPLE } from "@/config/occasions";
+import { BIRTHDAY_OCCASIONS, OCCASIONS, SAMPLE } from "@/config/occasions";
 import { MAKER } from "@/constants/testIds";
 import { MakerTop } from "@/components/maker/MakerTop";
 import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText } from "@/components/invite/InviteText";
-import { useTemplates } from "@/lib/queries";
+import { useSeasons, useTemplates } from "@/lib/queries";
 
 const Tabs = ({ tab, setTab }) => (
   <div className="pill-tabs" role="tablist">
@@ -28,10 +28,28 @@ const OccasionPills = ({ current }) => (
   </div>
 );
 
+// small pill rows: a seasonal party's kinds (only those in season), or "any party" / "birthday"
+const PillRow = ({ label, items, value, onPick, testId }) => (
+  <div className="occ-pills kind-pills" role="group" aria-label={label}>
+    {items.map(([k, text]) => (
+      <button key={k} type="button" className={`pill ${value === k ? "pill-lime" : ""}`} aria-pressed={value === k}
+        onClick={() => onPick(k)} data-testid={testId(k)}>{text}</button>
+    ))}
+  </div>
+);
+
 export default function PickLookPage() {
   const { occasion } = useParams();
   const live = OCCASIONS.find((o) => o.id === occasion && o.live);
-  const { data, isLoading } = useTemplates(occasion);
+  const seasonal = occasion === "seasonal_party";
+  const { data: seasons } = useSeasons(seasonal);
+  const [kind, setKind] = useState(() => sessionStorage.getItem("kk_kind") || "");
+  const [theme, setTheme] = useState(() => sessionStorage.getItem(`kk_theme_${occasion}`) || "any");
+  const group = seasonal ? (seasons?.find((s) => s.id === kind) || seasons?.[0])?.id : undefined;
+  const { data, isLoading } = useTemplates(occasion, seasonal ? { group, enabled: !!group }
+    : { theme: theme === "birthday" ? "birthday" : undefined });
+  const pickKind = (k) => { sessionStorage.setItem("kk_kind", k); setKind(k); };
+  const pickTheme = (k) => { sessionStorage.setItem(`kk_theme_${occasion}`, k); setTheme(k); };
   const [tab, setTab] = useState(() => (sessionStorage.getItem("kk_inspo") ? "inspiration" : "presets"));
   if (!live) return <Navigate to="/" replace />;
   return (
@@ -40,7 +58,12 @@ export default function PickLookPage() {
       <h1 className="headline">Pick a <em>look</em></h1>
       <Tabs tab={tab} setTab={setTab} />
       <OccasionPills current={occasion} />
-      {tab === "inspiration" ? <InspirationPanel onPresets={() => setTab("presets")} /> : <>
+      {seasonal && seasons?.length > 0 && <PillRow label="kind of party" items={seasons.map((s) => [s.id, s.label])} value={group}
+        onPick={pickKind} testId={MAKER.kindPill} />}
+      {seasonal && seasons && !seasons.length && <p className="hint-card">no seasonal parties are open right now</p>}
+      {BIRTHDAY_OCCASIONS.includes(occasion) && tab === "presets" && <PillRow label="theme" items={[["any", "any party"], ["birthday", "birthday"]]}
+        value={theme} onPick={pickTheme} testId={MAKER.themePill} />}
+      {tab === "inspiration" ? <InspirationPanel occasion={occasion} onPresets={() => setTab("presets")} /> : <>
       {isLoading && <p className="mono-label">loading looks…</p>}
       {data && !data.length && <p className="mono-label">no looks are ready yet</p>}
       <div className="look-grid">

@@ -8,6 +8,8 @@ IMAGE_RULES = (
     "Original artwork. Do not reproduce any existing invitation, poster or illustration."
 )
 
+from textstyle import house_variants  # noqa: E402
+
 
 def _v(display, accent, color, accent_color=None, caps=True):
     return {"display": display, "accent": accent, "color": color,
@@ -17,6 +19,58 @@ def _v(display, accent, color, accent_color=None, caps=True):
 def _area(x, y, w, h):
     return {"x": x, "y": y, "w": w, "h": h}
 
+
+# shared rules for every seasonal and birthday look
+RULES = ("Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, "
+         "not a 3D render, no neon glow. Few elements, placed with care, nothing extra. No words, letters, numbers, logos "
+         "or watermarks. No faces (hands are fine). No religious symbols. Original artwork, not a copy of any existing "
+         "invitation or poster. ")
+
+
+def _look(id_, name, mood, color, accent, prompt, areas, align="center", plate=None, **extra):
+    return {"id": id_, "name": name, "font_mood": mood, "prompt": RULES + prompt, "text_areas": areas, "align": align,
+            "plate": plate, "variants": house_variants(mood, color, accent), **extra}
+
+
+NEW_YEAR = [
+    _look("ny-midnight-sparklers", "Midnight sparklers", "elegant", "#F6EBCF", "#E2C06A",
+          "Deep navy night sky with fine film grain. Two hands hold lit sparklers at the lower left and lower right corners, a few gold sparks drifting upward. Text space: the dark, plain centre of the sky, large enough for a big party name, a tagline and three lines of details, for light text.",
+          [_area(12, 16, 76, 36)]),
+    _look("ny-champagne-tower", "Champagne tower", "classic", "#1B1712", "#8A6A2A",
+          "Warm ivory paper with ink and wash illustration: a tower of champagne coupes along the bottom third, small gold confetti dots near the top edge only. Text space: the plain upper half of the page, empty ivory paper, large enough for a big party name, a tagline and three lines of details.",
+          [_area(10, 10, 80, 40)]),
+    _look("ny-disco-countdown", "Disco countdown", "bold", "#15130F", "#15130F",
+          "Matte black ground with paper grain. A large silver mirror ball cropped by the top edge, soft flecks of reflected light on the black. A torn gold paper band runs straight across the middle of the page, plain, for the party name. Below it a calm, plain dark area for the details.",
+          [_area(6, 47, 88, 11), _area(12, 64, 76, 24)]),
+    _look("ny-confetti-morning", "Confetti morning", "retro", "#15130F", "#B3261E",
+          "Cream paper with real paper confetti and curled streamers in red, cobalt and pink, scattered only around the edges. Text space: one plain ivory card lying flat in the centre, large enough for a big party name, a tagline and three lines of details.",
+          [_area(20, 28, 60, 48)], plate="#FBF6EA"),
+]
+CHRISTMAS = [
+    _look("xm-red-velvet-bow", "Red velvet bow", "elegant", "#F7EBD8", "#E8CFA0",
+          "Deep red velvet-textured fabric ground with soft nap. One large satin bow in the same deep red at the top centre. Text space: the plain velvet centre, large enough for a big party name, a tagline and three lines of details.",
+          [_area(14, 38, 72, 36)]),
+    _look("xm-pine-and-paper", "Pine and paper", "storybook", "#2A1A0E", "#5A3A1E",
+          "Cream paper photographed from above: fresh pine branches and dried orange slices framing the edges only. In the centre one large blank brown kraft paper gift tag with a string. Text space: the brown paper gift tag.",
+          [_area(30, 38, 40, 36)], plate="#C9A27A"),
+    _look("xm-snowy-window", "Snowy window", "storybook", "#F3EEE2", "#F0C987",
+          "Night blue, painted gouache with paper grain. A frosted window glowing with warm yellow light in the upper half, soft snow falling. The lower third is plain dark night blue. Text space: the dark lower third, large enough for a big party name, a tagline and three lines of details.",
+          [_area(10, 66, 80, 26)]),
+    _look("xm-retro-ornaments", "Retro ornaments", "retro", "#1D2B24", "#B3261E",
+          "1960s screen-print style on mint green paper: illustrated baubles hanging on strings from the top edge, filling only the top third. Text space: the plain mint lower two thirds, large enough for a big party name, a tagline and three lines of details.",
+          [_area(10, 40, 80, 50)]),
+]
+BIRTHDAY = [
+    _look("bd-candle-glow", "Candle glow", "elegant", "#F7EDDC", "#F0C987",
+          "Film photograph with grain on a dark ground: a close view of lit birthday candles along the bottom third, soft blurred warm light behind them. Text space: the plain dark upper centre, large enough for a big party name, a tagline and three lines of details.",
+          [_area(12, 12, 76, 40)]),
+    _look("bd-balloon-bunch", "Balloon bunch", "handmade", "#1E1A16", "#B3261E",
+          "Cream watercolour paper with painted balloons clustered at the top right, their strings trailing down the right side. Text space: the plain lower left and centre, large enough for a big party name, a tagline and three lines of details.",
+          [_area(8, 40, 62, 48)], align="left"),
+    _look("bd-party-hat-collage", "Party hat collage", "bold", "#15130F", "#1F3FA8",
+          "Cut-out paper collage on cobalt blue paper: party hats, a slice of cake and paper streamers, each with a white sticker outline, placed only around the edges. Text space: a plain cream paper panel in the centre.",
+          [_area(22, 28, 56, 52)], plate="#F4EBD6"),
+]
 
 HOUSE_PARTY = [
     {
@@ -127,6 +181,11 @@ def seed_templates():
     docs = []
     for order, t in enumerate(HOUSE_PARTY):
         docs.append({**t, "occasion": "house_party", "order": order, "kind": "template"})
+    for order, t in enumerate(BIRTHDAY):
+        docs.append({**t, "occasion": "house_party", "theme": "birthday", "order": 50 + order, "kind": "template"})
+    for group, looks in (("christmas", CHRISTMAS), ("new_year", NEW_YEAR)):
+        for order, t in enumerate(looks):
+            docs.append({**t, "occasion": "seasonal_party", "group": group, "order": order, "kind": "template"})
     for order, t in enumerate(OPENINGS):
         docs.append({**t, "order": order, "kind": "opening"})
     for order, t in enumerate(BACKGROUNDS):

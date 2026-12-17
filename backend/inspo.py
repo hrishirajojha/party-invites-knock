@@ -14,7 +14,7 @@ import uuid
 from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 import numpy as np
 import requests
@@ -649,7 +649,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         looks = [Template.from_mongo(d).public() | {"status": d["status"], "stage": d.get("stage"), "qa_note": d.get("qa_note"), "profile": d.get("profile")} for d in docs]
         if "brief" not in s:
             raise HTTPException(404, "Inspiration not found")
-        return {"session_id": s["id"], "palette": s["palette"], "brief": s["brief"], "ref_count": s["ref_count"],
+        return {"session_id": s["id"], "occasion": s.get("occasion", "house_party"), "palette": s["palette"], "brief": s["brief"], "ref_count": s["ref_count"],
                 "rounds_used": s["rounds"], "rounds_left": 99 if owner else max(0, MAX_ROUNDS - s["rounds"]), "owner": owner,
                 "account_limit": MAX_GEN_PER_ACCOUNT,
                 "generating": s.get("generating", False), "looks": looks}
@@ -722,6 +722,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
 
     @r.post("/inspo/analyze")
     async def analyze(request: Request, pins: str = Form(default=""), files: list[UploadFile] = File(default=[]),
+                      occasion: Literal["house_party", "seasonal_party"] = Form(default="house_party"),
                       x_studio_token: Annotated[Optional[str], Header()] = None):
         v = visitor(request)
         owner = await is_owner(x_studio_token)
@@ -759,7 +760,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         palette = merge_palette(brief.pop("palette"), await run_in_threadpool(distinct_palette, refs))
         token = secrets.token_urlsafe(24)
         s = {"id": uuid.uuid4().hex, "token_hash": sha(token), "ip_hash": v, "palette": palette, "brief": brief,
-             "ref_count": len(refs), "rounds": 0, "generating": False, "invite_id": None, "created_at": now_utc()}
+             "ref_count": len(refs), "occasion": occasion, "rounds": 0, "generating": False, "invite_id": None, "created_at": now_utc()}
         # the session keeps its own copy of the references until the invite is made
         (REF_DIR / s["id"]).mkdir(exist_ok=True)
         for path, data in zip(ref_paths(s["id"], len(refs)), refs):
@@ -955,7 +956,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
             lid = f"cx-{uuid.uuid4().hex}"
             look_ids.append(lid)
             await db.templates.insert_one({
-                "id": lid, "kind": "custom", "session_id": sid, "occasion": "house_party",
+                "id": lid, "kind": "custom", "session_id": sid, "occasion": s.get("occasion", "house_party"),
                 "order": round_no * 10 + i, "name": "", "direction": "true" if round_no == 1 and i == 0 else "take", "source": "generated",
                 "prompt": "", "text_areas": [DEFAULT_AREA], "align": "center", "plate": None, "variants": [],
                 "approved": False, "status": "generating", "stage": "colours", "error": None, "image_path": None, "image_version": None,

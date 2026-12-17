@@ -47,7 +47,7 @@ const useOwner = () => useQuery({
   staleTime: 60000,
 });
 
-export const InspirationPanel = ({ onPresets }) => {
+export const InspirationPanel = ({ onPresets, occasion = "house_party" }) => {
   const qc = useQueryClient();
   const { isSignedIn, getToken } = useAuth();
   const { data: isOwner } = useOwner();
@@ -68,6 +68,7 @@ export const InspirationPanel = ({ onPresets }) => {
     const form = new FormData();
     form.append("pins", refs.filter((r) => r.kind === "pin").map((r) => r.pinId).join(","));
     refs.filter((r) => r.kind === "upload").forEach((r) => form.append("files", r.file));
+    form.append("occasion", occasion);
     try {
       const { data } = await api.post("/inspo/analyze", form, { headers: { ...owner(), ...(await signedHeaders()) } });
       const next = { id: data.session_id, token: data.token, refCount: data.ref_count };

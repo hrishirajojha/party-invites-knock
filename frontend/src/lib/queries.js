@@ -2,11 +2,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
-export const useTemplates = (occasion) =>
+export const useTemplates = (occasion, filter = {}) =>
   useQuery({
-    queryKey: ["templates", occasion],
-    queryFn: async () => (await api.get("/templates", { params: { occasion } })).data,
+    queryKey: ["templates", occasion, filter.theme || "", filter.group || ""],
+    queryFn: async () => (await api.get("/templates", { params: { occasion, theme: filter.theme, group: filter.group } })).data,
+    enabled: filter.enabled !== false,
   });
+
+export const useSeasons = (on = true) =>
+  useQuery({ queryKey: ["seasons"], queryFn: async () => (await api.get("/seasons")).data, enabled: on });
 
 export const useLook = (id) =>
   useQuery({

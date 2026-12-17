@@ -97,3 +97,11 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Host: components/song/ClipPicker.jsx + ClipBar.jsx (YouTube player, draggable clip window, times, length pills, play my clip, autoplay switch). Editor sends song_clip.
 - Guest: components/guest/PlaySong.jsx NowPlaying (YT iframe 200px+ with controls, start at clip start with fade in, stop at end with fade, play again, pause button, "tap to play our song", then "tap the play button on the video" for strict phones; pauses on tab hide). Spotify player card removed; only "open in Spotify/Apple Music".
 - Emulated: Pixel 7 (Chrome default policy) autostarts at the chosen point after the door; iPhone 13 emulation (strict gesture rule) needs a tap on the YouTube player. Real-device check pending by user. Test invite: /i/SONGtst (starts 1:05).
+
+## Dec 18 2026 — Prompt 1 (part 1): Seasonal party + birthday theme (not published)
+- Occasion seasonal_party (wide card on Home); kinds via db.seasons {christmas 11-15..12-26, new_year 12-01..01-01}, GET /api/seasons (in season only), studio GET/PATCH /api/studio/seasons/{id} (Studio "Seasonal kinds" dates).
+- Templates: fields theme ("birthday") and group ("christmas"/"new_year"). GET /api/templates?occasion&theme&group; birthday looks occasion house_party, theme birthday, shared with outdoor_party.
+- 11 looks generated (ny-*, xm-*, bd-*), NOT approved; contact sheet /review/seasonal-birthday-looks.jpg. House pairings ordered by font_mood.
+- Editor loads any look by id (/api/looks/{id}); inspiration sessions carry occasion.
+- Fixed: studio generate-missing no longer queues failed custom looks.
+- NEXT (after host approves looks): full flow test (1 Christmas, 1 NYE, 1 birthday at 390/1280 incl. contrast + sliders), then openings (gift box, champagne bottle; 3 candidates each; silent unless host sends sound files).

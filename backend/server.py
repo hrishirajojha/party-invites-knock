@@ -132,6 +132,8 @@ class Template(BaseModel):
     text_areas: list[TextArea]
     align: str
     plate: Optional[str] = None
+    theme: Optional[str] = None  # "birthday": a theme inside house and outdoor parties
+    group: Optional[str] = None  # a seasonal party's kind: "christmas", "new_year"
     plate_fit: bool = False
     text_w: Optional[float] = None
     variants: list[Variant] = []
@@ -463,7 +465,8 @@ async def studio_regenerate(template_id: str, body: RegenIn):
 
 @api.post("/studio/generate-missing", dependencies=[Depends(require_studio)])
 async def studio_generate_missing(body: RegenIn):
-    docs = await db.templates.find({"image_version": None, "status": {"$ne": "generating"}, "retired": {"$ne": True}}, {"id": 1}).to_list(200)
+    docs = await db.templates.find({"image_version": None, "status": {"$ne": "generating"}, "retired": {"$ne": True},
+                                    "kind": {"$in": ["template", "opening", "background"]}}, {"id": 1}).to_list(200)
     ids = [d["id"] for d in docs]
     if ids:
         await db.templates.update_many({"id": {"$in": ids}}, {"$set": {"status": "generating", "error": None}})
@@ -473,10 +476,60 @@ async def studio_generate_missing(body: RegenIn):
 
 
 # ---------- public routes ----------
+BIRTHDAY_OCCASIONS = ["house_party", "outdoor_party"]
+
+
 @api.get("/templates")
-async def public_templates(occasion: str):
-    docs = await db.templates.find({"occasion": occasion, "approved": True, "kind": "template", "retired": {"$ne": True}}, {"_id": 0}).sort("order", 1).to_list(100)
+async def public_templates(occasion: str, theme: Optional[str] = None, group: Optional[str] = None):
+    q = {"approved": True, "kind": "template", "retired": {"$ne": True}}
+    if theme == "birthday":  # shared by house and outdoor parties; each keeps its own opening
+        q.update(theme="birthday", occasion={"$in": BIRTHDAY_OCCASIONS})
+    else:
+        q.update(occasion=occasion, theme=None)
+    if group:
+        q["group"] = group
+    docs = await db.templates.find(q, {"_id": 0}).sort("order", 1).to_list(100)
     return [Template.from_mongo(d).public() for d in docs]
+
+
+SEASONS = [  # starting dates, as month-day; the host sets the real ones in the studio
+    {"id": "christmas", "label": "Christmas", "starts": "11-15", "ends": "12-26", "order": 0},
+    {"id": "new_year", "label": "New Year's Eve", "starts": "12-01", "ends": "01-01", "order": 1},
+]
+MMDD = r"^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$"
+
+
+def in_season(s: dict, today: Optional[str] = None) -> bool:
+    today = today or datetime.now(timezone.utc).strftime("%m-%d")
+    a, b = s["starts"], s["ends"]
+    return a <= today <= b if a <= b else today >= a or today <= b  # a season may run over New Year
+
+
+class SeasonPatch(BaseModel):
+    starts: Optional[str] = Field(default=None, pattern=MMDD)
+    ends: Optional[str] = Field(default=None, pattern=MMDD)
+
+
+@api.get("/seasons")
+async def public_seasons():
+    docs = await db.seasons.find({}, {"_id": 0}).sort("order", 1).to_list(20)
+    return [{"id": d["id"], "label": d["label"]} for d in docs if in_season(d)]
+
+
+@api.get("/studio/seasons", dependencies=[Depends(require_studio)])
+async def studio_seasons():
+    docs = await db.seasons.find({}, {"_id": 0}).sort("order", 1).to_list(20)
+    return [d | {"in_season": in_season(d)} for d in docs]
+
+
+@api.patch("/studio/seasons/{season_id}", dependencies=[Depends(require_studio)])
+async def studio_season_update(season_id: str, body: SeasonPatch):
+    fields = body.model_dump(exclude_none=True)
+    res = await db.seasons.update_one({"id": season_id}, {"$set": fields})
+    if not res.matched_count:
+        raise HTTPException(404, "No such season")
+    d = await db.seasons.find_one({"id": season_id}, {"_id": 0})
+    return d | {"in_season": in_season(d)}
 
 
 async def load_art(doc: dict) -> bytes:
@@ -709,19 +762,21 @@ async def place_bells() -> None:
 
 async def house_fonts() -> None:
     """House party looks and saved invite styles use the current six pairings (name, tagline, details)."""
-    async for d in db.templates.find({"occasion": "house_party", "kind": {"$in": ["template", "custom"]}, "variants.0": {"$exists": True}},
+    async for d in db.templates.find({"occasion": {"$in": ["house_party", "seasonal_party"]}, "kind": {"$in": ["template", "custom"]}, "variants.0": {"$exists": True}},
                                      {"_id": 0, "id": 1, "variants": 1, "font_mood": 1}):
         mood, v = look_mood(d), d["variants"][0]
         want = house_variants(mood, v["color"], v["accent_color"])
         if d["variants"] != want or d.get("font_mood") != mood:
             await db.templates.update_one({"id": d["id"]}, {"$set": {"variants": want, "font_mood": mood}})
     displays = [p[1] for p in HOUSE_PAIRINGS.values()]
-    async for d in db.invites.find({"occasion": "house_party", "style.display": {"$in": displays}}, {"_id": 0, "id": 1, "style": 1}):
+    async for d in db.invites.find({"occasion": {"$in": ["house_party", "seasonal_party"]}, "style.display": {"$in": displays}}, {"_id": 0, "id": 1, "style": 1}):
         if house_fix(d["style"]) != d["style"]:
             await db.invites.update_one({"id": d["id"]}, {"$set": {"style": house_fix(d["style"])}})
 
 
 async def seed() -> None:
+    for se in SEASONS:
+        await db.seasons.update_one({"id": se["id"]}, {"$setOnInsert": se}, upsert=True)
     for t in seed_templates():
         await db.templates.update_one({"id": t["id"]}, {"$setOnInsert": {
             "status": "pending", "image_path": None, "image_version": None, **t, "approved": False, "error": None,

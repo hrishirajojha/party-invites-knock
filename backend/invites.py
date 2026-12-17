@@ -401,8 +401,8 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             raise HTTPException(400, "That look isn't available")
         from inspo import finish_session, verify_custom_look
         session = await verify_custom_look(db, t, body.inspo_token) if t["kind"] == "custom" else None
-        if t["occasion"] != "house_party":
-            raise HTTPException(400, "Only house parties are open for now")
+        if t["occasion"] not in ("house_party", "seasonal_party"):
+            raise HTTPException(400, "Only house and seasonal parties are open for now")
         song = None
         if body.song_url and body.song_url.strip():
             song = await checked_song(body.song_url)
