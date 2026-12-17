@@ -68,3 +68,12 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Maker screens: fixed background, 0.3 ivory wash, ivory #FBF6EA cards/fields with ink outline, bronze accent #7A4A14 (CSS var --cobalt in body.pearl), text on picture is ink (5.8:1 at darkest pixel). Review params: ?bg=bg-gold-1 previews unapproved bg; ?sel=gold shows gold (#D9A93B) selected state vs lime — remove after host chooses.
 - Contrast matrix (artwork text on guest/editor/download, 390+1280, 5 approved presets + dark/light/busy generated): all measured lines pass after fixes (saved own colour needs 8% margin; test used saved_ok). hp-scrapbook-note unapproved so not tested. Some guest reruns blocked by the 5-replies/hour limit.
 - Queued next: replace house-party door with uploaded image + uploaded doorbell.mp3 (layers, 3D hinge swing, studio Openings upload with corners/bell/hinge).
+
+## Dec 17 2026 — Gold selected state, small fixes, red door + host doorbell (not published)
+- Maker selected state = deep gold #B8821C (body.pearl --lime); guest keeps lime. Disabled pills on maker screens: ivory, dashed ink, #5E584E. Ink pills fixed (a:not(.pill-ink)).
+- Pearl backgrounds: image links removed from records (storage has no delete API); every URL 404s. bg-gold-1 approved (host's approval had not saved; applied per host).
+- Owner mode (X-Studio-Token) skips the 5 replies/hour RSVP limit.
+- Door: open-house-door-red-1 (host photo, as is). backend/openings.py cuts leaf (shoes painted out) + front (mat & shoes) layers; /api/door-layer/{id}/{leaf|front}.png. Corners/bell/hinge editable in studio OpeningCard + upload (/api/studio/openings, 9:16 only). Startup migration 'red-door' approves it once, unapproves walnut.
+- Sound: host's doorbell mp3 via public CDN URL (frontend/src/lib/doorSound.js); door-open sound removed. Door starts at 140 ms (second note); total ~1.64 s.
+- Review files: /app/frontend/public/review/door-390.mp4, door-1280.mp4, closed/half-open/fully-open-{390,1280}.jpg, pill-*.jpg.
+- Backlog: delete/retire uploaded openings in studio; show upload button even with no openings; gap above keep-party pill; door hint overlaps doormat at 390.

@@ -1,0 +1,36 @@
+{
+  "summary": "Tested every item in this round, backend and frontend. Backend: 14/14 pytest pass. Retired pearl URLs give 404. /api/background returns bg-gold-1. The red door's leaf and front PNG layers serve as RGBA. Door upload: 9:16 accepted, wide image gets 400 with a clear message, non-image gets 400, no token gets 401/403. PATCH of corners, bell and hinge persists and re-cuts the layers (layers_version changes). Approving one opening unapproves the others. RSVP owner mode tested on PILLtst: 5 replies give 200 and the 6th 429; a bogus X-Studio-Token still gets 429; a valid token gets 200 past the limit; without the header the same IP still gets 429. Frontend: all items pass. Gold rgb(184,130,28) selected states on Pick a look (house party pill) and in the editor (pairing and colour picks, ink outline kept); --lime is #B8821C in body.pearl. The guest invite has no pearl class and --lime stays #D7F24A. The three ink pills show rgb(251,246,234) on rgb(21,19,15) on /parties and /parties/merNLo9/out (Host A signed in with a Clerk ticket) and on /manage/PILLtst (signed out). Disabled 'next: the details' button: background #FBF6EA, dashed ink border, colour #5E584E, opacity 1. Studio headers: '1 background · 1 approved', 'N openings' plural. Upload, corner drag (readout updates and persists after reload), hinge toggle, bell drag, bell size slider and save all work; 'try the door' is disabled while there are unsaved changes; the try dialog opens and the door opens on bell tap, then resets. Guest door at 390x844 and 1280x800: red door, mat and shoes visible. Stages: ring ~5ms, open ~187ms (140 + measured output latency), enter ~1087ms, invite handed off ~1700ms (under 2s). Leaf ends at rotateY(78deg) (matrix3d cos=0.2079) with transform-origin 0px (left), .leaf-edge present. Glow centre equals bell centre exactly. The front layer's bounding box and transform 'none' do not change across ~100 frames. The chime is fetched from the CDN mp3 and there are no /sounds/* requests (those paths now return the SPA html fallback, so the files are gone). Reduced motion: ring then fade, leaf transform stays 'none', handoff ~700ms.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/studio/openings", "issue": "There is no delete route for uploaded openings, so test or mistaken uploads pile up in the studio. Three test uploads were removed directly by id in Mongo."},
+      {"endpoint": "POST /api/invites/{id}/rsvp", "issue": "Owner-mode replies still store ip_hash and count toward the per-IP limit. After owner-mode testing, normal replies from the same IP to that invite get 429 for an hour. This may be intended; noting it."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/manage/:id (signed out)", "issues": ["The 'sign in to keep this party in my parties' ink pill sits flush on the invite-link card with no vertical gap"]},
+      {"screen": "Studio opening cards", "issues": ["The disabled 'save' pill is a grey fill with pale text, which is low contrast (studio only, not a maker screen)"]},
+      {"screen": "Guest door 390x844", "issues": ["The 'ring the bell to come in' hint overlaps the doormat and shoes (cosmetic)"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter24_gold_door_owner.py", "/app/test_reports/pytest/iter24.xml", "/app/tests/door_probe.js"],
+  "action_items": [
+    "Optional: add a studio delete or retire action for uploaded openings",
+    "Optional: when there are no openings yet, the Openings group (and so 'upload a door image') is hidden because Studio.jsx only renders it if data.some(kind==='opening'). Render the upload button anyway.",
+    "Optional: OpeningCard only resyncs 'approved' from props; corners, bell and hinge state are not resynced after refresh (works today because local state equals saved state)"
+  ],
+  "critical_code_review_comments": [
+    "Studio.jsx Group uses items[0].kind; it is safe only because callers guard for empty lists",
+    "upload_door reads the whole file into memory (15 MB cap): fine",
+    "The pytest upload test creates an uploaded opening on every run with no API cleanup; delete those by id afterwards (ids are logged to /tmp/t24_created)"
+  ],
+  "updated_files": ["/app/backend/tests/test_iter24_gold_door_owner.py", "/app/tests/door_probe.js"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "PILLtst now has 7 TEST_ RSVPs (TEST_n0-4, TEST_owner0-1) from the owner-mode test; left in place as the brief said not to delete data. merNLo9 replies were not touched. Uploaded test openings (open-house-upload-780d3c46, -63e8de62, -c7269716) were deleted by id. Red door is approved with corners 17/7, 84/7, 84/86, 17/86, bell 93.5/46/6, hinge left (verified in the DB). An uploaded door was approved briefly to test exclusivity, then the red door was re-approved.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Door timing probe: page.evaluate(open('/app/tests/door_probe.js').read()), then set window.__t.t0 and click guest-doorbell in JS; read window.__t (stages, inviteAt, frontSamples, leafSamples, bellC/glowC). Host A sign-in: python3 /app/tests/clerk_ticket.py 'asha+clerk_test@example.com', then Clerk.client.signIn.create ticket on /sign-in. Invite creation now needs sign-in, so the RSVP limit test uses PILLtst (no owner, so no host email). That invite's IP limit will be used up for about an hour after a run. The bell size slider is Radix: focus the [role=slider] thumb inside studio-bell-size-<id>."
+}

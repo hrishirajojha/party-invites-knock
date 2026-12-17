@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="16" time="5.417" timestamp="2026-12-17T13:47:44.568950+00:00" hostname="agent-env-ff6adaba-20d2-400e-9e40-d243dacf73d2"><testcase classname="tests.test_iter24_gold_door_owner.TestBackgrounds" name="test_pearl_404[/art/bg-pearl-1]" time="0.324" /><testcase classname="tests.test_iter24_gold_door_owner.TestBackgrounds" name="test_pearl_404[/art/bg-pearl-2/thumb]" time="0.142" /><testcase classname="tests.test_iter24_gold_door_owner.TestBackgrounds" name="test_pearl_404[/bg/bg-pearl-3/wide/1280.jpg]" time="0.127" /><testcase classname="tests.test_iter24_gold_door_owner.TestBackgrounds" name="test_background_gold" time="0.138" /><testcase classname="tests.test_iter24_gold_door_owner.TestRedDoor" name="test_public_opening_red" time="0.137" /><testcase classname="tests.test_iter24_gold_door_owner.TestRedDoor" name="test_layer_png[leaf]" time="0.173" /><testcase classname="tests.test_iter24_gold_door_owner.TestRedDoor" name="test_layer_png[front]" time="0.189" /><testcase classname="tests.test_iter24_gold_door_owner.TestRedDoor" name="test_bad_layer_422" time="0.132" /><testcase classname="tests.test_iter24_gold_door_owner.TestRedDoor" name="test_red_door_state" time="0.238" /><testcase classname="tests.test_iter24_gold_door_owner.TestUpload" name="test_requires_studio" time="0.156" /><testcase classname="tests.test_iter24_gold_door_owner.TestUpload" name="test_non_916_rejected" time="0.133" /><testcase classname="tests.test_iter24_gold_door_owner.TestUpload" name="test_not_image_rejected" time="0.160" /><testcase classname="tests.test_iter24_gold_door_owner.TestUpload" name="test_upload_patch_flow" time="2.438" /><testcase classname="tests.test_iter24_gold_door_owner.TestOwnerBypass" name="test_without_token_429" time="0.250"><failure message="AssertionError: {&quot;detail&quot;:&quot;Not signed in&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_iter24_gold_door_owner.py:143: in test_without_token_429
+    iid = _invite()
+          ^^^^^^^^^
+tests/test_iter24_gold_door_owner.py:136: in _invite
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Not signed in"}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_iter24_gold_door_owner.TestOwnerBypass" name="test_with_token_bypass" time="0.256"><failure message="AssertionError: {&quot;detail&quot;:&quot;Not signed in&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_iter24_gold_door_owner.py:148: in test_with_token_bypass
+    iid = _invite()
+          ^^^^^^^^^
+tests/test_iter24_gold_door_owner.py:136: in _invite
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Not signed in"}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_iter24_gold_door_owner.TestOwnerBypass" name="test_bogus_token_limited" time="0.311"><failure message="AssertionError: {&quot;detail&quot;:&quot;Not signed in&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_iter24_gold_door_owner.py:156: in test_bogus_token_limited
+    iid = _invite()
+          ^^^^^^^^^
+tests/test_iter24_gold_door_owner.py:136: in _invite
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Not signed in"}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase></testsuite></testsuites>
