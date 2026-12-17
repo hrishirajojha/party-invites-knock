@@ -105,6 +105,7 @@ export const HOSTAUTH = {
   myParties: "host-menu-my-parties",
   initial: "host-menu-initial",
   signOut: "host-menu-sign-out",
+  signInPill: "host-sign-in-button",
   partiesPage: "parties-page",
   makeAnother: "parties-make-another",
   partyRow: (i) => `party-row-${i}`,

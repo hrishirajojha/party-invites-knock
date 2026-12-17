@@ -13,14 +13,14 @@ const CardBody = ({ o, thumb }) => (
       <span className="oc-opens">{o.opens}</span>
       <span className="mono-label">{o.live ? "start here" : "coming soon"}</span>
     </div>
-    {o.live && <span className="oc-thumb ph">{thumb && <Img src={thumb} alt="" loading="lazy" />}</span>}
+    {thumb && <span className="oc-thumb ph"><Img src={thumb} alt="" loading="lazy" /></span>}
   </>
 );
 
 export default function HomePage() {
   const { data: opening } = useOpening("house_party");
   return (
-    <main className="maker fade-in">
+    <main className="maker maker-looks home fade-in">
       <MakerTop />
       <h1 className="headline">What are we <em>celebrating?</em></h1>
       <div className="oc-grid">

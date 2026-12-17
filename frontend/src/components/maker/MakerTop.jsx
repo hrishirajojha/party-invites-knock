@@ -6,9 +6,11 @@ import { HostMenu } from "@/components/auth/HostMenu";
 export const MakerTop = ({ back }) => (
   <header className="maker-top">
     <Link to="/" className="wordmark" data-testid="wordmark-link">{BRAND_NAME}</Link>
-    {back && (
-      <Link to={back} className="back-link" data-testid="back-link"><ArrowLeft size={16} /> back</Link>
-    )}
-    <HostMenu />
+    <div className="maker-top-right">
+      {back && (
+        <Link to={back} className="back-link" data-testid="back-link"><ArrowLeft size={16} /> back</Link>
+      )}
+      <HostMenu />
+    </div>
   </header>
 );

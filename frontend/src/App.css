@@ -473,3 +473,33 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
   .h-count .mono-label { white-space: nowrap; }
 }
 .h-title + .h-group { margin-top: 0.75rem; }
+
+/* top bar: wordmark left, back + account right */
+.maker-top-right { display: flex; align-items: center; gap: 1rem; margin-left: auto; }
+.host-menu { margin-left: 0; }
+.host-initial { border: 0; cursor: pointer; transition: transform 0.15s ease, background-color 0.15s ease; }
+.host-initial:hover { transform: scale(1.06); background: var(--ink); }
+.sign-pill { min-height: 40px; padding: 0 1.1rem; text-decoration: none; }
+.host-dropdown { background: #FFFDF8; border: var(--line); border-radius: 12px; min-width: 200px; }
+.host-dropdown-who { font: 400 0.72rem/1.3 "DM Mono", monospace; opacity: 0.7; overflow-wrap: anywhere; }
+.host-dropdown-item { min-height: 40px; font: 500 0.85rem/1 "DM Mono", monospace; cursor: pointer; }
+
+/* home: four occasions as an even 2 by 2 grid */
+.home .oc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 0.75rem; margin-top: 1.75rem; }
+.home .oc-card { position: relative; flex-direction: column; justify-content: space-between; min-height: 0; padding: 1rem 0.9rem; border-radius: 16px; }
+.home .oc-text { gap: 0.3rem; }
+.home .oc-label { font-size: 1.12rem; line-height: 1.05; padding-right: 2.6rem; }
+.home .oc-opens { font-size: 0.95rem; line-height: 1.22; }
+.home .oc-text .mono-label { margin-top: 0.5rem; }
+.home .oc-thumb { position: absolute; top: 0.85rem; right: 0.85rem; width: 34px; }
+@media (min-width: 768px) {
+  .home .headline { margin-top: 0.25rem; }
+  .home .oc-grid { gap: 1.25rem; margin-top: 2rem; height: clamp(360px, calc(100vh - 330px), 560px); grid-auto-rows: unset; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .home .oc-card { padding: 1.6rem 1.75rem; border-radius: 20px; }
+  .home .oc-label { font-size: clamp(1.7rem, 2.6vw, 2.4rem); padding-right: 6rem; }
+  .home .oc-opens { font-size: clamp(1.1rem, 1.5vw, 1.35rem); max-width: 30ch; }
+  .home .oc-thumb { top: 1.25rem; right: 1.25rem; width: 76px; }
+}
+.home .oc-thumb { width: 26px; }
+.home { padding-bottom: 2rem; }
+@media (min-width: 768px) { .home .oc-thumb { width: 76px; } .home { padding-bottom: 2rem; } }
