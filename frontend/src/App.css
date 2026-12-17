@@ -585,7 +585,7 @@ body.pearl.pearl-art::before { background: linear-gradient(rgba(251, 246, 234, 0
 @media (orientation: landscape) { body.pearl.pearl-art::before { background-image: linear-gradient(rgba(251, 246, 234, 0.3), rgba(251, 246, 234, 0.3)), var(--bg-w1280); } }
 @media (orientation: landscape) and (min-width: 1441px) { body.pearl.pearl-art::before { background-image: linear-gradient(rgba(251, 246, 234, 0.3), rgba(251, 246, 234, 0.3)), var(--bg-w1920); } }
 /* text straight on the picture is ink; bronze text only sits on ivory */
-body.pearl :where(a, .link-btn, .char-count, .place-stops, .field-hint, .mono-label) { color: var(--ink); }
+body.pearl :where(a:not(.pill-ink), .link-btn, .char-count, .place-stops, .field-hint, .mono-label) { color: var(--ink); }
 body.pearl :where(a, .link-btn) { text-decoration-color: var(--cobalt); }
 /* contents never sit straight on the texture: fields, pills and panels are solid warm ivory with the ink outline */
 body.pearl :where(.ink-input, textarea, select, .pill:not(.pill-ink, .pill-lime), .chip, .chip-toggle, .seg, .pill-tabs, .tone-opt, .colour-pick,

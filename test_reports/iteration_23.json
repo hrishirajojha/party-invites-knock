@@ -1,0 +1,52 @@
+{
+  "summary": "Frontend test of the gold silk background (bg-gold-1) on the maker screens, previewed with ?bg=bg-gold-1 (and ?sel=gold), at 390x844 and 1280x800 (plus 1600x900 for the 1920 wide image). Checked: body classes, the ::before image, that images load, that the background stays fixed when scrolling, the selected pill colour, forbidden colours on visible elements, contrast of text sitting straight on the picture (sampled from the real image with the 0.3 ivory wash), guest and studio exclusion, and the studio Backgrounds section. Most of it works. Found 2 bugs: (1) the STUDIO CRASHED on load ('Cannot read properties of undefined (reading display)') because of the background card. I fixed it with a one-line guard so I could finish testing; the main agent should review the fix. (2) A CRITICAL bug that is NOT fixed: every link styled as an ink pill (<a class='pill pill-ink'>) shows ink text on an ink fill, so it looks like an empty black bar. This hits 'make another invite' on /parties and 'see your guest list' on /parties/:id/out (confirmed in the browser); 'sign in to keep this party' on /manage/:id and the inspiration 'sign in' pill have the same markup (found in the code, not opened). Nothing was approved or published, and no database data was changed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/bg/{id}/{shape}/{width}.jpg", "issue": "Does not check 'retired', so retired pearl backgrounds are still served when asked for by id. Harmless, but not consistent with /api/studio/background-preview, which does check it."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Ink-pill links on maker screens (Parties.jsx 'make another invite', PartyOut.jsx 'see your guest list', Manage.jsx 'sign in to keep this party', InspirationPanel.jsx 'sign in')", "issue": "The text cannot be seen: computed color rgb(21,19,15) on background rgb(21,19,15). Cause: in App.css, `body.pearl :where(a, .link-btn, ...) { color: var(--ink) }` has specificity (0,1,1), which beats `.pill-ink { color: var(--paper) }` at (0,1,0). The text only shows on hover, and then it is ivory on bronze. Suggested fix: exclude .pill-ink from the :where(a) rule, e.g. `body.pearl :where(a:not(.pill-ink), ...)`, or add `body.pearl a.pill-ink { color: var(--paper); }`.", "selector": "[data-testid=party-make-another], a.pill-ink", "priority": "CRITICAL"},
+      {"component": "Studio page / StudioCard.jsx", "issue": "/studio crashed with a runtime error after the passcode: InviteText read template.variants[0].display, but the bg-gold-1 background has variants: []. I FIXED IT by changing `{!isOpening && <InviteText` to `{!isOpening && t.kind !== 'background' && <InviteText`. With that, the studio loads and the Backgrounds section shows.", "selector": "[data-testid=studio-card-bg-gold-1]", "priority": "HIGH (fixed by testing agent)"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Studio Backgrounds card", "issues": ["The group header says '1 templates · 0 approved'; it should say 'backgrounds' (and '1 background').", "The card offers 'regenerate art', the 'detailed / fast' choice and 'adjust text area' on the user's own uploaded photo. Regenerating would replace their gold silk picture with AI art, and text areas mean nothing for a background. Hide these for kind=background, or at least for bg-gold-1."]},
+      {"screen": "Editor style step", "issue_note": "minor", "issues": ["The disabled 'next: the details' pill (opacity 0.45 ink) is see-through grey over the picture, with low-contrast ivory text. Disabled controls are exempt from WCAG, but a solid fill would match the 'nothing sits on the texture' rule."]}
+    ]
+  },
+  "passed_checks": [
+    "/?bg=bg-gold-1 at 390: body has 'pearl pearl-art'; ::before uses /api/bg/bg-gold-1/tall/780.jpg (200); position fixed; animation none; the 0.3 ivory wash is present",
+    "1280 landscape uses wide/1280.jpg (200); 1600 uses wide/1920.jpg (200); all 4 sizes return 200 image/jpeg",
+    "sessionStorage review-bg=bg-gold-1 carries over to later maker pages",
+    "The background stays fixed when Pick a look is scrolled about 900px (screenshots compared)",
+    "?sel=gold adds body class sel-gold and the house party pill is rgb(217,169,59); in a fresh session without it, the pill is lime rgb(215,242,74)",
+    "--cobalt is #7A4A14 inside body.pearl",
+    "No rgb(61,72,168), rgb(251,250,248) or rgb(244,239,228) in text, background, border, outline, shadow or SVG colours on: home, pick a look, editor style step, details step (top and scrolled), sign-in, /parties, /parties/merNLo9, /parties/merNLo9/out, at 1280 and 390",
+    "All text sitting straight on the picture is at least 4.5:1 against both its lightest and darkest washed pixels, on every screen listed above at both widths",
+    "The disabled 'soon' pills are opacity 1, ivory rgb(251,246,234), with text rgb(94,88,78)",
+    "/i/b7FJvmI (guest) and /studio have no body classes and no ::before image",
+    "Studio (after the fix) lists 'Gold silk (your picture)' with its tall image (1080x2160) and wide image (1280x720), 0 approved, and no pearl entries. Approve was NOT clicked.",
+    "The Clerk sign-in card is ivory with a bronze Continue button, readable on the picture"
+  ],
+  "test_report_links": ["/app/tests/gold_bg_scan.js", "/app/tests/gold_bg_contrast.js", "/app/tests/clerk_ticket.py"],
+  "action_items": [
+    "CRITICAL: fix the invisible text on <a class='pill pill-ink'> inside body.pearl (the :where(a) colour rule beats .pill-ink). Then check /parties 'make another invite', /parties/:id/out 'see your guest list', /manage/:id 'sign in to keep this party' and the inspiration-tab 'sign in'.",
+    "Review the testing agent's StudioCard.jsx guard (no InviteText for kind=background) and keep it or replace it with a better one",
+    "In the studio, hide 'regenerate art', the detailed/fast choice and 'adjust text area' for background cards, so the user's uploaded picture can't be overwritten; change the 'templates' wording for the Backgrounds group",
+    "Optional: make /api/bg refuse retired backgrounds; give the disabled 'next' pill a solid fill"
+  ],
+  "critical_code_review_comments": [
+    "The body.pearl :where(a, ...) colour rule is too broad. It overrides the text colour of any link that sets its own colour with one class (pill-ink, and any future light-on-dark link). Scope it to links that sit straight on the picture (.back-link, .host-menu-link, inline text links).",
+    "InviteText assumes template.variants is never empty. A safe fallback inside InviteText (return null when there is no variant) would stop the same crash elsewhere."
+  ],
+  "updated_files": ["/app/frontend/src/components/studio/StudioCard.jsx", "/app/tests/gold_bg_scan.js", "/app/tests/gold_bg_contrast.js", "/app/tests/clerk_ticket.py"],
+  "success_rate": {"backend": "n/a (frontend only; the bg endpoints were spot-checked: 200)", "frontend": "about 85% (2 bugs: the studio crash, fixed by me; the invisible ink-pill links, not fixed)"},
+  "seed_data_creation": "None. In the details step I only typed 'TEST_ gold bg check' into the form. No invite was created or published, and no template was approved.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Preview the background with /?bg=bg-gold-1 (sessionStorage review-bg). Sign Host A in with: python3 /app/tests/clerk_ticket.py 'asha+clerk_test@example.com' (writes a one-use ticket to /tmp/ticket.txt), then window.Clerk.client.signIn.create({strategy:'ticket', ticket}) on /sign-in. Run the scan and contrast JS with page.evaluate(open(path).read()). The details step needs a party name before 'next' is enabled. Host A owns invite merNLo9; b7FJvmI is a guest invite id. In browser_automation screenshot paths, avoid f-strings with dict indexing (the tool rewrites the path).",
+  "rca of the issue": "Studio crash: bg-gold-1 is seeded with variants: [], and StudioCard rendered InviteText for every card that isn't an opening, so local() read v.display on undefined. Invisible links: the CSS specificity clash described under ui_bugs."
+}
