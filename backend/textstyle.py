@@ -143,7 +143,9 @@ def pixels(art: bytes) -> tuple[np.ndarray, np.ndarray, list[str]]:
     gray = rgb @ np.array([0.299, 0.587, 0.114])
     q = img.quantize(colors=8, method=Image.Quantize.MEDIANCUT)
     pal = q.getpalette()
-    return rgb, gray, [_hex(pal[i * 3:i * 3 + 3]) for _, i in sorted(q.getcolors(), reverse=True)][:6]
+    found = [_hex(pal[i * 3:i * 3 + 3]) for _, i in sorted(q.getcolors(), reverse=True)][:6]
+    # ink and paper always on offer, so text on a plain light or dark part needs no panel
+    return rgb, gray, found + [c for c in ("#15130F", "#F4EFE4") if c not in found]
 
 
 MARGIN, FOOTER_TOP = 3, 93
@@ -264,7 +266,7 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
 
 
 def meta_key(template: dict) -> str:
-    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:{template.get('text_w')}:v14"
+    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:{template.get('text_w')}:v15"
 
 
 def at_start(meta: dict, choice: dict) -> bool:

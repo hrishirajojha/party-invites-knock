@@ -471,7 +471,8 @@ app.include_router(create_maps_router(db))
 app.include_router(clerk_router)
 app.include_router(create_host_router(db))
 app.include_router(create_invite_router(db, Template, load_art))
-app.include_router(create_inspo_router(db, Template, load_art))
+inspo_router = create_inspo_router(db, Template, load_art)
+app.include_router(inspo_router)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
@@ -519,11 +520,10 @@ async def seed() -> None:
             **t, "approved": False, "status": "pending", "error": None, "image_path": None,
             "image_version": None, "model": None, "history": [], "updated_at": now_iso()}}, upsert=True)
     await db.templates.update_many({"kind": {"$exists": False}}, {"$set": {"kind": "template"}})
-    # a restart kills in-flight generations; don't leave them stuck
-    await db.templates.update_many({"kind": "custom", "status": "generating"}, {"$set": {"status": "failed", "error": "interrupted"}})
+    # a restart stops in-flight generations: sessions are released, then their looks are made again
     await db.inspo_sessions.update_many({"generating": True}, {"$set": {"generating": False}})
-    await db.templates.update_many({"status": "generating", "image_version": None}, {"$set": {"status": "pending"}})
-    await db.templates.update_many({"status": "generating"}, {"$set": {"status": "ready"}})
+    await db.templates.update_many({"kind": {"$ne": "custom"}, "status": "generating", "image_version": None}, {"$set": {"status": "pending"}})
+    await db.templates.update_many({"kind": {"$ne": "custom"}, "status": "generating"}, {"$set": {"status": "ready"}})
 
 
 @app.on_event("startup")
@@ -533,6 +533,7 @@ async def startup():
     # the mint frame's open centre, between the chandelier and the champagne tower
     await db.templates.update_one({"id": "hp-mint-champagne"}, {"$set": {"object_bounds": {"x": 16, "y": 30, "w": 68, "h": 42}}})
     await retire_looks()
+    await inspo_router.resume_interrupted()
     app.state.index_task = asyncio.create_task(ensure_indexes())
 
 

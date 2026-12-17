@@ -17,6 +17,8 @@ export const INSPO = {
   palette: "inspo-palette",
   styleNote: "inspo-style-note",
   look: (id) => `inspo-look-${id}`,
+  failedLine: "inspo-failed-line",
+  retry: "inspo-retry-failed",
   generate: "inspo-generate",
   making: "inspo-making",
   cap: "inspo-cap-message",

@@ -28,12 +28,7 @@ const OptionTile = ({ look }) => {
     );
   }
   if (look.status !== "ready") {
-    return (
-      <div className="look-tile" data-testid={INSPO.look(look.id)}>
-        <div className="art-frame"><div className="art-pending"><span className="mono-label">this one didn't work out</span></div></div>
-        <span className="look-name">{look.name}</span>
-      </div>
-    );
+    return null;  // an option that didn't come out is never shown as a tile
   }
   return (
     <Link to={`/make/house_party/${look.id}`} className="look-tile rise" data-testid={INSPO.look(look.id)}>
@@ -44,7 +39,8 @@ const OptionTile = ({ look }) => {
   );
 };
 
-export const InspoResults = ({ s, onGenerate, busy, capMessage }) => {
+export const InspoResults = ({ s, onGenerate, onRetry, busy, capMessage }) => {
+  const failed = s.looks.filter((l) => l.status === "failed").length;
   const [keep, setKeep] = useState(s.brief.keep);
   const [deco, setDeco] = useState(s.brief.decorations);
   const [back, setBack] = useState([]);
@@ -60,7 +56,13 @@ export const InspoResults = ({ s, onGenerate, busy, capMessage }) => {
           {s.palette.map((c) => <span key={c} className="swatch" style={{ background: c }} title={c} />)}
         </div>
       </div>
-      {s.looks.length > 0 && <div className="look-grid">{s.looks.map((l) => <OptionTile key={l.id} look={l} />)}</div>}
+      {s.looks.some((l) => l.status !== "failed") && <div className="look-grid">{s.looks.map((l) => <OptionTile key={l.id} look={l} />)}</div>}
+      {failed > 0 && !s.generating && (
+        <p className="field-hint inspo-failed" data-testid={INSPO.failedLine}>
+          {failed === 1 ? "one look didn't come out." : `${failed} looks didn't come out.`}{" "}
+          <button type="button" className="link-btn" onClick={onRetry} disabled={busy} data-testid={INSPO.retry}>try again</button>
+        </p>
+      )}
       <div className="gen-row">
         {s.generating ? (
           <p className="making-line" data-testid={INSPO.making}><Loader2 size={16} className="spin" /> making your look. this takes a minute or two.</p>

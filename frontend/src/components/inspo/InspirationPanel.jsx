@@ -55,6 +55,15 @@ export const InspirationPanel = () => {
     } finally { setBusy(false); }
   };
 
+  const retry = async () => {
+    setBusy(true); setCap("");
+    try {
+      const { data } = await api.post(`/inspo/${saved.id}/retry`, {}, { headers: { "X-Inspo-Token": saved.token, ...owner() } });
+      qc.setQueryData(["inspo", saved.id], data);
+    } catch (e) { setCap(errorText(e)); qc.invalidateQueries({ queryKey: ["inspo", saved.id] }); }
+    finally { setBusy(false); }
+  };
+
   const restart = () => { inspoStore.clear(); setSaved(null); setRefsState([]); setCap(""); };
 
   return (
@@ -71,7 +80,7 @@ export const InspirationPanel = () => {
       {s && (
         <>
           <RefStrip />
-          <InspoResults s={s} onGenerate={generate} busy={busy} capMessage={cap} />
+          <InspoResults s={s} onGenerate={generate} onRetry={retry} busy={busy} capMessage={cap} />
           <button type="button" className="back-link" onClick={restart} data-testid={INSPO.restart}>start over with other images</button>
         </>
       )}

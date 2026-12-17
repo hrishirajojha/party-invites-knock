@@ -39,6 +39,7 @@ PIN_CACHE.mkdir(exist_ok=True)
 REF_DIR.mkdir(exist_ok=True)
 MAX_SOURCES = 3
 MAX_ROUNDS = 2
+RETRIES = 2
 MAX_GEN_SESSIONS_PER_DAY = 3
 MAX_ANALYSES_PER_DAY = 12
 GEN_MODEL = "gemini-3-pro-image-preview"
@@ -132,7 +133,7 @@ def default_text(art: bytes, area: dict, mood: str) -> tuple[dict, list[dict], O
     pairs = BOLD_PAIRINGS[mood]
     rgb, gray, palette = pixels(art)
     first = None
-    for text_w in (None, 72, 62):  # full width first, then narrower boxes that fit between busy edges
+    for text_w in (None, 72, 62, 52):  # full width first, then narrower boxes that fit between busy edges
         tpl = {"kind": "custom", "text_areas": [area], "variants": [{"display": pairs[0][0]}], "text_w": text_w}
         meta = compute_style_meta(art, tpl)
         f = meta["slider"]
@@ -181,6 +182,18 @@ def _items(v, limit=8) -> list[str]:
     return out[:limit]
 
 
+LETTERING = re.compile(r"\b(letter\w*|text\w*|typograph\w*|headline\w*|words?|fonts?|logos?|slogans?|titles?|captions?)\b", re.I)
+
+
+def no_lettering(items: list[str]) -> list[str]:
+    """Lettering is never an element of the artwork; the invite's own text goes on top."""
+    return [i for i in items if not LETTERING.search(i)]
+
+
+def wants_panel(brief: dict) -> bool:
+    return bool(re.search(r"\bpanel|card|plain centre|plain center|banner", brief.get("composition", ""), re.I))
+
+
 async def write_brief(refs: list[bytes]) -> dict:
     n = len(refs)
     prompt = (
@@ -195,14 +208,16 @@ async def write_brief(refs: list[bytes]) -> dict:
         '"palette": [5 distinct hex colours that define the look: the main ground colours plus the accent colours that stand out, '
         'such as the warm glow of lights. Not an average. e.g. "#2a1f4e"]}\n'
         + ("With only one reference: keep = its main elements, decorations = its smaller details, drop = []. " if n == 1 else "")
-        + "Ignore any text, logos, watermarks and people's faces. Use plain everyday words."
+        + "Ignore any text, lettering, headlines, typography, logos, watermarks and people's faces: never list them as elements "
+        "(a headline area may be described as a plain panel). Describe the medium exactly as it is, e.g. cut-out paper collage "
+        "if the references are collages; never call a collage a painting. Use plain everyday words."
     )
     files = [ImageContent(image_base64=b64(r)) for r in refs]
     data = parse_json(await vision_chat().send_message(UserMessage(text=prompt, file_contents=files)))
-    keep = _items(data.get("keep"), 5)
+    keep = no_lettering(_items(data.get("keep"), 5))
     if not keep:
         raise ValueError("empty brief")
-    return {"keep": keep, "decorations": _items(data.get("decorations"), 5), "drop": _items(data.get("drop"), 6),
+    return {"keep": keep, "decorations": no_lettering(_items(data.get("decorations"), 5)), "drop": _items(data.get("drop"), 6),
             "medium": str(data.get("medium", ""))[:140], "composition": str(data.get("composition", ""))[:160],
             "mood": str(data.get("mood", ""))[:60],
             "palette": [c.lower() for c in data.get("palette", []) if re.fullmatch(r"#[0-9a-fA-F]{6}", str(c))][:5]}
@@ -220,27 +235,28 @@ def merge_palette(suggested: list[str], measured: list[str]) -> list[str]:
     return out
 
 
-# Each round makes two clearly different art directions from the same brief; round 2 never repeats round 1.
+# Each round makes two options in the references' own medium: A a full composition, B the decorations as a border
+# around one large plain panel. Later rounds vary the layout, never the medium.
 DIRECTIONS = [
-    {"key": "scene", "name": "Painted scene", "text": (
-        "Art direction: THE SCENE. A painted scene with real depth, seen from a distance, foreground to background, "
-        "with rich painterly detail. Composition: {composition}. Let {dom} be the dominant colour covering most of the picture. "
-        "Leave a large calm open area in the middle of the page (open sky, wall or floor), about a third of the page tall, "
-        "with nothing in it, for the invitation text.")},
-    {"key": "frame", "name": "Decorated frame", "frame": True, "text": (
-        "Art direction: THE FRAME. A flat, print-like close-up design seen straight on, with no perspective, no depth and no "
-        "background scene. Arrange the elements and decorations as a border around all four edges, thicker at the top and bottom. "
-        "Inside the border: one large calm plain centre filled with a single flat colour, {dom}, covering about half of the page, "
-        "with nothing in it. Far less detail than a painting: bold simple shapes, few colours, like a screen print or linocut.")},
-    {"key": "closeup", "name": "Close-up", "text": (
-        "Art direction: THE CLOSE-UP. Two or three of the main elements shown very large, seen up close at eye level and "
-        "cropped by the page edges, soft painterly texture and shallow depth. Let {dom} be the dominant colour. "
-        "Leave one big plain calm area of {dom} across the middle third of the page for the invitation text.")},
-    {"key": "papercut", "name": "Paper cut", "text": (
-        "Art direction: THE PAPER CUT. Layered cut-paper silhouettes of the elements in three or four flat colours, stacked along "
-        "the bottom third and hanging from the top edge, with crisp paper edges and soft paper shadows, no painted detail. "
-        "The large middle of the page is plain {dom} paper with nothing on it, for the invitation text.")},
+    {"key": "scene", "name": "scene", "text": (
+        "Option A: a full composition in exactly this medium: {medium}. Composition: {composition}. "
+        "Let {dom} be the dominant colour. {panel_a}")},
+    {"key": "frame", "name": "border", "frame": True, "text": (
+        "Option B: in exactly this medium: {medium}. Arrange the decorations as a border around all four edges, thicker at "
+        "the top and bottom. Inside the border: ONE large plain panel of a single flat colour, {dom}, covering about half "
+        "of the page, clearly visible, with nothing on it at all.")},
+    {"key": "closeup", "name": "close-up", "text": (
+        "Option A: a close-up composition in exactly this medium: {medium}. Two or three of the main elements shown large "
+        "and cropped by the page edges. Let {dom} be the dominant colour. {panel_a}")},
+    {"key": "corners", "name": "corner border", "frame": True, "text": (
+        "Option B: in exactly this medium: {medium}. Cluster the decorations in the four corners and along the bottom edge. "
+        "In the middle: ONE large plain panel of a single flat colour, {dom}, covering about half of the page, "
+        "clearly visible, with nothing on it at all.")},
 ]
+PANEL_A = ("Include ONE large plain flat panel in the middle of the page, clearly visible, about a third of the page tall "
+           "and most of its width, with nothing on it at all, for the invitation text.")
+CALM_A = ("Leave a large calm plain area in the middle of the page, about a third of the page tall, with nothing in it, "
+          "for the invitation text.")
 
 
 def round_directions(round_no: int) -> list[dict]:
@@ -262,6 +278,7 @@ def gen_prompt(brief: dict, keep: list[str], decorations: list[str], palette: li
                differ: bool = False) -> str:
     deco = f"Small secondary decorations: {', '.join(decorations)}.\n" if decorations else "No extra decorations.\n"
     forbidden = "light effects or patterns" if direction.get("frame") else "borders, frames, light effects or patterns"
+    panel_a = PANEL_A if wants_panel(brief) else CALM_A
     return (
         "Create ONE new original artwork: the background of a party invitation, tall portrait 9:16.\n"
         "The attached images are style references only. Match their palette and feeling so the new image clearly belongs with them, "
@@ -270,10 +287,13 @@ def gen_prompt(brief: dict, keep: list[str], decorations: list[str], palette: li
         f"Use only the listed elements. Nothing else: no other objects, people, characters, animals, furniture, {forbidden} "
         "that are not listed.\n"
         + (f"Do not include: {', '.join(brief['drop'])}.\n" if brief.get("drop") else "")
-        + direction["text"].format(composition=brief["composition"], dom=dom) + "\n"
+        + direction["text"].format(composition=brief["composition"], dom=dom, medium=brief["medium"] or "the references' medium",
+                                   panel_a=panel_a) + "\n"
+        + "The references contain headlines, words and logos. Do not reproduce any of them, not even partly: no letters, words "
+          "or numbers anywhere. Where a reference has a headline, leave a blank plain panel instead.\n"
         + ("This must look completely different from the other option: a different layout, viewpoint, dominant colour "
            "and amount of detail. Not the same picture with small changes.\n" if differ else "")
-        + f"Reference medium for texture: {brief['medium']}.\n"
+        + f"Medium (both options, never anything else): {brief['medium']}.\n"
         f"Palette: {', '.join(palette)}. Mood: {brief['mood']}.\n\n{IMAGE_RULES}"
     )
 
@@ -288,7 +308,7 @@ async def compare_options(a: bytes, b: bytes) -> bool:
     return bool(data.get("same_picture"))
 
 
-async def check_art(art: bytes, keep: list[str], decorations: list[str]) -> dict:
+async def check_art(art: bytes, keep: list[str], decorations: list[str], need_panel: bool = False) -> dict:
     prompt = (
         "Check this generated invitation background against its brief.\n"
         f"Must include: {', '.join(keep)}. Allowed decorations: {', '.join(decorations) or 'none'}.\n"
@@ -300,19 +320,46 @@ async def check_art(art: bytes, keep: list[str], decorations: list[str]) -> dict
         '"text_area_empty": true if there is a large calm empty area suitable for invitation text, '
         '"empty_area": {"x": left %, "y": top %, "w": width %, "h": height %} of that calm area, '
         '"warped": true if anything is melted, warped or malformed, '
-        '"letters": true if any words, letters or numbers appear, '
+        '"letters": true if ANY letters, words, numbers or letter-like marks appear anywhere, even tiny or partial, '
+        '"panel": {"present": true if there is one large plain flat panel or card with nothing on it, "x": left %, "y": top %, '
+        '"w": width %, "h": height %} of that plain panel, or {"present": false}, '
         f'"font_mood": one of {list(FONT_SETS)} that suits the artwork, '
-        '"name": "two or three plain words naming what this picture is, like Painted scene, Flower frame or Lantern close-up", '
+        '"name": "two to four plain words naming what this picture shows, in its medium, like Collage cocktail party, Cut-out glasses border or Lantern close-up", '
         '"note": "one short plain sentence naming what is off, or empty"}'
     )
     data = parse_json(await vision_chat().send_message(
         UserMessage(text=prompt, file_contents=[ImageContent(image_base64=b64(art))])))
     missing, extras = _items(data.get("keep_missing"), 5), _items(data.get("extras"), 5)
-    ok = not missing and not extras and bool(data.get("text_area_empty")) and not data.get("warped") and not data.get("letters")
-    return {"pass": ok, "missing": missing, "extras": extras, "area": clean_area(data.get("empty_area")),
+    panel = panel_area(data.get("panel"))
+    ok = (not missing and not extras and not data.get("warped") and not data.get("letters")
+          and (bool(panel) if need_panel else bool(data.get("text_area_empty"))))
+    return {"pass": ok, "missing": missing, "extras": extras, "letters": bool(data.get("letters")), "panel": panel,
+            "area": panel or clean_area(data.get("empty_area")),
             "font_mood": data.get("font_mood") if data.get("font_mood") in FONT_SETS else "storybook",
-            "name": re.sub(r"[^A-Za-z '\-]", "", str(data.get("name") or "")).strip()[:28].capitalize(),
+            "name": short_name(str(data.get("name") or "")),
             "note": str(data.get("note") or "")[:160]}
+
+
+def panel_area(p) -> Optional[dict]:
+    """The plain panel, only when it is big enough for the party name, one line and the details."""
+    if not isinstance(p, dict) or not p.get("present"):
+        return None
+    try:
+        x, y, w, h = (float(p[k]) for k in ("x", "y", "w", "h"))
+    except (TypeError, KeyError, ValueError):
+        return None
+    if w < 50 or h < 22 or x < 0 or y < 0 or x + w > 100.5 or y + h > 100.5:
+        return None
+    return {"x": round(x + w * 0.06, 1), "y": round(y + h * 0.08, 1), "w": round(w * 0.88, 1), "h": round(h * 0.84, 1)}
+
+
+def short_name(raw: str) -> str:
+    words, out = re.sub(r"[^A-Za-z '\-]", "", raw).split(), []
+    for w in words:
+        if len(" ".join(out + [w])) > 32:
+            break
+        out.append(w)
+    return " ".join(out).capitalize()
 
 
 def clean_area(a) -> dict:
@@ -331,6 +378,8 @@ def qa_note(qa: dict) -> str:
         parts.append(f"missing {', '.join(qa['missing'])}")
     if qa["extras"]:
         parts.append(f"has extra {', '.join(qa['extras'])}")
+    if qa.get("letters"):
+        parts.append("has lettering")
     return "; ".join(parts) or qa["note"] or "not quite on brief"
 
 
@@ -492,21 +541,22 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
     async def make_art(s: dict, look_id: str, keep: list[str], decorations: list[str], refs: list[bytes],
                        direction: dict, dom: str, differ: bool = False) -> tuple[bytes, dict, str]:
         prompt = gen_prompt(s["brief"], keep, decorations, s["palette"], direction, dom, differ)
-        tries = []
-        for attempt in range(2):
-            art = await render_once(prompt, refs)
+        need_panel = bool(direction.get("frame")) or wants_panel(s["brief"])
+        last = "no image"
+        for attempt in range(1 + RETRIES):  # a failed option is made again, up to 2 more times
             try:
-                qa = await check_art(art, keep, decorations)
+                art = await render_once(prompt, refs)
+                qa = await check_art(art, keep, decorations, need_panel)
             except Exception as exc:
-                logger.error("qa failed: %s", str(exc)[:200])
-                qa = {"pass": True, "area": DEFAULT_AREA, "font_mood": "storybook", "missing": [], "extras": [], "note": "", "name": ""}
+                last = str(exc)[:160]
+                logger.error("inspo %s %s attempt %d error: %s", look_id, direction["key"], attempt + 1, last)
+                continue
             logger.info("inspo %s %s attempt %d qa=%s", look_id, direction["key"], attempt + 1,
-                        {k: qa[k] for k in ("pass", "missing", "extras")})
-            tries.append((art, qa))
+                        {k: qa[k] for k in ("pass", "missing", "extras", "letters")} | {"panel": bool(qa["panel"])})
             if qa["pass"]:
-                break
-        art, qa = min(tries, key=lambda t: (not t[1]["pass"], len(t[1]["missing"]) * 2 + len(t[1]["extras"])))
-        return art, qa, prompt
+                return art, qa, prompt
+            last = qa_note(qa) if not need_panel or qa["panel"] else "no large plain panel for the text"
+        raise RuntimeError(f"no attempt passed: {last}")
 
     async def save_look(s: dict, look_id: str, art: bytes, qa: dict, prompt: str, name: str, on_object: bool = False) -> None:
         area, variants, plate, text_w = await run_in_threadpool(default_text, art, qa["area"], qa["font_mood"])
@@ -518,14 +568,15 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
             "on_object": on_object, "text_w": text_w,
             "qa_note": None if qa["pass"] else qa_note(qa), "updated_at": now_utc().isoformat()}})
 
-    async def run_round(s: dict, look_ids: list[str], keep: list[str], decorations: list[str], round_no: int) -> None:
+    async def run_round(s: dict, look_ids: list[str], keep: list[str], decorations: list[str], round_no: int,
+                        dirs: Optional[list[dict]] = None, retry: bool = False) -> None:
         refs = [p.read_bytes() for p in ref_paths(s["id"], s["ref_count"]) if p.exists()]
-        dirs = round_directions(round_no)
+        dirs = dirs or round_directions(round_no)
         doms = [dominant_colours(s["palette"], 4)[DIRECTIONS.index(d)] for d in dirs]
         results = await asyncio.gather(*(make_art(s, lid, keep, decorations, refs, d, dom)
                                          for lid, d, dom in zip(look_ids, dirs, doms)), return_exceptions=True)
         try:
-            if not any(isinstance(x, Exception) for x in results) and await compare_options(results[0][0], results[1][0]):
+            if len(results) == 2 and not any(isinstance(x, Exception) for x in results) and await compare_options(results[0][0], results[1][0]):
                 logger.info("inspo %s options too alike; remaking the second", s["id"])
                 results[1] = await make_art(s, look_ids[1], keep, decorations, refs, dirs[1], doms[1], differ=True)
         except Exception as exc:
@@ -534,18 +585,22 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
             {"session_id": s["id"], "kind": "custom", "status": "ready", "id": {"$nin": look_ids}}, {"name": 1})]
         for lid, d, res in zip(look_ids, dirs, results):
             if isinstance(res, Exception):
-                logger.error("inspo generation failed: %s", str(res)[:200])
-                await db.templates.update_one({"id": lid}, {"$set": {"status": "failed", "error": "generation failed"}})
+                logger.error("inspo %s failed after retries: %s", lid, str(res)[:200])
+                await db.templates.update_one({"id": lid}, {"$set": {"status": "failed", "error": str(res)[:200]}})
                 continue
             art, qa, prompt = res
-            name = qa.get("name") or d["name"]
+            fallback = f"{keep[0]} {d['name']}".capitalize()
+            name = qa.get("name") or fallback
             if name.lower() in names:
-                name = d["name"]
+                name = fallback
             n = 2
             while name.lower() in names:  # owner rounds past the second reuse the four directions
-                name, n = f"{d['name']} {n}", n + 1
+                name, n = f"{fallback} {n}", n + 1
             names.append(name.lower())
-            await save_look(s, lid, art, qa, prompt, name, bool(d.get("frame")))
+            await save_look(s, lid, art, qa, prompt, name, bool(qa.get("panel")))
+        # a round where nothing came out doesn't use up one of the host's rounds
+        if all(isinstance(x, Exception) for x in results) and not retry:
+            await db.inspo_sessions.update_one({"id": s["id"], "rounds": {"$gt": 0}}, {"$inc": {"rounds": -1}})
         await db.inspo_sessions.update_one({"id": s["id"]}, {"$set": {"generating": False}})
 
     @r.post("/inspo/{sid}/generate")
@@ -584,7 +639,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
             look_ids.append(lid)
             await db.templates.insert_one({
                 "id": lid, "kind": "custom", "session_id": sid, "occasion": "house_party",
-                "order": round_no * 10 + i, "name": round_directions(round_no)[i]["name"], "source": "generated",
+                "order": round_no * 10 + i, "name": "", "direction": round_directions(round_no)[i]["key"], "source": "generated",
                 "prompt": "", "text_areas": [DEFAULT_AREA], "align": "center", "plate": None, "variants": [],
                 "approved": False, "status": "generating", "error": None, "image_path": None, "image_version": None,
                 "updated_at": now_utc().isoformat()})
@@ -592,6 +647,41 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         s["brief"] = {**s["brief"], "drop": [d for d in s["brief"].get("drop", []) if d not in restored]}
         asyncio.create_task(run_round(s, look_ids, keep, decorations, round_no))
         return await session_payload(s, owner)
+
+    def start_retry(s: dict, failed: list[dict]) -> None:
+        dirs = [next((d for d in DIRECTIONS if d["key"] == f.get("direction")), DIRECTIONS[i % 2]) for i, f in enumerate(failed)]
+        chosen = s.get("chosen") or {"keep": s["brief"]["keep"], "decorations": s["brief"]["decorations"]}
+        asyncio.create_task(run_round(s, [f["id"] for f in failed], chosen["keep"], chosen["decorations"], s["rounds"], dirs, True))
+
+    @r.post("/inspo/{sid}/retry")
+    async def retry_failed(sid: str, x_inspo_token: Annotated[Optional[str], Header()] = None,
+                           x_studio_token: Annotated[Optional[str], Header()] = None):
+        """Makes the options that didn't come out again; never counts against the host's rounds."""
+        s = await session_for(sid, x_inspo_token)
+        failed = await db.templates.find({"session_id": sid, "kind": "custom", "status": "failed"}, {"_id": 0, "id": 1, "direction": 1}).to_list(10)
+        if not failed:
+            raise HTTPException(400, "Nothing to try again.")
+        res = await db.inspo_sessions.update_one({"id": sid, "generating": False}, {"$set": {"generating": True}})
+        if not res.modified_count:
+            raise HTTPException(409, "Still making your look.")
+        await db.templates.update_many({"id": {"$in": [f["id"] for f in failed]}}, {"$set": {"status": "generating", "error": None}})
+        start_retry(s, failed)
+        return await session_payload(s, await is_owner(x_studio_token))
+
+    async def resume_interrupted() -> None:
+        """A restart stops looks mid-way; make them again instead of showing them as failed."""
+        stuck = await db.templates.find({"kind": "custom", "status": "generating"}, {"_id": 0, "id": 1, "session_id": 1, "direction": 1}).to_list(50)
+        for sid in {t["session_id"] for t in stuck}:
+            s = await db.inspo_sessions.find_one({"id": sid}, {"_id": 0})
+            looks = [t for t in stuck if t["session_id"] == sid]
+            if not s or s.get("invite_id"):
+                await db.templates.update_many({"id": {"$in": [t["id"] for t in looks]}}, {"$set": {"status": "failed", "error": "interrupted"}})
+                continue
+            logger.info("inspo %s resuming %d interrupted looks", sid, len(looks))
+            await db.inspo_sessions.update_one({"id": sid}, {"$set": {"generating": True}})
+            start_retry(s, looks)
+
+    r.resume_interrupted = resume_interrupted
 
     # ----- looks for the editor -----
     @r.get("/looks/{look_id}")
