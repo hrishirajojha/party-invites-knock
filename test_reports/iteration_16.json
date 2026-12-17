@@ -1,0 +1,39 @@
+{
+  "summary": "Tested the six new house-party font pairings on the backend and frontend. Backend: GET /api/looks/{id}/style returns exactly 6 pairings for hp-red-line-art, hp-megaphone-collage and cx-883719d0e793415bacaa803813fc532d. Their names, heading fonts, detail fonts and caps flags match the brief. Order: both presets (mood 'bold') get Tall poster, Chunky, Street, Pixel, Retro script, Gothic; the custom look gets Gothic, Retro script, Tall poster, Chunky, Street, Pixel. /fonts/old-london.otf and /fonts/pixel.ttf return 200 with valid font bytes. Frontend at 1280: on all 3 looks (the custom editor opened fine with the kk_inspo session), buttons style-pairing-0..5 have aria-label 'Font pairing: <Name>' and the label text is the name (shown lowercase by the mono-label CSS). 'Minecraft' does not appear in the DOM. I ran 54 checks (3 looks x 3 names x 6 pairings) in the full preview dialog; all 54 passed. The title font-family matches the pairing heading. Gothic, Retro script, Street and Pixel show the name as typed with text-transform none. Tall poster and Chunky show it uppercase. No title or meta line goes outside the artwork. Meta/title font-size is 0.52 to 0.79 (always at least 0.48). document.fonts.check and status 'loaded' are true for Old London, Pixel, Yesteryear, Titan One, Sedgwick Ave Display, Josefin Sans, DM Sans, Archivo Narrow, Bebas Neue, Instrument Serif, Marcellus and DM Mono. Hindi ('रिया की पार्टी', 390px): the style-pairing-hindi-note appears only when the name has Hindi letters. All 6 previews render real Devanagari (Mukta or Tiro Devanagari fallback, no tofu), with no overflow and meta ratio 0.52. Download parity: I created 6 invites through the API as Asha (Clerk session): Pixel, Gothic, Retro script and Street on red-line-art, and Pixel and Gothic on megaphone-collage. Each /api/invites/{id}/image.jpg returned 200 (1080x1920 JPEG). Checked by eye, they render the same faces as the browser preview (Pixel bitmap, Old London blackletter, Yesteryear script, Sedgwick). Nothing was published. 1280 and 390: no horizontal scroll and no card overflow, but see the design issue on long names at 390.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/fonts/pixel.ttf (frontend/public/fonts/pixel.ttf and backend/fonts/Pixel.ttf)", "issue": "The font file's own name table (nameIDs 1, 4 and 6) still says 'Minecraft'. The DOM, the CSS and the API never show it, but anyone who downloads the font or opens it in devtools or a font viewer sees 'Minecraft'. This breaks the 'family name Pixel everywhere' rule. Fix: rename the name table to 'Pixel', e.g. with fontTools."},
+      {"endpoint": "GET /api/looks/{id}/style", "issue": "The order depends only on the mood, so the two different presets (red line art and megaphone collage) get the same order. That fits 'best match first' if both really are 'bold', but red line art (a line drawing) might suit Retro script or Gothic better. This is a product judgement, not a bug."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Style step pairing cards at 390px with a 40-character name", "issues": [
+        ".pairing-head uses overflow-wrap:anywhere at a fixed 1.45rem, so long words break in the middle of the word: Chunky shows 'HOUSEWAR / MING' and Pixel shows 'Housewarmi / ng'. Consider shrinking the card heading for long names, or using overflow-wrap:break-word with a smaller size.",
+        "The Pixel card detail (DM Mono) 'Sat 14 Feb · 9 pm' wraps so that 'pm' sits alone on its own line."
+      ]},
+      {"screen": "Street pairing", "issues": ["Sedgwick Ave Display has unicase-style lowercase letters, so 'Riya's 25th' looks almost all caps even though the DOM text and text-transform are correct. This comes from the typeface; mention it only if the host complains."]},
+      {"screen": "Style step", "issues": ["The Hindi note <p> sits inside the role=radiogroup grid, so it takes a grid cell and is read as part of the radio group (a small accessibility issue). Consider moving it above the grid."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_house_pairings.py", "/app/backend/tests/hp_pairing_download.py", "/app/tests/pairing_measure.js", "/app/test_reports/pytest/house_pairings.xml"],
+  "action_items": [
+    "Rename the 'Minecraft' entries in the pixel.ttf name table to 'Pixel', in both frontend/public/fonts/pixel.ttf and backend/fonts/Pixel.ttf.",
+    "Optional: stop mid-word breaks in the pairing cards at 390px for long party names (Chunky and Pixel)."
+  ],
+  "critical_code_review_comments": [
+    "pairings_for() for house_party ignores the look's own variants and orders by mood only. The presets end up with identical orders.",
+    "fonts.js puts 'Old London' in both SERIF and SCRIPT. This is harmless (both lead to the same Tiro fallback), but it is duplicated.",
+    "There is no API to delete invites, so the test invites were removed directly in Mongo by their ids."
+  ],
+  "updated_files": ["/app/backend/tests/test_house_pairings.py", "/app/backend/tests/hp_pairing_download.py", "/app/tests/pairing_measure.js"],
+  "success_rate": {"backend": "100% (5/5)", "frontend": "100% functional (54/54 preview checks plus the Hindi, fonts and labels checks); 2 minor design issues"},
+  "test_credentials": "Host A asha+clerk_test@example.com through a Clerk backend session (dev secret read inside the script, never printed).",
+  "seed_data_creation": "6 invites were created as Asha with the exact test titles (\"Riya's 25th\" and 'Meera and Kabir Housewarming Night Party') and where 'TEST 9 Lane'. Ids: zYhXwcr, M71eaUX, zTFjp8m, w0etqum, Zdeg4ao, 1R1910u. All 6 were deleted by id afterwards. No seed data was changed and nothing was published.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Pairing checks: open [data-testid=editor-preview] to get [role=dialog]. Title lines are .inv-text.inv-title and the date/address lines are .inv-meta. Their text comes from the server layout (already uppercased for caps pairings). /app/tests/pairing_measure.js returns the font, case, size ratio and overflow checks. The custom look cx-883719d0e793415bacaa803813fc532d opens with the kk_inspo sessionStorage value. Download parity: run python /app/backend/tests/hp_pairing_download.py <look> 'Pixel,Gothic' '<title>'. It writes JPGs to /app/test_reports/shots and ids to /tmp/created_*.json; delete those by id afterwards."
+}

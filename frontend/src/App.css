@@ -541,3 +541,5 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
   .guest-door .door-stage { height: 100vh; aspect-ratio: auto; }
 }
 .door-hint { left: 50%; right: auto; transform: translateX(-50%); width: max-content; padding: 0.55rem 0.9rem; border-radius: 999px; background: rgba(21, 19, 15, 0.72); }
+.pairing-head { overflow-wrap: break-word; hyphens: none; }
+.pairing-detail { text-wrap: balance; }
