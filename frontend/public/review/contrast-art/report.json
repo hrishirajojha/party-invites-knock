@@ -1,0 +1,196 @@
+{
+ "rows": [
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "downloaded image",
+   "width": "-",
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 15.51,
+   "need": 7.0
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "downloaded image",
+   "width": "-",
+   "text": "Come hungry, stay late",
+   "kind": "line",
+   "ratio": 15.51,
+   "need": 4.5
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "downloaded image",
+   "width": "-",
+   "text": "SAT 13 FEB · 7 PM",
+   "kind": "meta",
+   "ratio": 15.51,
+   "need": 4.5
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "downloaded image",
+   "width": "-",
+   "text": "ADDRESS UNLOCKS WHEN YOU RSVP",
+   "kind": "meta",
+   "ratio": 15.51,
+   "need": 4.5
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "editor style step",
+   "width": 390,
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 15.99,
+   "need": 7.0
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "editor style step",
+   "width": 390,
+   "text": "THE DAY · THE TIME",
+   "kind": "meta",
+   "ratio": 15.99,
+   "need": 4.5
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 390,
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 15.99,
+   "need": 7.0
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 390,
+   "text": "Come hungry, stay late",
+   "kind": "line",
+   "ratio": 15.99,
+   "need": 4.5
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 390,
+   "text": "SAT 19 DEC · 7 PM",
+   "kind": "meta",
+   "ratio": 15.99,
+   "need": 4.5
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 390,
+   "text": "ADDRESS UNLOCKS WHEN YOU",
+   "kind": "meta",
+   "ratio": 15.99,
+   "need": 4.5
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 390,
+   "text": "RSVP",
+   "kind": "meta",
+   "ratio": 15.99,
+   "need": 4.5
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "editor style step",
+   "width": 1280,
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 15.99,
+   "need": 7.0
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "editor style step",
+   "width": 1280,
+   "text": "THE DAY · THE TIME",
+   "kind": "meta",
+   "ratio": 15.99,
+   "need": 4.5
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 1280,
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 15.99,
+   "need": 7.0
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 1280,
+   "text": "Come hungry, stay late",
+   "kind": "line",
+   "ratio": 15.99,
+   "need": 4.5
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 1280,
+   "text": "SAT 19 DEC · 7 PM",
+   "kind": "meta",
+   "ratio": 15.99,
+   "need": 4.5
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 1280,
+   "text": "ADDRESS UNLOCKS WHEN YOU",
+   "kind": "meta",
+   "ratio": 15.99,
+   "need": 4.5
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 1280,
+   "text": "RSVP",
+   "kind": "meta",
+   "ratio": 15.99,
+   "need": 4.5
+  }
+ ],
+ "fails": [
+  {
+   "look": "hp-megaphone-collage",
+   "width": 390,
+   "error": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for get_by_test_id(\"rsvp-submit\")\n    - locator resolved to <button x-column=\"6\" type=\"submit\" x-dynamic=\"true\" x-line-number=\"93\" x-component=\"button\" x-id=\"RsvpBlock_93_6\" x-file-name=\"RsvpBlock\" x-source-type=\"computed\" data-testid=\"r"
+  },
+  {
+   "look": "hp-megaphone-collage",
+   "width": 1280,
+   "error": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for get_by_test_id(\"rsvp-answer-in\")\n    - locator resolved to <button type=\"button\" class=\"pill \" x-column=\"10\" x-dynamic=\"true\" x-line-number=\"70\" x-component=\"button\" x-source-var=\"label\" x-id=\"RsvpBlock_70_10\" x-file-name=\"RsvpBlock\""
+  }
+ ]
+}

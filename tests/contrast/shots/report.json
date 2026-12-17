@@ -1,0 +1,491 @@
+{
+ "rows": [
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "downloaded image",
+   "width": "-",
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 7.13,
+   "need": 7.0
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "downloaded image",
+   "width": "-",
+   "text": "Come hungry, stay late",
+   "kind": "line",
+   "ratio": 7.13,
+   "need": 4.5
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "downloaded image",
+   "width": "-",
+   "text": "SAT 13 FEB · 7 PM",
+   "kind": "meta",
+   "ratio": 7.13,
+   "need": 4.5
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "downloaded image",
+   "width": "-",
+   "text": "ADDRESS UNLOCKS WHEN YOU",
+   "kind": "meta",
+   "ratio": 7.13,
+   "need": 4.5
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "downloaded image",
+   "width": "-",
+   "text": "RSVP",
+   "kind": "meta",
+   "ratio": 7.13,
+   "need": 4.5
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "editor style step",
+   "width": 390,
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 7.13,
+   "need": 7.0
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "editor style step",
+   "width": 390,
+   "text": "THE DAY · THE TIME",
+   "kind": "meta",
+   "ratio": 7.13,
+   "need": 4.5
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 390,
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 7.13,
+   "need": 7.0
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 390,
+   "text": "Come hungry, stay late",
+   "kind": "line",
+   "ratio": 7.13,
+   "need": 4.5
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 390,
+   "text": "SAT 19 DEC · 7 PM",
+   "kind": "meta",
+   "ratio": 7.13,
+   "need": 4.5
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 390,
+   "text": "ADDRESS UNLOCKS WHEN YOU",
+   "kind": "meta",
+   "ratio": 7.13,
+   "need": 4.5
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 390,
+   "text": "RSVP",
+   "kind": "meta",
+   "ratio": 7.13,
+   "need": 4.5
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "editor style step",
+   "width": 1280,
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 7.13,
+   "need": 7.0
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "editor style step",
+   "width": 1280,
+   "text": "THE DAY · THE TIME",
+   "kind": "meta",
+   "ratio": 7.13,
+   "need": 4.5
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 1280,
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 7.13,
+   "need": 7.0
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 1280,
+   "text": "Come hungry, stay late",
+   "kind": "line",
+   "ratio": 7.13,
+   "need": 4.5
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 1280,
+   "text": "SAT 19 DEC · 7 PM",
+   "kind": "meta",
+   "ratio": 7.13,
+   "need": 4.5
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 1280,
+   "text": "ADDRESS UNLOCKS WHEN YOU",
+   "kind": "meta",
+   "ratio": 7.13,
+   "need": 4.5
+  },
+  {
+   "look": "hp-red-line-art",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 1280,
+   "text": "RSVP",
+   "kind": "meta",
+   "ratio": 7.13,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "downloaded image",
+   "width": "-",
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 11.21,
+   "need": 7.0
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "downloaded image",
+   "width": "-",
+   "text": "Come hungry, stay late",
+   "kind": "line",
+   "ratio": 11.11,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "downloaded image",
+   "width": "-",
+   "text": "SAT 13 FEB · 7 PM",
+   "kind": "meta",
+   "ratio": 11.09,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "downloaded image",
+   "width": "-",
+   "text": "ADDRESS UNLOCKS WHEN YOU",
+   "kind": "meta",
+   "ratio": 11.16,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "downloaded image",
+   "width": "-",
+   "text": "RSVP",
+   "kind": "meta",
+   "ratio": 11.34,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "editor style step",
+   "width": 390,
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 11.11,
+   "need": 7.0
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "editor style step",
+   "width": 390,
+   "text": "THE DAY · THE TIME",
+   "kind": "meta",
+   "ratio": 11.11,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 390,
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 11.22,
+   "need": 7.0
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 390,
+   "text": "Come hungry, stay late",
+   "kind": "line",
+   "ratio": 11.1,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 390,
+   "text": "SAT 19 DEC · 7 PM",
+   "kind": "meta",
+   "ratio": 11.1,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 390,
+   "text": "ADDRESS UNLOCKS WHEN YOU",
+   "kind": "meta",
+   "ratio": 11.16,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 390,
+   "text": "RSVP",
+   "kind": "meta",
+   "ratio": 11.34,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "guest before I'm in",
+   "width": 390,
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 11.22,
+   "need": 7.0
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "guest before I'm in",
+   "width": 390,
+   "text": "Come hungry, stay late",
+   "kind": "line",
+   "ratio": 11.11,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "guest before I'm in",
+   "width": 390,
+   "text": "SAT 13 FEB · 7 PM",
+   "kind": "meta",
+   "ratio": 11.1,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "guest before I'm in",
+   "width": 390,
+   "text": "ADDRESS UNLOCKS WHEN YOU",
+   "kind": "meta",
+   "ratio": 11.16,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "guest before I'm in",
+   "width": 390,
+   "text": "RSVP",
+   "kind": "meta",
+   "ratio": 11.34,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "guest after I'm in",
+   "width": 390,
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 11.23,
+   "need": 7.0
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "guest after I'm in",
+   "width": 390,
+   "text": "Come hungry, stay late",
+   "kind": "line",
+   "ratio": 11.16,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "guest after I'm in",
+   "width": 390,
+   "text": "SAT 13 FEB · 7 PM",
+   "kind": "meta",
+   "ratio": 11.16,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "guest after I'm in",
+   "width": 390,
+   "text": "JOLLY GUNJ, WHITEFIELD",
+   "kind": "meta",
+   "ratio": 11.18,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "editor style step",
+   "width": 1280,
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 11.11,
+   "need": 7.0
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "editor style step",
+   "width": 1280,
+   "text": "THE DAY · THE TIME",
+   "kind": "meta",
+   "ratio": 11.11,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 1280,
+   "text": "House Party",
+   "kind": "title",
+   "ratio": 11.22,
+   "need": 7.0
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 1280,
+   "text": "Come hungry, stay late",
+   "kind": "line",
+   "ratio": 11.11,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 1280,
+   "text": "SAT 19 DEC · 7 PM",
+   "kind": "meta",
+   "ratio": 11.11,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 1280,
+   "text": "ADDRESS UNLOCKS WHEN YOU",
+   "kind": "meta",
+   "ratio": 11.16,
+   "need": 4.5
+  },
+  {
+   "look": "hp-mint-champagne",
+   "kind_of_look": "preset",
+   "surface": "editor details step",
+   "width": 1280,
+   "text": "RSVP",
+   "kind": "meta",
+   "ratio": 11.34,
+   "need": 4.5
+  }
+ ],
+ "fails": [
+  {
+   "look": "hp-red-line-art",
+   "width": 390,
+   "error": "Locator.wait_for: Timeout 15000ms exceeded.\nCall log:\n  - waiting for get_by_test_id(\"rsvp-confirmation\") to be visible\n"
+  },
+  {
+   "look": "hp-red-line-art",
+   "width": 1280,
+   "error": "Locator.wait_for: Timeout 15000ms exceeded.\nCall log:\n  - waiting for get_by_test_id(\"rsvp-confirmation\") to be visible\n"
+  },
+  {
+   "look": "hp-mint-champagne",
+   "width": 1280,
+   "error": "Locator.wait_for: Timeout 15000ms exceeded.\nCall log:\n  - waiting for get_by_test_id(\"rsvp-confirmation\") to be visible\n"
+  }
+ ]
+}

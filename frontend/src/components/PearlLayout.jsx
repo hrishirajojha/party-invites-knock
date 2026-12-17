@@ -10,13 +10,18 @@ export const PearlLayout = () => {
   useEffect(() => {
     const body = document.body;
     body.classList.add("pearl");
-    api.get("/background").then(({ data }) => {
+    // review only: ?bg=<id> previews a background before it's approved, ?sel=gold shows the gold selected state
+    const q = new URLSearchParams(window.location.search);
+    ["bg", "sel"].forEach((k) => { if (q.get(k)) sessionStorage.setItem(`review-${k}`, q.get(k)); });
+    if (sessionStorage.getItem("review-sel") === "gold") body.classList.add("sel-gold");
+    const preview = sessionStorage.getItem("review-bg");
+    (preview ? api.get(`/studio/background-preview/${preview}`) : api.get("/background")).then(({ data }) => {
       if (!data.id) return;
       Object.entries(SIZES).forEach(([k, [shape, w]]) =>
         body.style.setProperty(k, `url("${BASE}/${data.id}/${shape}/${w}.jpg?v=${data[shape]}")`));
       body.classList.add("pearl-art");
     }).catch(() => {});
-    return () => { body.classList.remove("pearl", "pearl-art"); Object.keys(SIZES).forEach((k) => body.style.removeProperty(k)); };
+    return () => { body.classList.remove("pearl", "pearl-art", "sel-gold"); Object.keys(SIZES).forEach((k) => body.style.removeProperty(k)); };
   }, []);
   return <Outlet />;
 };

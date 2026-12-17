@@ -2,7 +2,7 @@
 
 Run: python3 /app/tests/contrast/guest_contrast.py [invite ids...]
 Writes screenshots to /app/frontend/public/review/contrast/ and exits non-zero on any failure.
-RSVPs made by the check use the name "Contrast check" and are removed afterwards.
+RSVPs made by the check use the name "Contrast check" and are left in place (nothing is deleted). Runs at 390px and 1280px.
 """
 import asyncio
 import json
@@ -16,7 +16,7 @@ BASE = os.environ.get("APP_URL") or next(
     ln.split("=", 1)[1].strip() for ln in open("/app/frontend/.env") if ln.startswith("REACT_APP_BACKEND_URL="))
 INVITES = sys.argv[1:] or ["7aeI9V8", "K5Sxpn9", "x702f2v"]  # dark, in between, light details sections
 STATES = ["before", "name typed", "I'm in", "maybe", "can't"]
-OUT = Path("/app/frontend/public/review/contrast")
+OUT = Path("/app/tests/contrast/guest-shots")  # not under public/: writing there reloads the dev page
 NAME = "Contrast check"
 
 MEASURE = r"""
@@ -104,6 +104,7 @@ async def main() -> int:
     failures, total = [], 0
     async with async_playwright() as p:
         browser = await p.chromium.launch()
+        # one page per state: answered once at 390px, then the same page is widened to 1280px (one reply per state)
         for iid in INVITES:
             for state in STATES:
                 ctx = await browser.new_context(viewport={"width": 390, "height": 844})
@@ -111,15 +112,18 @@ async def main() -> int:
                 try:
                     await open_invite(page, iid)
                     await reach(page, state)
-                    res = await page.evaluate(MEASURE)
-                    items = res.get("items", [])
-                    total += len(items)
-                    bad = [i for i in items if i["ratio"] < 4.5]
-                    failures += [{"invite": iid, "state": state, **b} for b in bad]
-                    print(f"{iid:8} {state:11} {len(items):3} pieces, {len(bad)} under 4.5:1"
-                          + (f", lowest {min(i['ratio'] for i in items)}" if items else ""))
-                    await page.get_by_test_id("guest-details-section").scroll_into_view_if_needed()
-                    await page.screenshot(path=str(OUT / f"{iid}-{state.replace(chr(39), '').replace(' ', '-')}.png"), full_page=True)
+                    for vw, vh in ((390, 844), (1280, 800)):
+                        await page.set_viewport_size({"width": vw, "height": vh})
+                        await page.wait_for_timeout(900)
+                        res = await page.evaluate(MEASURE)
+                        items = res.get("items", [])
+                        total += len(items)
+                        bad = [i for i in items if i["ratio"] < 4.5]
+                        failures += [{"invite": iid, "state": state, "width": vw, **b} for b in bad]
+                        print(f"{iid:8} {vw:4} {state:11} {len(items):3} pieces, {len(bad)} under 4.5:1"
+                              + (f", lowest {min(i['ratio'] for i in items)}" if items else ""))
+                        await page.get_by_test_id("guest-details-section").scroll_into_view_if_needed()
+                        await page.screenshot(path=str(OUT / f"{iid}-{vw}-{state.replace(chr(39), '').replace(' ', '-')}.png"), full_page=True)
                 except Exception as exc:
                     failures.append({"invite": iid, "state": state, "error": str(exc)[:200]})
                     print(iid, state, "ERROR", str(exc)[:200])
@@ -131,15 +135,5 @@ async def main() -> int:
     return 1 if failures else 0
 
 
-def cleanup():
-    """Remove the RSVPs this check made."""
-    import pymongo
-    env = dict(ln.strip().split("=", 1) for ln in open("/app/backend/.env") if "=" in ln)
-    db = pymongo.MongoClient(env["MONGO_URL"].strip('"'))[env["DB_NAME"].strip('"')]
-    print("removed test RSVPs:", db.rsvps.delete_many({"name": NAME}).deleted_count)
-
-
 if __name__ == "__main__":
-    code = asyncio.run(main())
-    cleanup()
-    sys.exit(code)
+    sys.exit(asyncio.run(main()))

@@ -1,6 +1,6 @@
 :root {
   --paper: #F4EFE4;
-  --card: #FBFAF8;  /* pearl white: cards, fields and panels */
+  --card: #FBF6EA;  /* warm ivory: cards, fields and panels */
   --ink: #15130F;
   --cobalt: #1F3FD6;
   --lime: #D7F24A;
@@ -416,13 +416,13 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 /* where field + maps */
 .where-field { display: grid; gap: 0.6rem; }
 .where-input { position: relative; }
-.where-suggest { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 0.25rem; list-style: none; background: var(--cream, #F4EFE4); border: 1.5px solid #15130F; border-radius: 10px; box-shadow: 4px 4px 0 #15130F; }
+.where-suggest { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 0.25rem; list-style: none; background: var(--card); border: 1.5px solid #15130F; border-radius: 10px; box-shadow: 4px 4px 0 #15130F; }
 .where-suggest button { width: 100%; min-height: 44px; text-align: left; padding: 0.55rem 0.7rem; background: none; border: 0; border-radius: 6px; font: 400 0.9rem/1.3 "Archivo", sans-serif; color: #15130F; cursor: pointer; transition: background-color 0.15s; }
 .where-suggest button:hover, .where-suggest button:focus-visible { background: #D7F24A; outline: none; }
 .map-btn { justify-self: start; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 1rem; border: 1.5px solid #15130F; border-radius: 999px; background: transparent; color: #15130F; font: 500 0.82rem/1 "DM Mono", monospace; cursor: pointer; transition: background-color 0.15s, transform 0.15s; }
 .map-btn:hover { background: #D7F24A; }
 .map-btn:active { transform: translateY(1px); }
-.map-btn.is-main { background: var(--cobalt); border-color: var(--cobalt); color: #F4EFE4; }
+.map-btn.is-main { background: var(--cobalt); border-color: var(--cobalt); color: var(--card); }
 .map-btn:disabled { opacity: 0.45; cursor: default; }
 .pin-map { display: grid; gap: 0.6rem; padding: 0.6rem; border: 1.5px solid #15130F; border-radius: 12px; background: #fff; }
 .pin-map-canvas { height: 300px; border-radius: 8px; background: #e8e2d4; }
@@ -445,7 +445,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .host-menu { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; }
 .host-menu-link { min-height: 44px; display: inline-flex; align-items: center; background: none; border: 0; padding: 0; color: #15130F; font: 500 0.8rem/1 "DM Mono", monospace; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; transition: color 0.15s; }
 .host-menu-link:hover { color: var(--cobalt); }
-.host-initial { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--cobalt); color: #F4EFE4; font: 600 0.9rem/1 "Archivo", sans-serif; }
+.host-initial { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--cobalt); color: var(--card); font: 600 0.9rem/1 "Archivo", sans-serif; }
 .sign-line { font: 400 1rem/1.4 "Archivo", sans-serif; margin: 0.9rem 0 1.5rem; }
 .sign-box { display: flex; justify-content: center; }
 .sign-privacy { max-width: 400px; margin: 1.25rem auto 0; text-align: center; font: 400 0.75rem/1.45 "DM Mono", monospace; opacity: 0.75; }
@@ -575,19 +575,23 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .g-place-name { display: block; flex-basis: 100%; font-weight: 600; }
 .g-place-address { display: block; flex-basis: 100%; margin-top: -0.4rem; opacity: 0.85; }
 
-/* ---------- maker screens: brushed pearl page, fixed, under a soft pale wash ---------- */
-body.pearl { --paper: #FBFAF8; --cobalt: #3D48A8; background: #EEF0F6; }
+/* ---------- maker screens: the gold silk picture, fixed, under a light ivory wash (ink reads 5.8:1 on its darkest pixel) ---------- */
+body.pearl { --paper: #FBF6EA; --card: #FBF6EA; --cobalt: #7A4A14; background: #E9DCC6; }  /* --cobalt is the deep bronze accent here */
+body.pearl.sel-gold { --lime: #D9A93B; }  /* the rich gold selected state, for comparing with lime */
 body.pearl::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(rgba(251, 250, 248, 0.5), rgba(251, 250, 248, 0.5)),
-    linear-gradient(180deg, #FBF8F2 0%, #EEF0F7 45%, #DCE4F5 75%, #D3D9F2 100%); }
-body.pearl.pearl-art::before { background: linear-gradient(rgba(251, 250, 248, 0.5), rgba(251, 250, 248, 0.5)), var(--bg-t780) center / cover no-repeat; }
-@media (orientation: portrait) and (min-width: 481px) { body.pearl.pearl-art::before { background-image: linear-gradient(rgba(251, 250, 248, 0.5), rgba(251, 250, 248, 0.5)), var(--bg-t1080); } }
-@media (orientation: landscape) { body.pearl.pearl-art::before { background-image: linear-gradient(rgba(251, 250, 248, 0.5), rgba(251, 250, 248, 0.5)), var(--bg-w1280); } }
-@media (orientation: landscape) and (min-width: 1441px) { body.pearl.pearl-art::before { background-image: linear-gradient(rgba(251, 250, 248, 0.5), rgba(251, 250, 248, 0.5)), var(--bg-w1920); } }
-/* contents never sit straight on the texture: fields, pills and panels are solid pearl white (selected states keep lime) */
-body.pearl :where(.ink-input, textarea, select, .pill:not(.pill-ink), .chip, .chip-toggle, .seg, .pill-tabs, .tone-opt, .colour-pick,
+  background: linear-gradient(rgba(251, 246, 234, 0.3), rgba(251, 246, 234, 0.3)), linear-gradient(180deg, #F3EADB 0%, #E9DCC6 55%, #DFCDB0 100%); }
+body.pearl.pearl-art::before { background: linear-gradient(rgba(251, 246, 234, 0.3), rgba(251, 246, 234, 0.3)), var(--bg-t780) center / cover no-repeat; }
+@media (orientation: portrait) and (min-width: 481px) { body.pearl.pearl-art::before { background-image: linear-gradient(rgba(251, 246, 234, 0.3), rgba(251, 246, 234, 0.3)), var(--bg-t1080); } }
+@media (orientation: landscape) { body.pearl.pearl-art::before { background-image: linear-gradient(rgba(251, 246, 234, 0.3), rgba(251, 246, 234, 0.3)), var(--bg-w1280); } }
+@media (orientation: landscape) and (min-width: 1441px) { body.pearl.pearl-art::before { background-image: linear-gradient(rgba(251, 246, 234, 0.3), rgba(251, 246, 234, 0.3)), var(--bg-w1920); } }
+/* text straight on the picture is ink; bronze text only sits on ivory */
+body.pearl :where(a, .link-btn, .char-count, .place-stops, .field-hint, .mono-label) { color: var(--ink); }
+body.pearl :where(a, .link-btn) { text-decoration-color: var(--cobalt); }
+/* contents never sit straight on the texture: fields, pills and panels are solid warm ivory with the ink outline */
+body.pearl :where(.ink-input, textarea, select, .pill:not(.pill-ink, .pill-lime), .chip, .chip-toggle, .seg, .pill-tabs, .tone-opt, .colour-pick,
   .pairing, .h-counts, .src-note, .status, .ans, .map-btn:not(.is-main), .where-suggest, .play-song, .palette, .host-dropdown) { background-color: var(--card); }
 body.pearl :where(.oc-card), body.pearl :where(.pill.is-disabled) { background-color: var(--card); }
+body.pearl .pill.is-disabled { opacity: 1; color: #5E584E; }  /* 6.5:1 on ivory; fading the whole pill let the picture through */
 
 /* ---------- guest details: every filled piece brings its own background + text pair ----------
    The section's pair is --g-bg / --g-ink. Anything with its own fill resets --ink/--paper/--line for itself,
@@ -610,7 +614,6 @@ body.pearl :where(.oc-card), body.pearl :where(.pill.is-disabled) { background-c
 .g-sheet .g-footer a:hover { background: var(--g-ink); color: var(--g-bg); }
 .g-lock { display: inline-flex; align-items: center; gap: 0.4rem; }
 .g-lock svg { flex-shrink: 0; }
-body.pearl :is(.char-count, .place-stops) { color: #48443D; }
 body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #67635B; opacity: 1; }
 .g-place { display: grid; gap: 0.15rem; flex-basis: 100%; }
 .g-place .g-place-address { margin-top: 0; font-size: 0.88rem; opacity: 1; }

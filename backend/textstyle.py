@@ -290,13 +290,14 @@ def reading_meta(rgb: np.ndarray, palette: list[str], template: dict, minimum: f
     return {"w": READ_W, "h": READ_H, "lum": base64.b64encode(enc.tobytes()).decode(), "min": minimum,
             "cands": [{"hex": c, "L": round(_rel_lum(c), 5)} for c in cands],
             "art": [{"hex": c.upper(), "L": round(_rel_lum(c), 5)} for c in art],
-            "fallback_panel": panel_colour(palette).upper(), "spaces": spaces}
+            "fallback_panel": panel_colour(palette).upper(), "spaces": spaces,
+            "pref": template["plate"].upper() if template.get("kind") == "template" and template.get("plate") else None}
 
 
 def compute_style_meta(art: bytes, template: dict) -> dict:
     rgb, gray, palette = pixels(art)
 
-    minimum = TITLE_CONTRAST if template.get("kind") == "custom" else MIN_CONTRAST
+    minimum = TITLE_CONTRAST  # the party name needs 7:1, and the name, line and date share one colour
     candidates = {}
     if template.get("kind") == "template" or template.get("spaces"):  # designed text spots open as designed
         candidates["saved"] = template["text_areas"]
@@ -315,9 +316,10 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
         if key == "calm":
             continue  # the generated look's checked area replaces its matching band below
         # the designed spot opens as designed: its own colour first, straight on the artwork, no panel
-        backgrounds = bg_extremes(rgb, areas)
+        backgrounds = bg_extremes(rgb, areas, (0.05, 0.5, 0.95))
+        safe = minimum * 1.08  # a little headroom: the letters sit on part of the area, which can be lighter or darker
         positions.append({"key": key, "label": LABELS[key], "areas": areas, "plate": None,
-                          "colours": own_first(colour_choices(palette, backgrounds, minimum), template, backgrounds, minimum),
+                          "colours": own_first(colour_choices(palette, backgrounds, safe), template, backgrounds, safe),
                           "busy": round(busy[key], 1)})
     if "calm" in candidates:
         # a generated look already knows its empty area: use it for the band it sits in
@@ -330,11 +332,12 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
                 p["busy"] = round(busyness(gray, a), 1)
                 p["colours"] = colour_choices(palette, bg_extremes(rgb, p["areas"]), minimum)
     positions = [p if p["key"] == "saved" else with_panel(p, rgb, palette, minimum) for p in positions]
-    if template.get("spaces"):  # each space keeps the colour chosen for it
+    if template.get("spaces"):  # each space keeps the colour chosen for it, if the name still reaches 7:1 there
         v = template["variants"][0]
+        ok = worst_contrast(v["color"], bg_extremes(rgb, template["text_areas"][:1], (0.05, 0.5, 0.95))) >= TITLE_CONTRAST
         for p in positions:
             if p["key"] == "saved":
-                p["colours"] = [{"hex": v["color"], "contrast": None}]
+                p["colours"] = [{"hex": v["color"], "contrast": None}] if ok else []
                 p["spaces"] = {"color": v["color"], "accent_color": v["accent_color"], "title_band": bool(template.get("title_band"))}
     default = "saved" if "saved" in candidates else min(
         (p for p in positions if p["key"] in BANDS), key=lambda p: p["busy"])["key"]
@@ -344,12 +347,18 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
 
 
 def meta_key(template: dict) -> str:
-    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:{template.get('text_w')}:v19"
+    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:{template.get('text_w')}:v21"
 
 
 def at_start(meta: dict, choice: dict) -> bool:
     st = meta["slider"]["start"]
     return abs(choice["x"] - st["x"]) < 0.5 and abs(choice["y"] - st["y"]) < 0.5
+
+
+def saved_ok(meta: dict) -> bool:
+    """The designed spot is offered only while a colour reaches the limits there."""
+    pos = next((p for p in meta["positions"] if p["key"] == "saved"), None)
+    return meta["default_position"] == "saved" and bool(pos and pos["colours"])
 
 
 def resolve_move(meta: dict, choice: dict) -> Optional[dict]:
@@ -363,7 +372,7 @@ def resolve_move(meta: dict, choice: dict) -> Optional[dict]:
         return None
     snap = choice.get("snap")
     if snap == "saved":
-        return resolve_style(meta, {**choice, "position": "saved"}) if meta["default_position"] == "saved" else None
+        return resolve_style(meta, {**choice, "position": "saved"}) if saved_ok(meta) else None
     p = meta["pairings"][choice["pairing"]]
     base = {"display": p["display"], "accent": p["accent"], "detail": p.get("detail"), "caps": p["caps"], "color": colour, "accent_color": colour}
     if snap:  # inside one of the artwork's own text spaces: its own colour, never a panel over it
@@ -375,7 +384,7 @@ def resolve_move(meta: dict, choice: dict) -> Optional[dict]:
     plate = None
     if choice.get("panel"):
         plate = (choice.get("panel_colour") or "").upper()
-        if plate not in {c["hex"] for c in r["art"]} | {r["fallback_panel"]}:
+        if plate not in {c["hex"] for c in r["art"]} | {r["fallback_panel"], r.get("pref")}:
             return None
     x, y = choice["x"], choice["y"]
     return {**base, "areas": [spot_box(meta["slider"], x, y)], "plate": plate, "plate_fit": bool(plate), "align": align_for(x),

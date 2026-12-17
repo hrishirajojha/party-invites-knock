@@ -263,7 +263,7 @@ async def make_wide(template_id: str, tall: bytes, prompt: str, model: str) -> N
             .with_model("gemini", model).with_params(modalities=["image", "text"], image_config={"aspect_ratio": "16:9"}))
     text, images = await chat.send_message_multimodal_response(UserMessage(
         text=f"{prompt}\nMake the same surface as the attached image, in a wide landscape shape: same colours, strokes and "
-             "softness, the pearl white across the top and the powder blue and periwinkle lower down.",
+             "softness, continued at the left and right so the join cannot be seen; leave the middle as it is.",
         file_contents=[ImageContent(image_base64=base64.b64encode(tall).decode())]))
     if not images:
         raise RuntimeError(text or "No wide image came back")
@@ -508,9 +508,18 @@ BG_WIDTHS = {"tall": (480, 780, 1080), "wide": (1280, 1920)}
 
 @api.get("/background")
 async def page_background():
-    """The maker screens' approved page background, or none (the screens then use a plain pearl wash)."""
+    """The maker screens' approved page background, or none (the screens then use a plain ivory-gold wash)."""
     doc = await db.templates.find_one({"kind": "background", "approved": True}, {"_id": 0})
     if not doc:
+        return {"id": None}
+    return {"id": doc["id"], "tall": doc["image_version"], "wide": doc["wide_version"]}
+
+
+@api.get("/studio/background-preview/{template_id}")
+async def background_preview(template_id: str):
+    """Review only: an unapproved background's versions, so its look can be checked before approving it."""
+    doc = await db.templates.find_one({"id": template_id, "kind": "background", "retired": {"$ne": True}}, {"_id": 0})
+    if not doc or not doc.get("image_version") or not doc.get("wide_version"):
         return {"id": None}
     return {"id": doc["id"], "tall": doc["image_version"], "wide": doc["wide_version"]}
 
@@ -629,8 +638,10 @@ async def house_fonts() -> None:
 async def seed() -> None:
     for t in seed_templates():
         await db.templates.update_one({"id": t["id"]}, {"$setOnInsert": {
-            **t, "approved": False, "status": "pending", "error": None, "image_path": None,
-            "image_version": None, "model": None, "history": [], "updated_at": now_iso()}}, upsert=True)
+            "status": "pending", "image_path": None, "image_version": None, **t, "approved": False, "error": None,
+            "model": None, "history": [], "updated_at": now_iso()}}, upsert=True)
+    # the pearl candidates are dropped (kept, hidden) in favour of the host's gold picture
+    await db.templates.update_many({"id": {"$regex": "^bg-pearl-"}}, {"$set": {"retired": True, "approved": False}})
     await db.templates.update_many({"kind": {"$exists": False}}, {"$set": {"kind": "template"}})
     # a restart stops in-flight generations: sessions are released, then their looks are made again
     await db.inspo_sessions.update_many({"generating": True}, {"$set": {"generating": False}})

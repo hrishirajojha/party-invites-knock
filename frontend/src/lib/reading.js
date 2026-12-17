@@ -44,12 +44,15 @@ export const offer = (r, q, own) => {
 
 // A panel only from the artwork's own colours: the one closest to what's behind the text that still lets a colour read.
 export const panelFor = (r, q) => {
+  if (r.pref && offer(r, { lo: lumOf(r, r.pref), mid: 0, hi: lumOf(r, r.pref) }).length) return r.pref;  // a preset's own panel
   const ok = r.art.filter((p) => offer(r, { lo: p.L, mid: p.L, hi: p.L }).length)
     .sort((a, b) => Math.abs(a.L - q.mid) - Math.abs(b.L - q.mid));
   return ok[0]?.hex || r.fallback_panel;
 };
 
-const lumOf = (r, hex) => r.cands.find((c) => c.hex === hex)?.L ?? r.art.find((c) => c.hex === hex)?.L ?? 1;
+const hexL = (hex) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const n = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return 0.2126 * f(n[0]) + 0.7152 * f(n[1]) + 0.0722 * f(n[2]); };
+function lumOf(r, hex) { return hexL(hex); }
 export const onPanel = (r, hex) => { const L = lumOf(r, hex); return offer(r, { lo: L, mid: L, hi: L }); };
 
 // The artwork's own band or panel the text has come close to, if any: most of the block over it, or its centre inside.

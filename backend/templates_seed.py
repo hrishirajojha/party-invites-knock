@@ -105,6 +105,13 @@ BACKGROUNDS = [
     {"id": f"bg-pearl-{n}", "name": f"Brushed pearl {n}", "occasion": "maker", "plain": True, "prompt": PEARL,
      "text_areas": [_area(0, 0, 100, 100)], "align": "center", "plate": None, "variants": []}
     for n in (1, 2, 3)
+] + [
+    # the host's own gold silk picture: tall = the picture cleaned and enlarged, wide = the same picture extended at the sides
+    {"id": "bg-gold-1", "name": "Gold silk (your picture)", "occasion": "maker", "plain": True, "status": "ready",
+     "prompt": "The host's uploaded gold silk picture, used as it is.",
+     "text_areas": [_area(0, 0, 100, 100)], "align": "center", "plate": None, "variants": [],
+     "image_path": "knock-knock/art/bg-gold-1/cc5df2b524.jpg", "image_version": "cc5df2b524",
+     "wide_path": "knock-knock/art/bg-gold-1/wide-03c53c4277.jpg", "wide_version": "03c53c4277"},
 ]
 
 

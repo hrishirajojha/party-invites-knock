@@ -28,7 +28,7 @@ from hosts import ensure_host, notify_host, optional_user
 from maps import is_share_link, maps_link, place_line, street_line
 from render import dominant_color, format_when, layout_json, render_og, render_tall
 from songs import SONG_HELP, parse_song, song_title
-from textstyle import guest_theme, analyse_spot, apply_style, at_start, compute_style_meta, meta_key, pixels, resolve_move, resolve_style
+from textstyle import guest_theme, analyse_spot, apply_style, at_start, compute_style_meta, meta_key, pixels, resolve_move, resolve_style, saved_ok
 
 RENDER_CACHE = Path("/tmp/knock_render_cache")
 RENDER_CACHE.mkdir(exist_ok=True)
@@ -292,7 +292,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         choice = style.model_dump()
         if style.x is None or style.y is None:
             return resolve_style(meta, choice)
-        if meta["default_position"] == "saved" and at_start(meta, choice):
+        if saved_ok(meta) and at_start(meta, choice):
             return resolve_style(meta, {**choice, "position": "saved"})
         return resolve_move(meta, choice)
 

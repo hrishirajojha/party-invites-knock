@@ -13,6 +13,7 @@ const moving = (template, meta, pick) => ({
   move: { fx: pick.x / 100, fy: pick.y / 100, bounds: meta.slider.bounds }, align: alignFor(pick.x), valign: valignFor(pick.y),
 });
 
+const savedOk = (meta) => meta.default_position === "saved" && !!meta.positions.find((p) => p.key === "saved")?.colours.length;
 const savedSpot = (meta) => {
   const pos = meta.positions.find((p) => p.key === "saved");
   return { saved: true, colours: pos.colours, panel: null, panel_colours: [], panel_needed: false };
@@ -22,7 +23,7 @@ const savedSpot = (meta) => {
 export const readSpot = (template, meta, pick, content) => {
   if (!meta || !pick) return null;
   const r = meta.reading;
-  if (meta.default_position === "saved" && atStart(meta, pick)) return savedSpot(meta);
+  if (savedOk(meta) && atStart(meta, pick)) return savedSpot(meta);
   const p = meta.pairings[pick.pairing] || meta.pairings[0];
   const t = moving(template, meta, pick);
   const a = t.text_areas[0], W = 1080, H = 1920;
@@ -30,8 +31,11 @@ export const readSpot = (template, meta, pick, content) => {
     W, H, template.kind === "custom", t.valign, t.move, !template.text_w, null);
   const [bx, by, bw, bh] = L.box;
   const rect = { x: (bx / W) * 100, y: (by / H) * 100, w: (bw / W) * 100, h: (bh / H) * 100 };
-  const snap = snapFor(r, rect);
-  if (snap !== null && r.spaces[snap].kind === "band" && meta.default_position === "saved") return savedSpot(meta);
+  let snap = snapFor(r, rect);
+  if (snap !== null && r.spaces[snap].kind === "band") {
+    if (savedOk(meta)) return savedSpot(meta);
+    snap = null;  // a band is made for the name alone: without the designed layout the block stays free
+  }
   const own = template.variants?.[0]?.color;
   if (snap !== null) {
     const area = r.spaces[snap].area;
