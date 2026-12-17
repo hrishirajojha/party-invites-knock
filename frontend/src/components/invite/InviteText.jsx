@@ -32,8 +32,10 @@ const Space = ({ L, lines, tilt, paper }) => {
     <div className="inv-space" style={{ transform: tilt ? `rotate(${tilt}deg)` : undefined, transformOrigin: `${ax + aw / 2}px ${ay + ah / 2}px` }}>
       {paper && <div className="inv-plate inv-paper" style={{ left: ax, top: ay, width: aw, height: ah, background: paper, "--paper-c": paper }} />}
       {lines.map((l, i) => (
+        // centred by the browser on the space's own axis, so small font-width differences never shift a line
         <div key={i} className={`inv-text inv-${l.kind}`} style={{
-          left: l.x, top: l.y, height: l.step, lineHeight: `${l.step}px`, font: fontCss(l.family, l.italic, l.size, l.heavy), color: l.color,
+          left: ax + L.padX, width: L.iw, textAlign: "center", top: l.y, height: l.step, lineHeight: `${l.step}px`,
+          font: fontCss(l.family, l.italic, l.size, l.heavy), color: l.color,
         }}>{l.text}</div>
       ))}
     </div>

@@ -247,7 +247,8 @@ def layout_area(measure, v, content, i, n, box, W, H, bold=False, valign="middle
     ax, ay, aw, ah = box
     if space:
         pad = min(0.05 * aw, 0.14 * ah) if space == "band" else 0.07 * min(aw, ah)
-        iw, ih, gap = aw - 2 * pad, ah - 2 * pad, 0.018 * aw
+        pad_x = pad if space == "band" else max(pad, 0.06 * aw)  # panels keep clear side margins too
+        iw, ih, gap = aw - 2 * pad_x, ah - 2 * pad, 0.018 * aw
         blocks = _space_blocks(measure, v, content, space, iw, ih, W)
         scale = 1.0
         for _ in range(FIT_ROUNDS * 2):
@@ -264,7 +265,7 @@ def layout_area(measure, v, content, i, n, box, W, H, bold=False, valign="middle
                 break
             scale *= 0.96
         return {"box": (ax, ay, aw, ah), "laid": laid, "total": total, "widest": widest,
-                "top": ay + pad + (ih - total) / 2, "pad_x": pad, "iw": iw, "gap": gap}
+                "top": ay + pad + (ih - total) / 2, "pad_x": pad_x, "iw": iw, "gap": gap}
     # big text needs a wide area, centred where the calm area is; a look that chose a narrow box keeps it (off the drawings)
     if bold and widen and aw < BOLD_WIDTH * W:
         ax = min(max(ax + aw / 2 - BOLD_WIDTH * W / 2, 0.02 * W), 0.98 * W - BOLD_WIDTH * W)
@@ -353,11 +354,12 @@ def _draw_area(draw, t, v, content, i, n, box, W, H, area=None):
         bw = L["widest"] + 0.14 * aw
         bx = ax if t["align"] == "left" else ax + aw - bw if t["align"] == "right" else ax + (aw - bw) / 2
         draw.rounded_rectangle([bx, y - 0.05 * aw, bx + bw, y + L["total"] + 0.05 * aw], radius=4, fill=_hex(t["plate"]))
+    align = "center" if area_space(t, i) else t["align"]  # text in a designed space is always centred
     for b in L["laid"]:
         for ln in b["lines"]:
             font = font_for(b["family"], ln, b["size"], b["italic"], b["heavy"])
             w = draw.textlength(ln, font=font)
-            x = ax + L["pad_x"] if t["align"] == "left" else ax + L["pad_x"] + L["iw"] - w if t["align"] == "right" \
+            x = ax + L["pad_x"] if align == "left" else ax + L["pad_x"] + L["iw"] - w if align == "right" \
                 else ax + L["pad_x"] + (L["iw"] - w) / 2
             draw.text((x, y + b["step"] / 2), ln, font=font, fill=_hex(b["color"]), anchor="lm")
             y += b["step"]

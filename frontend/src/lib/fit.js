@@ -123,7 +123,8 @@ const spaceBlocks = (v, content, space, iw, ih, W) => {
 const layoutSpace = (v, content, space, box, W) => {
   const [ax, ay, aw, ah] = box;
   const pad = space === "band" ? Math.min(0.05 * aw, 0.14 * ah) : 0.07 * Math.min(aw, ah);
-  const iw = aw - 2 * pad, ih = ah - 2 * pad, gap = 0.018 * aw;
+  const padX = space === "band" ? pad : Math.max(pad, 0.06 * aw);  // panels keep clear side margins too
+  const iw = aw - 2 * padX, ih = ah - 2 * pad, gap = 0.018 * aw;
   const bl = spaceBlocks(v, content, space, iw, ih, W);
   let scale = 1, laid = [], total = 0, widest = 0;
   for (let r = 0; r < FIT_ROUNDS * 2; r += 1) {
@@ -139,7 +140,7 @@ const layoutSpace = (v, content, space, box, W) => {
     if (total <= ih && widest <= iw + 0.5) break;
     scale *= 0.96;
   }
-  return { box, laid, total, widest, top: ay + pad + (ih - total) / 2, padX: pad, iw, gap };
+  return { box, laid, total, widest, top: ay + pad + (ih - total) / 2, padX, iw, gap };
 };
 
 // Which designed space an area is, while the text sits where the artwork made room for it (not moved).
