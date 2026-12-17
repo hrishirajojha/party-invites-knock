@@ -1,0 +1,43 @@
+{
+  "summary": "Tested the 'my own inspiration' collage fixes on session 16e0911626a94245ad1adc28d11d2ac8 at 1280px and 390px. Results page before the retry: exactly 3 tiles, no 'didn't work out' text (the string is also gone from the code), and inspo-failed-line read \"one look didn't come out. try again\" with inspo-retry-failed showing. Ran ONE retry from the UI as the studio owner. The backend log shows 'corners attempt 1' failing (qa pass false with no missing/extras/letters, probably warped, which the log line leaves out) and attempt 2 passing. The look became a 4th ready tile, 'Cocktail glasses corner border', and rounds_used stayed 2. After that, POST /retry answers 400 'Nothing to try again.' and a wrong token answers 404. Visual check of all 4 looks: flat graphic, cut-out poster style, not painted, no visible letters. Both border options (B) have one large plain panel (yellow and dark). Names are full words. Two bugs found: (1) right after 'try again', the making state (inspo-making) does not show and the page stops polling; (2) in the editor the party name runs over the drawings on the side.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/inspo/{sid}/retry", "issue": "Returns session_payload(s) built from the session read BEFORE generating was set to True, so the response has generating:false. The frontend puts this response into the query cache (setQueryData), so the page doesn't show inspo-making and refetchInterval stays off: no GET happened in 10 s. Fix: re-read the session after update_one (as generate() does), or set s['generating']=True before building the payload."},
+      {"endpoint": "POST /api/inspo/{sid}/retry while generating", "issue": "Returns 400 'Nothing to try again.' instead of 409. The failed looks are switched to 'generating', so the failed-list check runs first and finds nothing. 409 only comes back if another failed look exists. Check generating before the failed list if 409 is required."},
+      {"endpoint": "check_art / _items", "issue": "The vision reply sometimes gives extras as objects. The log shows extras=[\"{'name': 'cake slice'}\"] (the dict turned into a string). Take the 'name' field when an item is a dict. The qa log line also leaves out 'warped', so failures like 'corners attempt 1' (pass false with nothing listed) can't be explained from the log."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "InspoResults after retry", "issue": "After clicking try again: the failed line disappears and a 'making your look' tile appears, but there is no inspo-making line and no polling. The 'make 2 more' button stays visible for the owner, and the new tile only shows after a page reload. Root cause is the stale backend payload above.", "selector": "[data-testid=inspo-making]", "priority": "HIGH"}
+    ],
+    "integration_issues": [
+      {"flow": "Editor /make/house_party/cx-22872c20a5c14e909681fb460c26ea8b, party name typed", "issue": "No paper panel is used (correct), but the name is wider than the plain cream area. 'Disco Night' at 1280px, and at 390px in the full-size preview: the D sits on the orange citrus slice and the pink left panel, and the T sits on the pink right panel. 'TEST_Disco Night' wraps and runs over the citrus slice and the black star. The log says 'inspo text: plain at 50.0,54.2 width 62', but the stored text_area is w 52 and the calm cream column is about 57% wide. So the text box chosen in default_text (text_w 62) is wider than the empty area, and only contrast and busyness are checked, not overlap with drawings. Keep the text box inside the qa area width, or shrink the name to fit it.", "affected_selectors": ["[data-testid=editor-preview]", "[data-testid=field-party-name]"]}
+    ],
+    "design_issues": [
+      {"screen": "Results tiles (sample text)", "issues": ["On the tiles, the sample 'ADDRESS AFTER YOU RSVP' line crosses into the decorations on the scene and sticker-border tiles. Same cause as the editor issue."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_inspo_retry.py", "/app/backend/tests/studio_token.py", "/app/test_reports/pytest/inspo_retry.xml"],
+  "action_items": [
+    "In inspo.py retry_failed, return a payload with generating=True (re-read s after update_one), so inspo-making shows and the page polls",
+    "Decide whether retry while generating should return 409. Today it returns 400 because the failed check runs first",
+    "default_text: keep the name/text box inside the plain area. Today the width-62 box spills past the cream area of cx-22872... onto the drawings at 390 and 1280",
+    "check_art: turn dict items in extras/keep_missing into their 'name', and log 'warped'"
+  ],
+  "critical_code_review_comments": [
+    "server.py seed no longer marks custom 'generating' looks as failed: it only clears session.generating and fixes non-custom templates. startup then calls inspo_router.resume_interrupted(), which restarts custom looks still 'generating' through start_retry with retry=True (rounds unchanged). Code review only; I did not restart anything.",
+    "resume_interrupted runs after seed has already set every session's generating to False, then sets it back to True. That's fine, but if start_retry raises before the task starts, the session stays 'generating' forever with no timeout.",
+    "start_retry passes the decorations saved in s['chosen'] (which include bring_back items), but the brief's drop list isn't filtered like it is in generate(). A brought-back item can then appear in both the decorations and the 'Do not include' list of the retry prompt.",
+    "The brief's keep list still holds style words ('bold retro graphics', 'crowded layout') that check_art treats as required objects. no_lettering filters only lettering words.",
+    "inspo.py is 708 lines (over the 700 limit); split the router and the prompt/check helpers."
+  ],
+  "updated_files": ["/app/backend/tests/test_inspo_retry.py", "/app/backend/tests/studio_token.py"],
+  "success_rate": {"backend": "100% (6/6 pytest) + retry flow worked; 3 minor issues", "frontend": "about 75%: results page, failed line and retry trigger pass; the making state after retry fails; editor text placement fails"},
+  "seed_data_creation": "None. One retry was run on the given session (look cx-5a44ff6f9ffc4cfe93d2fe39763118dd is now ready). Nothing published, nothing deleted.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The session has 4 ready looks and no failed ones, so retry can't be re-tested here without a new failed look. Studio token: python backend/tests/studio_token.py writes /tmp/studio_token (delete it afterwards). Run pytest with -c /dev/null --rootdir=/app/backend. Once the editor fix is in, the editor text check on cx-22872... is a cheap retest (no generation needed).",
+  "rca of the issue": "Retry making-state: the stale `s` from session_for() is serialised after the DB update, so generating:false reaches the UI, and React Query's refetchInterval depends on data.generating. Editor overlap: default_text picks text_w=62 at (50,54.2) because that spot passes the contrast and busyness checks, even though the plain area is narrower than the box."
+}

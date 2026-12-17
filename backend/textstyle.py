@@ -312,3 +312,26 @@ def apply_style(template: dict, style: Optional[dict]) -> dict:
     return {**template, "text_areas": style["areas"], "plate": style["plate"], "variants": [v],
             "plate_fit": style.get("plate_fit", False), "valign": style.get("valign", "middle"), "move": style.get("move"),
             "align": style.get("align") or (template.get("align", "center") if style["areas"] == template.get("text_areas") else "center")}
+
+
+INK, PAPER = "#15130F", "#F4EFE4"
+
+
+def _lum(c: str) -> float:
+    return _contrast(c, "#000000") * 0.05 - 0.05
+
+
+def guest_theme(palette: list[str]) -> dict:
+    """Colours for the guest page from the artwork's palette: a details background whose text passes 7:1,
+    and a deep shade for the page behind the invite on laptops."""
+    own = [c for c in palette if c.upper() not in (INK, PAPER)] or palette
+    bg = own[0]
+    for _ in range(12):  # nudge the colour darker or lighter until ink or paper reads at 7:1
+        ink = max((INK, PAPER), key=lambda t: _contrast(t, bg))
+        if _contrast(ink, bg) >= 7:
+            break
+        bg = _mix(bg, (0, 0, 0) if ink == PAPER else (255, 255, 255), 0.18)
+    deep = min(own, key=_lum)
+    while _lum(deep) > 0.03:
+        deep = _mix(deep, (0, 0, 0), 0.25)
+    return {"details_bg": bg, "details_ink": ink, "deep": deep}

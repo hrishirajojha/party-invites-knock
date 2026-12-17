@@ -176,6 +176,7 @@ def vision_chat() -> LlmChat:
 def _items(v, limit=8) -> list[str]:
     out = []
     for x in v or []:
+        x = x.get("name") or x.get("item") or "" if isinstance(x, dict) else x  # the vision reply sometimes nests items
         x = re.sub(r"\s+", " ", str(x)).strip()[:40]
         if x and x.lower() not in [o.lower() for o in out]:
             out.append(x)
@@ -666,6 +667,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
             raise HTTPException(409, "Still making your look.")
         await db.templates.update_many({"id": {"$in": [f["id"] for f in failed]}}, {"$set": {"status": "generating", "error": None}})
         start_retry(s, failed)
+        s = await db.inspo_sessions.find_one({"id": sid}, {"_id": 0})  # generating: true, so the page shows progress and polls
         return await session_payload(s, await is_owner(x_studio_token))
 
     async def resume_interrupted() -> None:

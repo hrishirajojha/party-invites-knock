@@ -28,7 +28,7 @@ from hosts import ensure_host, notify_host, optional_user
 from maps import maps_link
 from render import dominant_color, format_when, layout_json, render_og, render_tall
 from songs import SONG_HELP, parse_song, song_title
-from textstyle import analyse_spot, apply_style, at_start, compute_style_meta, meta_key, pixels, resolve_style
+from textstyle import guest_theme, analyse_spot, apply_style, at_start, compute_style_meta, meta_key, pixels, resolve_style
 
 RENDER_CACHE = Path("/tmp/knock_render_cache")
 RENDER_CACHE.mkdir(exist_ok=True)
@@ -400,6 +400,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         return {
             "id": inv.id, "occasion": inv.occasion, "variant": 0 if inv.style else inv.variant,
             "template": apply_style(Template.from_mongo(t).public(), inv.style), "bg": await template_bg(t), "layout": layout,
+            "theme": guest_theme((await look_pixels(t))[2]),
             "opening": Template.from_mongo(opening).public() if opening else None,
             "title": f.title, "line": f.line, "when": f.when, "when_label": format_when(f.when),
             "dress_code": f.dress_code, "song": inv.song, "plus_ones_max": plus_limit(f),

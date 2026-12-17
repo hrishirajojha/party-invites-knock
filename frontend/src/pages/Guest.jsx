@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { CoverHero } from "@/components/guest/CoverHero";
 import { useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorText } from "@/lib/api";
@@ -11,6 +12,13 @@ import { InviteDetails, Notes } from "@/components/guest/InviteDetails";
 import { PlaySong } from "@/components/guest/PlaySong";
 import { RsvpBlock } from "@/components/guest/RsvpBlock";
 import { EmergentFooter } from "@/components/guest/EmergentCredit";
+
+const useWide = () => {
+  const q = "(min-width: 640px)";
+  const [w, setW] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => { const m = window.matchMedia(q); const on = () => setW(m.matches); m.addEventListener("change", on); return () => m.removeEventListener("change", on); }, []);
+  return w;
+};
 
 const tokenKey = (id) => `kk_guest_${id}`;
 
@@ -26,6 +34,14 @@ export default function GuestPage() {
   const qc = useQueryClient();
   const [token, setToken] = useState(() => localStorage.getItem(tokenKey(id)));
   const [opened, setOpened] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const wide = useWide();
+  const body = useRef(null);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 24);
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
   const { data: inv, isLoading, isError, error } = useQuery({
     queryKey: ["invite", id, token],
     queryFn: async () => (await api.get(`/invites/${id}`, { headers: token ? { "X-Guest-Token": token } : {} })).data,
@@ -41,14 +57,14 @@ export default function GuestPage() {
   if (isError) return <div className="guest-bg"><div className="phone"><p className="form-error g-pad">{errorText(error)}</p></div></div>;
 
   const Opening = inv.opening ? DoorOpening : PlainOpening;
-  return (
-    <div className="guest-bg" style={{ "--invite-bg": inv.bg }} data-testid={GUEST.page}>
-      <div className="phone">
-        {!opened ? (
-          <Opening opening={inv.opening} onOpened={() => setOpened(true)}><Card inv={inv} /></Opening>
-        ) : (
-          <div className="g-invite fade-in" data-testid={GUEST.invite}>
-            <Card inv={inv} />
+  const theme = inv.theme || {};
+  const down = () => body.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  if (opened) {
+    return (
+      <div className="guest-open" style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep, "--g-bg": theme.details_bg, "--g-ink": theme.details_ink }} data-testid={GUEST.page}>
+        <div className="g-invite fade-in" data-testid={GUEST.invite}>
+          <CoverHero wide={wide} scrolled={scrolled} onDown={down}><Card inv={inv} /></CoverHero>
+          <div className="g-sheet" ref={body} data-testid={GUEST.details}>
             <div className="g-body">
               <InviteDetails inv={inv} />
               {inv.song && <PlaySong song={inv.song} bg={inv.bg} />}
@@ -58,7 +74,14 @@ export default function GuestPage() {
             </div>
             <EmergentFooter />
           </div>
-        )}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="guest-bg" style={{ "--invite-bg": inv.bg }} data-testid={GUEST.page}>
+      <div className="phone">
+        <Opening opening={inv.opening} onOpened={() => { setOpened(true); window.scrollTo(0, 0); }}><Card inv={inv} /></Opening>
       </div>
     </div>
   );

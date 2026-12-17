@@ -113,6 +113,7 @@ class Template(BaseModel):
     align: str
     plate: Optional[str] = None
     plate_fit: bool = False
+    text_w: Optional[float] = None
     variants: list[Variant] = []
     kind: Literal["template", "opening", "custom"] = "template"
     approved: bool = False

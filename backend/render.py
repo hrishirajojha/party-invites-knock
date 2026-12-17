@@ -192,10 +192,11 @@ def _place_block(L: dict, move: dict, W: float, H: float) -> dict:
     return {**L, "box": (left, top, bw, bh), "top": top + p, "pad_x": p, "iw": L["widest"]}
 
 
-def layout_area(measure, v, content, i, n, box, W, H, bold=False, valign="middle", move=None):
+def layout_area(measure, v, content, i, n, box, W, H, bold=False, valign="middle", move=None, widen=True):
     """Shrink in small steps to the readable minimum, then grow the area. Never clips."""
     ax, ay, aw, ah = box
-    if bold and aw < BOLD_WIDTH * W:  # big text needs a wide area, centred where the calm area is
+    # big text needs a wide area, centred where the calm area is; a look that chose a narrow box keeps it (off the drawings)
+    if bold and widen and aw < BOLD_WIDTH * W:
         ax = min(max(ax + aw / 2 - BOLD_WIDTH * W / 2, 0.02 * W), 0.98 * W - BOLD_WIDTH * W)
         aw = BOLD_WIDTH * W
         box = (ax, ay, aw, ah)
@@ -250,7 +251,7 @@ def layout_json(template: dict, variant: int, content: dict) -> list[dict]:
     for i, a in enumerate(areas):
         box = (a["x"] / 100 * W, a["y"] / 100 * H, a["w"] / 100 * W, a["h"] / 100 * H)
         L = layout_area(m, v, content, i, len(areas), box, W, H, template.get("kind") == "custom", template.get("valign", "middle"),
-                        template.get("move"))
+                        template.get("move"), not template.get("text_w"))
         u = lambda x: round(x / W, 5)  # noqa: E731
         lines = []
         for b in L["laid"]:
@@ -266,7 +267,7 @@ def layout_json(template: dict, variant: int, content: dict) -> list[dict]:
 
 
 def _draw_area(draw, t, v, content, i, n, box, W, H):
-    L = layout_area(_PilMeasure(draw), v, content, i, n, box, W, H, t.get("kind") == "custom", t.get("valign", "middle"), t.get("move"))
+    L = layout_area(_PilMeasure(draw), v, content, i, n, box, W, H, t.get("kind") == "custom", t.get("valign", "middle"), t.get("move"), not t.get("text_w"))
     ax, ay, aw, ah = L["box"]
     y = L["top"]
     if t.get("plate") and not t.get("plate_fit"):

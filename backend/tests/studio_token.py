@@ -1,0 +1,10 @@
+# Logs in to the studio with the passcode from test_credentials.md and writes the token to /tmp/studio_token (never printed)
+import os, re, requests
+BASE = os.environ["REACT_APP_BACKEND_URL"].rstrip("/")
+text = open("/app/memory/test_credentials.md").read()
+code = re.search(r"passcode:\s*`?([^`\s]+)`?", text, re.I).group(1)
+r = requests.post(f"{BASE}/api/studio/login", json={"passcode": code}, timeout=30)
+print("login", r.status_code)
+tok = r.json().get("token")
+open("/tmp/studio_token", "w").write(tok or "")
+print("token saved", bool(tok))

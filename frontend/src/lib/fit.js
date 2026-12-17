@@ -102,9 +102,9 @@ const placeBlock = (L, move, W, H) => {
   return { ...L, box: [left, top, bw, bh], top: top + p, padX: p, iw: L.widest };
 };
 
-export const layoutArea = (v, content, i, n, box0, W, H, bold = false, valign = "middle", move = null) => {
+export const layoutArea = (v, content, i, n, box0, W, H, bold = false, valign = "middle", move = null, widen = true) => {
   let box = box0;
-  if (bold && box[2] < BOLD_WIDTH * W) {
+  if (bold && widen && box[2] < BOLD_WIDTH * W) {
     const ax = Math.min(Math.max(box[0] + box[2] / 2 - (BOLD_WIDTH * W) / 2, 0.02 * W), 0.98 * W - BOLD_WIDTH * W);
     box = [ax, box[1], BOLD_WIDTH * W, box[3]];
   }

@@ -46,8 +46,8 @@ const Area = ({ L, lines, template }) => {
   );
 };
 
-const local = (v, content, i, n, a, W, H, align, bold, valign, move) => {
-  const L = layoutArea(v, content, i, n, [a.x / 100 * W, a.y / 100 * H, a.w / 100 * W, a.h / 100 * H], W, H, bold, valign, move);
+const local = (v, content, i, n, a, W, H, align, bold, valign, move, widen) => {
+  const L = layoutArea(v, content, i, n, [a.x / 100 * W, a.y / 100 * H, a.w / 100 * W, a.h / 100 * H], W, H, bold, valign, move, widen);
   return { L, lines: placeLines(L, align) };
 };
 
@@ -63,7 +63,7 @@ export const InviteText = ({ template, variantIndex = 0, areas, content, layout 
     <div className="inv-layer inv-move" ref={ref}>
       {W > 0 && list.map((a, i) => (
         <Area key={i} template={template} {...(layout?.[i] ? fromServer({ ...layout[i], align: template.align }, W)
-          : local(v, content, i, list.length, a, W, H, template.align, template.kind === "custom", template.valign, template.move))} />
+          : local(v, content, i, list.length, a, W, H, template.align, template.kind === "custom", template.valign, template.move, !template.text_w))} />
       ))}
     </div>
   );
