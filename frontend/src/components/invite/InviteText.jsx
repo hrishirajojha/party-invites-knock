@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { fontCss, fromServer, layoutArea, placeLines } from "@/lib/fit";
+import { areaSpace, fontCss, fromServer, layoutArea, placeLines } from "@/lib/fit";
 
 // Re-measure once web fonts arrive so wrapping matches the downloaded image.
 const useFontsTick = () => {
@@ -25,7 +25,23 @@ const useWidth = (ref) => {
   return w;
 };
 
-const Area = ({ L, lines, template }) => {
+// A designed space keeps its own tilt and, for a calm details area, its own paper.
+const Space = ({ L, lines, tilt, paper }) => {
+  const [ax, ay, aw, ah] = L.box;
+  return (
+    <div className="inv-space" style={{ transform: tilt ? `rotate(${tilt}deg)` : undefined, transformOrigin: `${ax + aw / 2}px ${ay + ah / 2}px` }}>
+      {paper && <div className="inv-plate inv-paper" style={{ left: ax, top: ay, width: aw, height: ah, background: paper, "--paper-c": paper }} />}
+      {lines.map((l, i) => (
+        <div key={i} className={`inv-text inv-${l.kind}`} style={{
+          left: l.x, top: l.y, height: l.step, lineHeight: `${l.step}px`, font: fontCss(l.family, l.italic, l.size, l.heavy), color: l.color,
+        }}>{l.text}</div>
+      ))}
+    </div>
+  );
+};
+
+const Area = ({ L, lines, template, space, area }) => {
+  if (space) return <Space L={L} lines={lines} tilt={area.tilt} paper={area.plate} />;
   const [ax, ay, aw, ah] = L.box;
   const plate = template.plate;
   const fit = plate && template.plate_fit;
@@ -46,9 +62,9 @@ const Area = ({ L, lines, template }) => {
   );
 };
 
-const local = (v, content, i, n, a, W, H, align, bold, valign, move, widen) => {
-  const L = layoutArea(v, content, i, n, [a.x / 100 * W, a.y / 100 * H, a.w / 100 * W, a.h / 100 * H], W, H, bold, valign, move, widen);
-  return { L, lines: placeLines(L, align) };
+const local = (v, content, i, n, a, W, H, align, bold, valign, move, widen, space) => {
+  const L = layoutArea(v, content, i, n, [a.x / 100 * W, a.y / 100 * H, a.w / 100 * W, a.h / 100 * H], W, H, bold, valign, move, widen, space);
+  return { L, lines: placeLines(L, space ? "center" : align) };
 };
 
 // Live HTML text laid over the artwork. `layout` is the server's fitted layout; without it we fit locally the same way.
@@ -62,8 +78,8 @@ export const InviteText = ({ template, variantIndex = 0, areas, content, layout 
   return (
     <div className="inv-layer inv-move" ref={ref}>
       {W > 0 && list.map((a, i) => (
-        <Area key={i} template={template} {...(layout?.[i] ? fromServer({ ...layout[i], align: template.align }, W)
-          : local(v, content, i, list.length, a, W, H, template.align, template.kind === "custom", template.valign, template.move, !template.text_w))} />
+        <Area key={i} template={template} space={areaSpace(template, i)} area={a} {...(layout?.[i] ? fromServer({ ...layout[i], align: areaSpace(template, i) ? "center" : template.align }, W)
+          : local(v, content, i, list.length, a, W, H, template.align, template.kind === "custom", template.valign, template.move, !template.text_w, areaSpace(template, i)))} />
       ))}
     </div>
   );

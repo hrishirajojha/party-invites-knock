@@ -248,7 +248,7 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
 
     minimum = TITLE_CONTRAST if template.get("kind") == "custom" else MIN_CONTRAST
     candidates = {}
-    if template.get("kind") == "template":
+    if template.get("kind") == "template" or template.get("spaces"):  # designed text spots open as designed
         candidates["saved"] = template["text_areas"]
     elif template.get("text_areas"):
         candidates["calm"] = template["text_areas"]
@@ -280,6 +280,12 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
                 p["busy"] = round(busyness(gray, a), 1)
                 p["colours"] = colour_choices(palette, bg_extremes(rgb, p["areas"]), minimum)
     positions = [p if p["key"] == "saved" else with_panel(p, rgb, palette, minimum) for p in positions]
+    if template.get("spaces"):  # each space keeps the colour chosen for it
+        v = template["variants"][0]
+        for p in positions:
+            if p["key"] == "saved":
+                p["colours"] = [{"hex": v["color"], "contrast": None}]
+                p["spaces"] = {"color": v["color"], "accent_color": v["accent_color"], "title_band": bool(template.get("title_band"))}
     default = "saved" if "saved" in candidates else min(
         (p for p in positions if p["key"] in BANDS), key=lambda p: p["busy"])["key"]
     start = next(p for p in positions if p["key"] == default)["areas"]
@@ -288,7 +294,7 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
 
 
 def meta_key(template: dict) -> str:
-    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:{template.get('text_w')}:v16"
+    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:{template.get('text_w')}:v17"
 
 
 def at_start(meta: dict, choice: dict) -> bool:
@@ -315,12 +321,16 @@ def resolve_style(meta: dict, choice: dict, spot: Optional[dict] = None) -> Opti
     pos = next((p for p in meta["positions"] if p["key"] == choice.get("position")), None)
     if not pos or not 0 <= choice.get("pairing", -1) < len(meta["pairings"]):
         return None
+    pairing = meta["pairings"][choice["pairing"]]
+    if pos.get("spaces"):
+        return {"display": pairing["display"], "accent": pairing["accent"], "caps": pairing["caps"], "color": pos["spaces"]["color"],
+                "accent_color": pos["spaces"]["accent_color"], "areas": pos["areas"], "plate": None, "plate_fit": False,
+                "title_band": pos["spaces"]["title_band"]}
     panel = pos.get("panel") and (choice.get("panel") or not pos["colours"])
     offered = pos["panel_colours"] if panel else pos["colours"]
     colour = next((c["hex"] for c in offered if c["hex"] == choice.get("colour")), None)
     if not colour:
         return None
-    pairing = meta["pairings"][choice["pairing"]]
     plate = pos["panel"] if panel else (None if pos["key"] == "saved" else pos["plate"])
     return {"display": pairing["display"], "accent": pairing["accent"], "caps": pairing["caps"],
             "color": colour, "accent_color": colour, "areas": pos["areas"], "plate": plate,
@@ -333,6 +343,7 @@ def apply_style(template: dict, style: Optional[dict]) -> dict:
     v = {k: style[k] for k in ("display", "accent", "caps", "color", "accent_color")}
     return {**template, "text_areas": style["areas"], "plate": style["plate"], "variants": [v],
             "plate_fit": style.get("plate_fit", False), "valign": style.get("valign", "middle"), "move": style.get("move"),
+            "title_band": style.get("title_band", False),
             "align": style.get("align") or (template.get("align", "center") if style["areas"] == template.get("text_areas") else "center")}
 
 

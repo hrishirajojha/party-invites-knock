@@ -157,6 +157,40 @@ BOLD_MIN_TITLE, BOLD_MIN_LINE, BOLD_MIN_META, BOLD_META = 0.075, 0.04, 0.04, 0.0
 BOLD_LINES = ((1, 0.1), (2, 0.085), (3, 0.075))
 
 
+def _band_title(measure, v: dict, title: str, iw: float, ih: float) -> float:
+    """The party name on a title band: as wide as the band on one line, or two lines when one would be too small."""
+    fam, lh = v["display"], _lh("title", v["display"], title)
+    one = min(iw / max(1.0, measure.width(title, fam, False, 100, True)) * 100, ih / lh)
+    if len(title.split()) < 2:
+        return one
+    size = ih / (2 * lh)
+    while size > 4 and (len(lines := measure.wrap(title, fam, False, size, iw, True)) > 2
+                        or max(measure.width(ln, fam, False, size, True) for ln in lines) > iw):
+        size *= 0.97
+    return one if one >= 0.9 * size else size  # one line unless two lines make the name clearly bigger
+
+
+def _space_blocks(measure, v: dict, content: dict, space: str, iw: float, ih: float, W: float):
+    """Text for a blank space the artwork made: the band takes the name, the details space the rest, a lone panel all of it."""
+    title = content.get("title") or ""
+    title = title.upper() if v["caps"] else title
+    blocks = []
+    if space == "band" and title:
+        size = _band_title(measure, v, title, iw, ih)
+        return [(title, v["display"], False, size, size, v["color"], _lh("title", v["display"], title), "title", True)]
+    size = BOLD_MAX * W
+    if space == "panel" and title:
+        blocks.append((title, v["display"], False, size, 0.0, v["color"], _lh("title", v["display"], title), "title", True))
+    line_size = 0.5 * size if space == "panel" else 1.4 * BOLD_META * W
+    if content.get("line"):
+        blocks.append((content["line"], v["accent"], True, line_size, 0.0, v["accent_color"], _lh("line", v["accent"], content["line"]), "line", True))
+    for m in (content.get("when"), content.get("where")):
+        if m:
+            blocks.append((m.upper(), v["accent"], False, max(BOLD_META * W, 0.52 * size) if space == "panel" else BOLD_META * W * 1.1, 0.0,
+                           v["accent_color"], _lh("meta", v["accent"], m), "meta", True))
+    return blocks
+
+
 def _bold_blocks(measure, v: dict, content: dict, area_index: int, n_areas: int, iw: float, W: float):
     blocks = []
     title = content.get("title") or ""
@@ -200,9 +234,37 @@ def _place_block(L: dict, move: dict, W: float, H: float) -> dict:
     return {**L, "box": (left, top, bw, bh), "top": top + p, "pad_x": p, "iw": L["widest"]}
 
 
-def layout_area(measure, v, content, i, n, box, W, H, bold=False, valign="middle", move=None, widen=True):
-    """Shrink in small steps to the readable minimum, then grow the area. Never clips."""
+def area_space(t: dict, i: int) -> Optional[str]:
+    """Which designed space an area is, while the text sits where the artwork made room for it (not moved)."""
+    if not t.get("spaces") or t.get("move"):
+        return None
+    return ("band" if i == 0 else "details") if t.get("title_band") else "panel"
+
+
+def layout_area(measure, v, content, i, n, box, W, H, bold=False, valign="middle", move=None, widen=True, space=None):
+    """Shrink in small steps to the readable minimum, then grow the area. Never clips.
+    In a designed space the text shrinks as far as needed instead, so it never crosses the space's edge."""
     ax, ay, aw, ah = box
+    if space:
+        pad = min(0.05 * aw, 0.14 * ah) if space == "band" else 0.07 * min(aw, ah)
+        iw, ih, gap = aw - 2 * pad, ah - 2 * pad, 0.018 * aw
+        blocks = _space_blocks(measure, v, content, space, iw, ih, W)
+        scale = 1.0
+        for _ in range(FIT_ROUNDS * 2):
+            laid, total, widest = [], 0.0, 0.0
+            for text, fam, ital, base, low, color, lh, kind, heavy in blocks:
+                size = base * scale
+                lines = measure.wrap(text, fam, ital, size, iw, heavy)
+                widest = max([widest] + [measure.width(ln, fam, ital, size, heavy) for ln in lines])
+                laid.append({"lines": lines, "family": fam, "italic": ital, "size": size, "color": color, "step": size * lh,
+                             "kind": kind, "heavy": heavy})
+                total += size * lh * len(lines)
+            total += gap * max(0, len(laid) - 1)
+            if total <= ih and widest <= iw + 0.5:
+                break
+            scale *= 0.96
+        return {"box": (ax, ay, aw, ah), "laid": laid, "total": total, "widest": widest,
+                "top": ay + pad + (ih - total) / 2, "pad_x": pad, "iw": iw, "gap": gap}
     # big text needs a wide area, centred where the calm area is; a look that chose a narrow box keeps it (off the drawings)
     if bold and widen and aw < BOLD_WIDTH * W:
         ax = min(max(ax + aw / 2 - BOLD_WIDTH * W / 2, 0.02 * W), 0.98 * W - BOLD_WIDTH * W)
@@ -259,7 +321,7 @@ def layout_json(template: dict, variant: int, content: dict) -> list[dict]:
     for i, a in enumerate(areas):
         box = (a["x"] / 100 * W, a["y"] / 100 * H, a["w"] / 100 * W, a["h"] / 100 * H)
         L = layout_area(m, v, content, i, len(areas), box, W, H, template.get("kind") == "custom", template.get("valign", "middle"),
-                        template.get("move"), not template.get("text_w"))
+                        template.get("move"), not template.get("text_w"), area_space(template, i))
         u = lambda x: round(x / W, 5)  # noqa: E731
         lines = []
         for b in L["laid"]:
@@ -270,14 +332,18 @@ def layout_json(template: dict, variant: int, content: dict) -> list[dict]:
             if lines:
                 lines[-1]["gap_after"] = True
         out.append({"box": [u(x) for x in L["box"]], "top": u(L["top"]), "total": u(L["total"]), "widest": u(L["widest"]),
-                    "pad_x": u(L["pad_x"]), "iw": u(L["iw"]), "gap": u(L["gap"]), "lines": lines})
+                    "pad_x": u(L["pad_x"]), "iw": u(L["iw"]), "gap": u(L["gap"]), "lines": lines,
+                    "tilt": a.get("tilt") or 0, "plate": a.get("plate")})
     return out
 
 
-def _draw_area(draw, t, v, content, i, n, box, W, H):
-    L = layout_area(_PilMeasure(draw), v, content, i, n, box, W, H, t.get("kind") == "custom", t.get("valign", "middle"), t.get("move"), not t.get("text_w"))
+def _draw_area(draw, t, v, content, i, n, box, W, H, area=None):
+    L = layout_area(_PilMeasure(draw), v, content, i, n, box, W, H, t.get("kind") == "custom", t.get("valign", "middle"), t.get("move"),
+                    not t.get("text_w"), area_space(t, i))
     ax, ay, aw, ah = L["box"]
     y = L["top"]
+    if area_space(t, i) and (area or {}).get("plate"):  # a calm details area that needed paper under it
+        _paper(draw, (ax, ay, ax + aw, ay + ah), area["plate"], W)
     if t.get("plate") and not t.get("plate_fit"):
         draw.rectangle([ax, ay, ax + aw, ay + ah], fill=_hex(t["plate"]))
     if t.get("plate") and t.get("move"):  # a paper panel hugging the block, equal padding all round
@@ -370,7 +436,16 @@ def render_tall(art: bytes, template: dict, variant: int, content: dict,
     drawn = []
     for i, a in enumerate(areas):
         box = (a["x"] / 100 * 1080, a["y"] / 100 * 1920, a["w"] / 100 * 1080, a["h"] / 100 * 1920)
-        drawn.append(_draw_area(draw, template, v, content, i, len(areas), box, 1080, 1920))
+        tilt = (a.get("tilt") or 0) if area_space(template, i) else 0
+        if not tilt:
+            drawn.append(_draw_area(draw, template, v, content, i, len(areas), box, 1080, 1920, a))
+            continue
+        # a tilted band: draw its text on a clear layer and turn it about the band's centre (clockwise is positive)
+        layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        drawn.append(_draw_area(ImageDraw.Draw(layer), template, v, content, i, len(areas), box, 1080, 1920, a))
+        layer = layer.rotate(-tilt, resample=Image.BICUBIC, center=(box[0] + box[2] / 2, box[1] + box[3] / 2))
+        img.paste(layer, (0, 0), layer)
+        draw = ImageDraw.Draw(img)
     _footer(draw, 1080, 1920)
     if qr_url:
         _qr(draw, img, qr_url, palette or [], drawn, 1080, 1920)

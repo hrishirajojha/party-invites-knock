@@ -13,6 +13,7 @@ export const applyStyle = (template, meta, pick, spot) => {
   const savedPos = saved && meta.positions.find((p) => p.key === "saved");
   const panel = !saved && usesPanel(spot, pick);
   const colour = pick.colour || coloursFor(spot, panel)[0]?.hex;
+  const own = saved && template.spaces ? template.variants[0] : null;  // each designed space keeps its own colour
   const plate = !saved && panel ? spot.panel : null;  // the designed spot opens as designed, with no panel
   return {
     ...template,
@@ -22,7 +23,8 @@ export const applyStyle = (template, meta, pick, spot) => {
     move: saved ? null : { fx: pick.x / 100, fy: pick.y / 100, bounds: meta.slider.bounds },
     align: saved ? template.align : alignFor(pick.x),
     valign: saved ? "middle" : valignFor(pick.y),
-    variants: [{ display: pairing.display, accent: pairing.accent, caps: pairing.caps, color: colour, accent_color: colour }],
+    title_band: !!own && !!template.title_band,
+    variants: [{ display: pairing.display, accent: pairing.accent, caps: pairing.caps, color: own ? own.color : colour, accent_color: own ? own.accent_color : colour }],
   };
 };
 

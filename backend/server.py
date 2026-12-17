@@ -92,6 +92,8 @@ class TextArea(BaseModel):
     y: float = Field(ge=0, le=100)
     w: float = Field(ge=4, le=100)
     h: float = Field(ge=4, le=100)
+    tilt: float = Field(default=0, ge=-30, le=30)  # degrees, clockwise; a designed text space drawn at an angle
+    plate: Optional[str] = None  # paper behind a designed details area that needs it
 
 
 class Bell(BaseModel):
@@ -127,6 +129,8 @@ class Template(BaseModel):
     variants: list[Variant] = []
     kind: Literal["template", "opening", "custom"] = "template"
     bell: Optional[Bell] = None
+    spaces: bool = False  # text_areas are blank spaces the artwork made for the text
+    title_band: bool = False  # the first space is a title band for the party name alone
     approved: bool = False
     status: str = "pending"
     error: Optional[str] = None

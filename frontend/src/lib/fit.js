@@ -92,6 +92,59 @@ const boldBlocks = (v, content, i, n, iw, W) => {
   return out;
 };
 
+// The party name on a title band: as wide as the band on one line, or two lines when one would be too small.
+const bandTitle = (v, title, iw, ih) => {
+  const lh = lineHeight("title", v.display, title);
+  const one = Math.min((iw / Math.max(1, width(title, v.display, false, 100, true))) * 100, ih / lh);
+  if (title.split(/\s+/).filter(Boolean).length < 2) return one;
+  let size = ih / (2 * lh);
+  const bad = (sz) => { const ls = wrap(title, v.display, false, sz, iw, true); return ls.length > 2 || Math.max(...ls.map((l) => width(l, v.display, false, sz, true))) > iw; };
+  while (size > 4 && bad(size)) size *= 0.97;
+  return one >= 0.9 * size ? one : size;  // one line unless two lines make the name clearly bigger
+};
+
+// Text for a blank space the artwork made: the band takes the name, the details space the rest, a lone panel all of it.
+const spaceBlocks = (v, content, space, iw, ih, W) => {
+  const title = v.caps ? (content.title || "").toUpperCase() : content.title || "";
+  if (space === "band" && title) {
+    const size = bandTitle(v, title, iw, ih);
+    return [{ text: title, family: v.display, italic: false, base: size, color: v.color, lh: lineHeight("title", v.display, title), kind: "title", heavy: true }];
+  }
+  const size = BOLD_MAX * W, out = [];
+  if (space === "panel" && title) out.push({ text: title, family: v.display, italic: false, base: size, color: v.color, lh: lineHeight("title", v.display, title), kind: "title", heavy: true });
+  if (content.line) out.push({ text: content.line, family: v.accent, italic: true, base: space === "panel" ? 0.5 * size : 1.4 * BOLD_META * W, color: v.accent_color, lh: lineHeight("line", v.accent, content.line), kind: "line", heavy: true });
+  [content.when, content.where].filter(Boolean).forEach((m) => out.push({
+    text: m.toUpperCase(), family: v.accent, italic: false, base: space === "panel" ? Math.max(BOLD_META * W, 0.52 * size) : BOLD_META * W * 1.1, color: v.accent_color, lh: lineHeight("meta", v.accent, m), kind: "meta", heavy: true,
+  }));
+  return out;
+};
+
+// In a designed space the text shrinks as far as needed, so it never crosses the space's edge (same maths as the server).
+const layoutSpace = (v, content, space, box, W) => {
+  const [ax, ay, aw, ah] = box;
+  const pad = space === "band" ? Math.min(0.05 * aw, 0.14 * ah) : 0.07 * Math.min(aw, ah);
+  const iw = aw - 2 * pad, ih = ah - 2 * pad, gap = 0.018 * aw;
+  const bl = spaceBlocks(v, content, space, iw, ih, W);
+  let scale = 1, laid = [], total = 0, widest = 0;
+  for (let r = 0; r < FIT_ROUNDS * 2; r += 1) {
+    laid = []; total = 0; widest = 0;
+    for (const b of bl) {
+      const size = b.base * scale;
+      const lines = wrap(b.text, b.family, b.italic, size, iw, b.heavy);
+      lines.forEach((ln) => { widest = Math.max(widest, width(ln, b.family, b.italic, size, b.heavy)); });
+      laid.push({ ...b, lines, size, step: size * b.lh });
+      total += size * b.lh * lines.length;
+    }
+    total += gap * Math.max(0, laid.length - 1);
+    if (total <= ih && widest <= iw + 0.5) break;
+    scale *= 0.96;
+  }
+  return { box, laid, total, widest, top: ay + pad + (ih - total) / 2, padX: pad, iw, gap };
+};
+
+// Which designed space an area is, while the text sits where the artwork made room for it (not moved).
+export const areaSpace = (t, i) => (!t.spaces || t.move ? null : t.title_band ? (i === 0 ? "band" : "details") : "panel");
+
 const MOVE_PAD = 0.035;
 
 // Name, line and date as one block whose edges travel evenly from margin to margin (same maths as the server).
@@ -102,7 +155,8 @@ const placeBlock = (L, move, W, H) => {
   return { ...L, box: [left, top, bw, bh], top: top + p, padX: p, iw: L.widest };
 };
 
-export const layoutArea = (v, content, i, n, box0, W, H, bold = false, valign = "middle", move = null, widen = true) => {
+export const layoutArea = (v, content, i, n, box0, W, H, bold = false, valign = "middle", move = null, widen = true, space = null) => {
+  if (space) return layoutSpace(v, content, space, box0, W);
   let box = box0;
   if (bold && widen && box[2] < BOLD_WIDTH * W) {
     const ax = Math.min(Math.max(box[0] + box[2] / 2 - (BOLD_WIDTH * W) / 2, 0.02 * W), 0.98 * W - BOLD_WIDTH * W);

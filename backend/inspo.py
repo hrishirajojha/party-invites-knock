@@ -26,7 +26,8 @@ from starlette.concurrency import run_in_threadpool
 
 from emergentintegrations.llm.chat import ImageContent, LlmChat, UserMessage
 from invites import client_ip, sha
-from textstyle import HOUSE_ORDER, HOUSE_PAIRINGS, analyse_spot, busyness, compute_style_meta, pixels, spot_box
+from textstyle import (HOUSE_ORDER, HOUSE_PAIRINGS, MIN_CONTRAST, analyse_spot, bg_extremes, busyness, compute_style_meta, panel_colour,
+                       pixels, spot_box, worst_contrast)
 from pins import MAX_UPLOAD, MESSAGES, PinError, download_pin_image, fetch_pin_image, resolve_pin_id, to_jpeg
 from render import _contrast
 from storage import APP_NAME, put_object
@@ -338,14 +339,28 @@ def pick_items(keep: list[str], decorations: list[str], i: int) -> tuple[list[st
     return objs, deco
 
 
-def take_text(t: Optional[dict], brief: dict, palette: list[str], keep: list[str]) -> str:
+LAYOUTS = {
+    "band": ("exactly ONE title band plus ONE details area, and no other blank shapes. The title band: a plain flat strip of "
+             "one solid colour, at least 70% of the page width and about 10% of the page height, tall enough for a large party "
+             "name; it may be a torn paper strip or a slightly tilted tape. The details area: a plain flat panel of one solid "
+             "colour, at least 60% of the page width and 16% of the page height, big enough for four lines of text. Both "
+             "completely blank, with nothing on them"),
+    "panel": ("exactly ONE main panel and no other blank shapes: a plain flat card of one solid colour, at least 65% of the "
+              "page width and 26% of the page height, big enough for the party name plus four lines of text. Completely blank, "
+              "with nothing on it"),
+}
+WHERE = {"centre": "in the middle of the page", "top third": "in the top third of the page", "bottom third": "in the bottom third of the page"}
+
+
+def take_text(t: Optional[dict], brief: dict, palette: list[str], keep: list[str], layout: str = "band") -> str:
     media = brief.get("ref", {}).get("media", [])
+    spaces = f"Text spaces: {LAYOUTS[layout]}."
     if t is None:
         lean = (f"Lean clearly on {media[0]}: most of the image made that way, with only one or two small pieces of {media[1]}. "
                 if len(media) >= 2 else "")
         return ("Option A, true to the references: the closest match to their overall look: the same background tone, the same "
                 f"mix of techniques, the same density of items and the same kind of layout ({brief['composition']}). {lean}"
-                "Leave a large calm empty area for the invitation text where the references put their headline.")
+                f"{spaces} Put them where the references put their headline.")
     ranked = sorted(palette, key=lambda c: _hex_lab(c)[0])
     mids = [c for c in ranked[1:-1] if c != t["lead_colour"]] or [t["lead_colour"]]
     bg = {"dark": f"dark, close to {ranked[0]}, like black paper or a night sky",
@@ -354,9 +369,6 @@ def take_text(t: Optional[dict], brief: dict, palette: list[str], keep: list[str
     scale = {"many small": "many small items scattered around the page, each one a different object",
              "few large": f"only two or three objects in the whole picture ({', '.join('one ' + k for k in keep[:3])}), big and bold, "
                           "cropped by the page edges where it looks natural; nothing else except tiny sparkles or marks"}[t["scale"]]
-    area = {"centre": "a calm empty band across the middle of the page, about a third of its height",
-            "top third": "the top third of the page calm and empty, with the items in the lower two thirds",
-            "bottom third": "the bottom third of the page calm and empty, with the items in the upper two thirds"}[t["text_area"]]
     if t["medium"] == MIX:
         medium = f"an even mix of {media[0]} and {media[1]}"
     elif len(media) >= 2:
@@ -364,10 +376,9 @@ def take_text(t: Optional[dict], brief: dict, palette: list[str], keep: list[str
         medium = f"{t['medium']} only, everything made that way; no {other} at all"
     else:
         medium = brief["medium"] or "the references' medium"
-    return ("A new take: same brief and palette, a different picture. It must not be another option with a panel added: "
-            "no plain panel or card.\n"
+    return ("A new take: same brief and palette, a different picture. It must not look like another option with a panel added.\n"
             f"Background: {bg}.\nLead colour: {t['lead_colour']} dominates the items and accents; the other palette colours are only small touches.\n"
-            f"Scale: {scale}.\nText area: leave {area}.\nMedium: {medium}.")
+            f"Scale: {scale}.\n{spaces} Put them {WHERE[t['text_area']]}, on a calm part of the artwork.\nMedium: {medium}.")
 
 
 def gen_prompt(brief: dict, keep: list[str], decorations: list[str], palette: list[str], take: str) -> str:
@@ -379,7 +390,7 @@ def gen_prompt(brief: dict, keep: list[str], decorations: list[str], palette: li
         "but compose a new image. Do not copy or trace any single reference.\n"
         f"Main elements, exactly ONE of each, never two of the same: {', '.join('one ' + k for k in keep)}.\n{deco}"
         "Use only the listed elements. Nothing else: no other objects, people, characters, animals, furniture, borders, frames, "
-        "panels, light effects or patterns that are not listed.\n"
+        "light effects or patterns that are not listed.\n"
         + (f"Do not include: {', '.join(brief['drop'])}.\n" if brief.get("drop") else "")
         + take + "\n"
         + "The references contain headlines, words and logos. Do not reproduce any of them, not even partly: no letters, words "
@@ -415,8 +426,11 @@ async def check_art(art: bytes, keep: list[str], decorations: list[str], palette
         '"extras": [prominent, clearly separate objects or characters that are neither required nor allowed. '
         'Do NOT count natural parts of a listed element (railings or steps of a pavilion, clouds in a sky, the glow of lanterns, '
         'more of the same listed object) or small ambient details], '
-        '"text_area_empty": true if there is a large calm empty area suitable for invitation text, '
-        '"empty_area": {"x": left %, "y": top %, "w": width %, "h": height %} of that calm area, '
+        '"spaces": [every blank plain shape made for text (bands, strips, tapes, panels, cards, labels), each '
+        '{"kind": "title band" for a long strip or "main panel" for a card, "cx": centre x %, "cy": centre y %, '
+        '"w": its own width in % of the image width, "h": its own height in % of the image height, measured along the shape, '
+        '"tilt": degrees the shape is turned, positive clockwise, 0 if straight}], '
+        '"empty_area": {"x": left %, "y": top %, "w": width %, "h": height %} of the largest calm empty area outside those spaces, '
         '"warped": true if anything is melted, warped or malformed, '
         '"letters": true if ANY letters, words, numbers or letter-like marks appear anywhere, even tiny or partial, '
         '"panel": {"present": true if there is one large plain flat panel or card with nothing on it, "x": left %, "y": top %, '
@@ -442,12 +456,12 @@ async def check_art(art: bytes, keep: list[str], decorations: list[str], palette
     repeated += [k for k, c in counts.items() if isinstance(c, (int, float)) and c > 1 and k not in repeated
                  and any(k.lower() in x.lower() or x.lower() in k.lower() for x in keep)]
     panel = panel_area(data.get("panel"))
-    ok = (not missing and not extras and not repeated and not data.get("warped") and not data.get("letters")
-          and bool(data.get("text_area_empty")))
+    spaces, space_note = text_spaces(data.get("spaces"), clean_area(data.get("empty_area"), None))
+    ok = (not missing and not extras and not repeated and not data.get("warped") and not data.get("letters") and bool(spaces))
     return {"pass": ok, "missing": missing, "extras": extras, "repeated": repeated, "letters": bool(data.get("letters")), "panel": panel,
             "profile": norm_profile(data | ({"scale": "few large" if data["objects"] <= 4 else "many small"}
                                             if isinstance(data.get("objects"), (int, float)) else {}), palette, media),
-            "area": panel or clean_area(data.get("empty_area")),
+            "area": panel or clean_area(data.get("empty_area")), "spaces": spaces, "space_note": space_note,
             "font_mood": data.get("font_mood") if data.get("font_mood") in FONT_SETS else "storybook",
             "name": short_name(str(data.get("name") or "")),
             "note": str(data.get("note") or "")[:160]}
@@ -466,6 +480,72 @@ def panel_area(p) -> Optional[dict]:
     return {"x": round(x + w * 0.06, 1), "y": round(y + h * 0.08, 1), "w": round(w * 0.88, 1), "h": round(h * 0.84, 1)}
 
 
+BAND_MIN, DETAILS_MIN, PANEL_MIN = (70, 6), (55, 12), (55, 20)  # (width %, height %) the text needs
+
+
+def _overlap(a: dict, b: dict) -> bool:
+    return a["x"] < b["x"] + b["w"] and b["x"] < a["x"] + a["w"] and a["y"] < b["y"] + b["h"] and b["y"] < a["y"] + a["h"]
+
+
+def text_spaces(raw, calm: Optional[dict]) -> tuple[Optional[dict], str]:
+    """The blank spaces the artwork made for text, as text areas: a title band plus a details space, or one main panel.
+    None when they are missing, extra or too small for the text, so the image is made again."""
+    found = []
+    for sp in raw if isinstance(raw, list) else []:
+        try:
+            cx, cy, w, h = (float(sp[k]) for k in ("cx", "cy", "w", "h"))
+            tilt = max(-30.0, min(30.0, float(sp.get("tilt") or 0)))
+        except (TypeError, KeyError, ValueError):
+            continue
+        if w < 6 or h < 2:
+            continue
+        box = {"x": max(0.0, cx - w / 2), "y": max(0.0, cy - h / 2), "w": min(w, 100.0), "h": min(h, 100.0)}
+        found.append({"band": "band" in str(sp.get("kind", "")).lower(), "box": box, "tilt": round(tilt, 1)})
+    bands, panels = [f for f in found if f["band"]], [f for f in found if not f["band"]]
+    inset = lambda f, kx, ky: {"x": round(f["box"]["x"] + f["box"]["w"] * kx, 1), "y": round(f["box"]["y"] + f["box"]["h"] * ky, 1),  # noqa: E731
+                               "w": round(f["box"]["w"] * (1 - 2 * kx), 1), "h": round(f["box"]["h"] * (1 - 2 * ky), 1),
+                               "tilt": f["tilt"]}
+    big = lambda f, m: f["box"]["w"] >= m[0] and f["box"]["h"] >= m[1]  # noqa: E731
+    if len(bands) == 1 and len(panels) <= 1:
+        band = bands[0]
+        if not big(band, BAND_MIN):
+            return None, "title band too small for the name"
+        if panels:
+            if not big(panels[0], DETAILS_MIN) or _overlap(band["box"], panels[0]["box"]):
+                return None, "details panel too small"
+            details = inset(panels[0], 0.05, 0.07)
+        elif calm and not _overlap(band["box"], calm) and calm["w"] >= DETAILS_MIN[0] and calm["h"] >= DETAILS_MIN[1]:
+            details = {**calm, "tilt": 0, "calm": True}
+        else:
+            return None, "no room for the details beside the title band"
+        return {"title_band": True, "areas": [inset(band, 0.03, 0.1), details]}, ""
+    if not bands and len(panels) == 1:
+        if not big(panels[0], PANEL_MIN):
+            return None, "main panel too small for the text"
+        return {"title_band": False, "areas": [inset(panels[0], 0.05, 0.06)]}, ""
+    return None, "no clear text spaces" if not found else "extra blank spaces would be left empty"
+
+
+def space_text(art: bytes, spaces: dict, mood: str) -> tuple[list[dict], list[dict]]:
+    """Each space gets the colour that reads best on it; a calm details area gets paper only if nothing reads there."""
+    rgb, _, palette = pixels(art)
+    choices = list(dict.fromkeys(palette + [PAPER, INK]))
+    areas, colours = [], []
+    for a in spaces["areas"]:
+        core = {"x": a["x"] + a["w"] * 0.2, "y": a["y"] + a["h"] * 0.2, "w": a["w"] * 0.6, "h": a["h"] * 0.6}
+        bgs = bg_extremes(rgb, [core])
+        best = max(choices, key=lambda c: worst_contrast(c, bgs))
+        area = {k: a[k] for k in ("x", "y", "w", "h", "tilt")}
+        if a.get("calm") and worst_contrast(best, bg_extremes(rgb, [a])) < MIN_CONTRAST:
+            area["plate"] = panel_colour(palette)
+            best = max(choices, key=lambda c: _contrast(c, area["plate"]))
+        areas.append(area)
+        colours.append(best)
+    title_c, detail_c = colours[0], colours[-1]
+    pairs = [HOUSE_PAIRINGS[k][1:] for k in HOUSE_ORDER.get(mood, HOUSE_ORDER["bold"])]
+    return areas, [{"display": d, "accent": ac, "color": title_c, "accent_color": detail_c, "caps": caps} for d, ac, caps in pairs]
+
+
 def short_name(raw: str) -> str:
     words, out = re.sub(r"[^A-Za-z '\-]", "", raw).split(), []
     for w in words[:3]:
@@ -475,13 +555,13 @@ def short_name(raw: str) -> str:
     return " ".join(out).capitalize()
 
 
-def clean_area(a) -> dict:
+def clean_area(a, default=DEFAULT_AREA) -> Optional[dict]:
     try:
         x, y, w, h = (float(a[k]) for k in ("x", "y", "w", "h"))
     except (TypeError, KeyError, ValueError):
-        return DEFAULT_AREA
+        return default
     if w < 40 or h < 16 or x < 0 or y < 0 or x + w > 100 or y + h > 100:
-        return DEFAULT_AREA
+        return default
     return {"x": round(x + w * 0.04, 1), "y": round(y + h * 0.04, 1), "w": round(w * 0.92, 1), "h": round(h * 0.92, 1)}
 
 
@@ -495,6 +575,8 @@ def qa_note(qa: dict) -> str:
         parts.append(f"shows {', '.join(qa['repeated'])} twice")
     if qa.get("letters"):
         parts.append("has lettering")
+    if qa.get("space_note"):
+        parts.append(qa["space_note"])
     return "; ".join(parts) or qa["note"] or "not quite on brief"
 
 
@@ -654,11 +736,11 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         return await run_in_threadpool(to_portrait_jpeg, base64.b64decode(imgs[0]["data"]))
 
     async def make_art(s: dict, look_id: str, keep: list[str], decorations: list[str], refs: list[bytes],
-                       target: Optional[dict]) -> tuple[bytes, dict, str]:
+                       target: Optional[dict], layout: str = "band") -> tuple[bytes, dict, str]:
         brief = s["brief"]
         if target and target["scale"] == "few large":  # two or three big items: decorations only as tiny marks
             decorations = [d for d in decorations if TINY.search(d)]
-        prompt = gen_prompt(brief, keep, decorations, s["palette"], take_text(target, brief, s["palette"], keep))
+        prompt = gen_prompt(brief, keep, decorations, s["palette"], take_text(target, brief, s["palette"], keep, layout))
         label = "true" if target is None else "take"
         last = "no image"
         for attempt in range(1 + RETRIES):  # a failed option is made again, up to 2 more times
@@ -673,7 +755,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
                 logger.error("inspo %s %s attempt %d error: %s", look_id, label, attempt + 1, last)
                 continue
             logger.info("inspo %s %s attempt %d qa=%s profile=%s", look_id, label, attempt + 1,
-                        {k: qa[k] for k in ("pass", "missing", "extras", "repeated", "letters")}, qa["profile"])
+                        {k: qa[k] for k in ("pass", "missing", "extras", "repeated", "letters", "space_note")}, qa["profile"])
             if qa["pass"]:
                 return art, qa, prompt
             last = qa_note(qa)
@@ -682,13 +764,18 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         raise RuntimeError(f"no attempt passed: {last}")
 
     async def save_look(s: dict, look_id: str, art: bytes, qa: dict, prompt: str, name: str, items: dict) -> None:
-        area, variants, plate, text_w = await run_in_threadpool(default_text, art, qa["area"], qa["font_mood"])
+        if qa.get("spaces"):  # the words go in the blank spaces the artwork made for them
+            areas, variants = await run_in_threadpool(space_text, art, qa["spaces"], qa["font_mood"])
+            plate, text_w, spaces = None, None, {"spaces": True, "title_band": qa["spaces"]["title_band"]}
+        else:
+            area, variants, plate, text_w = await run_in_threadpool(default_text, art, qa["area"], qa["font_mood"])
+            areas, spaces = [area], {"spaces": False, "title_band": False}
         version = uuid.uuid4().hex
         res = await run_in_threadpool(put_object, f"{APP_NAME}/custom/{s['id']}/{version}.jpg", art, "image/jpeg")
         await db.templates.update_one({"id": look_id}, {"$set": {
             "status": "ready", "image_path": res["path"], "image_version": version, "prompt": prompt, "name": name,
-            "text_areas": [area], "variants": variants, "plate": plate, "plate_fit": bool(plate), "model": GEN_MODEL,
-            "on_object": bool(qa.get("panel")), "text_w": text_w, "font_mood": qa["font_mood"], "profile": qa["profile"],
+            "text_areas": areas, "variants": variants, "plate": plate, "plate_fit": bool(plate), "model": GEN_MODEL, **spaces,
+            "on_object": bool(qa.get("panel")) and not spaces["spaces"], "text_w": text_w, "font_mood": qa["font_mood"], "profile": qa["profile"],
             "items": items, "qa_note": None if qa["pass"] else qa_note(qa), "updated_at": now_utc().isoformat()}})
 
     async def safe(coro):
@@ -723,23 +810,24 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         plans, results = [], []
         for d in docs:
             idx = (d["order"] // 10 - 1) * 2 + d["order"] % 10
-            plans.append({"doc": d, "true": d["direction"] == "true", "items": pick_items(keep, decorations, idx)})
+            plans.append({"doc": d, "true": d["direction"] == "true", "items": pick_items(keep, decorations, idx),
+                          "layout": "band" if idx % 2 == 0 else "panel"})
         for i, p in enumerate(plans):
             lid, items = p["doc"]["id"], p["items"]
             if p["true"]:
-                results.append(await safe(make_art(s, lid, *items, refs, None)))
+                results.append(await safe(make_art(s, lid, *items, refs, None, p["layout"])))
             else:
                 others = actual or [guess]
                 later = sum(not q["true"] for q in plans[i + 1:])
                 target = plan_pair(others, palette, media)[0] if later and len(others) >= 2 else plan_take(others, palette, media)
-                res = await safe(make_art(s, lid, *items, refs, target))
+                res = await safe(make_art(s, lid, *items, refs, target, p["layout"]))
                 # the stricter check: sharing more than one of the five points with an earlier option means making it again
                 worst = lambda r: max([matches(r[1]["profile"], o) for o in actual] or [0])  # noqa: E731
                 for _ in range(REMAKES):
                     if isinstance(res, Exception) or worst(res) <= 1:
                         break
                     logger.info("inspo %s shares %d points with another option; making it again", lid, worst(res))
-                    again = await safe(make_art(s, lid, *items, refs, plan_take(actual, palette, media)))
+                    again = await safe(make_art(s, lid, *items, refs, plan_take(actual, palette, media), p["layout"]))
                     if not isinstance(again, Exception) and worst(again) < worst(res):
                         res = again
                 results.append(res)
