@@ -203,8 +203,8 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .door-stage { position: relative; aspect-ratio: 9 / 16; overflow: hidden; background: #15130F; }
 .door-inner { position: absolute; inset: 0; perspective: 1700px; }
 @media (max-width: 639px) {
-  .door-stage { aspect-ratio: auto; height: 100svh; }
-  .door-inner { inset: auto; left: 50%; top: 50%; width: max(100%, calc(100svh * 9 / 16)); aspect-ratio: 9 / 16; transform: translate(calc(-1% * var(--fx, 50)), -50%); }
+  .door-stage { aspect-ratio: auto; height: 100vh; height: 100dvh; }
+  .door-inner { inset: auto; left: 50%; top: 50%; width: max(100%, calc(100dvh * 9 / 16)); aspect-ratio: 9 / 16; transform: translate(calc(-1% * var(--fx, 50)), -50%); }
 }
 .door-wall { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .doorway { position: absolute; background: #3a2a18; transition: background-color 0.4s ease; overflow: hidden; }
@@ -526,3 +526,16 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 @media (prefers-reduced-motion: reduce) { .g-down { animation: none; transition: none; } }
 .g-sheet { background: var(--g-bg); color: var(--g-ink); --ink: var(--g-ink); --paper: var(--g-bg); --line: 1.5px solid var(--g-ink); margin: 0; }
 .g-sheet .mono-label, .g-sheet .field-hint { color: var(--g-ink); }
+
+/* fallback opening: a plain closed card in the artwork's colour */
+.closed-card { position: fixed; inset: 0; width: 100%; height: 100dvh; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; padding: 2rem; cursor: pointer; text-align: center; transition: opacity 0.45s ease; animation: fadeIn 0.4s ease both; }
+.closed-card.is-going { opacity: 0; }
+.closed-card-title { font: 400 clamp(2.4rem, 9vw, 4.5rem)/1 "Instrument Serif", serif; max-width: 14ch; overflow-wrap: anywhere; }
+.closed-card-tap { font: 500 0.8rem/1 "DM Mono", monospace; letter-spacing: 0.08em; padding: 0.7rem 1.2rem; border: 1.5px solid currentColor; border-radius: 999px; }
+@media (prefers-reduced-motion: reduce) { .closed-card { transition: none; animation: none; } }
+/* the door owns the first screen on laptops too: as tall as the window, deep palette colour around it */
+@media (min-width: 640px) {
+  .guest-door { padding: 0; background: var(--g-deep, var(--ink)); }
+  .guest-door .phone { max-width: none; width: calc(100vh * 9 / 16); border: 0; border-radius: 0; }
+  .guest-door .door-stage { height: 100vh; aspect-ratio: auto; }
+}

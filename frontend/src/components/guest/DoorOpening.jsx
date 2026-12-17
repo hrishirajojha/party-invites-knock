@@ -66,3 +66,21 @@ export const PlainOpening = ({ children, onOpened }) => (
     <button type="button" className="pill pill-ink door-plain" onClick={onOpened} data-testid={GUEST.openPlain}>open the invite</button>
   </div>
 );
+
+// When no opening is set up: a plain closed card in the artwork's own colour, never the invite behind a button.
+export const ClosedCard = ({ title, theme, onOpened }) => {
+  const [going, setGoing] = useState(false);
+  const open = () => {
+    if (going) return;
+    setGoing(true);
+    const quick = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(onOpened, quick ? 0 : 450);
+  };
+  return (
+    <button type="button" className={`closed-card ${going ? "is-going" : ""}`} onClick={open} data-testid={GUEST.openPlain}
+      style={{ background: theme?.details_bg, color: theme?.details_ink }}>
+      <span className="closed-card-title" data-testid={GUEST.closedTitle}>{title}</span>
+      <span className="closed-card-tap">tap to open</span>
+    </button>
+  );
+};

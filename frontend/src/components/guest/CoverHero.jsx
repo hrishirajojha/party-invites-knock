@@ -20,7 +20,7 @@ const useScreen = () => {
 // Sizes the invite to cover the first screen. On a narrow screen the sides are cropped, but never past the host's text.
 const useCover = (frameRef, wide) => {
   const { w, h } = useScreen();
-  const [shift, setShift] = useState(0);
+  const [shift, setShift] = useState(null);
   const [tick, setTick] = useState(0);
   useLayoutEffect(() => {  // measure again once the text and its fonts have actually landed
     const ts = [150, 600, 1500].map((ms) => setTimeout(() => setTick((t) => t + 1), ms));
@@ -32,17 +32,17 @@ const useCover = (frameRef, wide) => {
   const crop = Math.max(0, fw - colW);
   useLayoutEffect(() => {
     const f = frameRef.current;
-    if (!f || !crop) return setShift(0);
+    if (!f || !crop) return setShift(null);
     const r = f.getBoundingClientRect();
     const xs = [...f.querySelectorAll(".inv-text, .inv-paper")].map((e) => e.getBoundingClientRect());
-    if (!xs.length) return setShift(0);
+    if (!xs.length) return setShift(null);
     const l = Math.min(...xs.map((b) => b.left)) - r.left, rr = Math.max(...xs.map((b) => b.right)) - r.left;
-    const centred = -crop / 2;
-    const lo = colW - MARGIN - rr, hi = MARGIN - l;  // keep [l, rr] inside the column
-    setShift(lo > hi ? -(l + rr - colW) / 2 : Math.min(Math.max(centred, lo), hi) - centred);
+    // the frame's left edge may move between -crop and 0; keep the text MARGIN inside the column, centred when it can be
+    const low = Math.max(-crop, MARGIN - l), high = Math.min(0, colW - MARGIN - rr);
+    setShift(low > high ? (colW - (l + rr)) / 2 : Math.min(Math.max(-crop / 2, low), high));
   }, [frameRef, crop, colW, h, tick]);
   const fit = Math.min(1, colW / Math.max(1, fw));
-  return { h, colW, frameW: fw, left: (colW - fw) / 2 + shift, fit };
+  return { h, colW, frameW: fw, left: crop && shift != null ? shift : (colW - fw) / 2, fit };
 };
 
 export const CoverHero = ({ children, wide, scrolled, onDown }) => {

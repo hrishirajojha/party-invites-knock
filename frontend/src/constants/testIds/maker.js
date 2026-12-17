@@ -72,6 +72,7 @@ export const GUEST = {
   whereLocked: "guest-where-locked",
   plusRow: "rsvp-plus-ones-row",
   hero: "guest-hero",
+  closedTitle: "guest-closed-card-title",
   downPill: "guest-details-pill",
   details: "guest-details-section",
   plusLabel: "rsvp-plus-ones-label",

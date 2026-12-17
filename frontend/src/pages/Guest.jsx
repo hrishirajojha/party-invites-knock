@@ -7,7 +7,7 @@ import { HIDDEN_WHERE } from "@/config/occasions";
 import { GUEST } from "@/constants/testIds";
 import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText } from "@/components/invite/InviteText";
-import { DoorOpening, PlainOpening } from "@/components/guest/DoorOpening";
+import { ClosedCard, DoorOpening } from "@/components/guest/DoorOpening";
 import { InviteDetails, Notes } from "@/components/guest/InviteDetails";
 import { PlaySong } from "@/components/guest/PlaySong";
 import { RsvpBlock } from "@/components/guest/RsvpBlock";
@@ -56,7 +56,6 @@ export default function GuestPage() {
   if (isLoading) return <div className="guest-bg"><div className="phone"><p className="mono-label g-pad">opening…</p></div></div>;
   if (isError) return <div className="guest-bg"><div className="phone"><p className="form-error g-pad">{errorText(error)}</p></div></div>;
 
-  const Opening = inv.opening ? DoorOpening : PlainOpening;
   const theme = inv.theme || {};
   const down = () => body.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   if (opened) {
@@ -78,10 +77,12 @@ export default function GuestPage() {
       </div>
     );
   }
+  const onOpened = () => { setOpened(true); window.scrollTo(0, 0); };
+  if (!inv.opening) return <ClosedCard title={inv.title} theme={inv.theme} onOpened={onOpened} />;
   return (
-    <div className="guest-bg" style={{ "--invite-bg": inv.bg }} data-testid={GUEST.page}>
+    <div className="guest-bg guest-door" style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep }} data-testid={GUEST.page}>
       <div className="phone">
-        <Opening opening={inv.opening} onOpened={() => { setOpened(true); window.scrollTo(0, 0); }}><Card inv={inv} /></Opening>
+        <DoorOpening opening={inv.opening} onOpened={onOpened}><Card inv={inv} /></DoorOpening>
       </div>
     </div>
   );
