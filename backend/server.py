@@ -94,6 +94,16 @@ class TextArea(BaseModel):
     h: float = Field(ge=4, le=100)
 
 
+class Bell(BaseModel):
+    x: float = Field(ge=0, le=100)  # centre, % of image width
+    y: float = Field(ge=0, le=100)  # centre, % of image height
+    d: float = Field(ge=1, le=30)  # diameter, % of image width
+
+
+def bell_from_box(b: dict) -> dict:
+    return {"x": round(b["x"] + b["w"] / 2, 2), "y": round(b["y"] + b["h"] / 2, 2), "d": round(max(1.0, min(b["w"], 30.0)), 2)}
+
+
 class Variant(BaseModel):
     display: str
     accent: str
@@ -116,6 +126,7 @@ class Template(BaseModel):
     text_w: Optional[float] = None
     variants: list[Variant] = []
     kind: Literal["template", "opening", "custom"] = "template"
+    bell: Optional[Bell] = None
     approved: bool = False
     status: str = "pending"
     error: Optional[str] = None
@@ -148,6 +159,7 @@ class TemplatePatch(BaseModel):
     prompt: Optional[str] = Field(default=None, min_length=10, max_length=4000)
     text_areas: Optional[list[TextArea]] = Field(default=None, min_length=1, max_length=3)
     approved: Optional[bool] = None
+    bell: Optional[Bell] = None
 
 
 class RegenIn(BaseModel):
@@ -346,7 +358,7 @@ async def measure_door(template_id: str, jpeg: bytes) -> None:
         door, bell = _box(data.get("door")), _box(data.get("bell"))
         if door and bell:
             door, bell = await run_in_threadpool(refine_door, jpeg, door, bell)
-            await db.templates.update_one({"id": template_id}, {"$set": {"text_areas": [door, bell]}})
+            await db.templates.update_one({"id": template_id}, {"$set": {"text_areas": [door, bell], "bell": bell_from_box(bell)}})
     except Exception as exc:
         logger.error("door measure failed for %s: %s", template_id, str(exc)[:200])
 
@@ -515,6 +527,17 @@ async def retire_looks() -> None:
 ON_OBJECT = ["hp-scrapbook-note", "hp-mint-champagne"]  # text belongs on a note or frame in the artwork
 
 
+WALNUT_1_BELL = ("open-house-door-walnut-1", "e33f5a1f01c644c6b21adb7088f5c40e", {"x": 86.7, "y": 51.5, "d": 5.6})
+
+
+async def place_bells() -> None:
+    tid, version, bell = WALNUT_1_BELL  # measured by hand on the chosen door photo
+    await db.templates.update_one({"id": tid, "image_version": version, "bell": None}, {"$set": {"bell": bell}})
+    async for d in db.templates.find({"kind": "opening", "bell": None}, {"_id": 0, "id": 1, "text_areas": 1}):
+        if len(d["text_areas"]) > 1:
+            await db.templates.update_one({"id": d["id"]}, {"$set": {"bell": bell_from_box(d["text_areas"][1])}})
+
+
 async def seed() -> None:
     for t in seed_templates():
         await db.templates.update_one({"id": t["id"]}, {"$setOnInsert": {
@@ -534,6 +557,7 @@ async def startup():
     # the mint frame's open centre, between the chandelier and the champagne tower
     await db.templates.update_one({"id": "hp-mint-champagne"}, {"$set": {"object_bounds": {"x": 16, "y": 30, "w": 68, "h": 42}}})
     await retire_looks()
+    await place_bells()
     await inspo_router.resume_interrupted()
     app.state.index_task = asyncio.create_task(ensure_indexes())
 

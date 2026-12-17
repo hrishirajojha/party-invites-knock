@@ -17,4 +17,9 @@ export const STUDIO = {
   approved: (id) => `studio-approved-${id}`,
   save: (id) => `studio-save-${id}`,
   variant: (id, i) => `studio-variant-${id}-${i}`,
+  markBell: (id) => `studio-mark-bell-${id}`,
+  bellLayer: (id) => `studio-bell-layer-${id}`,
+  bellDot: (id) => `studio-bell-dot-${id}`,
+  bellSize: (id) => `studio-bell-size-${id}`,
+  bellReadout: (id) => `studio-bell-readout-${id}`,
 };

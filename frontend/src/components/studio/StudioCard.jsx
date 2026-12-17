@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Loader2, Move, RefreshCw } from "lucide-react";
+import { BellRing, Loader2, Move, RefreshCw } from "lucide-react";
 import { api, errorText } from "@/lib/api";
 import { SAMPLE } from "@/config/occasions";
 import { STUDIO } from "@/constants/testIds";
 import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText } from "@/components/invite/InviteText";
 import { AreaHandles } from "@/components/studio/AreaHandles";
+import { BellMarker, BellSize } from "@/components/studio/BellMarker";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -29,20 +30,23 @@ export const StudioCard = ({ t, token, onChanged }) => {
   const [areas, setAreas] = useState(t.text_areas);
   const [approved, setApproved] = useState(t.approved);
   const [editing, setEditing] = useState(false);
+  const [bell, setBell] = useState(t.bell);
+  const [marking, setMarking] = useState(false);
   const [variant, setVariant] = useState(0);
   const [model, setModel] = useState("detailed");
   const [busy, setBusy] = useState(false);
   const headers = { "X-Studio-Token": token };
-  const dirty = prompt !== t.prompt || !same(areas, t.text_areas) || approved !== t.approved;
+  const dirty = prompt !== t.prompt || !same(areas, t.text_areas) || approved !== t.approved || !same(bell, t.bell);
   const generating = t.status === "generating";
   const isOpening = t.kind === "opening";
 
   useEffect(() => { setApproved(t.approved); }, [t.approved]);
+  useEffect(() => { setBell(t.bell); }, [t.bell?.x, t.bell?.y, t.bell?.d]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = async () => {
     setBusy(true);
     try {
-      await api.patch(`/studio/templates/${t.id}`, { prompt, text_areas: areas, approved }, { headers });
+      await api.patch(`/studio/templates/${t.id}`, { prompt, text_areas: areas, approved, ...(isOpening && bell ? { bell } : {}) }, { headers });
       toast.success(`${t.name} saved`);
       onChanged();
     } catch (e) { toast.error(errorText(e)); setApproved(t.approved); } finally { setBusy(false); }
@@ -67,9 +71,15 @@ export const StudioCard = ({ t, token, onChanged }) => {
       <ArtFrame template={t} testId={STUDIO.art(t.id)} pendingTestId={STUDIO.pending(t.id)}>
         {!isOpening && <InviteText template={t} variantIndex={variant} areas={areas} content={SAMPLE[t.occasion] || SAMPLE.house_party} />}
         {editing && <AreaHandles templateId={t.id} areas={areas} onChange={setAreas} label={isOpening ? "door, then bell" : "area"} />}
+        {marking && <BellMarker templateId={t.id} bell={bell} onChange={setBell} />}
         {generating && <div className="gen-veil"><Loader2 className="spin" size={22} /></div>}
       </ArtFrame>
       {t.error && <p className="form-error">{t.error}</p>}
+      {isOpening && <div className="s-row">
+        <button type="button" className={`pill ${marking ? "pill-lime" : ""}`} onClick={() => setMarking(!marking)} disabled={!t.image_url}
+          data-testid={STUDIO.markBell(t.id)}><BellRing size={15} /> {marking ? "done marking" : "mark the bell"}</button>
+        {marking && <BellSize templateId={t.id} bell={bell} onChange={setBell} />}
+      </div>}
       {!isOpening && <div className="s-row">
         <span className="mono-label">type</span>
         <div className="seg">

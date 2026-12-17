@@ -66,6 +66,7 @@ export const GUEST = {
   page: "guest-page",
   door: "guest-door",
   bell: "guest-doorbell",
+  bellGlow: "guest-doorbell-glow",
   openPlain: "guest-open-button",
   invite: "guest-invite",
   when: "guest-when",
