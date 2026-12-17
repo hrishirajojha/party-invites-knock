@@ -553,3 +553,8 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .door-hint { left: 50%; right: auto; transform: translateX(-50%); width: max-content; padding: 0.55rem 0.9rem; border-radius: 999px; background: rgba(21, 19, 15, 0.72); }
 .pairing-head { overflow-wrap: break-word; hyphens: none; }
 .pairing-detail { text-wrap: balance; }
+.cap-note { display: grid; gap: 0.7rem; justify-items: start; color: var(--ink); font: 400 0.92rem/1.45 "DM Sans", sans-serif; }
+.cap-note p { margin: 0; max-width: 34ch; }
+.owner-badge { justify-self: start; margin: 0 0 0.4rem; padding: 0.3rem 0.7rem; border-radius: 999px; background: var(--lime); color: var(--ink);
+  font: 500 0.72rem/1 "DM Mono", monospace; letter-spacing: 0.04em; }
+.budget-input { width: 7rem; }

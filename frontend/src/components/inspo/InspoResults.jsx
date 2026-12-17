@@ -72,7 +72,7 @@ export const InspoResults = ({ s, onGenerate, onRetry, busy, capMessage }) => {
           </button>
         ) : null}
         {!keep.length && <p className="field-hint">keep at least one thing switched on.</p>}
-        {capMessage && <p className="form-error" role="alert" data-testid={INSPO.cap}>{capMessage}</p>}
+        {capMessage}
         {!s.generating && s.rounds_left === 0 && !capMessage && (
           <p className="field-hint" data-testid={INSPO.cap}>you've used both rounds of new artwork for this invite.</p>
         )}

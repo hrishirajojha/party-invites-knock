@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { BudgetControl } from "@/components/studio/BudgetControl";
 import { api, errorText } from "@/lib/api";
 import { BRAND_NAME } from "@/config/brand";
 import { OCCASIONS } from "@/config/occasions";
@@ -58,6 +59,7 @@ export default function StudioPage() {
         <p className="wordmark">{BRAND_NAME}</p>
         <h1 className="headline">the <em>studio</em></h1>
         <p className="studio-sub">Approve the artwork here. Only approved templates show up for hosts.</p>
+        <BudgetControl token={token} />
         {missing > 0 && (
           <button className="pill" onClick={generateMissing} data-testid={STUDIO.generateMissing}>
             generate {missing} missing

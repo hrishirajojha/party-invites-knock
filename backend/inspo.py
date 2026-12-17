@@ -25,6 +25,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from emergentintegrations.llm.chat import ImageContent, LlmChat, UserMessage
+from hosts import optional_user
 from invites import client_ip, sha
 from textstyle import (HOUSE_ORDER, HOUSE_PAIRINGS, MIN_CONTRAST, analyse_spot, bg_extremes, busyness, compute_style_meta, panel_colour,
                        pixels, spot_box, worst_contrast)
@@ -44,8 +45,16 @@ MAX_SOURCES = 3
 MAX_ROUNDS = 2
 RETRIES = 2
 REMAKES = 2  # extra goes when a take is too close to another option
-MAX_GEN_SESSIONS_PER_DAY = 3
-MAX_ANALYSES_PER_DAY = 12
+MAX_GEN_PER_ACCOUNT = 5  # invites with new artwork per signed-in account per day
+MAX_GEN_PER_CONNECTION = 40  # abuse ceiling per internet connection; never what an ordinary visitor meets
+MAX_ANALYSES_PER_DAY = 60  # reading references, per connection
+DEFAULT_DAILY_BUDGET = 200  # whole app, per day; the owner can change it in the studio
+CAPS = {
+    "signin": "sign in to make your own look",
+    "account": f"You've made new artwork for {MAX_GEN_PER_ACCOUNT} invites today. Come back tomorrow, or pick a preset.",
+    "budget": "We've made a lot of invites today. New artwork is back tomorrow, and presets are open now.",
+    "rounds": "You've used both rounds of new artwork for this invite. Pick one of the options you have, or a preset.",
+}
 GEN_MODEL = "gemini-3-pro-image-preview"
 VISION = ("anthropic", "claude-sonnet-5-5")
 INK, PAPER = "#15130F", "#F4EFE4"
@@ -585,6 +594,10 @@ class PinIn(BaseModel):
     url: str = Field(min_length=3, max_length=500)
 
 
+class BudgetIn(BaseModel):
+    daily_budget: int = Field(ge=0, le=100000)
+
+
 class GenIn(BaseModel):
     keep: list[str] = Field(default=[], max_length=5)
     decorations: list[str] = Field(default=[], max_length=5)
@@ -604,6 +617,28 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         sess = await db.studio_sessions.find_one({"token_hash": hashlib.sha256(token.encode()).hexdigest()})
         return bool(sess and sess["expires_at"].replace(tzinfo=timezone.utc) > now_utc())
 
+    def capped(code: str) -> JSONResponse:
+        return JSONResponse({"detail": CAPS[code], "code": code}, 401 if code == "signin" else 429)
+
+    async def daily_budget() -> int:
+        doc = await db.app_settings.find_one({"id": "inspo"}, {"_id": 0})
+        return int((doc or {}).get("daily_budget", DEFAULT_DAILY_BUDGET))
+
+    async def over_limit(s: dict, user: Optional[dict]) -> Optional[str]:
+        """Who may start new artwork for an invite: signed in, under their own 5, under the connection and app ceilings."""
+        if not user:
+            return "signin"
+        since = now_utc() - timedelta(days=1)
+        fresh = {"first_generated_at": {"$gte": since}, "cap_reset": {"$ne": True}, "owner": {"$ne": True}}
+        if await db.inspo_sessions.count_documents({**fresh, "user_id": user["user_id"]}) >= MAX_GEN_PER_ACCOUNT:
+            return "account"
+        if await db.inspo_sessions.count_documents({**fresh, "ip_hash": s["ip_hash"]}) >= MAX_GEN_PER_CONNECTION:
+            logger.warning("inspo connection ceiling reached")
+            return "account"
+        if await db.inspo_sessions.count_documents(fresh) >= await daily_budget():
+            return "budget"
+        return None
+
     async def session_for(sid: str, token: Optional[str]) -> dict:
         s = await db.inspo_sessions.find_one({"id": sid}, {"_id": 0})
         if not s or not token or s["token_hash"] != sha(token):
@@ -617,6 +652,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
             raise HTTPException(404, "Inspiration not found")
         return {"session_id": s["id"], "palette": s["palette"], "brief": s["brief"], "ref_count": s["ref_count"],
                 "rounds_used": s["rounds"], "rounds_left": 99 if owner else max(0, MAX_ROUNDS - s["rounds"]), "owner": owner,
+                "account_limit": MAX_GEN_PER_ACCOUNT,
                 "generating": s.get("generating", False), "looks": looks}
 
     def ref_paths(sid: str, count: int) -> list[Path]:
@@ -666,6 +702,25 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         return Response(file.read_bytes(), media_type="image/jpeg", headers={"Cache-Control": "private, max-age=600"})
 
     # ----- brief -----
+    @r.get("/inspo/owner")
+    async def owner_status(x_studio_token: Annotated[Optional[str], Header()] = None):
+        return {"owner": await is_owner(x_studio_token)}
+
+    @r.get("/studio/inspo-settings")
+    async def get_settings(x_studio_token: Annotated[Optional[str], Header()] = None):
+        if not await is_owner(x_studio_token):
+            raise HTTPException(401, "Studio passcode required")
+        since = now_utc() - timedelta(days=1)
+        used = await db.inspo_sessions.count_documents({"first_generated_at": {"$gte": since}, "cap_reset": {"$ne": True}, "owner": {"$ne": True}})
+        return {"daily_budget": await daily_budget(), "used_today": used}
+
+    @r.put("/studio/inspo-settings")
+    async def put_settings(body: BudgetIn, x_studio_token: Annotated[Optional[str], Header()] = None):
+        if not await is_owner(x_studio_token):
+            raise HTTPException(401, "Studio passcode required")
+        await db.app_settings.update_one({"id": "inspo"}, {"$set": {"daily_budget": body.daily_budget}}, upsert=True)
+        return await get_settings(x_studio_token)
+
     @r.post("/inspo/analyze")
     async def analyze(request: Request, pins: str = Form(default=""), files: list[UploadFile] = File(default=[]),
                       x_studio_token: Annotated[Optional[str], Header()] = None):
@@ -679,7 +734,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         since = now_utc() - timedelta(days=1)
         if not owner and await db.inspo_sessions.count_documents(
                 {"ip_hash": v, "created_at": {"$gte": since}, "cap_reset": {"$ne": True}}) >= MAX_ANALYSES_PER_DAY:
-            raise HTTPException(429, "That's a lot of inspiration for one day. Try the presets, or come back tomorrow.")
+            return JSONResponse({"detail": CAPS["budget"], "code": "budget"}, 429)
         refs = []
         for p in pin_ids:
             f = PIN_CACHE / f"{p}.jpg"
@@ -854,10 +909,13 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         await db.inspo_sessions.update_one({"id": s["id"]}, {"$set": {"generating": False}})
 
     @r.post("/inspo/{sid}/generate")
-    async def generate(sid: str, body: GenIn, x_inspo_token: Annotated[Optional[str], Header()] = None,
+    async def generate(sid: str, body: GenIn, request: Request, x_inspo_token: Annotated[Optional[str], Header()] = None,
                        x_studio_token: Annotated[Optional[str], Header()] = None):
         s = await session_for(sid, x_inspo_token)
         owner = await is_owner(x_studio_token)
+        user = None if owner else optional_user(request)
+        if not owner and not user:
+            return capped("signin")
         brief = s["brief"]
         keep = [k for k in body.keep if k in brief["keep"]]
         restored = [d for d in body.bring_back if d in brief.get("drop", [])]
@@ -869,17 +927,13 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         if s.get("generating"):
             raise HTTPException(409, "Still making your look.")
         if s["rounds"] >= MAX_ROUNDS and not owner:
-            raise HTTPException(429, "You've used both rounds of new artwork for this invite. Pick one of the options you have, or start over with other images tomorrow.")
-        if s["rounds"] == 0 and not owner:
-            since = now_utc() - timedelta(days=1)
-            used = await db.inspo_sessions.count_documents(
-                {"ip_hash": s["ip_hash"], "first_generated_at": {"$gte": since}, "cap_reset": {"$ne": True}})
-            if used >= MAX_GEN_SESSIONS_PER_DAY:
-                raise HTTPException(429, "You've made new artwork for 3 invites today. Come back tomorrow, or pick one of the presets.")
+            return capped("rounds")
+        if s["rounds"] == 0 and not owner and (code := await over_limit(s, user)):
+            return capped(code)
+        first = {"first_generated_at": now_utc(), "owner": owner, "user_id": user["user_id"] if user else None} if s["rounds"] == 0 else {}
         res = await db.inspo_sessions.update_one(
             {"id": sid, "rounds": s["rounds"], "generating": False},
-            {"$inc": {"rounds": 1}, "$set": {"generating": True, "chosen": {"keep": keep, "decorations": decorations},
-                                             **({"first_generated_at": now_utc()} if s["rounds"] == 0 else {})}})
+            {"$inc": {"rounds": 1}, "$set": {"generating": True, "chosen": {"keep": keep, "decorations": decorations}, **first}})
         if not res.modified_count:
             raise HTTPException(409, "Still making your look.")
         round_no = s["rounds"] + 1

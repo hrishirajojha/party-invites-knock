@@ -40,7 +40,7 @@ export default function PickLookPage() {
       <h1 className="headline">Pick a <em>look</em></h1>
       <Tabs tab={tab} setTab={setTab} />
       <OccasionPills current={occasion} />
-      {tab === "inspiration" ? <InspirationPanel /> : <>
+      {tab === "inspiration" ? <InspirationPanel onPresets={() => setTab("presets")} /> : <>
       {isLoading && <p className="mono-label">loading looks…</p>}
       {data && !data.length && <p className="mono-label">no looks are ready yet</p>}
       <div className="look-grid">
