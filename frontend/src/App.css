@@ -559,3 +559,15 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
   font: 500 0.72rem/1 "DM Mono", monospace; letter-spacing: 0.04em; }
 .budget-input { width: 7rem; }
 .budget-row { align-items: center; }
+.place-confirm { display: flex; gap: 1rem; align-items: flex-start; padding: 0.8rem; border: 1.5px solid var(--ink); border-radius: 12px; background: #fff; }
+.place-confirm-text { display: grid; gap: 0.3rem; min-width: 0; font: 400 0.9rem/1.35 "DM Sans", sans-serif; color: var(--ink); }
+.place-confirm-text strong { font-weight: 600; }
+.share-link { display: grid; gap: 0.5rem; }
+.where-ambiguous { display: grid; gap: 0.4rem; color: var(--ink); font: 400 0.88rem/1.35 "DM Sans", sans-serif; }
+.where-ambiguous p { margin: 0; }
+.where-ambiguous ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.where-ambiguous button { width: 100%; min-height: 44px; display: grid; text-align: left; padding: 0.5rem 0.7rem; border: 1.5px solid var(--ink); border-radius: 10px; background: #fff; cursor: pointer; transition: background-color 0.15s; }
+.where-ambiguous button:hover, .where-ambiguous button:focus-visible { background: var(--lime); }
+.where-ambiguous span { font-size: 0.8rem; opacity: 0.75; }
+.g-place-name { display: block; font-weight: 600; }
+.g-place-address { display: block; opacity: 0.85; }
