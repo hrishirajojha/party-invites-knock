@@ -183,7 +183,7 @@ def csv_safe(v) -> str:
 
 
 LINE_LIMIT, LINE_WINDOW = 15, 600
-RSVP_LIMIT, RSVP_WINDOW = 5, 3600  # new answers per connection per invite per hour
+RSVP_LIMIT, RSVP_WINDOW = 5, 3600  # new answers per connection per invite per hour (not in owner mode)
 _line_hits: dict[str, deque] = defaultdict(deque)
 
 
@@ -254,6 +254,13 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         if not (owner or linked):
             raise HTTPException(404, "This party isn't on your account")
         return doc
+
+    async def studio_owner(token: Optional[str]) -> bool:
+        """Owner mode: signed in to the studio with the passcode."""
+        if not token:
+            return False
+        sess = await db.studio_sessions.find_one({"token_hash": hashlib.sha256(token.encode()).hexdigest()})
+        return bool(sess and sess["expires_at"].replace(tzinfo=timezone.utc) > datetime.now(timezone.utc))
 
     async def rsvps_for(invite_id: str) -> list[Rsvp]:
         docs = await db.rsvps.find({"invite_id": invite_id}, {"_id": 0, "guest_token_hash": 0}).sort("created_at", 1).to_list(2000)
@@ -442,7 +449,8 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
 
     @r.post("/invites/{invite_id}/rsvp")
     async def rsvp(invite_id: str, body: RsvpIn, request: Request,
-                   x_guest_token: Annotated[Optional[str], Header()] = None):
+                   x_guest_token: Annotated[Optional[str], Header()] = None,
+                   x_studio_token: Annotated[Optional[str], Header()] = None):
         inv = await get_invite(invite_id)
         # only "I'm in" guests hold an item; any other answer releases it
         claim = body.claim if body.answer == "in" else None
@@ -457,7 +465,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         if body.answer != "out" and body.plus_ones > max(limit, me.plus_ones if me else 0):
             raise HTTPException(400, plus_error(limit))
         ip_hash = sha(client_ip(request))
-        if not me:
+        if not me and not await studio_owner(x_studio_token):
             since = (datetime.now(timezone.utc) - timedelta(seconds=RSVP_WINDOW)).isoformat()
             recent = await db.rsvps.count_documents({"invite_id": invite_id, "ip_hash": ip_hash, "created_at": {"$gte": since}})
             if recent >= RSVP_LIMIT:

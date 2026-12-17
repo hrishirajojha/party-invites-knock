@@ -8,6 +8,8 @@ import { OCCASIONS } from "@/config/occasions";
 import { STUDIO } from "@/constants/testIds";
 import { PasscodeGate } from "@/components/studio/PasscodeGate";
 import { StudioCard } from "@/components/studio/StudioCard";
+import { OpeningCard } from "@/components/studio/OpeningCard";
+import { Upload } from "lucide-react";
 
 const TOKEN_KEY = "kk_studio_token";
 
@@ -27,11 +29,38 @@ const useStudioTemplates = (token, onExpired) =>
     refetchInterval: (q) => (q.state.data?.some((t) => t.status === "generating") ? 4000 : false),
   });
 
+// a new door photo, used as it is; it starts with the default corners and bell to fine-tune
+const DoorUpload = ({ token, refresh }) => {
+  const [busy, setBusy] = useState(false);
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setBusy(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      await api.post("/studio/openings", body, { headers: { "X-Studio-Token": token } });
+      toast.success("Door uploaded: drag its corners and the bell to fit");
+      refresh();
+    } catch (err) { toast.error(errorText(err)); } finally { setBusy(false); }
+  };
+  return (
+    <label className={`pill s-upload ${busy ? "is-busy" : ""}`} data-testid={STUDIO.doorUpload}>
+      <Upload size={15} /> {busy ? "uploading…" : "upload a door image"}
+      <input type="file" accept="image/*" onChange={pick} disabled={busy} hidden data-testid={STUDIO.doorUploadInput} />
+    </label>
+  );
+};
+
 const Group = ({ occasion, items, token, refresh }) => (
   <section className="s-group">
-    <h2 className="s-group-title">{occasion.label} <span className="mono-label">{items.length} {items[0].kind === "opening" ? "openings" : "templates"} · {items.filter((t) => t.approved).length} approved</span></h2>
+    <h2 className="s-group-title">{occasion.label} <span className="mono-label">{items.length} {{ opening: "opening", background: "background" }[items[0].kind] || "template"}{items.length === 1 ? "" : "s"} · {items.filter((t) => t.approved).length} approved</span></h2>
+    {items[0].kind === "opening" && <DoorUpload token={token} refresh={refresh} />}
     <div className="s-grid">
-      {items.map((t) => <StudioCard key={t.id} t={t} token={token} onChanged={refresh} />)}
+      {items.map((t) => (t.corners
+        ? <OpeningCard key={t.id} t={t} token={token} onChanged={refresh} />
+        : <StudioCard key={t.id} t={t} token={token} onChanged={refresh} />))}
     </div>
   </section>
 );

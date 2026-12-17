@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Annotated, Literal, Optional
 
 from dotenv import load_dotenv
-from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, FastAPI, File, Header, HTTPException, Request, Response, UploadFile
 from motor.motor_asyncio import AsyncIOMotorClient
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field
@@ -33,6 +33,7 @@ from clerk_auth import clerk_router
 from hosts import create_host_router
 from invites import create_invite_router  # noqa: E402
 from inspo import create_inspo_router  # noqa: E402
+from openings import DEFAULT_BELL, DEFAULT_CORNERS, bbox, bell_box, build_layers, to_jpeg  # noqa: E402
 from textstyle import HOUSE_PAIRINGS, house_fix, house_variants, look_mood  # noqa: E402
 
 mongo_url = os.environ['MONGO_URL']
@@ -103,6 +104,11 @@ class Bell(BaseModel):
     d: float = Field(ge=1, le=30)  # diameter, % of image width
 
 
+class Point(BaseModel):
+    x: float = Field(ge=0, le=100)
+    y: float = Field(ge=0, le=100)
+
+
 def bell_from_box(b: dict) -> dict:
     return {"x": round(b["x"] + b["w"] / 2, 2), "y": round(b["y"] + b["h"] / 2, 2), "d": round(max(1.0, min(b["w"], 30.0)), 2)}
 
@@ -132,6 +138,10 @@ class Template(BaseModel):
     kind: Literal["template", "opening", "custom", "background"] = "template"
     wide_version: Optional[str] = None  # backgrounds only: the laptop-shaped version
     bell: Optional[Bell] = None
+    corners: Optional[list[Point]] = None  # uploaded door: top-left, top-right, bottom-right, bottom-left, % of the image
+    hinge: Literal["left", "right"] = "left"
+    layers_version: Optional[str] = None  # the door leaf and the doormat-and-shoes layer cut from the photo
+    edge: Optional[str] = None  # the door's thickness colour
     spaces: bool = False  # text_areas are blank spaces the artwork made for the text
     title_band: bool = False  # the first space is a title band for the party name alone
     approved: bool = False
@@ -150,6 +160,9 @@ class Template(BaseModel):
         d = self.model_dump(exclude={"prompt", "error", "image_path", "model"})
         d["image_url"] = f"/api/art/{self.id}?v={self.image_version}" if self.image_version else None
         d["thumb_url"] = f"/api/art/{self.id}/thumb?v={self.image_version}" if self.image_version else None
+        if self.layers_version:
+            d["leaf_url"] = f"/api/door-layer/{self.id}/leaf.png?v={self.layers_version}"
+            d["front_url"] = f"/api/door-layer/{self.id}/front.png?v={self.layers_version}"
         if self.kind == "background":
             d["wide_url"] = f"/api/bg/{self.id}/wide/1280.jpg?v={self.wide_version}" if self.wide_version else None
         return d
@@ -169,6 +182,8 @@ class TemplatePatch(BaseModel):
     text_areas: Optional[list[TextArea]] = Field(default=None, min_length=1, max_length=3)
     approved: Optional[bool] = None
     bell: Optional[Bell] = None
+    corners: Optional[list[Point]] = Field(default=None, min_length=4, max_length=4)
+    hinge: Optional[Literal["left", "right"]] = None
 
 
 class RegenIn(BaseModel):
@@ -419,8 +434,17 @@ async def studio_update(template_id: str, body: TemplatePatch):
         if not doc.get("wide_version"):
             raise HTTPException(400, "This background has no wide version yet")
         await db.templates.update_many({"kind": "background", "id": {"$ne": template_id}}, {"$set": {"approved": False}})
+    if fields.get("approved") and doc.get("kind") == "opening":  # one door per occasion
+        if not doc.get("layers_version") and doc.get("corners"):
+            raise HTTPException(400, "This door's layers aren't ready yet")
+        await db.templates.update_many({"kind": "opening", "occasion": doc["occasion"], "id": {"$ne": template_id}}, {"$set": {"approved": False}})
     if "text_areas" in fields and len(fields["text_areas"]) != len(doc["text_areas"]):
         raise HTTPException(400, "Text area count must stay the same")
+    if doc.get("corners") and ("corners" in fields or "bell" in fields):
+        corners, bell = fields.get("corners", doc["corners"]), fields.get("bell", doc.get("bell") or DEFAULT_BELL)
+        fields["text_areas"] = [bbox(corners), bell_box(bell)]
+        if "corners" in fields and fields["corners"] != doc["corners"]:
+            fields.update(await make_layers(doc, corners))
     fields["updated_at"] = now_iso()
     await db.templates.update_one({"id": template_id}, {"$set": fields})
     return Template.from_mongo(await db.templates.find_one({"id": template_id}, {"_id": 0})).studio()
@@ -462,6 +486,61 @@ async def load_art(doc: dict) -> bytes:
     data, _ = await run_in_threadpool(get_object, doc["image_path"])
     cached.write_bytes(data)
     return data
+
+
+async def make_layers(doc: dict, corners: list[dict]) -> dict:
+    """Cut the leaf and the front layer from the door photo and store them."""
+    r = await run_in_threadpool(build_layers, await load_art(doc), corners)
+    for name in ("leaf", "front"):
+        await run_in_threadpool(put_object, f"{APP_NAME}/art/{doc['id']}/{name}-{r['version']}.png", r[name], "image/png")
+    return {"layers_version": r["version"], "edge": r["edge"]}
+
+
+@api.get("/door-layer/{template_id}/{layer}.png")
+async def door_layer(template_id: str, layer: Literal["leaf", "front"]):
+    doc = await db.templates.find_one({"id": template_id, "kind": "opening"}, {"_id": 0, "layers_version": 1})
+    if not doc or not doc.get("layers_version"):
+        raise HTTPException(404, "Door layers pending")
+    cached = ART_CACHE / f"{doc['layers_version']}-{layer}.png"
+    if not cached.exists():
+        try:
+            data, _ = await run_in_threadpool(get_object, f"{APP_NAME}/art/{template_id}/{layer}-{doc['layers_version']}.png")
+        except Exception:
+            raise HTTPException(502, "Door layer temporarily unavailable")
+        cached.write_bytes(data)
+    return Response(content=cached.read_bytes(), media_type="image/png",
+                    headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
+MAX_DOOR_BYTES = 15 * 1024 * 1024
+
+
+@api.post("/studio/openings", dependencies=[Depends(require_studio)])
+async def upload_door(file: UploadFile = File(...)):
+    """A door photo from the studio: used as it is, with starting positions to fine-tune by eye."""
+    data = await file.read(MAX_DOOR_BYTES + 1)
+    if len(data) > MAX_DOOR_BYTES:
+        raise HTTPException(413, "That image is over 15 MB")
+    try:
+        jpeg = await run_in_threadpool(to_jpeg, data)
+        w, h = Image.open(io.BytesIO(jpeg)).size
+    except Exception:
+        raise HTTPException(400, "That file isn't an image we can read")
+    if abs(w / h - 9 / 16) > 0.03:
+        raise HTTPException(400, "Use a tall 9:16 photo, like a phone screen, so the door lines up on every screen")
+    tid = f"open-house-upload-{uuid.uuid4().hex[:8]}"
+    version = hashlib.sha1(jpeg).hexdigest()[:10]
+    path = f"{APP_NAME}/art/{tid}/{version}.jpg"
+    await run_in_threadpool(put_object, path, jpeg, "image/jpeg")
+    count = await db.templates.count_documents({"kind": "opening", "occasion": "house_party"})
+    doc = {"id": tid, "name": f"Uploaded door {count + 1}", "occasion": "house_party", "order": 100 + count, "kind": "opening",
+           "prompt": "A door photo uploaded in the studio, used as it is.", "photo": True, "uploaded": True,
+           "text_areas": [bbox(DEFAULT_CORNERS), bell_box(DEFAULT_BELL)], "align": "center", "variants": [],
+           "corners": DEFAULT_CORNERS, "bell": DEFAULT_BELL, "hinge": "left", "approved": False, "status": "ready",
+           "error": None, "image_path": path, "image_version": version, "history": [], "updated_at": now_iso()}
+    doc.update(await make_layers(doc, DEFAULT_CORNERS))
+    await db.templates.insert_one(doc)
+    return Template.from_mongo(doc).studio()
 
 
 @api.get("/art/{template_id}")
@@ -511,15 +590,6 @@ async def page_background():
     """The maker screens' approved page background, or none (the screens then use a plain ivory-gold wash)."""
     doc = await db.templates.find_one({"kind": "background", "approved": True}, {"_id": 0})
     if not doc:
-        return {"id": None}
-    return {"id": doc["id"], "tall": doc["image_version"], "wide": doc["wide_version"]}
-
-
-@api.get("/studio/background-preview/{template_id}")
-async def background_preview(template_id: str):
-    """Review only: an unapproved background's versions, so its look can be checked before approving it."""
-    doc = await db.templates.find_one({"id": template_id, "kind": "background", "retired": {"$ne": True}}, {"_id": 0})
-    if not doc or not doc.get("image_version") or not doc.get("wide_version"):
         return {"id": None}
     return {"id": doc["id"], "tall": doc["image_version"], "wide": doc["wide_version"]}
 
@@ -610,6 +680,22 @@ ON_OBJECT = ["hp-scrapbook-note", "hp-mint-champagne"]  # text belongs on a note
 WALNUT_1_BELL = ("open-house-door-walnut-1", "e33f5a1f01c644c6b21adb7088f5c40e", {"x": 86.7, "y": 51.5, "d": 5.6})
 
 
+async def door_layers() -> None:
+    """Uploaded doors get their layers cut once (also on a fresh database after publishing)."""
+    async for d in db.templates.find({"kind": "opening", "corners": {"$ne": None}, "layers_version": None, "image_path": {"$ne": None}}, {"_id": 0}):
+        try:
+            await db.templates.update_one({"id": d["id"]}, {"$set": await make_layers(d, d["corners"])})
+        except Exception as exc:
+            logger.error("door_layers(%s): %s", d["id"], exc)
+    # the host's red door replaces the walnut doors, once
+    if not await db.migrations.find_one({"id": "red-door"}):
+        red = await db.templates.find_one({"id": "open-house-door-red-1", "layers_version": {"$ne": None}})
+        if red:
+            await db.templates.update_many({"kind": "opening", "occasion": "house_party"}, {"$set": {"approved": False}})
+            await db.templates.update_one({"id": "open-house-door-red-1"}, {"$set": {"approved": True}})
+            await db.migrations.insert_one({"id": "red-door", "at": now_iso()})
+
+
 async def place_bells() -> None:
     tid, version, bell = WALNUT_1_BELL  # measured by hand on the chosen door photo
     await db.templates.update_one({"id": tid, "image_version": version, "bell": None}, {"$set": {"bell": bell}})
@@ -641,7 +727,9 @@ async def seed() -> None:
             "status": "pending", "image_path": None, "image_version": None, **t, "approved": False, "error": None,
             "model": None, "history": [], "updated_at": now_iso()}}, upsert=True)
     # the pearl candidates are dropped (kept, hidden) in favour of the host's gold picture
-    await db.templates.update_many({"id": {"$regex": "^bg-pearl-"}}, {"$set": {"retired": True, "approved": False}})
+    # the host asked for the pearl images to be deleted: drop every link to them so no route can serve them
+    await db.templates.update_many({"id": {"$regex": "^bg-pearl-"}}, {"$set": {"retired": True, "approved": False},
+                                    "$unset": {"image_path": "", "image_version": "", "wide_path": "", "wide_version": ""}})
     await db.templates.update_many({"kind": {"$exists": False}}, {"$set": {"kind": "template"}})
     # a restart stops in-flight generations: sessions are released, then their looks are made again
     await db.inspo_sessions.update_many({"generating": True}, {"$set": {"generating": False}})
@@ -657,6 +745,7 @@ async def startup():
     await db.templates.update_one({"id": "hp-mint-champagne"}, {"$set": {"object_bounds": {"x": 16, "y": 30, "w": 68, "h": 42}}})
     await retire_looks()
     await place_bells()
+    await door_layers()
     await house_fonts()
     await inspo_router.resume_interrupted()
     app.state.index_task = asyncio.create_task(ensure_indexes())

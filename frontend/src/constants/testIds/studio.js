@@ -26,4 +26,10 @@ export const STUDIO = {
   bellDot: (id) => `studio-bell-dot-${id}`,
   bellSize: (id) => `studio-bell-size-${id}`,
   bellReadout: (id) => `studio-bell-readout-${id}`,
+  doorUpload: "studio-door-upload",
+  doorUploadInput: "studio-door-upload-input",
+  doorCorner: (id, i) => `studio-door-corner-${id}-${i}`,
+  doorBell: (id) => `studio-door-bell-${id}`,
+  hinge: (id, side) => `studio-hinge-${id}-${side}`,
+  cornerReadout: (id) => `studio-corner-readout-${id}`,
 };

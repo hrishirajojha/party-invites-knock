@@ -89,6 +89,14 @@ OPENINGS = [
         # door leaf, then the bell; the vision check replaces these with measured boxes after each generation
         "text_areas": [_area(18, 10, 64, 80), _area(86, 46, 8, 5)], "align": "center", "plate": None, "variants": [],
     } for n in (1, 2, 3)
+] + [
+    # the host's own red door photo, used as it is; the layers are cut from it on startup
+    {"id": "open-house-door-red-1", "name": "Red door (your photo)", "occasion": "house_party", "photo": True, "uploaded": True,
+     "prompt": "The host's red door photo, used as it is.", "status": "ready",
+     "image_path": "knock-knock/art/open-house-door-red-1/963fcaaf40.jpg", "image_version": "963fcaaf40",
+     "corners": [{"x": 17, "y": 7}, {"x": 84, "y": 7}, {"x": 84, "y": 86}, {"x": 17, "y": 86}],
+     "bell": {"x": 93.5, "y": 46, "d": 6}, "hinge": "left",
+     "text_areas": [_area(17, 7, 67, 79), {"x": 90.5, "y": 44, "w": 6, "h": 4}], "align": "center", "plate": None, "variants": []},
 ]
 
 

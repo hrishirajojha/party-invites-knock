@@ -51,7 +51,8 @@ export const RsvpBlock = ({ inv, token, onSaved, onConflict }) => {
     e.preventDefault();
     setBusy(true); setError("");
     try {
-      const headers = token ? { "X-Guest-Token": token } : {};
+      const studio = localStorage.getItem("kk_studio_token");  // owner mode: no reply limit
+      const headers = { ...(token ? { "X-Guest-Token": token } : {}), ...(studio ? { "X-Studio-Token": studio } : {}) };
       const { data } = await api.post(`/invites/${inv.id}/rsvp`, { ...form, claim: form.answer === "in" ? form.claim : null }, { headers });
       onSaved(data);
       setEditing(false);
