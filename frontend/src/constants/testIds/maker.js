@@ -16,6 +16,7 @@ export const MAKER = {
   styleNext: "style-next-button",
   styleNameHint: "style-name-hint",
   backToOriginal: "style-back-to-original",
+  pairingHindi: "style-pairing-hindi-note",
   editStyle: "edit-style-button",
   previewFull: "editor-preview-full",
   variant: (i) => `editor-variant-${i}`,

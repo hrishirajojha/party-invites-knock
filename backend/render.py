@@ -31,10 +31,18 @@ FONT_FILES = {
     "Pinyon Script": ("PinyonScript-Regular.ttf", None, None),
     "Great Vibes": ("GreatVibes-Regular.ttf", None, None),
     "Cinzel": ("Cinzel[wght].ttf", None, 500),
-    "DM Mono": ("DMMono-Regular.ttf", None, None),
+    "DM Mono": ("DMMono-Medium.ttf", None, None),
+    "Old London": ("OldLondon.otf", None, None),
+    "Pixel": ("Pixel.ttf", None, None),
+    "Yesteryear": ("Yesteryear-Regular.ttf", None, None),
+    "Josefin Sans": ("JosefinSans-SemiBold.ttf", None, None),
+    "Titan One": ("TitanOne-Regular.ttf", None, None),
+    "DM Sans": ("DMSans-SemiBold.ttf", None, None),
+    "Sedgwick Ave Display": ("SedgwickAveDisplay-Regular.ttf", None, None),
+    "Archivo Narrow": ("ArchivoNarrow-SemiBold.ttf", None, None),
 }
-SERIF = {"Cormorant Garamond", "Playfair Display", "Instrument Serif", "DM Serif Display", "Marcellus", "Cinzel"}
-SCRIPT = {"Pinyon Script", "Great Vibes", "Yellowtail", "Pacifico", "Damion"}
+SERIF = {"Cormorant Garamond", "Playfair Display", "Instrument Serif", "DM Serif Display", "Marcellus", "Cinzel", "Old London"}
+SCRIPT = {"Pinyon Script", "Great Vibes", "Yellowtail", "Pacifico", "Damion", "Yesteryear", "Old London", "Sedgwick Ave Display"}
 HAND = {"Caveat", "Kalam", "Gochi Hand"}
 
 

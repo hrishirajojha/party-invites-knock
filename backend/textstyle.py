@@ -29,6 +29,24 @@ BOLD_PAIRINGS = {
     "elegant": [("Pacifico", "Playfair Display", False), ("DM Serif Display", "Playfair Display", False)],
     "classic": [("Oswald", "DM Serif Display", True), ("DM Serif Display", "Oswald", True)],
 }
+# House party: the host's six pairings (name, heading, details, all caps). Script and gothic headings never go all caps.
+HOUSE_PAIRINGS = {
+    "gothic": ("Gothic", "Old London", "Marcellus", False),
+    "pixel": ("Pixel", "Pixel", "DM Mono", False),
+    "poster": ("Tall poster", "Bebas Neue", "Instrument Serif", True),
+    "retro": ("Retro script", "Yesteryear", "Josefin Sans", False),
+    "chunky": ("Chunky", "Titan One", "DM Sans", True),
+    "street": ("Street", "Sedgwick Ave Display", "Archivo Narrow", False),
+}
+# best match first for the artwork's mood
+HOUSE_ORDER = {
+    "bold": ["poster", "chunky", "street", "pixel", "retro", "gothic"],
+    "retro": ["retro", "poster", "chunky", "pixel", "street", "gothic"],
+    "handmade": ["street", "retro", "chunky", "pixel", "poster", "gothic"],
+    "storybook": ["gothic", "retro", "poster", "chunky", "street", "pixel"],
+    "elegant": ["gothic", "retro", "poster", "chunky", "street", "pixel"],
+    "classic": ["gothic", "poster", "retro", "chunky", "pixel", "street"],
+}
 TITLE_CONTRAST = 7.0
 AFFINITY = {
     "storybook": ["storybook", "classic", "elegant", "handmade", "retro", "bold"],
@@ -116,10 +134,14 @@ def colour_choices(palette: list[str], backgrounds: list[str], minimum: float = 
 
 def look_mood(template: dict) -> str:
     v = (template.get("variants") or [{}])[0]
-    return FONT_MOOD.get(v.get("display"), "storybook")
+    return template.get("font_mood") or FONT_MOOD.get(v.get("display"), "storybook")
 
 
 def pairings_for(template: dict) -> list[dict]:
+    if template.get("occasion") == "house_party":
+        mood = look_mood(template)
+        return [{"name": n, "display": d, "accent": a, "caps": c}
+                for n, d, a, c in (HOUSE_PAIRINGS[k] for k in HOUSE_ORDER.get(mood, HOUSE_ORDER["bold"]))]
     out, seen = [], set()
 
     def add(display, accent, caps):
@@ -266,7 +288,7 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
 
 
 def meta_key(template: dict) -> str:
-    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:{template.get('text_w')}:v15"
+    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:{template.get('text_w')}:v16"
 
 
 def at_start(meta: dict, choice: dict) -> bool:

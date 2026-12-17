@@ -1,5 +1,5 @@
-const SERIF = new Set(["Cormorant Garamond", "Playfair Display", "Instrument Serif", "DM Serif Display", "Marcellus", "Cinzel"]);
-const SCRIPT = new Set(["Pinyon Script", "Great Vibes", "Yellowtail", "Pacifico", "Damion"]);
+const SERIF = new Set(["Cormorant Garamond", "Playfair Display", "Instrument Serif", "DM Serif Display", "Marcellus", "Cinzel", "Old London"]);
+const SCRIPT = new Set(["Pinyon Script", "Great Vibes", "Yellowtail", "Pacifico", "Damion", "Yesteryear", "Old London", "Sedgwick Ave Display"]);
 const HAND = new Set(["Caveat", "Kalam", "Gochi Hand"]);
 
 // Devanagari partner for each template face so Hindi names match the look.
@@ -11,7 +11,7 @@ export const fontStack = (family) => {
 
 export const isScript = (family) => SCRIPT.has(family) || HAND.has(family);
 
-const WEIGHTS = { "Playfair Display": 500, "Cormorant Garamond": 600, Caveat: 700, Kalam: 700, Oswald: 600, Cinzel: 500 };
+const WEIGHTS = { "DM Mono": 500, "Josefin Sans": 600, "DM Sans": 600, "Archivo Narrow": 600, "Playfair Display": 500, "Cormorant Garamond": 600, Caveat: 700, Kalam: 700, Oswald: 600, Cinzel: 500 };
 const ITALICS = new Set(["Instrument Serif", "Playfair Display", "Cormorant Garamond", "DM Serif Display"]);
 
 // same weights and italics as the server's font files

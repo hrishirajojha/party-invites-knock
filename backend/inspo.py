@@ -25,7 +25,7 @@ from starlette.concurrency import run_in_threadpool
 
 from emergentintegrations.llm.chat import ImageContent, LlmChat, UserMessage
 from invites import client_ip, sha
-from textstyle import BOLD_PAIRINGS, analyse_spot, busyness, compute_style_meta, pixels, spot_box
+from textstyle import HOUSE_ORDER, HOUSE_PAIRINGS, analyse_spot, busyness, compute_style_meta, pixels, spot_box
 from pins import MAX_UPLOAD, MESSAGES, PinError, download_pin_image, fetch_pin_image, resolve_pin_id, to_jpeg
 from render import _contrast
 from storage import APP_NAME, put_object
@@ -130,7 +130,7 @@ def default_text(art: bytes, area: dict, mood: str) -> tuple[dict, list[dict], O
     """The editor's default text style for a new look, so the option tile shows exactly that.
     The text box is tried at every calm height of the artwork first, judged exactly as the editor judges it;
     the panel goes on only when no position reaches the contrast limits."""
-    pairs = BOLD_PAIRINGS[mood]
+    pairs = [HOUSE_PAIRINGS[k][1:] for k in HOUSE_ORDER.get(mood, HOUSE_ORDER["bold"])]
     rgb, gray, palette = pixels(art)
     first = None
     for text_w in (None, 72, 62, 52):  # full width first, then narrower boxes that fit between busy edges
@@ -566,7 +566,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         await db.templates.update_one({"id": look_id}, {"$set": {
             "status": "ready", "image_path": res["path"], "image_version": version, "prompt": prompt, "name": name,
             "text_areas": [area], "variants": variants, "plate": plate, "plate_fit": bool(plate), "model": GEN_MODEL,
-            "on_object": on_object, "text_w": text_w,
+            "on_object": on_object, "text_w": text_w, "font_mood": qa["font_mood"],
             "qa_note": None if qa["pass"] else qa_note(qa), "updated_at": now_utc().isoformat()}})
 
     async def run_round(s: dict, look_ids: list[str], keep: list[str], decorations: list[str], round_no: int,
