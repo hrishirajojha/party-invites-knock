@@ -629,7 +629,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         if not user:
             return "signin"
         since = now_utc() - timedelta(days=1)
-        fresh = {"first_generated_at": {"$gte": since}, "cap_reset": {"$ne": True}, "owner": {"$ne": True}}
+        fresh = {"first_generated_at": {"$gte": since}, "cap_reset": {"$ne": True}, "owner": {"$ne": True}, "id": {"$ne": s["id"]}}
         if await db.inspo_sessions.count_documents({**fresh, "user_id": user["user_id"]}) >= MAX_GEN_PER_ACCOUNT:
             return "account"
         if await db.inspo_sessions.count_documents({**fresh, "ip_hash": s["ip_hash"]}) >= MAX_GEN_PER_CONNECTION:
@@ -906,6 +906,8 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         # a round where nothing came out doesn't use up one of the host's rounds
         if all(isinstance(x, Exception) for x in results) and not retry:
             await db.inspo_sessions.update_one({"id": s["id"], "rounds": {"$gt": 0}}, {"$inc": {"rounds": -1}})
+            # nothing came out, so this invite doesn't count against the host's or the app's day
+            await db.inspo_sessions.update_one({"id": s["id"], "rounds": 0}, {"$unset": {"first_generated_at": ""}})
         await db.inspo_sessions.update_one({"id": s["id"]}, {"$set": {"generating": False}})
 
     @r.post("/inspo/{sid}/generate")

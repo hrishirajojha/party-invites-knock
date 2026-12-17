@@ -558,3 +558,4 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .owner-badge { justify-self: start; margin: 0 0 0.4rem; padding: 0.3rem 0.7rem; border-radius: 999px; background: var(--lime); color: var(--ink);
   font: 500 0.72rem/1 "DM Mono", monospace; letter-spacing: 0.04em; }
 .budget-input { width: 7rem; }
+.budget-row { align-items: center; }

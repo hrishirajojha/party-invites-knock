@@ -1,0 +1,35 @@
+{
+  "summary": "Tested the new inspiration caps end to end. Backend: 8/8 pytest pass (tests/test_inspo_account_caps.py). Signed-out generate gives 401 {code:'signin'}, and so does a bad bearer. Host A with 5 seeded sessions gets 429 'account' with the exact message. Host B on the same connection, with the same seeded data, gets 200 and generating:true (the only real generate call). A budget at or below used_today gives 429 'budget' with the exact message. Both settings endpoints answer 401 without a studio token; a negative budget gets 422. GET /inspo/owner is true only with a valid studio token, and the owner sees rounds_left 99. Frontend: all 9 requested checks pass. The owner badge says 'owner mode: no limits' with a valid token and is absent with none or a bad one. Signed out, generate shows the sign-in gate, links to /sign-in?next=%2Fmake%2Fhouse_party, and makes no /generate request. After Clerk ticket sign-in the same brief and reference are still there. The budget-0 cap message is ink colour rgb(21, 19, 15) and 'see presets' switches tabs. The studio BudgetControl loads, saves and keeps its value after reload. Presets (5 tiles) and hp-red-line-art load signed out. The one real round (host B) ended with both looks failing the quality check, which exposed a cap edge case (see backend minor issues).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/inspo/{sid}/generate (over_limit)", "issue": "A round where both looks fail sets rounds back to 0, but first_generated_at and user_id stay. So the failed invite still counts toward the account's 5 a day and the app budget. Also, when the host tries the same session again (rounds==0 runs over_limit again), the count includes that session. A host with 4 other invites plus this failed one is blocked with 'account' from retrying their own invite. Seen live: session 1ec87… after the failed round had rounds 0, first_generated_at set, user_id = host B. Fix: leave the current session out of the count (\"id\": {\"$ne\": s[\"id\"]}), and/or unset first_generated_at when a round fully fails."},
+      {"endpoint": "over_limit", "issue": "The cap check and the claim are not atomic. Two invites from one account generating at the same moment could both pass at count 4. Low risk."},
+      {"endpoint": "inspo generation (provider)", "issue": "The one real round produced 2/2 'failed' looks ('shows hands twice', 'has extra cocktail glasses…'). The logs also show a litellm InternalServerError 'Unterminated string' on attempt 1. Not part of this feature; noted only."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/studio budget row", "issues": ["The save pill sits a few px lower than the number input, and the label and 'used today' text are not centred with the input. Use align-items:center on .budget-row."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_inspo_account_caps.py", "/app/test_reports/pytest/inspo_caps.xml"],
+  "action_items": [
+    "Leave the current session out of the per-account, connection and budget counts in over_limit (or clear first_generated_at when a whole round fails), so a host can retry a failed first round.",
+    "Optional: align the studio budget row vertically."
+  ],
+  "critical_code_review_comments": [
+    "inspo.py is now about 1013 lines; split the router, caps and generation into separate modules.",
+    "InspoResults uses data-testid inspo-cap-message for the 'both rounds used' hint, and CapNote uses the same id. Give the hint its own id.",
+    "When the 40-per-connection ceiling is hit, the user is shown the 'account' message ('You've made new artwork for 5 invites today'). A host with fewer than 5 would find that confusing. The 'budget' message would fit better."
+  ],
+  "updated_files": ["/app/backend/tests/test_inspo_account_caps.py"],
+  "success_rate": {"backend": "100% (8/8)", "frontend": "100% (9/9 checks)"},
+  "seed_data_creation": "5 TEST_ inspo_sessions for host A and 2 analysed sessions were created, then deleted by id. The 2 failed-look templates were deleted too. daily_budget is back at 200 (checked).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with REACT_APP_BACKEND_URL exported and -n 0. The test writes a fresh analysed session to /tmp/inspo_fe.json for UI use and the session ids to /tmp/inspo_caps_sessions.json; delete them by id once generation ends. Tickets for hosts A and B come from backend/tests/mk_tickets.py. Signing in by ticket via JS setActive stays on /sign-in (forceRedirectUrl only runs in the component flow), so navigate back by hand; that is a test artefact.",
+  "rca of the issue": "Failed-round counting: generate() sets first_generated_at and user_id when the first round is claimed. run_round only decrements rounds when every look fails. over_limit runs again on the next generate while rounds==0, and its count_documents filter does not leave the current session out."
+}
