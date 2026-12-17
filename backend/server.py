@@ -338,7 +338,7 @@ def refine_door(jpeg: bytes, door: dict, bell: dict) -> tuple[dict, dict]:
         win = sliding_window_view(wall, (k, k)).std((-1, -2))  # a small button with a ring, not a soft patch of light
         r, c = np.unravel_index(int(np.argmax(win)), win.shape)
         cy, cx = r + k / 2 + r0, c + k / 2 + x_from
-        bw, bh = max(bell["w"], 4.0), max(bell["h"], 2.5)
+        bw, bh = max(bell["w"], 4.0), max(bell["h"], 4.0)  # text areas are at least 4% each way
         bell = {"x": round(cx / W * 100 - bw / 2, 1), "y": round(cy / H * 100 - bh / 2, 1), "w": bw, "h": bh}
     return door, bell
 
@@ -533,6 +533,9 @@ WALNUT_1_BELL = ("open-house-door-walnut-1", "e33f5a1f01c644c6b21adb7088f5c40e",
 async def place_bells() -> None:
     tid, version, bell = WALNUT_1_BELL  # measured by hand on the chosen door photo
     await db.templates.update_one({"id": tid, "image_version": version, "bell": None}, {"$set": {"bell": bell}})
+    async for d in db.templates.find({"kind": "opening", "text_areas.h": {"$lt": 4}}, {"_id": 0, "id": 1, "text_areas": 1}):
+        fixed = [{**b, "y": round(max(0, b["y"] - (4 - b["h"]) / 2), 1), "h": 4.0} if b["h"] < 4 else b for b in d["text_areas"]]
+        await db.templates.update_one({"id": d["id"]}, {"$set": {"text_areas": fixed}})
     async for d in db.templates.find({"kind": "opening", "bell": None}, {"_id": 0, "id": 1, "text_areas": 1}):
         if len(d["text_areas"]) > 1:
             await db.templates.update_one({"id": d["id"]}, {"$set": {"bell": bell_from_box(d["text_areas"][1])}})

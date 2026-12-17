@@ -1,0 +1,38 @@
+{
+  "summary": "Tested the doorbell alignment and the new sounds on the backend and frontend. Backend: 9 of 10 pytest tests pass. The guest invite returns opening.bell {86.7,51.5,5.6}. PATCH rejects a bad bell (d 0, d 31, x 150, y -1, missing d) with 422 and returns 401/403 without a valid X-Studio-Token. Both sound files return 200 audio/mpeg. CRITICAL: GET /api/studio/templates returns 500 every time, so the real /studio page never gets past 'loading templates…'. Cause: in the DB, open-house-door-walnut-2 has text_areas[1].h = 2.6. TextArea needs h >= 4, so Template.from_mongo fails for the whole list. The bad value comes from refine_door, which writes bh = max(bell h, 2.5). To still test the bell-marker UI, I served the studio list in Playwright from a copy of the real docs, with walnut-2's h raised to 4 only in memory (I did not change the DB); PATCH calls went to the real backend. With that, the bell marker works. 'mark the bell' shows the layer and the lime circle exactly at 86.7/51.5 with 5.6% width, sitting on the photo's bell. Clicking the image moves the circle and updates the readout ('49.82% · 39.85% · 5.6% wide'). Arrow keys on the size slider change d (5.6 -> 6.1). Save recipe sends PATCH with bell {49.82,39.85,6.1}, and GET /api/invites/b7FJvmI then returns that value. I then restored walnut-1's bell to exactly {86.7,51.5,5.6} with a PATCH of {bell} only. approved (true), text_areas and prompt are unchanged. Guest /i/b7FJvmI (fresh contexts at 390x844 and 1280x800): the glow and tap-button centres are within 0.01px of the 86.7%/51.5% point of the .door-wall img. The button is 44x44 and the glow is ~20px. Screenshots show the glow on the bell. No sound or vibration happens before the tap. Tap timeline: vibrate(30) at +4ms, chime start (buffer 1.40s) at +4ms, stage ring at +5ms, door sound (1.08s) and stage open at +385ms, stage enter at +1125ms, then guest-invite and guest-song-player at ~1725ms (after the 1400ms chime). The glow runs the bell-glow animation once (opacity 0.88 and scale ~1.08 at +250ms) and is removed afterwards. With /sounds/*.mp3 blocked: no sound starts, the door still opens and the invite appears; the only console errors are the 2 expected ERR_FAILED. With prefers-reduced-motion: the glow uses bell-glow-still, the stage goes ring -> fade and the invite appears at 1726ms. Nothing was published or approved.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/studio/templates", "issue": "Always 500 (pydantic ValidationError text_areas.1.h >= 4, input 2.6). The DB doc open-house-door-walnut-2 has a bell box h=2.6, written by refine_door (bh = max(bell['h'], 2.5)), but TextArea needs h >= 4. The whole studio list fails, so the real /studio page hangs on 'loading templates…' and the owner cannot mark the bell at all. PATCH /api/studio/templates/open-house-door-walnut-2 would also 500 when it builds its response, and re-saving walnut-2's text_areas would 422.", "priority": "CRITICAL"}
+    ],
+    "minor": [
+      {"endpoint": "measure_door/refine_door", "issue": "The minimum bell box height (2.5) and width (4.0) do not match the TextArea limits (w,h >= 4). Any re-measure can write invalid data again."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Studio page", "issue": "The real /studio stays on 'loading templates…' forever (no error shown) because the backend returns 500. React-query retries with no error message.", "selector": "[data-testid=studio-page]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_door_bell.py", "/app/test_reports/pytest/door_bell.xml"],
+  "action_items": [
+    "Make GET /api/studio/templates load again. Either repair walnut-2's stored text_areas[1].h (2.6 -> >= 4), or make refine_door use bh = max(bell['h'], 4.0). Ideally both, plus clamp on read so one bad doc cannot 500 the whole list.",
+    "Show an error state in Studio when /studio/templates fails, instead of an endless 'loading templates…'.",
+    "After the fix, re-run /app/backend/tests/test_door_bell.py (test_patch_bell_roundtrip_and_restore needs the studio list endpoint) and check the real studio UI without the mocked list."
+  ],
+  "critical_code_review_comments": [
+    "server.py refine_door: bh floor of 2.5 is below TextArea.h ge=4. This is the root cause of the studio 500.",
+    "Template.from_mongo validates strictly on read, so a single bad doc takes down the whole studio list. Consider tolerant reads or a validated write path in measure_door.",
+    "BellSize slider max is 15 while the backend Bell.d allows up to 30. Harmless, but inconsistent.",
+    "doorSound.js creates the AudioContext on mount, before any gesture. It stays suspended until ctx.resume() inside the tap handler. resume is called synchronously before the first await, which is right for iOS.",
+    "I did not check by ear or by waveform that the chime is two notes with the 'dong' at ~380ms. I only checked the timing (door sound and stage 'open' at +385ms) and the buffer length (1.40s)."
+  ],
+  "updated_files": ["/app/backend/tests/test_door_bell.py"],
+  "success_rate": {"backend": "90% (9/10; the 1 failure is the studio list 500)", "frontend": "Guest 100% (4 of 4 scenarios). Studio bell marker passes with a mocked list; the real studio page is blocked."},
+  "seed_data_creation": "None. walnut-1's bell was set to {49.82,39.85,6.1} during the UI save test and then restored to exactly {86.7,51.5,5.6} (verified in the DB). Its updated_at changed to 2026-12-17T09:09. approved, text_areas and prompt are unchanged.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Studio token helper: tests/studio_token.py writes /tmp/studio_token. The guest door Playwright instrumentation script (AudioBufferSourceNode.start, vibrate and stage logging through an init script) is the pattern to reuse. Measured timings: ring +5ms, open +385ms, enter +1125ms, invite and song +1725ms. Once the studio list 500 is fixed, re-test the real studio bell marker without mocking, then restore walnut-1 to {86.7,51.5,5.6}.",
+  "rca of the issue": "Reproduce: curl -H 'X-Studio-Token: <token>' $BASE/api/studio/templates -> 500. The backend log shows a ValidationError for Template text_areas.1.h (input 2.6). The DB doc open-house-door-walnut-2 has text_areas[1] = {x:86.9,y:50.3,w:5.9,h:2.6} (updated 2026-12-16T10:18). refine_door caps the bell box height at max(h, 2.5), and TextArea requires ge=4. Fix: raise the floor to 4 in refine_door and repair or clamp the existing doc."
+}

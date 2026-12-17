@@ -2,6 +2,7 @@ import asyncio
 import base64
 import hashlib
 import io
+import itertools
 import json
 import logging
 import os
@@ -35,11 +36,13 @@ logger = logging.getLogger(__name__)
 
 PIN_CACHE = Path("/tmp/knock_pin_cache")
 REF_DIR = Path("/tmp/knock_inspo_refs")
+DEBUG_DIR = Path("/tmp/knock_inspo_failed")
 PIN_CACHE.mkdir(exist_ok=True)
 REF_DIR.mkdir(exist_ok=True)
 MAX_SOURCES = 3
 MAX_ROUNDS = 2
 RETRIES = 2
+REMAKES = 2  # extra goes when a take is too close to another option
 MAX_GEN_SESSIONS_PER_DAY = 3
 MAX_ANALYSES_PER_DAY = 12
 GEN_MODEL = "gemini-3-pro-image-preview"
@@ -191,10 +194,6 @@ def no_lettering(items: list[str]) -> list[str]:
     return [i for i in items if not LETTERING.search(i)]
 
 
-def wants_panel(brief: dict) -> bool:
-    return bool(re.search(r"\bpanel|card|plain centre|plain center|banner", brief.get("composition", ""), re.I))
-
-
 async def write_brief(refs: list[bytes]) -> dict:
     n = len(refs)
     prompt = (
@@ -236,80 +235,178 @@ def merge_palette(suggested: list[str], measured: list[str]) -> list[str]:
     return out
 
 
-# Each round makes two options in the references' own medium: A a full composition, B the decorations as a border
-# around one large plain panel. Later rounds vary the layout, never the medium.
-DIRECTIONS = [
-    {"key": "scene", "name": "scene", "text": (
-        "Option A: a full composition in exactly this medium: {medium}. Composition: {composition}. "
-        "Let {dom} be the dominant colour. {panel_a}")},
-    {"key": "frame", "name": "border", "frame": True, "text": (
-        "Option B: in exactly this medium: {medium}. Arrange the decorations as a border around all four edges, thicker at "
-        "the top and bottom. Inside the border: ONE large plain panel of a single flat colour, {dom}, covering about half "
-        "of the page, clearly visible, with nothing on it at all.")},
-    {"key": "closeup", "name": "close-up", "text": (
-        "Option A: a close-up composition in exactly this medium: {medium}. Two or three of the main elements shown large "
-        "and cropped by the page edges. Let {dom} be the dominant colour. {panel_a}")},
-    {"key": "corners", "name": "corner border", "frame": True, "text": (
-        "Option B: in exactly this medium: {medium}. Cluster the decorations in the four corners and along the bottom edge. "
-        "In the middle: ONE large plain panel of a single flat colour, {dom}, covering about half of the page, "
-        "clearly visible, with nothing on it at all.")},
-]
-PANEL_A = ("Include ONE large plain flat panel in the middle of the page, clearly visible, about a third of the page tall "
-           "and most of its width, with nothing on it at all, for the invitation text.")
-CALM_A = ("Leave a large calm plain area in the middle of the page, about a third of the page tall, with nothing in it, "
-          "for the invitation text.")
+# ---------- the takes ----------
+# Option A stays true to the references. Every other take is planned to differ on these five points.
+POINTS = ("background", "lead_colour", "scale", "text_area", "medium")
+BACKGROUNDS = ["dark", "light", "flat colour"]
+SCALES = ["many small", "few large"]
+TEXT_AREAS = ["centre", "top third", "bottom third"]
+STYLE_ONLY = re.compile(r"\b(background|colou?rs?|accents?|panel|block|space|texture|imagery|style|tones?)\b", re.I)
+MIX = "even mix"
+TINY = re.compile(r"sparkl|star|confetti|glitter|dots?\b|squiggle|doodle", re.I)
 
 
-def round_directions(round_no: int) -> list[dict]:
-    i = ((round_no - 1) * 2) % len(DIRECTIONS)
-    return DIRECTIONS[i:i + 2]
+def _hex_lab(c: str) -> np.ndarray:
+    return _lab(np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)]], dtype=float))[0]
 
 
-def dominant_colours(palette: list[str], n: int) -> list[str]:
-    """Palette colours as far apart as possible, so each option is led by a different colour."""
-    lab = {c: _lab(np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)]], dtype=float))[0] for c in palette}
-    out = [palette[0]]
-    while len(out) < n:
-        rest = [c for c in palette if c not in out] or palette
-        out.append(max(rest, key=lambda c: min(np.linalg.norm(lab[c] - lab[o]) for o in out)))
-    return out
+def nearest(palette: list[str], c: str) -> str:
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", c or ""):
+        return palette[0]
+    lab = _hex_lab(c.lower())
+    return min(palette, key=lambda p: float(np.linalg.norm(_hex_lab(p) - lab)))
 
 
-def gen_prompt(brief: dict, keep: list[str], decorations: list[str], palette: list[str], direction: dict, dom: str,
-               differ: bool = False) -> str:
-    deco = f"Small secondary decorations: {', '.join(decorations)}.\n" if decorations else "No extra decorations.\n"
-    forbidden = "light effects or patterns" if direction.get("frame") else "borders, frames, light effects or patterns"
-    panel_a = PANEL_A if wants_panel(brief) else CALM_A
+def media_opts(media: list[str]) -> list[str]:
+    return [media[0], media[1], MIX] if len(media) >= 2 else ["same"]
+
+
+def _pick(v, opts: list[str]) -> str:
+    v = re.sub(r"\s+", " ", str(v or "")).lower().strip()
+    return next((o for o in opts if v == o.lower()), next((o for o in opts if v and (v in o.lower() or o.lower() in v)), opts[0]))
+
+
+def norm_profile(d: dict, palette: list[str], media: list[str]) -> dict:
+    return {"background": _pick(d.get("background"), BACKGROUNDS), "lead_colour": nearest(palette, str(d.get("lead_colour") or "")),
+            "scale": _pick(d.get("scale"), SCALES), "text_area": _pick(d.get("text_area"), TEXT_AREAS),
+            "medium": _pick(d.get("medium"), media_opts(media))}
+
+
+def matches(a: dict, b: dict) -> int:
+    return sum(a[k] == b[k] for k in POINTS)
+
+
+def flip(a: dict, palette: list[str], media: list[str]) -> dict:
+    """The opposite take on every point, as the host described it."""
+    light = [c for c in palette if _hex_lab(c)[0] > 70]
+    dark = [c for c in palette if _hex_lab(c)[0] < 30]
+    bg = {"dark": "light" if light else "flat colour", "light": "dark" if dark else "flat colour",
+          "flat colour": "dark" if dark else "light"}[a["background"]]
+    lab = _hex_lab(a["lead_colour"])
+    pool = [c for c in palette if c != a["lead_colour"] and 25 < _hex_lab(c)[0] < 85] or [c for c in palette if c != a["lead_colour"]] or palette
+    lead = max(pool, key=lambda c: float(np.linalg.norm(_hex_lab(c) - lab)))
+    opts = media_opts(media)
+    medium = opts[0] if len(opts) == 1 else (opts[0] if a["medium"] == opts[1] else opts[1])
+    return {"background": bg, "lead_colour": lead, "scale": SCALES[1 - SCALES.index(a["scale"])],
+            "text_area": "top third" if a["text_area"] == "centre" else "centre", "medium": medium}
+
+
+def _all_takes(palette: list[str], media: list[str]) -> list[dict]:
+    ranked = sorted(palette, key=lambda c: _hex_lab(c)[0])
+    blends = {"dark": ranked[0], "light": ranked[-1]}  # a lead colour the same tone as the ground would not show
+    return [{"background": bg, "lead_colour": lead, "scale": sc, "text_area": ta, "medium": md}
+            for bg, lead, sc, ta, md in itertools.product(BACKGROUNDS, palette, SCALES, TEXT_AREAS, media_opts(media))
+            if blends.get(bg) != lead]
+
+
+def _score(t: dict, others: list[dict]) -> tuple[int, int, int]:
+    """Fewest shared points; on a tie, share least with the first option, since images drift back toward the references."""
+    m = [matches(t, o) for o in others] or [0]
+    return max(m), sum(m), m[0]
+
+
+def plan_take(others: list[dict], palette: list[str], media: list[str]) -> dict:
+    """The combination that shares the fewest points with every take made so far."""
+    if len(others) == 1:
+        return flip(others[0], palette, media)
+    return min(_all_takes(palette, media), key=lambda t: _score(t, others))
+
+
+def plan_pair(others: list[dict], palette: list[str], media: list[str]) -> list[dict]:
+    """Two new takes planned together, so they differ from each other and from every earlier option."""
+    cands = sorted(_all_takes(palette, media), key=lambda t: _score(t, others))[:400]
+    best, score = None, None
+    for i, c in enumerate(cands):
+        sc = _score(c, others)
+        if score and sc[0] > score[0]:
+            break
+        for d in cands[i + 1:]:
+            sd = _score(d, others + [c])
+            k = (max(sc[0], sd[0]), sc[1] + sd[1], sc[2] + sd[2])
+            if score is None or k < score:
+                best, score = [c, d], k
+    return best
+
+
+def pick_items(keep: list[str], decorations: list[str], i: int) -> tuple[list[str], list[str]]:
+    """Each take gets its own selection of the host's items; they don't all have to share every one."""
+    objs = [k for k in keep if not STYLE_ONLY.search(k)] or keep
+    if len(objs) >= 3:
+        objs = [x for j, x in enumerate(objs) if j != (len(objs) - 1 - i) % len(objs)]
+    n = len(decorations)
+    deco = [decorations[(j + i) % n] for j in range(0, n, 2)] if n >= 2 else list(decorations)
+    return objs, deco
+
+
+def take_text(t: Optional[dict], brief: dict, palette: list[str], keep: list[str]) -> str:
+    media = brief.get("ref", {}).get("media", [])
+    if t is None:
+        lean = (f"Lean clearly on {media[0]}: most of the image made that way, with only one or two small pieces of {media[1]}. "
+                if len(media) >= 2 else "")
+        return ("Option A, true to the references: the closest match to their overall look: the same background tone, the same "
+                f"mix of techniques, the same density of items and the same kind of layout ({brief['composition']}). {lean}"
+                "Leave a large calm empty area for the invitation text where the references put their headline.")
+    ranked = sorted(palette, key=lambda c: _hex_lab(c)[0])
+    mids = [c for c in ranked[1:-1] if c != t["lead_colour"]] or [t["lead_colour"]]
+    bg = {"dark": f"dark, close to {ranked[0]}, like black paper or a night sky",
+          "light": f"light, close to {ranked[-1]}, bright and airy",
+          "flat colour": f"ONE flat colour, {mids[0]}, filling the page edge to edge, with no scene or texture behind the items"}[t["background"]]
+    scale = {"many small": "many small items scattered around the page, each one a different object",
+             "few large": f"only two or three objects in the whole picture ({', '.join('one ' + k for k in keep[:3])}), big and bold, "
+                          "cropped by the page edges where it looks natural; nothing else except tiny sparkles or marks"}[t["scale"]]
+    area = {"centre": "a calm empty band across the middle of the page, about a third of its height",
+            "top third": "the top third of the page calm and empty, with the items in the lower two thirds",
+            "bottom third": "the bottom third of the page calm and empty, with the items in the upper two thirds"}[t["text_area"]]
+    if t["medium"] == MIX:
+        medium = f"an even mix of {media[0]} and {media[1]}"
+    elif len(media) >= 2:
+        other = media[1] if t["medium"] == media[0] else media[0]
+        medium = f"{t['medium']} only, everything made that way; no {other} at all"
+    else:
+        medium = brief["medium"] or "the references' medium"
+    return ("A new take: same brief and palette, a different picture. It must not be another option with a panel added: "
+            "no plain panel or card.\n"
+            f"Background: {bg}.\nLead colour: {t['lead_colour']} dominates the items and accents; the other palette colours are only small touches.\n"
+            f"Scale: {scale}.\nText area: leave {area}.\nMedium: {medium}.")
+
+
+def gen_prompt(brief: dict, keep: list[str], decorations: list[str], palette: list[str], take: str) -> str:
+    deco = (f"Small secondary decorations (these may appear a few times): {', '.join(decorations)}.\n"
+            if decorations else "No extra decorations.\n")
     return (
         "Create ONE new original artwork: the background of a party invitation, tall portrait 9:16.\n"
         "The attached images are style references only. Match their palette and feeling so the new image clearly belongs with them, "
         "but compose a new image. Do not copy or trace any single reference.\n"
-        f"Main elements (all must appear): {', '.join(keep)}.\n{deco}"
-        f"Use only the listed elements. Nothing else: no other objects, people, characters, animals, furniture, {forbidden} "
-        "that are not listed.\n"
+        f"Main elements, exactly ONE of each, never two of the same: {', '.join('one ' + k for k in keep)}.\n{deco}"
+        "Use only the listed elements. Nothing else: no other objects, people, characters, animals, furniture, borders, frames, "
+        "panels, light effects or patterns that are not listed.\n"
         + (f"Do not include: {', '.join(brief['drop'])}.\n" if brief.get("drop") else "")
-        + direction["text"].format(composition=brief["composition"], dom=dom, medium=brief["medium"] or "the references' medium",
-                                   panel_a=panel_a) + "\n"
+        + take + "\n"
         + "The references contain headlines, words and logos. Do not reproduce any of them, not even partly: no letters, words "
-          "or numbers anywhere. Where a reference has a headline, leave a blank plain panel instead.\n"
-        + ("This must look completely different from the other option: a different layout, viewpoint, dominant colour "
-           "and amount of detail. Not the same picture with small changes.\n" if differ else "")
-        + f"Medium (both options, never anything else): {brief['medium']}.\n"
+          "or numbers anywhere.\n"
+        + f"Stay within the references' techniques: {brief['medium']}.\n"
         f"Palette: {', '.join(palette)}. Mood: {brief['mood']}.\n\n{IMAGE_RULES}"
     )
 
 
-async def compare_options(a: bytes, b: bytes) -> bool:
-    """True when the two options look like the same picture with small changes."""
-    prompt = ("Two invitation backgrounds, Image 1 and Image 2, side by side. Do they differ clearly in layout, viewpoint, "
-              "dominant colour and amount of detail? Reply with JSON only: "
-              '{"same_picture": true if they look like the same picture with small changes, "note": "one short sentence"}')
+async def ref_profile(refs: list[bytes], palette: list[str]) -> dict:
+    """How the references look on the five points, so option A can be predicted and the others planned against it."""
+    prompt = ("These are reference images for a party invitation, side by side. Reply with JSON only: "
+              '{"media": [the two most different techniques used across them, e.g. "white line drawing" and "photo cut-out collage"; '
+              "one item if they all use a single technique], "
+              '"per_ref": [for each reference in order, the one item of media it uses most], '
+              '"background": "dark", "light" or "flat colour" (their usual ground), '
+              '"lead_colour": hex of their lead colour: the colour that dominates the items and accents, not counting the background, '
+              '"scale": "many small" if many small items are scattered around, "few large" if two or three large items, '
+              '"text_area": "centre", "top third" or "bottom third", where their headline usually sits}')
     data = parse_json(await vision_chat().send_message(UserMessage(
-        text=prompt, file_contents=[ImageContent(image_base64=b64(a, 768)), ImageContent(image_base64=b64(b, 768))])))
-    return bool(data.get("same_picture"))
+        text=prompt, file_contents=[ImageContent(image_base64=b64(r, 768)) for r in refs])))
+    media = [m for m in _items(data.get("media"), 2) if not LETTERING.search(m)]
+    per_ref = [_pick(m, media) if media else "same" for m in (data.get("per_ref") or [])][:len(refs)]
+    return {"media": media, "per_ref": per_ref, **norm_profile(data, palette, media)}
 
 
-async def check_art(art: bytes, keep: list[str], decorations: list[str], need_panel: bool = False) -> dict:
+async def check_art(art: bytes, keep: list[str], decorations: list[str], palette: list[str], media: list[str]) -> dict:
     prompt = (
         "Check this generated invitation background against its brief.\n"
         f"Must include: {', '.join(keep)}. Allowed decorations: {', '.join(decorations) or 'none'}.\n"
@@ -325,16 +422,31 @@ async def check_art(art: bytes, keep: list[str], decorations: list[str], need_pa
         '"panel": {"present": true if there is one large plain flat panel or card with nothing on it, "x": left %, "y": top %, '
         '"w": width %, "h": height %} of that plain panel, or {"present": false}, '
         f'"font_mood": one of {list(FONT_SETS)} that suits the artwork, '
-        '"name": "two to four plain words naming what this picture shows, in its medium, like Collage cocktail party, Cut-out glasses border or Lantern close-up", '
+        '"name": "two or three plain words naming what makes this picture different: its background or lead colour plus its medium or main object, like Midnight doodles or Red cup pop", '
+        '"counts": {each main element: how many times it appears in the picture, counting cropped and partly hidden ones}, '
+        '"objects": the total number of separate objects (glasses, bottles, cups, fruit, disco balls and the like), '
+        'ignoring sparkles, stars and tiny marks, '
+        '"repeated": [main elements that appear more than once], '
+        '"background": "dark", "light" or "flat colour" (one flat colour fill with no scene or texture behind), '
+        '"lead_colour": hex of the lead colour: the colour that dominates the items and accents, not counting the background, '
+        '"scale": "many small" if many small items are scattered around, "few large" if two or three large items, '
+        '"text_area": "centre", "top third" or "bottom third", where the calm empty area for text is, '
+        f'"medium": one of {media_opts(media)}, the technique it leans on, '
         '"note": "one short plain sentence naming what is off, or empty"}'
     )
     data = parse_json(await vision_chat().send_message(
         UserMessage(text=prompt, file_contents=[ImageContent(image_base64=b64(art))])))
     missing, extras = _items(data.get("keep_missing"), 5), _items(data.get("extras"), 5)
+    repeated = [x for x in _items(data.get("repeated"), 5) if any(x.lower() in k.lower() or k.lower() in x.lower() for k in keep)]
+    counts = data.get("counts") if isinstance(data.get("counts"), dict) else {}
+    repeated += [k for k, c in counts.items() if isinstance(c, (int, float)) and c > 1 and k not in repeated
+                 and any(k.lower() in x.lower() or x.lower() in k.lower() for x in keep)]
     panel = panel_area(data.get("panel"))
-    ok = (not missing and not extras and not data.get("warped") and not data.get("letters")
-          and (bool(panel) if need_panel else bool(data.get("text_area_empty"))))
-    return {"pass": ok, "missing": missing, "extras": extras, "letters": bool(data.get("letters")), "panel": panel,
+    ok = (not missing and not extras and not repeated and not data.get("warped") and not data.get("letters")
+          and bool(data.get("text_area_empty")))
+    return {"pass": ok, "missing": missing, "extras": extras, "repeated": repeated, "letters": bool(data.get("letters")), "panel": panel,
+            "profile": norm_profile(data | ({"scale": "few large" if data["objects"] <= 4 else "many small"}
+                                            if isinstance(data.get("objects"), (int, float)) else {}), palette, media),
             "area": panel or clean_area(data.get("empty_area")),
             "font_mood": data.get("font_mood") if data.get("font_mood") in FONT_SETS else "storybook",
             "name": short_name(str(data.get("name") or "")),
@@ -356,7 +468,7 @@ def panel_area(p) -> Optional[dict]:
 
 def short_name(raw: str) -> str:
     words, out = re.sub(r"[^A-Za-z '\-]", "", raw).split(), []
-    for w in words:
+    for w in words[:3]:
         if len(" ".join(out + [w])) > 32:
             break
         out.append(w)
@@ -379,6 +491,8 @@ def qa_note(qa: dict) -> str:
         parts.append(f"missing {', '.join(qa['missing'])}")
     if qa["extras"]:
         parts.append(f"has extra {', '.join(qa['extras'])}")
+    if qa.get("repeated"):
+        parts.append(f"shows {', '.join(qa['repeated'])} twice")
     if qa.get("letters"):
         parts.append("has lettering")
     return "; ".join(parts) or qa["note"] or "not quite on brief"
@@ -416,7 +530,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
 
     async def session_payload(s: dict, owner: bool = False) -> dict:
         docs = await db.templates.find({"session_id": s["id"], "kind": "custom"}, {"_id": 0}).sort("order", 1).to_list(20)
-        looks = [Template.from_mongo(d).public() | {"status": d["status"], "qa_note": d.get("qa_note")} for d in docs]
+        looks = [Template.from_mongo(d).public() | {"status": d["status"], "qa_note": d.get("qa_note"), "profile": d.get("profile")} for d in docs]
         if "brief" not in s:
             raise HTTPException(404, "Inspiration not found")
         return {"session_id": s["id"], "palette": s["palette"], "brief": s["brief"], "ref_count": s["ref_count"],
@@ -540,65 +654,112 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         return await run_in_threadpool(to_portrait_jpeg, base64.b64decode(imgs[0]["data"]))
 
     async def make_art(s: dict, look_id: str, keep: list[str], decorations: list[str], refs: list[bytes],
-                       direction: dict, dom: str, differ: bool = False) -> tuple[bytes, dict, str]:
-        prompt = gen_prompt(s["brief"], keep, decorations, s["palette"], direction, dom, differ)
-        need_panel = bool(direction.get("frame")) or wants_panel(s["brief"])
+                       target: Optional[dict]) -> tuple[bytes, dict, str]:
+        brief = s["brief"]
+        if target and target["scale"] == "few large":  # two or three big items: decorations only as tiny marks
+            decorations = [d for d in decorations if TINY.search(d)]
+        prompt = gen_prompt(brief, keep, decorations, s["palette"], take_text(target, brief, s["palette"], keep))
+        label = "true" if target is None else "take"
         last = "no image"
         for attempt in range(1 + RETRIES):  # a failed option is made again, up to 2 more times
+            # a take that leans on one technique only sees the references made that way
+            per_ref = brief["ref"].get("per_ref", [])
+            lean = [r for r, m in zip(refs, per_ref) if target and m == target["medium"]]
             try:
-                art = await render_once(prompt, refs)
-                qa = await check_art(art, keep, decorations, need_panel)
+                art = await render_once(prompt, lean or refs)
+                qa = await check_art(art, keep, decorations, s["palette"], brief["ref"]["media"])
             except Exception as exc:
                 last = str(exc)[:160]
-                logger.error("inspo %s %s attempt %d error: %s", look_id, direction["key"], attempt + 1, last)
+                logger.error("inspo %s %s attempt %d error: %s", look_id, label, attempt + 1, last)
                 continue
-            logger.info("inspo %s %s attempt %d qa=%s", look_id, direction["key"], attempt + 1,
-                        {k: qa[k] for k in ("pass", "missing", "extras", "letters")} | {"panel": bool(qa["panel"])})
+            logger.info("inspo %s %s attempt %d qa=%s profile=%s", look_id, label, attempt + 1,
+                        {k: qa[k] for k in ("pass", "missing", "extras", "repeated", "letters")}, qa["profile"])
             if qa["pass"]:
                 return art, qa, prompt
-            last = qa_note(qa) if not need_panel or qa["panel"] else "no large plain panel for the text"
+            last = qa_note(qa)
+            DEBUG_DIR.mkdir(exist_ok=True)
+            (DEBUG_DIR / f"{look_id}-{attempt + 1}.jpg").write_bytes(art)  # kept briefly so a failed attempt can be looked at
         raise RuntimeError(f"no attempt passed: {last}")
 
-    async def save_look(s: dict, look_id: str, art: bytes, qa: dict, prompt: str, name: str, on_object: bool = False) -> None:
+    async def save_look(s: dict, look_id: str, art: bytes, qa: dict, prompt: str, name: str, items: dict) -> None:
         area, variants, plate, text_w = await run_in_threadpool(default_text, art, qa["area"], qa["font_mood"])
         version = uuid.uuid4().hex
         res = await run_in_threadpool(put_object, f"{APP_NAME}/custom/{s['id']}/{version}.jpg", art, "image/jpeg")
         await db.templates.update_one({"id": look_id}, {"$set": {
             "status": "ready", "image_path": res["path"], "image_version": version, "prompt": prompt, "name": name,
             "text_areas": [area], "variants": variants, "plate": plate, "plate_fit": bool(plate), "model": GEN_MODEL,
-            "on_object": on_object, "text_w": text_w, "font_mood": qa["font_mood"],
-            "qa_note": None if qa["pass"] else qa_note(qa), "updated_at": now_utc().isoformat()}})
+            "on_object": bool(qa.get("panel")), "text_w": text_w, "font_mood": qa["font_mood"], "profile": qa["profile"],
+            "items": items, "qa_note": None if qa["pass"] else qa_note(qa), "updated_at": now_utc().isoformat()}})
 
-    async def run_round(s: dict, look_ids: list[str], keep: list[str], decorations: list[str], round_no: int,
-                        dirs: Optional[list[dict]] = None, retry: bool = False) -> None:
-        refs = [p.read_bytes() for p in ref_paths(s["id"], s["ref_count"]) if p.exists()]
-        dirs = dirs or round_directions(round_no)
-        doms = [dominant_colours(s["palette"], 4)[DIRECTIONS.index(d)] for d in dirs]
-        results = await asyncio.gather(*(make_art(s, lid, keep, decorations, refs, d, dom)
-                                         for lid, d, dom in zip(look_ids, dirs, doms)), return_exceptions=True)
+    async def safe(coro):
         try:
-            if len(results) == 2 and not any(isinstance(x, Exception) for x in results) and await compare_options(results[0][0], results[1][0]):
-                logger.info("inspo %s options too alike; remaking the second", s["id"])
-                results[1] = await make_art(s, look_ids[1], keep, decorations, refs, dirs[1], doms[1], differ=True)
+            return await coro
         except Exception as exc:
-            logger.error("inspo compare failed: %s", str(exc)[:200])
-        names = [d["name"].lower() async for d in db.templates.find(
-            {"session_id": s["id"], "kind": "custom", "status": "ready", "id": {"$nin": look_ids}}, {"name": 1})]
-        for lid, d, res in zip(look_ids, dirs, results):
+            return exc
+
+    async def ensure_ref_profile(s: dict, refs: list[bytes]) -> None:
+        if "per_ref" in s["brief"].get("ref", {}):
+            return
+        try:
+            s["brief"]["ref"] = await ref_profile(refs, s["palette"])
+        except Exception as exc:
+            logger.error("inspo %s reference profile failed: %s", s["id"], str(exc)[:200])
+            s["brief"]["ref"] = {"media": [], "per_ref": [], **norm_profile({}, s["palette"], [])}
+        await db.inspo_sessions.update_one({"id": s["id"]}, {"$set": {"brief.ref": s["brief"]["ref"]}})
+
+    async def run_round(s: dict, look_ids: list[str], keep: list[str], decorations: list[str], retry: bool = False) -> None:
+        refs = [p.read_bytes() for p in ref_paths(s["id"], s["ref_count"]) if p.exists()]
+        await ensure_ref_profile(s, refs)
+        ref, palette = s["brief"]["ref"], s["palette"]
+        media = ref["media"]
+        done = await db.templates.find({"session_id": s["id"], "kind": "custom", "status": "ready", "id": {"$nin": look_ids}},
+                                       {"_id": 0, "name": 1, "profile": 1}).to_list(20)
+        names = [d["name"].lower() for d in done]
+        mine = {d["id"]: d for d in await db.templates.find({"id": {"$in": look_ids}}, {"_id": 0, "id": 1, "direction": 1, "order": 1}).to_list(10)}
+        docs = sorted((mine[i] for i in look_ids), key=lambda d: d["direction"] != "true")  # A first: the others are planned against it
+        # one option at a time: each take is planned against how the earlier options really came out
+        actual = [d["profile"] for d in done if d.get("profile")]
+        guess = {k: ref[k] for k in POINTS if k != "medium"} | {"medium": media_opts(media)[0]}
+        plans, results = [], []
+        for d in docs:
+            idx = (d["order"] // 10 - 1) * 2 + d["order"] % 10
+            plans.append({"doc": d, "true": d["direction"] == "true", "items": pick_items(keep, decorations, idx)})
+        for i, p in enumerate(plans):
+            lid, items = p["doc"]["id"], p["items"]
+            if p["true"]:
+                results.append(await safe(make_art(s, lid, *items, refs, None)))
+            else:
+                others = actual or [guess]
+                later = sum(not q["true"] for q in plans[i + 1:])
+                target = plan_pair(others, palette, media)[0] if later and len(others) >= 2 else plan_take(others, palette, media)
+                res = await safe(make_art(s, lid, *items, refs, target))
+                # the stricter check: sharing more than one of the five points with an earlier option means making it again
+                worst = lambda r: max([matches(r[1]["profile"], o) for o in actual] or [0])  # noqa: E731
+                for _ in range(REMAKES):
+                    if isinstance(res, Exception) or worst(res) <= 1:
+                        break
+                    logger.info("inspo %s shares %d points with another option; making it again", lid, worst(res))
+                    again = await safe(make_art(s, lid, *items, refs, plan_take(actual, palette, media)))
+                    if not isinstance(again, Exception) and worst(again) < worst(res):
+                        res = again
+                results.append(res)
+            if not isinstance(results[-1], Exception):
+                actual.append(results[-1][1]["profile"])
+        for p, res in zip(plans, results):
+            lid = p["doc"]["id"]
             if isinstance(res, Exception):
                 logger.error("inspo %s failed after retries: %s", lid, str(res)[:200])
                 await db.templates.update_one({"id": lid}, {"$set": {"status": "failed", "error": str(res)[:200]}})
                 continue
             art, qa, prompt = res
-            fallback = f"{keep[0]} {d['name']}".capitalize()
-            name = qa.get("name") or fallback
-            if name.lower() in names:
-                name = fallback
-            n = 2
-            while name.lower() in names:  # owner rounds past the second reuse the four directions
-                name, n = f"{fallback} {n}", n + 1
+            pr = qa["profile"]
+            fallback = f"{'Dark' if pr['background'] == 'dark' else 'Bright'} {p['items'][0][0]}".capitalize()
+            base = qa.get("name") or fallback
+            name, n = base, 2
+            while name.lower() in names:
+                name, n = f"{base} {n}", n + 1
             names.append(name.lower())
-            await save_look(s, lid, art, qa, prompt, name, bool(qa.get("panel")))
+            await save_look(s, lid, art, qa, prompt, name, {"keep": p["items"][0], "decorations": p["items"][1]})
         # a round where nothing came out doesn't use up one of the host's rounds
         if all(isinstance(x, Exception) for x in results) and not retry:
             await db.inspo_sessions.update_one({"id": s["id"], "rounds": {"$gt": 0}}, {"$inc": {"rounds": -1}})
@@ -640,19 +801,18 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
             look_ids.append(lid)
             await db.templates.insert_one({
                 "id": lid, "kind": "custom", "session_id": sid, "occasion": "house_party",
-                "order": round_no * 10 + i, "name": "", "direction": round_directions(round_no)[i]["key"], "source": "generated",
+                "order": round_no * 10 + i, "name": "", "direction": "true" if round_no == 1 and i == 0 else "take", "source": "generated",
                 "prompt": "", "text_areas": [DEFAULT_AREA], "align": "center", "plate": None, "variants": [],
                 "approved": False, "status": "generating", "error": None, "image_path": None, "image_version": None,
                 "updated_at": now_utc().isoformat()})
         s = await db.inspo_sessions.find_one({"id": sid}, {"_id": 0})
         s["brief"] = {**s["brief"], "drop": [d for d in s["brief"].get("drop", []) if d not in restored]}
-        asyncio.create_task(run_round(s, look_ids, keep, decorations, round_no))
+        asyncio.create_task(run_round(s, look_ids, keep, decorations))
         return await session_payload(s, owner)
 
     def start_retry(s: dict, failed: list[dict]) -> None:
-        dirs = [next((d for d in DIRECTIONS if d["key"] == f.get("direction")), DIRECTIONS[i % 2]) for i, f in enumerate(failed)]
         chosen = s.get("chosen") or {"keep": s["brief"]["keep"], "decorations": s["brief"]["decorations"]}
-        asyncio.create_task(run_round(s, [f["id"] for f in failed], chosen["keep"], chosen["decorations"], s["rounds"], dirs, True))
+        asyncio.create_task(run_round(s, [f["id"] for f in failed], chosen["keep"], chosen["decorations"], True))
 
     @r.post("/inspo/{sid}/retry")
     async def retry_failed(sid: str, x_inspo_token: Annotated[Optional[str], Header()] = None,
