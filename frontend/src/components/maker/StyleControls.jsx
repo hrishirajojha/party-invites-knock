@@ -5,12 +5,23 @@ import { Switch } from "@/components/ui/switch";
 import { MAKER } from "@/constants/testIds";
 import { Field } from "@/components/maker/Field";
 
+const face = (family, italic) => {
+  const it = italic && hasItalic(family);
+  return { fontFamily: fontStack(family), fontWeight: fontWeight(family, false, it), fontStyle: it ? "italic" : "normal" };
+};
+
+// party name, tagline and details, each in its own font, set the way the invite sets them
 const PairingCard = ({ p, i, on, name, onPick }) => (
   <button type="button" role="radio" aria-checked={on} onClick={onPick} data-testid={MAKER.pairing(i)}
     aria-label={`Font pairing: ${p.name || p.display}`} className={`pairing ${on ? "is-on" : ""}`}>
     <span className="pairing-head" style={{ fontFamily: fontStack(p.display), textTransform: p.caps ? "uppercase" : "none",
       fontSize: (name || "").length > 22 ? "1.05rem" : (name || "").length > 14 ? "1.2rem" : undefined }}>{name}</span>
-    <span className="pairing-detail" style={{ fontFamily: fontStack(p.accent), fontWeight: fontWeight(p.accent), fontStyle: hasItalic(p.accent) ? "italic" : "normal" }}>Sat 14 Feb · 9 pm</span>
+    <span className="pairing-line" style={face(p.accent, true)}>Come hungry, stay late</span>
+    {p.detail ? (
+      <span className="pairing-detail is-spaced" style={face(p.detail, false)}>SAT 14 FEB · 9 PM</span>
+    ) : (
+      <span className="pairing-detail" style={face(p.accent, true)}>Sat 14 Feb · 9 pm</span>
+    )}
     <span className="mono-label">{p.name || `${p.display} + ${p.accent}`}</span>
   </button>
 );

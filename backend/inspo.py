@@ -27,7 +27,7 @@ from starlette.concurrency import run_in_threadpool
 from emergentintegrations.llm.chat import ImageContent, LlmChat, UserMessage
 from hosts import optional_user
 from invites import client_ip, sha
-from textstyle import (HOUSE_ORDER, HOUSE_PAIRINGS, MIN_CONTRAST, analyse_spot, bg_extremes, busyness, compute_style_meta, panel_colour,
+from textstyle import (house_order, house_variants, MIN_CONTRAST, analyse_spot, bg_extremes, busyness, compute_style_meta, panel_colour,
                        pixels, spot_box, worst_contrast)
 from pins import MAX_UPLOAD, MESSAGES, PinError, download_pin_image, fetch_pin_image, resolve_pin_id, to_jpeg
 from render import _contrast
@@ -143,7 +143,7 @@ def default_text(art: bytes, area: dict, mood: str) -> tuple[dict, list[dict], O
     """The editor's default text style for a new look, so the option tile shows exactly that.
     The text box is tried at every calm height of the artwork first, judged exactly as the editor judges it;
     the panel goes on only when no position reaches the contrast limits."""
-    pairs = [HOUSE_PAIRINGS[k][1:] for k in HOUSE_ORDER.get(mood, HOUSE_ORDER["bold"])]
+    pairs = [p[1:] for p in house_order(mood)]
     rgb, gray, palette = pixels(art)
     first = None
     for text_w in (None, 72, 62, 52):  # full width first, then narrower boxes that fit between busy edges
@@ -167,7 +167,7 @@ def default_text(art: bytes, area: dict, mood: str) -> tuple[dict, list[dict], O
         logger.info("inspo text: no calm position reaches the contrast limits; using a panel")
     panel = spot["panel_needed"] or not spot["colours"]
     colour = (spot["panel_colours"] if panel else spot["colours"])[0]["hex"]
-    variants = [{"display": d, "accent": a, "color": colour, "accent_color": colour, "caps": caps} for d, a, caps in pairs]
+    variants = house_variants(mood, colour, colour)
     return {k: round(v, 1) for k, v in spot["box"].items()}, variants, spot["panel"] if panel else None, text_w
 
 
@@ -551,8 +551,7 @@ def space_text(art: bytes, spaces: dict, mood: str) -> tuple[list[dict], list[di
         areas.append(area)
         colours.append(best)
     title_c, detail_c = colours[0], colours[-1]
-    pairs = [HOUSE_PAIRINGS[k][1:] for k in HOUSE_ORDER.get(mood, HOUSE_ORDER["bold"])]
-    return areas, [{"display": d, "accent": ac, "color": title_c, "accent_color": detail_c, "caps": caps} for d, ac, caps in pairs]
+    return areas, house_variants(mood, title_c, detail_c)
 
 
 def short_name(raw: str) -> str:

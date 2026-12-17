@@ -31,7 +31,7 @@ FONT_FILES = {
     "Pinyon Script": ("PinyonScript-Regular.ttf", None, None),
     "Great Vibes": ("GreatVibes-Regular.ttf", None, None),
     "Cinzel": ("Cinzel[wght].ttf", None, 500),
-    "DM Mono": ("DMMono-Medium.ttf", None, None),
+    "DM Mono": ("DMMono-Medium.ttf", "DMMono-MediumItalic.ttf", None),
     "Old London": ("OldLondon.otf", None, None),
     "Pixel": ("Pixel.ttf", None, None),
     "Yesteryear": ("Yesteryear-Regular.ttf", None, None),
@@ -40,13 +40,19 @@ FONT_FILES = {
     "DM Sans": ("DMSans-SemiBold.ttf", None, None),
     "Sedgwick Ave Display": ("SedgwickAveDisplay-Regular.ttf", None, None),
     "Archivo Narrow": ("ArchivoNarrow-SemiBold.ttf", None, None),
+    "Marcellus SC": ("MarcellusSC-Regular.ttf", None, None),
+    "Fraunces": ("Fraunces-SemiBoldItalic.ttf", "Fraunces-SemiBoldItalic.ttf", None),
+    "Covered By Your Grace": ("CoveredByYourGrace-Regular.ttf", None, None),
+    "Space Mono": ("SpaceMono-Bold.ttf", None, None),
 }
-SERIF = {"Cormorant Garamond", "Playfair Display", "Instrument Serif", "DM Serif Display", "Marcellus", "Cinzel", "Old London"}
+SERIF = {"Cormorant Garamond", "Playfair Display", "Instrument Serif", "DM Serif Display", "Marcellus", "Cinzel", "Old London",
+         "Marcellus SC", "Fraunces"}
 SCRIPT = {"Pinyon Script", "Great Vibes", "Yellowtail", "Pacifico", "Damion", "Yesteryear", "Old London", "Sedgwick Ave Display"}
-HAND = {"Caveat", "Kalam", "Gochi Hand"}
+HAND = {"Caveat", "Kalam", "Gochi Hand", "Covered By Your Grace"}
 
 
 HEAVY = {"Playfair Display": 700, "Cormorant Garamond": 700, "Caveat": 700, "Oswald": 700, "Cinzel": 700}
+ITALIC_WEIGHT = {"Playfair Display": 600}
 
 
 @lru_cache(maxsize=512)
@@ -60,6 +66,8 @@ def _font(family: str, italic: bool, size: int, hindi: bool, heavy: bool = False
         return ImageFont.truetype(str(FONT_DIR / "Mukta-Bold.ttf"), size, layout_engine=ImageFont.Layout.RAQM)
     regular, ital, weight = FONT_FILES.get(family, FONT_FILES["Instrument Serif"])
     f = ImageFont.truetype(str(FONT_DIR / (ital if italic and ital else regular)), size)
+    if italic and family in ITALIC_WEIGHT:
+        weight = ITALIC_WEIGHT[family]
     if heavy and family in HEAVY:
         weight = HEAVY[family]
     if weight:
@@ -89,9 +97,13 @@ def format_when(when: Optional[str]) -> str:
     return f"{d.strftime('%a')} {d.day} {d.strftime('%b')} · {hour} {d.strftime('%p').lower()}"
 
 
-def _wrap(draw, text, font, width):
+def _tracked(draw, t, font, track=0.0):
+    return draw.textlength(t, font=font) + track * max(0, len(t) - 1)
+
+
+def _wrap(draw, text, font, width, track=0.0):
     def fits(t):
-        return draw.textlength(t, font=font) <= width
+        return _tracked(draw, t, font, track) <= width
 
     words, lines, cur = text.split(), [], ""
     for w in words:
@@ -131,23 +143,50 @@ def _lh(kind: str, family: str, text: str) -> float:
     return 1.5 if hindi else 1.3
 
 
+TRACK, PRE = 0.14, 1.0  # house party details: letter spacing (em) and extra space above them (in gaps)
+
+
+def _house(v: dict) -> bool:
+    return bool(v.get("detail"))
+
+
+def sentence(text: str) -> str:
+    """The one line in sentence case, never all capitals."""
+    t = text.strip()
+    if sum(c.isupper() for c in t) > 1 and t == t.upper():
+        t = t.lower()
+    return t[:1].upper() + t[1:]
+
+
+def _line(v: dict, content: dict) -> str:
+    return sentence(content["line"]) if _house(v) else content["line"]
+
+
+def _metas(v: dict, content: dict, base: float, low: float, heavy: bool, after: bool) -> list:
+    """Date and place: capitals; a house party sets them in its details font, wide spaced, a little apart from the line."""
+    fam, out = v.get("detail") or v["accent"], []
+    for m in (content.get("when"), content.get("where")):
+        if m:
+            track = TRACK if _house(v) and not DEVANAGARI.search(m) else 0.0
+            out.append((m.upper(), fam, False, base, low, v["accent_color"], _lh("meta", fam, m), "meta", heavy and not _house(v),
+                        track, _house(v) and after and not out))
+    return out
+
+
 def _blocks(v: dict, content: dict, area_index: int, n_areas: int, aw: float, W: float):
-    """(text, family, italic, base size, minimum size, colour, line height, kind, heavy)"""
+    """(text, family, italic, base size, minimum size, colour, line height, kind, heavy, tracking, extra space above)"""
     blocks = []
+    k = 0.18 if is_script(v["display"]) else 0.14 if v["caps"] else 0.16
     if area_index == 0:
         title = content.get("title") or ""
         title = title.upper() if v["caps"] else title
-        k = 0.18 if is_script(v["display"]) else 0.14 if v["caps"] else 0.16
-        blocks.append((title, v["display"], False, k * aw, MIN_TITLE * W, v["color"], _lh("title", v["display"], title), "title", False))
+        blocks.append((title, v["display"], False, k * aw, MIN_TITLE * W, v["color"], _lh("title", v["display"], title), "title", False, 0.0, False))
         if content.get("line"):
-            blocks.append((content["line"], v["accent"], True, 0.52 * k * aw, MIN_LINE * W, v["accent_color"],
-                           _lh("line", v["accent"], content["line"]), "line", False))
+            blocks.append((_line(v, content), v["accent"], True, 0.52 * k * aw, MIN_LINE * W, v["accent_color"],
+                           _lh("line", v["accent"], content["line"]), "line", False, 0.0, False))
     if n_areas == 1 or area_index == 1:
-        # the one line and the date are at least half the height of the party name
-        k = 0.52 * (0.18 if is_script(v["display"]) else 0.14 if v["caps"] else 0.16)
-        for m in (content.get("when"), content.get("where")):
-            if m:
-                blocks.append((m.upper(), v["accent"], False, k * aw, MIN_META * W, v["accent_color"], _lh("meta", v["accent"], m), "meta", False))
+        # the one line is about half the height of the party name; house party details are clearly smaller again
+        blocks += _metas(v, content, (0.29 if _house(v) else 0.52) * k * aw, MIN_META * W, False, bool(blocks))
     return blocks
 
 
@@ -177,18 +216,16 @@ def _space_blocks(measure, v: dict, content: dict, space: str, iw: float, ih: fl
     blocks = []
     if space == "band" and title:
         size = _band_title(measure, v, title, iw, ih)
-        return [(title, v["display"], False, size, size, v["color"], _lh("title", v["display"], title), "title", True)]
+        return [(title, v["display"], False, size, size, v["color"], _lh("title", v["display"], title), "title", True, 0.0, False)]
     size = BOLD_MAX * W
     if space == "panel" and title:
-        blocks.append((title, v["display"], False, size, 0.0, v["color"], _lh("title", v["display"], title), "title", True))
+        blocks.append((title, v["display"], False, size, 0.0, v["color"], _lh("title", v["display"], title), "title", True, 0.0, False))
     line_size = 0.5 * size if space == "panel" else 1.4 * BOLD_META * W
     if content.get("line"):
-        blocks.append((content["line"], v["accent"], True, line_size, 0.0, v["accent_color"], _lh("line", v["accent"], content["line"]), "line", True))
-    for m in (content.get("when"), content.get("where")):
-        if m:
-            blocks.append((m.upper(), v["accent"], False, max(BOLD_META * W, 0.52 * size) if space == "panel" else BOLD_META * W * 1.1, 0.0,
-                           v["accent_color"], _lh("meta", v["accent"], m), "meta", True))
-    return blocks
+        blocks.append((_line(v, content), v["accent"], True, line_size, 0.0, v["accent_color"], _lh("line", v["accent"], content["line"]), "line",
+                       not _house(v), 0.0, False))
+    meta = 0.56 * line_size if _house(v) else max(BOLD_META * W, 0.52 * size) if space == "panel" else BOLD_META * W * 1.1
+    return blocks + _metas(v, content, meta, 0.0, True, bool(blocks))
 
 
 def _bold_blocks(measure, v: dict, content: dict, area_index: int, n_areas: int, iw: float, W: float):
@@ -208,15 +245,15 @@ def _bold_blocks(measure, v: dict, content: dict, area_index: int, n_areas: int,
                 size *= 0.95
             if fits(size, k) and size >= floor * W:
                 break
-        blocks.append((title, v["display"], False, size, BOLD_MIN_TITLE * W, v["color"], _lh("title", v["display"], title), "title", True))
+        blocks.append((title, v["display"], False, size, BOLD_MIN_TITLE * W, v["color"], _lh("title", v["display"], title), "title", True, 0.0, False))
         if content.get("line"):
-            blocks.append((content["line"], v["accent"], True, 0.5 * size, BOLD_MIN_LINE * W, v["accent_color"],
-                           _lh("line", v["accent"], content["line"]), "line", True))
+            blocks.append((_line(v, content), v["accent"], True, 0.5 * size, BOLD_MIN_LINE * W, v["accent_color"],
+                           _lh("line", v["accent"], content["line"]), "line", not _house(v), 0.0, False))
     if n_areas == 1 or area_index == 1:
-        for m in (content.get("when"), content.get("where")):
-            if m:
-                blocks.append((m.upper(), v["accent"], False, max(BOLD_META * W, 0.52 * size), BOLD_MIN_META * W, v["accent_color"],
-                               _lh("meta", v["accent"], m), "meta", True))
+        if _house(v):
+            blocks += _metas(v, content, min(max(MIN_META * W, 0.28 * size), 0.036 * W), MIN_META * W, False, bool(blocks))
+        else:
+            blocks += _metas(v, content, max(BOLD_META * W, 0.52 * size), BOLD_MIN_META * W, True, bool(blocks))
     return blocks
 
 
@@ -253,13 +290,13 @@ def layout_area(measure, v, content, i, n, box, W, H, bold=False, valign="middle
         scale = 1.0
         for _ in range(FIT_ROUNDS * 2):
             laid, total, widest = [], 0.0, 0.0
-            for text, fam, ital, base, low, color, lh, kind, heavy in blocks:
+            for text, fam, ital, base, low, color, lh, kind, heavy, track, pre in blocks:
                 size = base * scale
-                lines = measure.wrap(text, fam, ital, size, iw, heavy)
-                widest = max([widest] + [measure.width(ln, fam, ital, size, heavy) for ln in lines])
+                lines = measure.wrap(text, fam, ital, size, iw, heavy, track)
+                widest = max([widest] + [measure.width(ln, fam, ital, size, heavy, track) for ln in lines])
                 laid.append({"lines": lines, "family": fam, "italic": ital, "size": size, "color": color, "step": size * lh,
-                             "kind": kind, "heavy": heavy})
-                total += size * lh * len(lines)
+                             "kind": kind, "heavy": heavy, "track": track, "pre": PRE * gap if pre else 0.0})
+                total += size * lh * len(lines) + laid[-1]["pre"]
             total += gap * max(0, len(laid) - 1)
             if total <= ih and widest <= iw + 0.5:
                 break
@@ -278,13 +315,13 @@ def layout_area(measure, v, content, i, n, box, W, H, bold=False, valign="middle
     scale = 1.0
     for _ in range(FIT_ROUNDS):
         laid, total, widest = [], 0.0, 0.0
-        for text, fam, ital, base, low, color, lh, kind, heavy in blocks:
+        for text, fam, ital, base, low, color, lh, kind, heavy, track, pre in blocks:
             size = max(base * scale, min(base, low))
-            lines = measure.wrap(text, fam, ital, size, iw, heavy)
-            widest = max([widest] + [measure.width(ln, fam, ital, size, heavy) for ln in lines])
+            lines = measure.wrap(text, fam, ital, size, iw, heavy, track)
+            widest = max([widest] + [measure.width(ln, fam, ital, size, heavy, track) for ln in lines])
             laid.append({"lines": lines, "family": fam, "italic": ital, "size": size, "color": color, "step": size * lh,
-                         "kind": kind, "heavy": heavy})
-            total += size * lh * len(lines)
+                         "kind": kind, "heavy": heavy, "track": track, "pre": PRE * gap if pre else 0.0})
+            total += size * lh * len(lines) + laid[-1]["pre"]
         total += gap * max(0, len(laid) - 1)
         at_min = all(max(b[3] * scale, min(b[3], b[4])) <= min(b[3], b[4]) + 0.01 for b in blocks)
         if (total <= room and widest <= iw + 0.5) or at_min:
@@ -305,11 +342,11 @@ class _PilMeasure:
     def __init__(self, draw):
         self.draw = draw
 
-    def width(self, text, fam, ital, size, heavy=False):
-        return self.draw.textlength(text, font=font_for(fam, text, size, ital, heavy))
+    def width(self, text, fam, ital, size, heavy=False, track=0.0):
+        return _tracked(self.draw, text, font_for(fam, text, size, ital, heavy), track * size)
 
-    def wrap(self, text, fam, ital, size, width, heavy=False):
-        return _wrap(self.draw, text, font_for(fam, text, size, ital, heavy), width)
+    def wrap(self, text, fam, ital, size, width, heavy=False, track=0.0):
+        return _wrap(self.draw, text, font_for(fam, text, size, ital, heavy), width, track * size)
 
 
 def layout_json(template: dict, variant: int, content: dict) -> list[dict]:
@@ -326,10 +363,11 @@ def layout_json(template: dict, variant: int, content: dict) -> list[dict]:
         u = lambda x: round(x / W, 5)  # noqa: E731
         lines = []
         for b in L["laid"]:
-            for ln in b["lines"]:
+            for j, ln in enumerate(b["lines"]):
                 lines.append({"text": ln, "size": u(b["size"]), "step": u(b["step"]), "family": b["family"], "italic": b["italic"],
-                              "heavy": b["heavy"], "color": b["color"], "kind": b["kind"],
-                              "w": u(m.width(ln, b["family"], b["italic"], b["size"], b["heavy"]))})
+                              "heavy": b["heavy"], "color": b["color"], "kind": b["kind"], "track": b["track"],
+                              "pre": u(b["pre"]) if j == 0 else 0.0,
+                              "w": u(m.width(ln, b["family"], b["italic"], b["size"], b["heavy"], b["track"]))})
             if lines:
                 lines[-1]["gap_after"] = True
         out.append({"box": [u(x) for x in L["box"]], "top": u(L["top"]), "total": u(L["total"]), "widest": u(L["widest"]),
@@ -356,12 +394,18 @@ def _draw_area(draw, t, v, content, i, n, box, W, H, area=None):
         draw.rounded_rectangle([bx, y - 0.05 * aw, bx + bw, y + L["total"] + 0.05 * aw], radius=4, fill=_hex(t["plate"]))
     align = "center" if area_space(t, i) else t["align"]  # text in a designed space is always centred
     for b in L["laid"]:
+        y += b["pre"]
+        tr = b["track"] * b["size"]
         for ln in b["lines"]:
             font = font_for(b["family"], ln, b["size"], b["italic"], b["heavy"])
-            w = draw.textlength(ln, font=font)
+            w = _tracked(draw, ln, font, tr)
             x = ax + L["pad_x"] if align == "left" else ax + L["pad_x"] + L["iw"] - w if align == "right" \
                 else ax + L["pad_x"] + (L["iw"] - w) / 2
-            draw.text((x, y + b["step"] / 2), ln, font=font, fill=_hex(b["color"]), anchor="lm")
+            if tr:  # wide letter spacing: each letter where the spaced line puts it, keeping the font's kerning
+                for j, ch in enumerate(ln):
+                    draw.text((x + draw.textlength(ln[:j], font=font) + j * tr, y + b["step"] / 2), ch, font=font, fill=_hex(b["color"]), anchor="lm")
+            else:
+                draw.text((x, y + b["step"] / 2), ln, font=font, fill=_hex(b["color"]), anchor="lm")
             y += b["step"]
         y += L["gap"]
     # what was actually drawn (grown area or fitted panel), in percent, for keeping the QR clear of it
@@ -495,6 +539,7 @@ def render_og(art: bytes, template: dict, variant: int, title: str, line: str, b
         size -= 8
         font = font_for(v["display"], shown, size)
         lines = _wrap(draw, shown, font, width)
+    line = sentence(line) if line and _house(v) else line
     lf = font_for(v["accent"], line or "", 40, True)
     llines = _wrap(draw, line, lf, width)[:2] if line else []
     total = size * 1.0 * len(lines) + (30 + 48 * len(llines) if llines else 0)

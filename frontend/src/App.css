@@ -346,6 +346,8 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .pairing.is-on { background: var(--lime); }
 .pairing-head { font-size: 1.45rem; line-height: 1.05; overflow-wrap: anywhere; }
 .pairing-detail { font-size: 0.95rem; font-style: italic; }
+.pairing-line { font-size: 0.86rem; line-height: 1.2; }
+.pairing-detail.is-spaced { font-size: 0.62rem; letter-spacing: 0.14em; margin-top: 0.2rem; }
 .pairing .mono-label { font-size: 0.66rem; }
 .swatch-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 .colour-pick { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 48px; padding: 0 0.9rem 0 0.4rem; border: var(--line); border-radius: 999px; background: transparent; }

@@ -24,7 +24,7 @@ export const applyStyle = (template, meta, pick, spot) => {
     align: saved ? template.align : alignFor(pick.x),
     valign: saved ? "middle" : valignFor(pick.y),
     title_band: !!own && !!template.title_band,
-    variants: [{ display: pairing.display, accent: pairing.accent, caps: pairing.caps, color: own ? own.color : colour, accent_color: own ? own.accent_color : colour }],
+    variants: [{ display: pairing.display, accent: pairing.accent, detail: pairing.detail, caps: pairing.caps, color: own ? own.color : colour, accent_color: own ? own.accent_color : colour }],
   };
 };
 

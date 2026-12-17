@@ -1,6 +1,6 @@
-const SERIF = new Set(["Cormorant Garamond", "Playfair Display", "Instrument Serif", "DM Serif Display", "Marcellus", "Cinzel", "Old London"]);
+const SERIF = new Set(["Cormorant Garamond", "Playfair Display", "Instrument Serif", "DM Serif Display", "Marcellus", "Cinzel", "Old London", "Marcellus SC", "Fraunces"]);
 const SCRIPT = new Set(["Pinyon Script", "Great Vibes", "Yellowtail", "Pacifico", "Damion", "Yesteryear", "Old London", "Sedgwick Ave Display"]);
-const HAND = new Set(["Caveat", "Kalam", "Gochi Hand"]);
+const HAND = new Set(["Caveat", "Kalam", "Gochi Hand", "Covered By Your Grace"]);
 
 // Devanagari partner for each template face so Hindi names match the look.
 export const fontStack = (family) => {
@@ -11,10 +11,12 @@ export const fontStack = (family) => {
 
 export const isScript = (family) => SCRIPT.has(family) || HAND.has(family);
 
-const WEIGHTS = { "DM Mono": 500, "Josefin Sans": 600, "DM Sans": 600, "Archivo Narrow": 600, "Playfair Display": 500, "Cormorant Garamond": 600, Caveat: 700, Kalam: 700, Oswald: 600, Cinzel: 500 };
-const ITALICS = new Set(["Instrument Serif", "Playfair Display", "Cormorant Garamond", "DM Serif Display"]);
+const WEIGHTS = { "DM Mono": 500, "Space Mono": 700, Fraunces: 600, "Josefin Sans": 600, "DM Sans": 600, "Archivo Narrow": 600, "Playfair Display": 500, "Cormorant Garamond": 600, Caveat: 700, Kalam: 700, Oswald: 600, Cinzel: 500 };
+const ITALICS = new Set(["Instrument Serif", "Playfair Display", "Cormorant Garamond", "DM Serif Display", "DM Mono", "Fraunces"]);
+const ITALIC_WEIGHT = { "Playfair Display": 600 };
 
 // same weights and italics as the server's font files
 const HEAVY = { "Playfair Display": 700, "Cormorant Garamond": 700, Caveat: 700, Oswald: 700, Cinzel: 700 };
-export const fontWeight = (family, heavy = false) => (heavy && HEAVY[family]) || WEIGHTS[family] || 400;
+export const fontWeight = (family, heavy = false, italic = false) =>
+  (heavy && HEAVY[family]) || (italic && ITALIC_WEIGHT[family]) || WEIGHTS[family] || 400;
 export const hasItalic = (family) => ITALICS.has(family);

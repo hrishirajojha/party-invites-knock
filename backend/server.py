@@ -33,6 +33,7 @@ from clerk_auth import clerk_router
 from hosts import create_host_router
 from invites import create_invite_router  # noqa: E402
 from inspo import create_inspo_router  # noqa: E402
+from textstyle import HOUSE_PAIRINGS, house_fix, house_variants, look_mood  # noqa: E402
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
@@ -112,6 +113,7 @@ class Variant(BaseModel):
     color: str
     accent_color: str
     caps: bool = True
+    detail: Optional[str] = None  # house party: the date and place font
 
 
 class Template(BaseModel):
@@ -610,6 +612,20 @@ async def place_bells() -> None:
             await db.templates.update_one({"id": d["id"]}, {"$set": {"bell": bell_from_box(d["text_areas"][1])}})
 
 
+async def house_fonts() -> None:
+    """House party looks and saved invite styles use the current six pairings (name, tagline, details)."""
+    async for d in db.templates.find({"occasion": "house_party", "kind": {"$in": ["template", "custom"]}, "variants.0": {"$exists": True}},
+                                     {"_id": 0, "id": 1, "variants": 1, "font_mood": 1}):
+        mood, v = look_mood(d), d["variants"][0]
+        want = house_variants(mood, v["color"], v["accent_color"])
+        if d["variants"] != want or d.get("font_mood") != mood:
+            await db.templates.update_one({"id": d["id"]}, {"$set": {"variants": want, "font_mood": mood}})
+    displays = [p[1] for p in HOUSE_PAIRINGS.values()]
+    async for d in db.invites.find({"occasion": "house_party", "style.display": {"$in": displays}}, {"_id": 0, "id": 1, "style": 1}):
+        if house_fix(d["style"]) != d["style"]:
+            await db.invites.update_one({"id": d["id"]}, {"$set": {"style": house_fix(d["style"])}})
+
+
 async def seed() -> None:
     for t in seed_templates():
         await db.templates.update_one({"id": t["id"]}, {"$setOnInsert": {
@@ -630,6 +646,7 @@ async def startup():
     await db.templates.update_one({"id": "hp-mint-champagne"}, {"$set": {"object_bounds": {"x": 16, "y": 30, "w": 68, "h": 42}}})
     await retire_looks()
     await place_bells()
+    await house_fonts()
     await inspo_router.resume_interrupted()
     app.state.index_task = asyncio.create_task(ensure_indexes())
 

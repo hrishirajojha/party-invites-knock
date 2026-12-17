@@ -27,16 +27,16 @@ BOLD_PAIRINGS = {
     "handmade": [("Caveat", "Caveat", False), ("Kalam", "Kalam", False)],
     "storybook": [("Playfair Display", "Playfair Display", False), ("DM Serif Display", "DM Serif Display", False)],
     "elegant": [("Pacifico", "Playfair Display", False), ("DM Serif Display", "Playfair Display", False)],
-    "classic": [("Oswald", "DM Serif Display", True), ("DM Serif Display", "Oswald", True)],
+    "classic": [("Oswald", "DM Serif Display", True), ("DM Serif Display", "Instrument Serif", True)],
 }
-# House party: the host's six pairings (name, heading, details, all caps). Script and gothic headings never go all caps.
+# House party: the host's six pairings (name, party name, tagline, details, all caps). Names stay as the host typed them.
 HOUSE_PAIRINGS = {
-    "gothic": ("Gothic", "Old London", "Marcellus", False),
-    "pixel": ("Pixel", "Pixel", "DM Mono", False),
-    "poster": ("Tall poster", "Bebas Neue", "Instrument Serif", True),
-    "retro": ("Retro script", "Yesteryear", "Josefin Sans", False),
-    "chunky": ("Chunky", "Titan One", "DM Sans", True),
-    "street": ("Street", "Sedgwick Ave Display", "Archivo Narrow", False),
+    "gothic": ("Gothic", "Old London", "Cormorant Garamond", "Marcellus SC", False),
+    "pixel": ("Pixel", "Pixel", "DM Mono", "DM Mono", False),
+    "poster": ("Tall poster", "Bebas Neue", "Instrument Serif", "DM Mono", False),
+    "retro": ("Retro script", "Yesteryear", "Playfair Display", "Josefin Sans", False),
+    "chunky": ("Chunky", "Titan One", "Fraunces", "Josefin Sans", False),
+    "street": ("Street", "Sedgwick Ave Display", "Covered By Your Grace", "Space Mono", False),
 }
 # best match first for the artwork's mood
 HOUSE_ORDER = {
@@ -137,11 +137,25 @@ def look_mood(template: dict) -> str:
     return template.get("font_mood") or FONT_MOOD.get(v.get("display"), "storybook")
 
 
+def house_order(mood: str) -> list[tuple]:
+    return [HOUSE_PAIRINGS[k] for k in HOUSE_ORDER.get(mood, HOUSE_ORDER["bold"])]
+
+
+def house_variants(mood: str, color: str, accent_color: str) -> list[dict]:
+    return [{"display": d, "accent": a, "detail": dt, "caps": c, "color": color, "accent_color": accent_color}
+            for _, d, a, dt, c in house_order(mood)]
+
+
+def house_fix(v: dict) -> dict:
+    """A stored house party style or variant, brought onto the current six pairings by its party-name font."""
+    p = next((p for p in HOUSE_PAIRINGS.values() if p[1] == v.get("display")), None)
+    return {**v, "accent": p[2], "detail": p[3], "caps": p[4]} if p else v
+
+
 def pairings_for(template: dict) -> list[dict]:
     if template.get("occasion") == "house_party":
         mood = look_mood(template)
-        return [{"name": n, "display": d, "accent": a, "caps": c}
-                for n, d, a, c in (HOUSE_PAIRINGS[k] for k in HOUSE_ORDER.get(mood, HOUSE_ORDER["bold"]))]
+        return [{"name": n, "display": d, "accent": a, "detail": dt, "caps": c} for n, d, a, dt, c in house_order(mood)]
     out, seen = [], set()
 
     def add(display, accent, caps):
@@ -294,7 +308,7 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
 
 
 def meta_key(template: dict) -> str:
-    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:{template.get('text_w')}:v17"
+    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:{template.get('text_w')}:v18"
 
 
 def at_start(meta: dict, choice: dict) -> bool:
@@ -315,7 +329,7 @@ def resolve_style(meta: dict, choice: dict, spot: Optional[dict] = None) -> Opti
             return None
         pairing = meta["pairings"][choice["pairing"]]
         plate = spot["panel"] if panel else None
-        return {"display": pairing["display"], "accent": pairing["accent"], "caps": pairing["caps"], "color": colour,
+        return {"display": pairing["display"], "accent": pairing["accent"], "detail": pairing.get("detail"), "caps": pairing["caps"], "color": colour,
                 "accent_color": colour, "areas": [spot["box"]], "plate": plate, "plate_fit": bool(plate), "align": spot["align"],
                 "valign": spot["valign"], "move": spot.get("move")}
     pos = next((p for p in meta["positions"] if p["key"] == choice.get("position")), None)
@@ -323,7 +337,8 @@ def resolve_style(meta: dict, choice: dict, spot: Optional[dict] = None) -> Opti
         return None
     pairing = meta["pairings"][choice["pairing"]]
     if pos.get("spaces"):
-        return {"display": pairing["display"], "accent": pairing["accent"], "caps": pairing["caps"], "color": pos["spaces"]["color"],
+        return {"display": pairing["display"], "accent": pairing["accent"], "detail": pairing.get("detail"), "caps": pairing["caps"],
+                "color": pos["spaces"]["color"],
                 "accent_color": pos["spaces"]["accent_color"], "areas": pos["areas"], "plate": None, "plate_fit": False,
                 "title_band": pos["spaces"]["title_band"]}
     panel = pos.get("panel") and (choice.get("panel") or not pos["colours"])
@@ -332,7 +347,7 @@ def resolve_style(meta: dict, choice: dict, spot: Optional[dict] = None) -> Opti
     if not colour:
         return None
     plate = pos["panel"] if panel else (None if pos["key"] == "saved" else pos["plate"])
-    return {"display": pairing["display"], "accent": pairing["accent"], "caps": pairing["caps"],
+    return {"display": pairing["display"], "accent": pairing["accent"], "detail": pairing.get("detail"), "caps": pairing["caps"],
             "color": colour, "accent_color": colour, "areas": pos["areas"], "plate": plate,
             "plate_fit": bool(plate) and pos["key"] != "saved"}
 
@@ -340,7 +355,7 @@ def resolve_style(meta: dict, choice: dict, spot: Optional[dict] = None) -> Opti
 def apply_style(template: dict, style: Optional[dict]) -> dict:
     if not style:
         return template
-    v = {k: style[k] for k in ("display", "accent", "caps", "color", "accent_color")}
+    v = {k: style.get(k) for k in ("display", "accent", "detail", "caps", "color", "accent_color")}
     return {**template, "text_areas": style["areas"], "plate": style["plate"], "variants": [v],
             "plate_fit": style.get("plate_fit", False), "valign": style.get("valign", "middle"), "move": style.get("move"),
             "title_band": style.get("title_band", False),

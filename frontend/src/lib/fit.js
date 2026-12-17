@@ -7,16 +7,19 @@ const DEVANAGARI = /[\u0900-\u097F]/;
 
 const ctx = typeof document !== "undefined" ? document.createElement("canvas").getContext("2d") : null;
 
-export const fontCss = (family, italic, size, heavy = false) =>
-  `${italic && hasItalic(family) ? "italic " : ""}${fontWeight(family, heavy)} ${size}px ${fontStack(family)}`;
-
-const width = (text, family, italic, size, heavy) => {
-  ctx.font = fontCss(family, italic, size, heavy);
-  return ctx.measureText(text).width;
+export const fontCss = (family, italic, size, heavy = false) => {
+  const it = italic && hasItalic(family);
+  return `${it ? "italic " : ""}${fontWeight(family, heavy, it)} ${size}px ${fontStack(family)}`;
 };
 
-const wrap = (text, family, italic, size, max, heavy) => {
-  const fits = (t) => width(t, family, italic, size, heavy) <= max;
+// track: letter spacing in em, added between letters (same as the server)
+const width = (text, family, italic, size, heavy, track = 0) => {
+  ctx.font = fontCss(family, italic, size, heavy);
+  return ctx.measureText(text).width + track * size * Math.max(0, [...text].length - 1);
+};
+
+const wrap = (text, family, italic, size, max, heavy, track = 0) => {
+  const fits = (t) => width(t, family, italic, size, heavy, track) <= max;
   const lines = [];
   let cur = "";
   for (let w of text.split(/\s+/).filter(Boolean)) {
@@ -41,21 +44,35 @@ const lineHeight = (kind, family, text) => {
   return hindi ? 1.5 : 1.3;
 };
 
+// House party: details in their own font, capitals, wide spaced, a little apart from the line; the line in sentence case.
+const TRACK = 0.14, PRE = 1.0;
+const house = (v) => !!v.detail;
+export const sentence = (text) => {
+  let t = text.trim();
+  if ([...t].filter((c) => c !== c.toLowerCase()).length > 1 && t === t.toUpperCase()) t = t.toLowerCase();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+const lineText = (v, content) => (house(v) ? sentence(content.line) : content.line);
+
+const metas = (v, content, base, low, heavy, after) => {
+  const family = v.detail || v.accent, out = [];
+  [content.when, content.where].filter(Boolean).forEach((m) => out.push({
+    text: m.toUpperCase(), family, italic: false, base, low, color: v.accent_color, lh: lineHeight("meta", family, m), kind: "meta",
+    heavy: heavy && !house(v), track: house(v) && !DEVANAGARI.test(m) ? TRACK : 0, pre: house(v) && after && !out.length,
+  }));
+  return out;
+};
+
 const blocks = (v, content, i, n, aw, W) => {
   const out = [];
+  const k = isScript(v.display) ? 0.18 : v.caps ? 0.14 : 0.16;
   if (i === 0) {
     const title = v.caps ? (content.title || "").toUpperCase() : content.title || "";
-    const k = isScript(v.display) ? 0.18 : v.caps ? 0.14 : 0.16;
     out.push({ text: title, family: v.display, italic: false, base: k * aw, low: MIN_TITLE * W, color: v.color, lh: lineHeight("title", v.display, title), kind: "title" });
-    if (content.line) out.push({ text: content.line, family: v.accent, italic: true, base: 0.52 * k * aw, low: MIN_LINE * W, color: v.accent_color, lh: lineHeight("line", v.accent, content.line), kind: "line" });
+    if (content.line) out.push({ text: lineText(v, content), family: v.accent, italic: true, base: 0.52 * k * aw, low: MIN_LINE * W, color: v.accent_color, lh: lineHeight("line", v.accent, content.line), kind: "line" });
   }
-  if (n === 1 || i === 1) {
-    // the one line and the date are at least half the height of the party name
-    const k = 0.52 * (isScript(v.display) ? 0.18 : v.caps ? 0.14 : 0.16);
-    [content.when, content.where].filter(Boolean).forEach((m) => out.push({
-      text: m.toUpperCase(), family: v.accent, italic: false, base: k * aw, low: MIN_META * W, color: v.accent_color, lh: lineHeight("meta", v.accent, m), kind: "meta",
-    }));
-  }
+  // the one line is about half the height of the party name; house party details are clearly smaller again
+  if (n === 1 || i === 1) out.push(...metas(v, content, (house(v) ? 0.29 : 0.52) * k * aw, MIN_META * W, false, out.length > 0));
   return out;
 };
 
@@ -82,12 +99,11 @@ const boldBlocks = (v, content, i, n, iw, W) => {
       if (fits(size, k) && size >= floor * W) break;
     }
     out.push({ text: title, family: v.display, italic: false, base: size, low: BOLD_MIN_TITLE * W, color: v.color, lh: lineHeight("title", v.display, title), kind: "title", heavy: true });
-    if (content.line) out.push({ text: content.line, family: v.accent, italic: true, base: 0.5 * size, low: BOLD_MIN_LINE * W, color: v.accent_color, lh: lineHeight("line", v.accent, content.line), kind: "line", heavy: true });
+    if (content.line) out.push({ text: lineText(v, content), family: v.accent, italic: true, base: 0.5 * size, low: BOLD_MIN_LINE * W, color: v.accent_color, lh: lineHeight("line", v.accent, content.line), kind: "line", heavy: !house(v) });
   }
   if (n === 1 || i === 1) {
-    [content.when, content.where].filter(Boolean).forEach((m) => out.push({
-      text: m.toUpperCase(), family: v.accent, italic: false, base: Math.max(BOLD_META * W, 0.52 * size), low: BOLD_MIN_META * W, color: v.accent_color, lh: lineHeight("meta", v.accent, m), kind: "meta", heavy: true,
-    }));
+    if (house(v)) out.push(...metas(v, content, Math.min(Math.max(MIN_META * W, 0.28 * size), 0.036 * W), MIN_META * W, false, out.length > 0));
+    else out.push(...metas(v, content, Math.max(BOLD_META * W, 0.52 * size), BOLD_MIN_META * W, true, out.length > 0));
   }
   return out;
 };
@@ -112,10 +128,10 @@ const spaceBlocks = (v, content, space, iw, ih, W) => {
   }
   const size = BOLD_MAX * W, out = [];
   if (space === "panel" && title) out.push({ text: title, family: v.display, italic: false, base: size, color: v.color, lh: lineHeight("title", v.display, title), kind: "title", heavy: true });
-  if (content.line) out.push({ text: content.line, family: v.accent, italic: true, base: space === "panel" ? 0.5 * size : 1.4 * BOLD_META * W, color: v.accent_color, lh: lineHeight("line", v.accent, content.line), kind: "line", heavy: true });
-  [content.when, content.where].filter(Boolean).forEach((m) => out.push({
-    text: m.toUpperCase(), family: v.accent, italic: false, base: space === "panel" ? Math.max(BOLD_META * W, 0.52 * size) : BOLD_META * W * 1.1, color: v.accent_color, lh: lineHeight("meta", v.accent, m), kind: "meta", heavy: true,
-  }));
+  const lineSize = space === "panel" ? 0.5 * size : 1.4 * BOLD_META * W;
+  if (content.line) out.push({ text: lineText(v, content), family: v.accent, italic: true, base: lineSize, color: v.accent_color, lh: lineHeight("line", v.accent, content.line), kind: "line", heavy: !house(v) });
+  const meta = house(v) ? 0.56 * lineSize : space === "panel" ? Math.max(BOLD_META * W, 0.52 * size) : BOLD_META * W * 1.1;
+  out.push(...metas(v, content, meta, 0, true, out.length > 0));
   return out;
 };
 
@@ -130,11 +146,11 @@ const layoutSpace = (v, content, space, box, W) => {
   for (let r = 0; r < FIT_ROUNDS * 2; r += 1) {
     laid = []; total = 0; widest = 0;
     for (const b of bl) {
-      const size = b.base * scale;
-      const lines = wrap(b.text, b.family, b.italic, size, iw, b.heavy);
-      lines.forEach((ln) => { widest = Math.max(widest, width(ln, b.family, b.italic, size, b.heavy)); });
-      laid.push({ ...b, lines, size, step: size * b.lh });
-      total += size * b.lh * lines.length;
+      const size = b.base * scale, pre = b.pre ? PRE * gap : 0;
+      const lines = wrap(b.text, b.family, b.italic, size, iw, b.heavy, b.track);
+      lines.forEach((ln) => { widest = Math.max(widest, width(ln, b.family, b.italic, size, b.heavy, b.track)); });
+      laid.push({ ...b, lines, size, step: size * b.lh, pre });
+      total += size * b.lh * lines.length + pre;
     }
     total += gap * Math.max(0, laid.length - 1);
     if (total <= ih && widest <= iw + 0.5) break;
@@ -175,11 +191,11 @@ export const layoutArea = (v, content, i, n, box0, W, H, bold = false, valign = 
   for (let r = 0; r < FIT_ROUNDS; r += 1) {
     laid = []; total = 0; widest = 0;
     for (const b of bl) {
-      const size = sizeOf(b, scale);
-      const lines = wrap(b.text, b.family, b.italic, size, iw, b.heavy);
-      lines.forEach((ln) => { widest = Math.max(widest, width(ln, b.family, b.italic, size, b.heavy)); });
-      laid.push({ ...b, lines, size, step: size * b.lh });
-      total += size * b.lh * lines.length;
+      const size = sizeOf(b, scale), pre = b.pre ? PRE * gap : 0;
+      const lines = wrap(b.text, b.family, b.italic, size, iw, b.heavy, b.track);
+      lines.forEach((ln) => { widest = Math.max(widest, width(ln, b.family, b.italic, size, b.heavy, b.track)); });
+      laid.push({ ...b, lines, size, step: size * b.lh, pre });
+      total += size * b.lh * lines.length + pre;
     }
     total += gap * Math.max(0, laid.length - 1);
     const atMin = bl.every((b) => sizeOf(b, scale) <= Math.min(b.base, b.low) + 0.01);
@@ -205,10 +221,11 @@ export const placeLines = (L, align) => {
   let y = L.top;
   const out = [];
   L.laid.forEach((b) => {
+    y += b.pre || 0;
     b.lines.forEach((ln) => {
-      const w = width(ln, b.family, b.italic, b.size, b.heavy);
+      const w = width(ln, b.family, b.italic, b.size, b.heavy, b.track);
       const x = alignX(align, ax + L.padX, L.iw, w);
-      out.push({ text: ln, x, y, w, size: b.size, step: b.step, family: b.family, italic: b.italic, heavy: b.heavy, color: b.color, kind: b.kind });
+      out.push({ text: ln, x, y, w, size: b.size, step: b.step, family: b.family, italic: b.italic, heavy: b.heavy, color: b.color, kind: b.kind, track: b.track || 0 });
       y += b.step;
     });
     y += L.gap;
@@ -222,6 +239,7 @@ export const fromServer = (a, W) => {
   const L = { box: a.box.map(k), top: k(a.top), total: k(a.total), widest: k(a.widest), padX: k(a.pad_x), iw: k(a.iw), gap: k(a.gap) };
   let y = L.top;
   const lines = a.lines.map((l) => {
+    y += k(l.pre || 0);
     const w = k(l.w);
     const x = alignX(a.align, L.box[0] + L.padX, L.iw, w);
     const out = { ...l, x, y, w, size: k(l.size), step: k(l.step) };

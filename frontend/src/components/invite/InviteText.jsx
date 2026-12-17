@@ -25,6 +25,9 @@ const useWidth = (ref) => {
   return w;
 };
 
+// Wide-spaced details; a centred line is nudged by one space so the trailing gap doesn't pull it left.
+const tracking = (l, centred) => (l.track ? { letterSpacing: `${l.track}em`, textIndent: centred ? `${l.track}em` : undefined } : {});
+
 // A designed space keeps its own tilt and, for a calm details area, its own paper.
 const Space = ({ L, lines, tilt, paper }) => {
   const [ax, ay, aw, ah] = L.box;
@@ -35,7 +38,7 @@ const Space = ({ L, lines, tilt, paper }) => {
         // centred by the browser on the space's own axis, so small font-width differences never shift a line
         <div key={i} className={`inv-text inv-${l.kind}`} style={{
           left: ax + L.padX, width: L.iw, textAlign: "center", top: l.y, height: l.step, lineHeight: `${l.step}px`,
-          font: fontCss(l.family, l.italic, l.size, l.heavy), color: l.color,
+          font: fontCss(l.family, l.italic, l.size, l.heavy), color: l.color, ...tracking(l, true),
         }}>{l.text}</div>
       ))}
     </div>
@@ -57,7 +60,7 @@ const Area = ({ L, lines, template, space, area }) => {
       {fit && !hug && <div className="inv-plate" style={{ left: bx, top: L.top - 0.05 * aw, width: bw, height: L.total + 0.1 * aw, background: plate }} />}
       {lines.map((l, i) => (
         <div key={i} className={`inv-text inv-${l.kind}`} style={{
-          left: l.x, top: l.y, height: l.step, lineHeight: `${l.step}px`, font: fontCss(l.family, l.italic, l.size, l.heavy), color: l.color,
+          left: l.x, top: l.y, height: l.step, lineHeight: `${l.step}px`, font: fontCss(l.family, l.italic, l.size, l.heavy), color: l.color, ...tracking(l, false),
         }}>{l.text}</div>
       ))}
     </>
