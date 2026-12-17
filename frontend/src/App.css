@@ -519,7 +519,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 @media (min-width: 768px) { .home .oc-thumb { width: 76px; } .home { padding-bottom: 2rem; } }
 
 /* text block panel: a sheet of paper on the artwork */
-.inv-paper { border-radius: 0.8cqw; border: max(1px, 0.15cqw) solid color-mix(in srgb, var(--paper-c) 82%, black); box-shadow: 0.6cqw 1cqw 0 color-mix(in srgb, var(--paper-c) 45%, black); }
+.inv-paper { border-radius: 0; }
 .place-mark { position: absolute; top: 50%; left: calc(22px + (100% - 44px) * var(--m) / 100); width: 3px; height: 26px; margin-left: -1.5px; transform: translateY(-50%); background: var(--cobalt); border-radius: 2px; pointer-events: none; }
 .back-original { margin-top: 0.4rem; min-height: 44px; background: none; border: 0; padding: 0; color: var(--ink); font: 500 0.8rem/1 "DM Mono", monospace; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .back-original:hover { color: var(--cobalt); }

@@ -1,3 +1,4 @@
+import base64
 import io
 import json
 from typing import Optional
@@ -257,6 +258,41 @@ def analyse_spot(rgb, gray, palette: list[str], meta: dict, x: float, y: float, 
     return {**p, "box": box, "align": align_for(x), "valign": valign_for(y), "x": x, "y": y, "move": move}
 
 
+WHITE = "#FFFFFF"
+READ_W, READ_H = 135, 240
+
+
+def _rel_lum(c: str) -> float:
+    def ch(v):
+        v /= 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
+    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+
+
+def reading_meta(rgb: np.ndarray, palette: list[str], template: dict, minimum: float) -> dict:
+    """What the editor needs to read contrast behind the text at any position, on the host's own device:
+    a small luminance map of the artwork, the text colours worth trying (light and dark), the artwork's own
+    colours for a panel, and the text spaces the artwork already has."""
+    small = np.asarray(Image.fromarray(rgb.astype(np.uint8)).resize((READ_W, READ_H), Image.BILINEAR), dtype=float) / 255
+    lin = np.where(small <= 0.03928, small / 12.92, ((small + 0.055) / 1.055) ** 2.4)
+    lum = lin @ np.array([0.2126, 0.7152, 0.0722])
+    enc = np.clip(np.round(255 * lum ** (1 / 2.2)), 0, 255).astype(np.uint8)
+    art = [c for c in palette if c not in (INK, PAPER)]
+    own = [v["color"] for v in (template.get("variants") or [])[:1] if v.get("color")]
+    steps = (0.35, 0.55, 0.72, 0.85)
+    family = art + own + [PAPER, WHITE, INK] + [_mix(c, to, t) for t in steps for to in ((255, 250, 240), (10, 8, 6)) for c in art]
+    cands = list(dict.fromkeys(c.upper() for c in family))
+    spaces = []
+    if template.get("spaces"):
+        spaces = [{"area": {k: a[k] for k in ("x", "y", "w", "h") if k in a} | ({"tilt": a["tilt"]} if a.get("tilt") else {}),
+                   "kind": "band" if template.get("title_band") and i == 0 else "panel"} for i, a in enumerate(template["text_areas"])]
+    return {"w": READ_W, "h": READ_H, "lum": base64.b64encode(enc.tobytes()).decode(), "min": minimum,
+            "cands": [{"hex": c, "L": round(_rel_lum(c), 5)} for c in cands],
+            "art": [{"hex": c.upper(), "L": round(_rel_lum(c), 5)} for c in art],
+            "fallback_panel": panel_colour(palette).upper(), "spaces": spaces}
+
+
 def compute_style_meta(art: bytes, template: dict) -> dict:
     rgb, gray, palette = pixels(art)
 
@@ -304,16 +340,46 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
         (p for p in positions if p["key"] in BANDS), key=lambda p: p["busy"])["key"]
     start = next(p for p in positions if p["key"] == default)["areas"]
     return {"palette": palette, "pairings": pairings_for(template), "positions": positions, "default_position": default,
-            "slider": slider_frame(template, start)}
+            "slider": slider_frame(template, start), "reading": reading_meta(rgb, palette, template, minimum)}
 
 
 def meta_key(template: dict) -> str:
-    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:{template.get('text_w')}:v18"
+    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:{template.get('text_w')}:v19"
 
 
 def at_start(meta: dict, choice: dict) -> bool:
     st = meta["slider"]["start"]
     return abs(choice["x"] - st["x"]) < 0.5 and abs(choice["y"] - st["y"]) < 0.5
+
+
+def resolve_move(meta: dict, choice: dict) -> Optional[dict]:
+    """The style the editor showed for slider values x, y: the editor read the contrast itself, so here we only check
+    that every pick is one it could have offered. None if not."""
+    r = meta.get("reading")
+    if not r or not 0 <= choice.get("pairing", -1) < len(meta["pairings"]):
+        return None
+    colour = (choice.get("colour") or "").upper()
+    if colour not in {c["hex"] for c in r["cands"]}:
+        return None
+    snap = choice.get("snap")
+    if snap == "saved":
+        return resolve_style(meta, {**choice, "position": "saved"}) if meta["default_position"] == "saved" else None
+    p = meta["pairings"][choice["pairing"]]
+    base = {"display": p["display"], "accent": p["accent"], "detail": p.get("detail"), "caps": p["caps"], "color": colour, "accent_color": colour}
+    if snap:  # inside one of the artwork's own text spaces: its own colour, never a panel over it
+        i = int(snap.split(":")[1]) if snap.startswith("space:") and snap.split(":")[1].isdigit() else -1
+        if not 0 <= i < len(r["spaces"]):
+            return None
+        return {**base, "areas": [r["spaces"][i]["area"]], "plate": None, "plate_fit": False, "title_band": False,
+                "align": "center", "valign": "middle", "move": None}
+    plate = None
+    if choice.get("panel"):
+        plate = (choice.get("panel_colour") or "").upper()
+        if plate not in {c["hex"] for c in r["art"]} | {r["fallback_panel"]}:
+            return None
+    x, y = choice["x"], choice["y"]
+    return {**base, "areas": [spot_box(meta["slider"], x, y)], "plate": plate, "plate_fit": bool(plate), "align": align_for(x),
+            "valign": valign_for(y), "move": {"fx": x / 100, "fy": y / 100, "bounds": meta["slider"]["bounds"]}}
 
 
 def resolve_style(meta: dict, choice: dict, spot: Optional[dict] = None) -> Optional[dict]:

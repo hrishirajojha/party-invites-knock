@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { areaSpace, fontCss, fromServer, layoutArea, placeLines } from "@/lib/fit";
 
 // Re-measure once web fonts arrive so wrapping matches the downloaded image.
-const useFontsTick = () => {
+export const useFontsTick = () => {
   const [, setTick] = useState(0);
   useEffect(() => {
     if (!document.fonts) return undefined;
@@ -23,6 +23,19 @@ const useWidth = (ref) => {
     return () => ro.disconnect();
   }, [ref]);
   return w;
+};
+
+// A torn paper edge: small, steady wobbles along every side (the same shape each time for the same size).
+const torn = (w, h) => {
+  let seed = Math.round(w * 7 + h * 13) || 1;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const d = Math.max(1.2, Math.min(w, h) * 0.04), n = 26, pts = [];
+  const side = (fx, fy) => { for (let i = 0; i < n; i += 1) pts.push(fx(i / n, (rnd() - 0.2) * d)); };
+  side((t, o) => [t * w, o]);
+  side((t, o) => [w - o, t * h]);
+  side((t, o) => [w - t * w, h - o]);
+  side((t, o) => [o, h - t * h]);
+  return `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",")})`;
 };
 
 // Wide-spaced details; a centred line is nudged by one space so the trailing gap doesn't pull it left.
@@ -56,7 +69,7 @@ const Area = ({ L, lines, template, space, area }) => {
   return (
     <>
       <div className="inv-area" style={{ left: ax, top: ay, width: aw, height: ah, background: plate && !fit && !hug ? plate : "transparent" }} />
-      {hug && <div className="inv-plate inv-paper" style={{ left: ax, top: ay, width: aw, height: ah, background: plate, "--paper-c": plate }} />}
+      {hug && <div className="inv-plate inv-paper" style={{ left: ax, top: ay, width: aw, height: ah, background: plate, clipPath: torn(aw, ah) }} />}
       {fit && !hug && <div className="inv-plate" style={{ left: bx, top: L.top - 0.05 * aw, width: bw, height: L.total + 0.1 * aw, background: plate }} />}
       {lines.map((l, i) => (
         <div key={i} className={`inv-text inv-${l.kind}`} style={{

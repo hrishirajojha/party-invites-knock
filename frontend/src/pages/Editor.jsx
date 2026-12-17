@@ -5,7 +5,7 @@ import { draftStore, useHostApi } from "@/lib/host";
 import { Loader2 } from "lucide-react";
 import { errorText } from "@/lib/api";
 import { formatWhen } from "@/lib/format";
-import { useLook, useLookStyle, useServerLayout, useSpot, useTemplates } from "@/lib/queries";
+import { useLook, useLookStyle, useServerLayout, useTemplates } from "@/lib/queries";
 import { useTextMove } from "@/lib/useTextMove";
 import { WhereField } from "@/components/maps/WhereField";
 import { WhenPicker } from "@/components/maker/WhenPicker";
@@ -20,9 +20,9 @@ import { PlusLimit } from "@/components/maker/PlusLimit";
 import { ToneWriter } from "@/components/maker/ToneWriter";
 import { SongField } from "@/components/maker/SongField";
 import { StyleControls } from "@/components/maker/StyleControls";
-import { applyStyle, defaultPick, reconcile, stylePayload } from "@/lib/style";
+import { applyStyle, defaultPick, effective, readSpot, stylePayload } from "@/lib/style";
 import { ArtFrame } from "@/components/invite/ArtFrame";
-import { InviteText } from "@/components/invite/InviteText";
+import { InviteText, useFontsTick } from "@/components/invite/InviteText";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 const EMPTY = { title: "", line: "", when: "", where: "", area: "", place: null, dress_code: "", bring: [], plus_ones_max: null };
@@ -43,9 +43,9 @@ const previewContent = (fields) => ({
   when: formatWhen(fields.when) || "the day · the time", where: fields.where ? HIDDEN_WHERE : "",
 });
 
-const PreviewArt = ({ template, variant, fields, layout }) => (
+const PreviewArt = ({ template, variant, fields, layout, local }) => (
   <ArtFrame template={template}>
-    {layout && <InviteText template={template} variantIndex={variant} content={previewContent(fields)} layout={layout} />}
+    {(layout || local) && <InviteText template={template} variantIndex={variant} content={previewContent(fields)} layout={layout} />}
   </ArtFrame>
 );
 
@@ -79,14 +79,14 @@ export default function EditorPage() {
   const { isSignedIn, isLoaded } = useAuth();
   const hostApi = useHostApi();
   const { data: meta } = useLookStyle(templateId);
-  const [spot, requestSpot] = useSpot(templateId);
-  useEffect(() => {
-    if (meta && !pick) { const p = defaultPick(meta); setPick(p); requestSpot(p.x, p.y, true); }
-  }, [meta, pick, requestSpot]);
-  useEffect(() => { if (meta && draft?.pick) requestSpot(draft.pick.x, draft.pick.y, true); }, [meta, draft, requestSpot]);
-  useEffect(() => { if (spot) setPick((p) => (p ? reconcile(p, spot) : p)); }, [spot]);
-  const { root, move } = useTextMove(meta, pick, setPick, requestSpot);
-  const ready_ = pick && spot && pick.colour;
+  useFontsTick();
+  useEffect(() => { if (meta && !pick) setPick(defaultPick(meta)); }, [meta, pick]);
+  const { root, move } = useTextMove(meta, pick, setPick);
+  const base = custom ? (lookMissing ? null : look) : data?.find((t) => t.id === templateId);
+  // one reading per slider position, worked out here: the preview draws the same thing while dragging and after
+  const spot = base && meta?.reading ? readSpot(base, meta, pick, previewContent(fields)) : null;
+  const shown = spot ? effective(pick, spot) : null;
+  const ready_ = !!shown?.colour;
   const [song, setSong] = useState(draft?.song || "");
   const [songOk, setSongOk] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -96,13 +96,12 @@ export default function EditorPage() {
   useEffect(() => {
     if (draft && isLoaded && isSignedIn && ready_ && !resumed.current) { resumed.current = true; create(); }
   }); // eslint-disable-line react-hooks/exhaustive-deps
-  const serverLayout = useServerLayout(ready_ ? { template_id: templateId, style: stylePayload(pick), ...previewContent(fields) } : null);
+  const serverLayout = useServerLayout(ready_ && step !== "style" ? { template_id: templateId, style: stylePayload(pick, spot), ...previewContent(fields) } : null);
 
   if (isLoading) return <main className="maker"><MakerTop /><p className="mono-label">loading…</p></main>;
-  const base = custom ? (lookMissing ? null : look) : data?.find((t) => t.id === templateId);
   if (!base) return <Navigate to={`/make/${occasion}`} replace />;
   const template = applyStyle(base, meta, pick, spot);
-  const layout = serverLayout;
+  const layout = step === "style" ? null : serverLayout;  // the style step draws its own layout, the same one during a drag
 
   const basicsDone = fields.title.trim() && fields.when && fields.where.trim();
   const ready = basicsDone && songOk !== false;
@@ -120,7 +119,7 @@ export default function EditorPage() {
     setBusy(true); setError("");
     try {
       const inspoToken = custom ? inspoStore.getSession()?.token : null;
-      const { data: inv } = await hostApi("post", "/invites", { data: { template_id: templateId, style: stylePayload(pick), fields, song_url: song.trim() || null, inspo_token: inspoToken } });
+      const { data: inv } = await hostApi("post", "/invites", { data: { template_id: templateId, style: stylePayload(pick, spot), fields, song_url: song.trim() || null, inspo_token: inspoToken } });
       if (custom) inspoStore.clear();
       draftStore.clear(templateId);
       navigate(`/parties/${inv.id}/out`, { replace: true });
@@ -133,7 +132,7 @@ export default function EditorPage() {
       <h1 className="headline">{step === "style" ? <>Style your <em>text</em></> : <>Make it <em>yours</em></>}</h1>
       <div className="editor" ref={root}>
         <div className="editor-left">
-          <Preview template={template} variant={0} fields={fields} layout={layout} />
+          <Preview template={template} variant={0} fields={fields} layout={layout} local={step === "style" && !!spot} />
           <div className="editor-side">
             {step === "details" && (
               <button type="button" className="pill" onClick={() => setStep("style")} data-testid={MAKER.editStyle}>change text style</button>
@@ -147,7 +146,7 @@ export default function EditorPage() {
             <Field label="party name" htmlFor="f-title">
               <Counted id="f-title" value={fields.title} onChange={set("title")} max={40} placeholder="Rooftop Riot" testId={MAKER.title} />
             </Field>
-            {meta && ready_ && move ? <StyleControls meta={meta} pick={pick} setPick={setPick} spot={spot} name={fields.title} move={move} />
+            {meta && ready_ && move ? <StyleControls meta={meta} pick={shown} setPick={setPick} spot={spot} name={fields.title} move={move} />
               : <p className="mono-label">reading the artwork…</p>}
             <button type="button" className="pill pill-ink pill-big" disabled={!fields.title.trim() || !ready_}
               onClick={() => { setStep("details"); window.scrollTo({ top: 0 }); }} data-testid={MAKER.styleNext}>next: the details</button>

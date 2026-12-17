@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
 
 const STOPS = [0, 50, 100];
-const PULL = 7;
+const PULL = 2;  // the thumb settles on top/middle/bottom while dragging close to them, never on release
 const clamp = (v) => Math.min(100, Math.max(0, v));
 
-// A horizontal slider that reports every move instantly and eases into top/middle/bottom-style stops on release.
+// A horizontal slider that reports every move instantly; the value on release is the value last shown.
 export const PlaceSlider = ({ label, name, value, onMove, onCommit, stopNames, testId, mark }) => {
   const root = useRef(null);
   const live = useRef(value);
@@ -24,9 +24,10 @@ export const PlaceSlider = ({ label, name, value, onMove, onCommit, stopNames, t
   };
   useLayoutEffect(() => { if (!dragging.current) paint(value); }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const move = (v) => {
+  const move = (raw) => {
+    const stop = STOPS.find((s) => Math.abs(s - raw) < PULL) ?? null;
+    const v = stop ?? raw;
     paint(v);
-    const stop = STOPS.find((s) => Math.abs(s - v) < 1.5) ?? null;
     if (stop !== null && stop !== near.current) navigator.vibrate?.(8);
     near.current = stop;
     onMove(v);
@@ -35,19 +36,7 @@ export const PlaceSlider = ({ label, name, value, onMove, onCommit, stopNames, t
     const r = root.current.getBoundingClientRect();
     return clamp(((e.clientX - r.left - 22) / (r.width - 44)) * 100);
   };
-  const settle = () => {
-    const from = live.current;
-    const to = STOPS.find((s) => Math.abs(s - from) < PULL) ?? from;
-    if (to === from) { onCommit(from); return; }
-    const t0 = performance.now();
-    const step = (now) => {
-      const k = Math.min(1, (now - t0) / 200);
-      const e = 1 - (1 - k) ** 3;
-      move(from + (to - from) * e);
-      if (k < 1) requestAnimationFrame(step); else onCommit(to);
-    };
-    requestAnimationFrame(step);
-  };
+  const settle = () => onCommit(live.current);
   const onKey = (e) => {
     const d = { ArrowRight: 2, ArrowUp: 2, ArrowLeft: -2, ArrowDown: -2, PageUp: 10, PageDown: -10 }[e.key];
     let v = d !== undefined ? clamp(live.current + (e.shiftKey ? d * 5 : d)) : e.key === "Home" ? 0 : e.key === "End" ? 100 : null;

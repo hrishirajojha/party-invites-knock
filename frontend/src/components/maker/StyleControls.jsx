@@ -75,8 +75,8 @@ export const StyleControls = ({ meta, pick, setPick, spot, name, move }) => {
           <Switch id="text-panel" checked={panel} disabled={!spot.colours.length} onCheckedChange={togglePanel} data-testid={MAKER.panelSwitch} />
           <label htmlFor="text-panel">
             <span className="mono-label">paper panel behind the text</span>
-            <span className="field-hint" data-testid={MAKER.panelHint}>{!spot.colours.length ? "needed here: no colour reads on this part of the artwork"
-              : spot.panel_needed ? "on because this part of the artwork is busy or low in contrast" : "optional here"}</span>
+            <span className="field-hint" data-testid={MAKER.panelHint}>{!spot.colours.length
+              ? "needed here: no light or dark colour reads on this part of the artwork" : "optional here: light or dark text already reads"}</span>
           </label>
         </div>
       )}

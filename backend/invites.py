@@ -28,7 +28,7 @@ from hosts import ensure_host, notify_host, optional_user
 from maps import is_share_link, maps_link, place_line, street_line
 from render import dominant_color, format_when, layout_json, render_og, render_tall
 from songs import SONG_HELP, parse_song, song_title
-from textstyle import guest_theme, analyse_spot, apply_style, at_start, compute_style_meta, meta_key, pixels, resolve_style
+from textstyle import guest_theme, analyse_spot, apply_style, at_start, compute_style_meta, meta_key, pixels, resolve_move, resolve_style
 
 RENDER_CACHE = Path("/tmp/knock_render_cache")
 RENDER_CACHE.mkdir(exist_ok=True)
@@ -98,6 +98,8 @@ class StyleIn(BaseModel):
     pairing: int = Field(ge=0, le=5)
     colour: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
     panel: bool = False
+    panel_colour: Optional[str] = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
+    snap: Optional[str] = Field(default=None, max_length=12)  # "saved" or "space:N": the text sits in the artwork's own space
     x: Optional[float] = Field(default=None, ge=0, le=100)
     y: Optional[float] = Field(default=None, ge=0, le=100)
 
@@ -290,10 +292,9 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         choice = style.model_dump()
         if style.x is None or style.y is None:
             return resolve_style(meta, choice)
-        spot = await read_spot(t, meta, style.x, style.y)
-        if spot.get("saved"):
+        if meta["default_position"] == "saved" and at_start(meta, choice):
             return resolve_style(meta, {**choice, "position": "saved"})
-        return resolve_style(meta, choice, spot)
+        return resolve_move(meta, choice)
 
     @r.post("/looks/{look_id}/spot")
     async def look_spot(look_id: str, body: SpotIn):

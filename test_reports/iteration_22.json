@@ -1,0 +1,31 @@
+{
+  "summary": "House party six 3-font pairings verified end to end. Backend: /api/looks/{id}/style returns 6 pairings (Gothic, Pixel, Tall poster, Retro script, Chunky, Street) with display, accent, detail and caps=false, ordered by mood, with no 'Minecraft', Archivo Narrow, Oswald or DM Sans, on the collage look cx-792cb541 and on presets hp-megaphone-collage and hp-red-line-art. /api/layout for all 6 pairings x 3 looks: name in the display font and as typed; an ALL-CAPS tagline is set in sentence case, italic, in the accent font, at 0.50-0.52 of the name size; details are uppercase in the details font with track 0.14 and smaller than the tagline (0.56-0.66x); pre>0 on the first detail line when it follows the tagline in the same area. A 40-character name stays inside the area (w<=iw), and a Hindi name lays out. Downloads: 6 TEST invites on hp-megaphone-collage (one per pairing) return /api/invites/{id}/image.jpg 200 image/jpeg 1080x1920, and the images look right. Frontend: the style step shows 6 cards with the correct fonts and labels (card details have letter-spacing) and no 'minecraft' anywhere. Editor preview checked at 1280 and 390 on the collage look, hp-megaphone-collage and hp-red-line-art, including a 40-character name and a lowercase tagline: computed styles match the spec (tagline/name = 0.50-0.52, details smaller with letterSpacing > 0), no banned fonts, and no text outside the artwork. The full-size preview opens and looks right. A Hindi name shows style-pairing-hindi-note and the Tiro Devanagari Hindi fallback. Guest pages /i/{id} for migrated and new invites use the details font with letter-spacing. Startup migration confirmed in the DB: kZj72DB, uGxj2eg and iJKs69z have the new accent and detail.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "startup house_fonts() migration", "issue": "9 of 12 stored house_party invite styles still use older fonts that are not among the new six display fonts, so they were not migrated: Pinyon Script/Marcellus x3, Cormorant/Cormorant x2, Anton/Instrument Serif caps=True x2, Alfa Slab One/DM Serif Display caps=True, Playfair/Playfair. Their guest pages and downloads still use the old pairings, with no details font and with all-caps names (Anton, Alfa Slab). This matches the brief's wording ('with a house display font') but may not be what the user expects. Decide whether to map these old fonts to the nearest new pairing (e.g. via look mood)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Style step pairing cards", "issues": ["The Street card's tagline (Covered By Your Grace, which has no italic) looks noticeably smaller and lighter than the other cards' taglines at the same 13.76px. Readable, but weak."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_house_pairings.py", "/app/tests/hp_editor_check.py", "/app/backend/tests/hp_pairing_download.py", "/app/test_reports/pytest/house_pairings.xml"],
+  "action_items": [
+    "Optional: decide whether legacy house invite styles (Pinyon Script, Anton, Alfa Slab One, Cormorant, Playfair display fonts) should also move onto one of the six pairings"
+  ],
+  "critical_code_review_comments": [
+    "sentence() lowercases a whole ALL-CAPS tagline, so acronyms and proper nouns (e.g. 'NYE AT PRIYA'S') become 'Nye at priya's'. This is by design but worth knowing.",
+    "Bebas Neue has only capital letters, so the Tall poster name always looks all-caps even though caps=false. That is acceptable, since the text itself is not changed.",
+    "fit.js line output does not carry `pre` (it is applied to y instead). That is fine, but it differs from the server's layout_json fields."
+  ],
+  "updated_files": ["/app/backend/tests/test_house_pairings.py (rewritten for the new 3-font pairings)", "/app/tests/hp_editor_check.py (new)"],
+  "success_rate": {"backend": "100% (31/31 pytest)", "frontend": "100%"},
+  "seed_data_creation": "Created 6 TEST invites owned by Host A (asha+clerk_test) on hp-megaphone-collage, titled 'TEST Priya Rooftop': 1M03a5B, 2jjX1KG, bcHb9Ku, sJ4X2Zy, mreOyBf, HkIluLw. Left in place, as instructed (no deletes).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The DB has only the house_party occasion (plus 'maker' background templates), so there are no other occasions to regression-test. /api/templates needs ?occasion=house_party. POST /api/layout returns a list of areas; StyleIn needs pairing, colour (hex), panel, x and y. The pairing index follows the mood order of /style. Custom look cx-792cb541 belongs to another user, so invites cannot be created on it (400 'That look isn't available'); use presets. The guest route is /i/{id}. Run hp_editor_check.py via exec inside browser_automation with a CFG dict."
+}

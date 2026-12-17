@@ -419,11 +419,20 @@ def _draw_area(draw, t, v, content, i, n, box, W, H, area=None):
 
 
 def _paper(draw, rect, colour: str, W: float) -> None:
-    """A sheet of paper lying on the artwork: soft offset shadow, slightly rounded corners, a hairline edge."""
-    x0, y0, x1, y1 = rect
-    r, off = 0.008 * W, 0.006 * W
-    draw.rounded_rectangle([x0 + off, y0 + off * 1.6, x1 + off, y1 + off * 1.6], radius=r, fill=tuple(int(v * 0.45) for v in _hex(colour)))
-    draw.rounded_rectangle([x0, y0, x1, y1], radius=r, fill=_hex(colour), outline=_mix_dark(colour), width=max(1, int(0.0015 * W)))
+    """A piece of paper laid on the artwork: soft, slightly uneven torn edges and no shadow."""
+    import numpy as np
+    from PIL import ImageFilter
+    x0, y0, x1, y1 = (int(round(v)) for v in rect)
+    m = max(4, int(0.012 * W))
+    w, h = x1 - x0 + 2 * m, y1 - y0 + 2 * m
+    base = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(base).rounded_rectangle([m, m, w - m, h - m], radius=0.01 * W, fill=255)
+    base = base.filter(ImageFilter.GaussianBlur(0.005 * W))
+    rng = np.random.default_rng(w * 7919 + h)  # the same edge every time for the same panel
+    noise = Image.fromarray((rng.random((max(2, h // 9), max(2, w // 9))) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)
+    a = np.asarray(base, dtype=float) + (np.asarray(noise, dtype=float) - 128) * 0.9
+    mask = Image.fromarray(np.clip((a - 128) * 6 + 128, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.0012 * W))
+    draw.bitmap((x0 - m, y0 - m), mask, fill=_hex(colour))
 
 
 def _mix_dark(c: str) -> tuple:
