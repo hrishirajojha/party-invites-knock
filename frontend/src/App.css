@@ -1,7 +1,8 @@
 :root {
   --paper: #F4EFE4;
+  --card: #FBFAF8;  /* pearl white: cards, fields and panels */
   --ink: #15130F;
-  --cobalt: #1F3FD6;
+  --cobalt: var(--cobalt);
   --lime: #D7F24A;
   --line: 1.5px solid var(--ink);
 }
@@ -33,10 +34,10 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 
 .ink-input {
   width: 100%; min-height: 44px; padding: 0.7rem 0.9rem; border: var(--line); border-radius: 14px;
-  background: #FBF8F1; color: var(--ink); font: 400 0.9rem/1.45 "DM Mono", monospace;
+  background: var(--card); color: var(--ink); font: 400 0.9rem/1.45 "DM Mono", monospace;
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
-.ink-input:focus { outline: none; border-color: var(--cobalt); box-shadow: 0 0 0 3px rgba(31, 63, 214, 0.18); }
+.ink-input:focus { outline: none; border-color: var(--cobalt); box-shadow: 0 0 0 3px rgba(61, 72, 168, 0.2); }
 
 .seg { display: inline-flex; border: var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
 .seg-btn {
@@ -97,7 +98,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .inv-space { position: absolute; inset: 0; }
 
 .area-layer { position: absolute; inset: 0; }
-.area-box { position: absolute; border: 2px dashed var(--cobalt); background: rgba(31, 63, 214, 0.08); cursor: move; touch-action: none; }
+.area-box { position: absolute; border: 2px dashed var(--cobalt); background: rgba(61, 72, 168, 0.08); cursor: move; touch-action: none; }
 .area-tag { position: absolute; top: -1px; left: -1px; padding: 2px 6px; background: var(--cobalt); color: #fff; font: 400 10px/1.2 "DM Mono", monospace; }
 .area-resize { position: absolute; right: -10px; bottom: -10px; width: 22px; height: 22px; border-radius: 999px; background: var(--lime); border: var(--line); cursor: nwse-resize; touch-action: none; }
 
@@ -118,7 +119,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .oc-grid { display: grid; gap: 1rem; margin-top: 2.75rem; }
 .oc-card {
   display: flex; justify-content: space-between; gap: 1rem; padding: 1.4rem 1.3rem; min-height: 132px;
-  border: var(--line); border-radius: 18px; color: var(--ink); text-decoration: none; background: #FBF8F1;
+  border: var(--line); border-radius: 18px; color: var(--ink); text-decoration: none; background: var(--card);
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 .oc-card.is-live:hover { background: var(--lime); transform: translateY(-2px); }
@@ -168,7 +169,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 }
 .variant-row { display: flex; gap: 0.6rem; }
 .variant {
-  min-width: 72px; min-height: 52px; padding: 0 0.8rem; border: var(--line); border-radius: 14px; background: #FBF8F1;
+  min-width: 72px; min-height: 52px; padding: 0 0.8rem; border: var(--line); border-radius: 14px; background: var(--card);
   display: inline-flex; align-items: baseline; justify-content: center; gap: 0.25rem; font-size: 1.35rem; color: var(--ink);
   transition: background-color 0.18s ease;
 }
@@ -186,7 +187,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .chip button:hover { background: var(--ink); color: var(--paper); }
 .tone { display: grid; gap: 0.6rem; justify-items: start; }
 .tone-list { display: grid; gap: 0.5rem; width: 100%; }
-.tone-opt { display: grid; gap: 0.25rem; text-align: left; padding: 0.8rem 1rem; border: var(--line); border-radius: 14px; background: #FBF8F1; color: var(--ink); transition: background-color 0.18s ease; }
+.tone-opt { display: grid; gap: 0.25rem; text-align: left; padding: 0.8rem 1rem; border: var(--line); border-radius: 14px; background: var(--card); color: var(--ink); transition: background-color 0.18s ease; }
 .tone-opt:hover { background: var(--lime); }
 .tone-text { font: italic 400 1.15rem/1.25 "Instrument Serif", serif; }
 .song-ok { display: grid; gap: 0.5rem; }
@@ -279,7 +280,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 
 /* host */
 .h-when { margin: 0.9rem 0 2rem; }
-.h-share { display: grid; gap: 0.75rem; padding: 1.4rem; border: var(--line); border-radius: 18px; background: #FBF8F1; margin-bottom: 2.5rem; }
+.h-share { display: grid; gap: 0.75rem; padding: 1.4rem; border: var(--line); border-radius: 18px; background: var(--card); margin-bottom: 2.5rem; }
 .h-share .pill { text-decoration: none; }
 .link-box { padding: 0.8rem 1rem; border: var(--line); border-radius: 12px; background: var(--paper); font: 400 0.82rem/1.4 "DM Mono", monospace; word-break: break-all; }
 .link-box.is-private { background: var(--lime); }
@@ -289,7 +290,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .h-count:last-child { border-right: 0; background: var(--lime); }
 .h-count-n { font: 800 2rem/1 "Archivo", sans-serif; }
 .h-guests, .h-claims { list-style: none; padding: 0; margin: 1rem 0 2.5rem; display: grid; gap: 0.6rem; }
-.h-guest { display: grid; gap: 0.35rem; padding: 0.9rem 1rem; border: var(--line); border-radius: 14px; background: #FBF8F1; }
+.h-guest { display: grid; gap: 0.35rem; padding: 0.9rem 1rem; border: var(--line); border-radius: 14px; background: var(--card); }
 .h-guest-top { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
 .h-guest-name { font: 800 1rem/1.2 "Archivo", "Mukta", sans-serif; }
 .h-note { font: italic 400 1.05rem/1.3 "Instrument Serif", serif; }
@@ -307,7 +308,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .src .field { width: 100%; }
 .src-or { margin: -0.2rem 0; }
 .src-tip { color: inherit; }
-.drop-area { display: grid; justify-items: center; gap: 0.5rem; width: 100%; min-height: 168px; padding: 2rem 1rem; border: 1.5px dashed var(--ink); border-radius: 18px; background: #FBF8F1; color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease; }
+.drop-area { display: grid; justify-items: center; gap: 0.5rem; width: 100%; min-height: 168px; padding: 2rem 1rem; border: 1.5px dashed var(--ink); border-radius: 18px; background: var(--card); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease; }
 .drop-area:hover:not(:disabled) { background: var(--lime); border-style: solid; }
 .drop-area:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; }
 .drop-area:disabled { opacity: 0.55; cursor: default; }
@@ -333,7 +334,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .gen-row { display: grid; gap: 0.6rem; justify-items: start; }
 .making-line { display: inline-flex; align-items: center; gap: 0.5rem; font: 400 0.85rem/1.3 "DM Mono", monospace; }
 .editor-refs { display: grid; gap: 0.5rem; padding-bottom: 1rem; border-bottom: 1px dashed rgba(21, 19, 15, 0.35); }
-.brief { display: grid; gap: 1rem; padding: 1.2rem; border: var(--line); border-radius: 18px; background: #FBF8F1; }
+.brief { display: grid; gap: 1rem; padding: 1.2rem; border: var(--line); border-radius: 18px; background: var(--card); }
 .brief-group { display: grid; gap: 0.5rem; }
 .chip-toggle { min-height: 40px; padding: 0 0.9rem; border: var(--line); border-radius: 999px; background: transparent; color: var(--ink); font: 400 0.82rem/1 "DM Mono", monospace; text-decoration: line-through; opacity: 0.55; transition: background-color 0.18s ease, opacity 0.18s ease; }
 .chip-toggle.is-on { background: var(--lime); text-decoration: none; opacity: 1; }
@@ -341,7 +342,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .style-step { display: grid; gap: 1.6rem; }
 .style-controls { display: grid; gap: 1.6rem; }
 .pairing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
-.pairing { display: grid; gap: 0.35rem; align-content: start; text-align: left; padding: 0.9rem; border: var(--line); border-radius: 14px; background: #FBF8F1; color: var(--ink); min-height: 96px; transition: background-color 0.18s ease; overflow: hidden; }
+.pairing { display: grid; gap: 0.35rem; align-content: start; text-align: left; padding: 0.9rem; border: var(--line); border-radius: 14px; background: var(--card); color: var(--ink); min-height: 96px; transition: background-color 0.18s ease; overflow: hidden; }
 .pairing.is-on { background: var(--lime); }
 .pairing-head { font-size: 1.45rem; line-height: 1.05; overflow-wrap: anywhere; }
 .pairing-detail { font-size: 0.95rem; font-style: italic; }
@@ -368,7 +369,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .place-slider { display: grid; gap: 0.35rem; }
 .place-track { --v: 50; position: relative; height: 48px; touch-action: none; cursor: grab; outline: none; user-select: none; }
 .place-track:active { cursor: grabbing; }
-.place-rail { position: absolute; left: 22px; right: 22px; top: 50%; height: 14px; transform: translateY(-50%); border: 1.5px solid var(--ink); border-radius: 999px; background: #FBF8F1; overflow: hidden; }
+.place-rail { position: absolute; left: 22px; right: 22px; top: 50%; height: 14px; transform: translateY(-50%); border: 1.5px solid var(--ink); border-radius: 999px; background: var(--card); overflow: hidden; }
 .place-fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v) * 1%); background: var(--lime); }
 .place-thumb { position: absolute; top: 50%; left: calc(22px + (100% - 44px) * var(--v) / 100); width: 44px; height: 44px; margin-left: -22px; transform: translateY(-50%); border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper); box-shadow: 0 2px 0 var(--ink); transition: box-shadow 0.15s ease; }
 .place-track:focus-visible .place-thumb { outline: 2px solid var(--cobalt); outline-offset: 3px; }
@@ -381,14 +382,14 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .day-strip { display: flex; gap: 0.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 4px 2px 10px; scrollbar-width: none; cursor: grab; overscroll-behavior-x: contain; -webkit-tap-highlight-color: transparent; }
 .day-strip::-webkit-scrollbar { display: none; }
 .day-strip.is-dragging { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; }
-.day-card { flex: 0 0 64px; min-height: 88px; scroll-snap-align: center; display: grid; justify-items: center; align-content: center; gap: 0.15rem; border: 1.5px solid var(--ink); border-radius: 14px; background: #FBF8F1; color: var(--ink); cursor: pointer; transition: background-color 0.2s ease; -webkit-tap-highlight-color: transparent; }
+.day-card { flex: 0 0 64px; min-height: 88px; scroll-snap-align: center; display: grid; justify-items: center; align-content: center; gap: 0.15rem; border: 1.5px solid var(--ink); border-radius: 14px; background: var(--card); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease; -webkit-tap-highlight-color: transparent; }
 .day-card:hover { background: #F0EBDD; }
 .day-card.is-on { background: var(--lime); }
 .day-card:focus-visible, .month-day:focus-visible, .time-ruler:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 .day-num { font: 800 1.6rem/1 "Archivo", sans-serif; }
 .day-mon { font: italic 400 0.95rem/1 "Instrument Serif", serif; }
 .link-btn { justify-self: start; min-height: 44px; background: none; border: 0; padding: 0; color: var(--cobalt); font: 500 0.85rem/1 "DM Mono", monospace; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.month-grid { border: 1.5px solid var(--ink); border-radius: 16px; padding: 0.9rem; background: #FBF8F1; animation: fadeIn 0.25s ease; max-width: 360px; }
+.month-grid { border: 1.5px solid var(--ink); border-radius: 16px; padding: 0.9rem; background: var(--card); animation: fadeIn 0.25s ease; max-width: 360px; }
 .month-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
 .month-title { font: 800 1.05rem/1 "Archivo", sans-serif; }
 .month-title em { font: italic 400 1.05rem/1 "Instrument Serif", serif; }
@@ -402,7 +403,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .month-day:disabled { color: #b9b3a6; cursor: default; }
 .time-big { font: 800 2.6rem/1 "Archivo", sans-serif; letter-spacing: -0.02em; margin: 0.2rem 0 0; }
 .time-big em { font: italic 400 1.7rem/1 "Instrument Serif", serif; margin-left: 0.35rem; letter-spacing: 0; }
-.time-ruler { position: relative; height: 76px; overflow: hidden; border: 1.5px solid var(--ink); border-radius: 16px; background: #FBF8F1; touch-action: none; cursor: grab; user-select: none; outline: none; }
+.time-ruler { position: relative; height: 76px; overflow: hidden; border: 1.5px solid var(--ink); border-radius: 16px; background: var(--card); touch-action: none; cursor: grab; user-select: none; outline: none; }
 .time-ruler:active { cursor: grabbing; }
 .time-band { position: absolute; left: 50%; top: 0; bottom: 0; transform: translate3d(var(--shift, 0px), 0, 0); will-change: transform; }
 .tick { position: absolute; top: 0; width: 1.5px; height: 18px; margin-left: -0.75px; background: var(--ink); opacity: 0.55; }
@@ -419,7 +420,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .map-btn { justify-self: start; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 1rem; border: 1.5px solid #15130F; border-radius: 999px; background: transparent; color: #15130F; font: 500 0.82rem/1 "DM Mono", monospace; cursor: pointer; transition: background-color 0.15s, transform 0.15s; }
 .map-btn:hover { background: #D7F24A; }
 .map-btn:active { transform: translateY(1px); }
-.map-btn.is-main { background: #1F3FD6; border-color: #1F3FD6; color: #F4EFE4; }
+.map-btn.is-main { background: var(--cobalt); border-color: var(--cobalt); color: #F4EFE4; }
 .map-btn:disabled { opacity: 0.45; cursor: default; }
 .pin-map { display: grid; gap: 0.6rem; padding: 0.6rem; border: 1.5px solid #15130F; border-radius: 12px; background: #fff; }
 .pin-map-canvas { height: 300px; border-radius: 8px; background: #e8e2d4; }
@@ -427,7 +428,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .pin-map-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
 .where-picked { display: flex; align-items: center; gap: 1rem; }
 .map-thumb { position: relative; width: 160px; height: 96px; flex: none; border: 1.5px solid #15130F; border-radius: 10px; background-color: #e8e2d4; background-repeat: no-repeat; overflow: hidden; }
-.map-thumb-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); color: #1F3FD6; fill: #D7F24A; }
+.map-thumb-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); color: var(--cobalt); fill: #D7F24A; }
 .map-thumb-credit { position: absolute; right: 2px; bottom: 1px; font: 400 0.55rem/1 "DM Mono", monospace; background: rgba(244,239,228,0.85); padding: 1px 3px; }
 .where-area { display: grid; gap: 0.3rem; }
 .where-area > span { font: 400 0.75rem/1.2 "DM Mono", monospace; opacity: 0.7; }
@@ -441,20 +442,20 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .maker-top { position: relative; }
 .host-menu { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; }
 .host-menu-link { min-height: 44px; display: inline-flex; align-items: center; background: none; border: 0; padding: 0; color: #15130F; font: 500 0.8rem/1 "DM Mono", monospace; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; transition: color 0.15s; }
-.host-menu-link:hover { color: #1F3FD6; }
-.host-initial { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #1F3FD6; color: #F4EFE4; font: 600 0.9rem/1 "Archivo", sans-serif; }
+.host-menu-link:hover { color: var(--cobalt); }
+.host-initial { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--cobalt); color: #F4EFE4; font: 600 0.9rem/1 "Archivo", sans-serif; }
 .sign-line { font: 400 1rem/1.4 "Archivo", sans-serif; margin: 0.9rem 0 1.5rem; }
 .sign-box { display: flex; justify-content: center; }
 .sign-privacy { max-width: 400px; margin: 1.25rem auto 0; text-align: center; font: 400 0.75rem/1.45 "DM Mono", monospace; opacity: 0.75; }
 .parties-new { margin-bottom: 1.5rem; display: inline-flex; gap: 0.4rem; align-items: center; text-decoration: none; }
 .party-list { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 0.9rem; }
-.party-row { display: flex; gap: 1rem; align-items: center; padding: 0.75rem; border: 1.5px solid #15130F; border-radius: 14px; background: #FFFDF8; color: #15130F; text-decoration: none; transition: transform 0.15s, box-shadow 0.15s; }
+.party-row { display: flex; gap: 1rem; align-items: center; padding: 0.75rem; border: 1.5px solid #15130F; border-radius: 14px; background: var(--card); color: #15130F; text-decoration: none; transition: transform 0.15s, box-shadow 0.15s; }
 .party-row:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 #15130F; }
 .party-thumb { width: 112px; height: 59px; object-fit: cover; border-radius: 8px; flex: none; background: #e8e2d4; }
 .party-text { display: grid; gap: 0.3rem; min-width: 0; }
 .party-name { font: 700 1.1rem/1.15 "Archivo", sans-serif; overflow-wrap: anywhere; }
 .party-counts { font: 400 0.8rem/1.3 "DM Mono", monospace; }
-.party-counts b { font-weight: 700; color: #1F3FD6; }
+.party-counts b { font-weight: 700; color: var(--cobalt); }
 .host-credit { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1.5px solid rgba(21,19,15,0.15); }
 .host-credit a { color: #15130F; font: 400 0.78rem/1.4 "DM Mono", monospace; text-underline-offset: 4px; }
 @media (min-width: 768px) { .party-thumb { width: 160px; height: 84px; } }
@@ -491,7 +492,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .host-initial { border: 0; cursor: pointer; transition: transform 0.15s ease, background-color 0.15s ease; }
 .host-initial:hover { transform: scale(1.06); background: var(--ink); }
 .sign-pill { min-height: 40px; padding: 0 1.1rem; text-decoration: none; }
-.host-dropdown { background: #FFFDF8; border: var(--line); border-radius: 12px; min-width: 200px; }
+.host-dropdown { background: var(--card); border: var(--line); border-radius: 12px; min-width: 200px; }
 .host-dropdown-who { font: 400 0.72rem/1.3 "DM Mono", monospace; opacity: 0.7; overflow-wrap: anywhere; }
 .host-dropdown-item { min-height: 40px; font: 500 0.85rem/1 "DM Mono", monospace; cursor: pointer; }
 
@@ -569,5 +570,19 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .where-ambiguous button { width: 100%; min-height: 44px; display: grid; text-align: left; padding: 0.5rem 0.7rem; border: 1.5px solid var(--ink); border-radius: 10px; background: #fff; cursor: pointer; transition: background-color 0.15s; }
 .where-ambiguous button:hover, .where-ambiguous button:focus-visible { background: var(--lime); }
 .where-ambiguous span { font-size: 0.8rem; opacity: 0.75; }
-.g-place-name { display: block; font-weight: 600; }
-.g-place-address { display: block; opacity: 0.85; }
+.g-place-name { display: block; flex-basis: 100%; font-weight: 600; }
+.g-place-address { display: block; flex-basis: 100%; margin-top: -0.4rem; opacity: 0.85; }
+
+/* ---------- maker screens: brushed pearl page, fixed, under a soft pale wash ---------- */
+body.pearl { --paper: #FBFAF8; --cobalt: #3D48A8; background: #EEF0F6; }
+body.pearl::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(rgba(251, 250, 248, 0.5), rgba(251, 250, 248, 0.5)),
+    linear-gradient(180deg, #FBF8F2 0%, #EEF0F7 45%, #DCE4F5 75%, #D3D9F2 100%); }
+body.pearl.pearl-art::before { background: linear-gradient(rgba(251, 250, 248, 0.5), rgba(251, 250, 248, 0.5)), var(--bg-t780) center / cover no-repeat; }
+@media (orientation: portrait) and (min-width: 481px) { body.pearl.pearl-art::before { background-image: linear-gradient(rgba(251, 250, 248, 0.5), rgba(251, 250, 248, 0.5)), var(--bg-t1080); } }
+@media (orientation: landscape) { body.pearl.pearl-art::before { background-image: linear-gradient(rgba(251, 250, 248, 0.5), rgba(251, 250, 248, 0.5)), var(--bg-w1280); } }
+@media (orientation: landscape) and (min-width: 1441px) { body.pearl.pearl-art::before { background-image: linear-gradient(rgba(251, 250, 248, 0.5), rgba(251, 250, 248, 0.5)), var(--bg-w1920); } }
+/* contents never sit straight on the texture: fields, pills and panels are solid pearl white (selected states keep lime) */
+body.pearl :where(.ink-input, textarea, select, .pill:not(.pill-ink), .chip, .chip-toggle, .seg, .pill-tabs, .tone-opt, .colour-pick,
+  .pairing, .h-counts, .src-note, .status, .ans, .map-btn:not(.is-main), .where-suggest, .play-song, .palette, .host-dropdown) { background-color: var(--card); }
+body.pearl :where(.oc-card), body.pearl :where(.pill.is-disabled) { background-color: var(--card); }

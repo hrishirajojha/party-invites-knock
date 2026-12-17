@@ -11,7 +11,8 @@ from starlette.concurrency import run_in_threadpool
 DAILY_CAP = 1500  # map loads + suggestion/lookup requests per day, across all hosts
 
 
-SHARE_HOST = re.compile(r"^(maps\.app\.goo\.gl|goo\.gl|(www\.)?google\.[a-z.]{2,8}|maps\.google\.[a-z.]{2,8})$")
+# Google's own domains only: google.com, google.co.in, google.com.au, google.de and the like
+SHARE_HOST = re.compile(r"^(maps\.app\.goo\.gl|goo\.gl|(www\.|maps\.)?google\.(com|co\.[a-z]{2}|com\.[a-z]{2}|[a-z]{2}))$")
 
 
 def is_share_link(url: str) -> bool:

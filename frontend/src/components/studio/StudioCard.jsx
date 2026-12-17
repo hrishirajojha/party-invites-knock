@@ -74,6 +74,9 @@ export const StudioCard = ({ t, token, onChanged }) => {
         {marking && <BellMarker templateId={t.id} bell={bell} onChange={setBell} />}
         {generating && <div className="gen-veil"><Loader2 className="spin" size={22} /></div>}
       </ArtFrame>
+      {t.kind === "background" && (t.wide_url
+        ? <img className="s-wide" src={`${process.env.REACT_APP_BACKEND_URL}${t.wide_url}`} alt={`${t.name}, laptop shape`} data-testid={STUDIO.wide(t.id)} />
+        : t.image_url && <p className="mono-label">making the laptop shape…</p>)}
       {t.error && <p className="form-error">{t.error}</p>}
       {isOpening && <div className="s-row">
         <button type="button" className={`pill ${marking ? "pill-lime" : ""}`} onClick={() => setMarking(!marking)} disabled={!t.image_url}

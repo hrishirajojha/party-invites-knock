@@ -75,6 +75,9 @@ export default function StudioPage() {
       {data?.some((t) => t.kind === "opening") && (
         <Group occasion={{ label: "Openings" }} items={data.filter((t) => t.kind === "opening")} token={token} refresh={refresh} />
       )}
+      {data?.some((t) => t.kind === "background") && (
+        <Group occasion={{ label: "Backgrounds" }} items={data.filter((t) => t.kind === "background")} token={token} refresh={refresh} />
+      )}
     </main>
   );
 }

@@ -64,7 +64,7 @@ export const WhereField = ({ fields, setFields }) => {
       <div className="where-input">
         <input id="f-where" className="ink-input" value={fields.where} maxLength={200} placeholder="flat 4, 12 lime street"
           autoComplete="off" data-testid={MAKER.where} onFocus={wake} onBlur={() => setTimeout(checkName, 250)}
-          onChange={(e) => { typed.current = true; setChoices([]); put({ where: e.target.value, place: null }); }} />
+          onChange={(e) => { typed.current = true; setChoices([]); put({ where: e.target.value, place: fields.place?.link ? fields.place : null }); }} />
         {list.length > 0 && (
           <ul className="where-suggest" role="listbox" data-testid={MAKER.whereSuggest}>
             {list.map((s, i) => (

@@ -4,7 +4,7 @@ import { ClerkProvider } from "@clerk/react";
 
 const appearance = {
   variables: {
-    colorPrimary: "#1F3FD6", colorPrimaryForeground: "#F4EFE4", colorBackground: "#FFFDF8",
+    colorPrimary: "#3D48A8", colorPrimaryForeground: "#FBFAF8", colorBackground: "#FBFAF8",
     colorForeground: "#15130F", colorInput: "#FFFFFF", colorInputForeground: "#15130F",
     colorBorder: "#15130F", fontFamily: "Archivo, sans-serif", borderRadius: "12px",
   },

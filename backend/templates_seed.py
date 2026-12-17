@@ -93,10 +93,27 @@ OPENINGS = [
 
 
 
+PEARL = (
+    "An abstract surface like brushed mother-of-pearl, with long sweeping curved strokes flowing across it in fine parallel "
+    "lines. Colours drift softly from warm pearl white and pale cream at the top into pale powder blue and soft periwinkle "
+    "lower down, with faint touches of rainbow sheen where the light catches. Very pale overall, soft and calm, no hard edges, "
+    "no objects, no letters, no words, no logos, no frame. Fill the whole image edge to edge."
+)
+
+# the maker screens' page background: each candidate is made tall for phones and wide for laptops
+BACKGROUNDS = [
+    {"id": f"bg-pearl-{n}", "name": f"Brushed pearl {n}", "occasion": "maker", "plain": True, "prompt": PEARL,
+     "text_areas": [_area(0, 0, 100, 100)], "align": "center", "plate": None, "variants": []}
+    for n in (1, 2, 3)
+]
+
+
 def seed_templates():
     docs = []
     for order, t in enumerate(HOUSE_PARTY):
         docs.append({**t, "occasion": "house_party", "order": order, "kind": "template"})
     for order, t in enumerate(OPENINGS):
         docs.append({**t, "order": order, "kind": "opening"})
+    for order, t in enumerate(BACKGROUNDS):
+        docs.append({**t, "order": order, "kind": "background"})
     return docs

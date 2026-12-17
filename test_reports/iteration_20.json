@@ -1,0 +1,38 @@
+{
+  "summary": "Tested the exact-place fix (Jollygunj bug) in the backend and the UI. Backend: 22/22 pytest checks pass (/api/maps/open, /api/maps/share, PlaceIn validation, guest where/place/address_line before and after RSVP, the 2 customer-case invites loading read only). Editor at 390px: typed path, pasted-link path, change and bad-link error all work, and where-test-link equals the expected URL exactly. Guest page at 390 and 1280: where/area are hidden before RSVP; after 'I'm in' guest-map-link is right (link invite: the pasted link exactly; typed invite: query 'Jolly gunj, Whitefield'). The view survives a reload. Found and FIXED one CSS bug: the place name and address sat on the same line. Found one security issue in the share-link host check (non-Google domains accepted). Blocked by the invalid Maps key and NOT tested: suggestions, pin map, ambiguity list and the picked-place UI.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "/api/maps/share, /api/maps/open?link=, POST /api/invites fields.place.link (maps.is_share_link)", "issue": "SHARE_HOST regex `(www\\.)?google\\.[a-z.]{2,8}` and `maps\\.google\\.[a-z.]{2,8}` accept attacker domains. https://google.evil.io/maps/x, https://www.google.phish.co/maps/place/x and https://maps.google.evil.io/x all return 200. 'open in Google Maps' can therefore send guests to a non-Google site, which breaks 'non-Google link -> 400'.", "priority": "HIGH"}
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "InviteDetails (guest where row)", "issue": "FIXED by T1: .g-place-name and .g-place-address are display:block, but inside the flex-wrap .g-row-value they rendered on one line ('Jollygunj Whitefield'). Added flex-basis:100%. Now stacked at 390 and 1280 (checked with bounding boxes).", "selector": "[data-testid=guest-place-name], [data-testid=guest-place-address]", "priority": "HIGH (fixed)"}
+    ],
+    "integration_issues": [
+      {"flow": "Editor: paste link, then edit the where text", "issue": "The field-where onChange always sets place:null. If the host fixes the name after pasting a link, the pasted link is silently dropped: the thumb disappears and the test link becomes a text search. The host would expect the link to stay (it is kept as-is for guests).", "affected_selectors": ["field-where", "where-map-thumb", "where-test-link"]}
+    ],
+    "design_issues": [
+      {"screen": "Editor where confirm (link path)", "issues": ["For a pasted link the 'address' line is only the area the host typed. No full address is available without the key. Acceptable, just noting it."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_exact_place.py", "/app/backend/tests/mk_place_invites.py", "/app/test_reports/pytest/exact_place.xml"],
+  "action_items": [
+    "Tighten maps.SHARE_HOST to a strict allowlist, e.g. ^(maps\\.app\\.goo\\.gl|goo\\.gl|(www\\.|maps\\.)?google\\.(com|[a-z]{2}|co\\.[a-z]{2}|com\\.[a-z]{2}))$. Then re-check that google.evil.io / www.google.phish.co / maps.google.evil.io get 400 on /share, /open and invite create.",
+    "WhereField: when fields.place.link is set, keep the place (or at least the link) while the host edits the where name. Only clear picked or pinned places on typing.",
+    "Update the stale /app/backend/tests/test_maps_privacy.py: it creates invites without a Clerk token, and POST /api/invites now requires sign-in."
+  ],
+  "critical_code_review_comments": [
+    "maps.is_share_link: the host regex is too loose (see critical issue).",
+    "parse_maps_url: falls back to the @lat,lng viewport centre when !3d/!4d are missing. Fine for the thumb only; guests get the link itself.",
+    "resolve_share follows short links server-side with requests (allow_redirects). It is limited to goo.gl hosts, so the SSRF risk is low."
+  ],
+  "updated_files": ["/app/frontend/src/App.css", "/app/backend/tests/test_exact_place.py", "/app/backend/tests/mk_place_invites.py"],
+  "success_rate": {"backend": "100% of the requested checks (22/22), plus 1 extra security finding", "frontend": "100% of the requested checks after the CSS fix; 1 minor UX issue"},
+  "seed_data_creation": "None kept. Created 5 TEST_ invites for Host A (in6vVnE, PFwBrtf, nVSV5ET, MFaqb50, YUj2pXr) and their TEST_Guest RSVPs; all deleted by id (verified count 0). Customer invites uGxj2eg and NGYBq1Q were only read (GET without a token). They were not RSVPed, so their post-RSVP view was checked on an identical TEST_ typed invite (where 'Jolly gunj', area 'Whitefield') instead. Nothing was published.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with REACT_APP_BACKEND_URL exported: pytest tests/test_exact_place.py -n 0. Host A JWT is minted inline via the Clerk BAPI. mk_place_invites.py creates a link invite and a typed invite for UI tests (ids in /tmp/place_ui_ids.json); run it with --delete afterwards. Editor needs field-party-name filled before style-next-button is enabled. Guest open: click guest-open-button or guest-doorbell, then rsvp-name, rsvp-answer-in, rsvp-submit. Once the Maps key is valid, test suggestions, the pin map, the ambiguity list (where-ambiguous) and the picked place (query_place_id URL, full address line).",
+  "rca of the issue": "Customer case: the legacy invites stored only where 'Jolly gunj' with place null. The old link searched the name alone, so Google listed every branch. The new maps_link/typed_query searches 'Jolly gunj, Whitefield' for typed invites, uses the place ID and coordinates for picked places, and the exact link for pasted links (all verified, picked place via API only). Remaining gaps: the loose host regex (security), and the name and address were on one line (fixed in CSS)."
+}

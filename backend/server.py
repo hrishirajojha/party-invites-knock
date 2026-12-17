@@ -127,7 +127,8 @@ class Template(BaseModel):
     plate_fit: bool = False
     text_w: Optional[float] = None
     variants: list[Variant] = []
-    kind: Literal["template", "opening", "custom"] = "template"
+    kind: Literal["template", "opening", "custom", "background"] = "template"
+    wide_version: Optional[str] = None  # backgrounds only: the laptop-shaped version
     bell: Optional[Bell] = None
     spaces: bool = False  # text_areas are blank spaces the artwork made for the text
     title_band: bool = False  # the first space is a title band for the party name alone
@@ -147,6 +148,8 @@ class Template(BaseModel):
         d = self.model_dump(exclude={"prompt", "error", "image_path", "model"})
         d["image_url"] = f"/api/art/{self.id}?v={self.image_version}" if self.image_version else None
         d["thumb_url"] = f"/api/art/{self.id}/thumb?v={self.image_version}" if self.image_version else None
+        if self.kind == "background":
+            d["wide_url"] = f"/api/bg/{self.id}/wide/1280.jpg?v={self.wide_version}" if self.wide_version else None
         return d
 
     def studio(self) -> dict:
@@ -234,20 +237,39 @@ async def studio_login(body: LoginIn, request: Request):
 
 
 # ---------- art generation ----------
-def to_portrait_jpeg(raw: bytes) -> bytes:
+def to_portrait_jpeg(raw: bytes, size: tuple[int, int] = (ART_W, ART_H)) -> bytes:
     img = Image.open(io.BytesIO(raw)).convert("RGB")
     w, h = img.size
-    target = ART_W / ART_H
+    target = size[0] / size[1]
     if w / h > target:
         nw = int(h * target)
         img = img.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
     else:
         nh = int(w / target)
         img = img.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
-    img = img.resize((ART_W, ART_H), Image.LANCZOS)
+    img = img.resize(size, Image.LANCZOS)
     out = io.BytesIO()
     img.save(out, "JPEG", quality=90, optimize=True, progressive=True)
     return out.getvalue()
+
+
+async def make_wide(template_id: str, tall: bytes, prompt: str, model: str) -> None:
+    """The laptop shape of a background: the same surface, made wide, using the tall one as its reference."""
+    from emergentintegrations.llm.chat import ImageContent
+    chat = (LlmChat(api_key=os.environ["EMERGENT_LLM_KEY"], session_id=str(uuid.uuid4()),
+                    system_message="You are an artist making abstract background textures. You return only an image.")
+            .with_model("gemini", model).with_params(modalities=["image", "text"], image_config={"aspect_ratio": "16:9"}))
+    text, images = await chat.send_message_multimodal_response(UserMessage(
+        text=f"{prompt}\nMake the same surface as the attached image, in a wide landscape shape: same colours, strokes and "
+             "softness, the pearl white across the top and the powder blue and periwinkle lower down.",
+        file_contents=[ImageContent(image_base64=base64.b64encode(tall).decode())]))
+    if not images:
+        raise RuntimeError(text or "No wide image came back")
+    jpeg = await run_in_threadpool(to_portrait_jpeg, base64.b64decode(images[0]["data"]), (1920, 1080))
+    version = uuid.uuid4().hex
+    res = await run_in_threadpool(put_object, f"{APP_NAME}/art/{template_id}/wide-{version}.jpg", jpeg, "image/jpeg")
+    (ART_CACHE / f"{version}.jpg").write_bytes(jpeg)
+    await db.templates.update_one({"id": template_id}, {"$set": {"wide_path": res["path"], "wide_version": version}})
 
 
 async def generate_art(template_id: str, model_key: str, refs: Optional[list[bytes]] = None) -> None:
@@ -257,12 +279,13 @@ async def generate_art(template_id: str, model_key: str, refs: Optional[list[byt
             return
         try:
             role = ("You are a photographer making architectural product photos." if doc.get("photo")
+                    else "You are an artist making abstract background textures." if doc.get("plain")
                     else "You are an illustrator making invitation artwork.")
             chat = (LlmChat(api_key=os.environ["EMERGENT_LLM_KEY"], session_id=str(uuid.uuid4()),
                             system_message=f"{role} You return only an image.")
                     .with_model("gemini", IMAGE_MODELS[model_key])
                     .with_params(modalities=["image", "text"], image_config={"aspect_ratio": "9:16"}))
-            prompt = doc["prompt"] if doc.get("photo") else f"{doc['prompt']}\n\n{IMAGE_RULES}"
+            prompt = doc["prompt"] if doc.get("photo") or doc.get("plain") else f"{doc['prompt']}\n\n{IMAGE_RULES}"
             files = None
             if refs:
                 from emergentintegrations.llm.chat import ImageContent
@@ -284,6 +307,8 @@ async def generate_art(template_id: str, model_key: str, refs: Optional[list[byt
             logger.info("art ready for %s", template_id)
             if doc.get("photo"):
                 await measure_door(template_id, jpeg)
+            if doc.get("kind") == "background":
+                await make_wide(template_id, jpeg, doc["prompt"], IMAGE_MODELS[model_key])
         except Exception as exc:
             logger.error("art failed for %s: %s", template_id, str(exc)[:300])
             fields = {"status": "failed", "error": str(exc)[:300], "updated_at": now_iso()}
@@ -388,6 +413,10 @@ async def studio_update(template_id: str, body: TemplatePatch):
         raise HTTPException(404, "Template not found")
     if fields.get("approved") and not doc.get("image_version"):
         raise HTTPException(400, "This template has no artwork yet")
+    if fields.get("approved") and doc.get("kind") == "background":  # one page background at a time
+        if not doc.get("wide_version"):
+            raise HTTPException(400, "This background has no wide version yet")
+        await db.templates.update_many({"kind": "background", "id": {"$ne": template_id}}, {"$set": {"approved": False}})
     if "text_areas" in fields and len(fields["text_areas"]) != len(doc["text_areas"]):
         raise HTTPException(400, "Text area count must stay the same")
     fields["updated_at"] = now_iso()
@@ -470,6 +499,42 @@ async def art_thumb(template_id: str):
         cached.write_bytes(data)
     return Response(content=data, media_type="image/jpeg",
                     headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
+BG_WIDTHS = {"tall": (480, 780, 1080), "wide": (1280, 1920)}
+
+
+@api.get("/background")
+async def page_background():
+    """The maker screens' approved page background, or none (the screens then use a plain pearl wash)."""
+    doc = await db.templates.find_one({"kind": "background", "approved": True}, {"_id": 0})
+    if not doc:
+        return {"id": None}
+    return {"id": doc["id"], "tall": doc["image_version"], "wide": doc["wide_version"]}
+
+
+@api.get("/bg/{template_id}/{shape}/{width}.jpg")
+async def bg_image(template_id: str, shape: Literal["tall", "wide"], width: int):
+    """A background sized for the screen and compressed, so a phone's first screen stays quick."""
+    if width not in BG_WIDTHS[shape]:
+        raise HTTPException(404, "Size not offered")
+    doc = await db.templates.find_one({"id": template_id, "kind": "background"}, {"_id": 0})
+    path, version = (doc.get("image_path"), doc.get("image_version")) if shape == "tall" and doc else (
+        (doc.get("wide_path"), doc.get("wide_version")) if doc else (None, None))
+    if not path:
+        raise HTTPException(404, "Background pending")
+    cached = ART_CACHE / f"{version}-bg{width}.jpg"
+    if not cached.exists():
+        data = await load_art({"image_path": path, "image_version": version})
+
+        def shrink() -> bytes:
+            img = Image.open(io.BytesIO(data)).convert("RGB")
+            img = img.resize((width, round(width * img.height / img.width)), Image.LANCZOS)
+            out = io.BytesIO()
+            img.save(out, "JPEG", quality=68, optimize=True, progressive=True)
+            return out.getvalue()
+        cached.write_bytes(await run_in_threadpool(shrink))
+    return Response(content=cached.read_bytes(), media_type="image/jpeg", headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 @api.get("/openings")

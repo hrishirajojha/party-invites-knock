@@ -19,6 +19,7 @@ export const STUDIO = {
   variant: (id, i) => `studio-variant-${id}-${i}`,
   markBell: (id) => `studio-mark-bell-${id}`,
   budgetInput: "studio-budget-input",
+  wide: (id) => `studio-wide-${id}`,
   budgetSave: "studio-budget-save",
   budgetUsed: "studio-budget-used",
   bellLayer: (id) => `studio-bell-layer-${id}`,
