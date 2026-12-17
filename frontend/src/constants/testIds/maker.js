@@ -92,6 +92,7 @@ export const GUEST = {
   whereArea: "guest-where-area",
   whereMapLink: "guest-map-link",
   placeName: "guest-place-name",
+  lockNote: "guest-lock-note",
   placeAddress: "guest-place-address",
   whereThumb: "guest-map-thumb",
   dress: "guest-dress-code",

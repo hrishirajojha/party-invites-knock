@@ -24,7 +24,7 @@ export const InviteDetails = ({ inv }) => (
     ) : (
       <Row label="where" testId={GUEST.whereLocked}>
         {inv.area && <span className="g-area" data-testid={GUEST.whereArea}>{inv.area}</span>}
-        <span><Lock size={14} /> the exact address unlocks when you say “I'm in”</span>
+        <span className="g-lock" data-testid={GUEST.lockNote}><Lock size={14} aria-hidden="true" /> the exact address unlocks when you say “I'm in”</span>
       </Row>
     )}
     {inv.dress_code && <Row label="dress code" testId={GUEST.dress}>{inv.dress_code}</Row>}

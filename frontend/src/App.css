@@ -586,3 +586,25 @@ body.pearl.pearl-art::before { background: linear-gradient(rgba(251, 250, 248, 0
 body.pearl :where(.ink-input, textarea, select, .pill:not(.pill-ink), .chip, .chip-toggle, .seg, .pill-tabs, .tone-opt, .colour-pick,
   .pairing, .h-counts, .src-note, .status, .ans, .map-btn:not(.is-main), .where-suggest, .play-song, .palette, .host-dropdown) { background-color: var(--card); }
 body.pearl :where(.oc-card), body.pearl :where(.pill.is-disabled) { background-color: var(--card); }
+
+/* ---------- guest details: every filled piece brings its own background + text pair ----------
+   The section's pair is --g-bg / --g-ink. Anything with its own fill resets --ink/--paper/--line for itself,
+   so nothing inside it borrows the section's text colour. */
+.g-sheet { --solid-ink: #15130F; --solid-paper: #FBFAF8; }
+.g-sheet .ink-input { background: var(--solid-paper); color: var(--solid-ink); caret-color: var(--solid-ink); border-color: var(--g-ink); }
+.g-sheet .ink-input::placeholder { color: #67635B; opacity: 1; }
+.g-sheet .ink-input:focus { border-color: var(--g-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-ink) 35%, transparent); }
+.g-sheet :is(.pill-lime, .ans-in, .ans-maybe, .rsvp-done) { --ink: var(--solid-ink); --paper: var(--solid-paper); --line: 1.5px solid var(--solid-ink);
+  color: var(--solid-ink); border-color: var(--solid-ink); }
+.g-sheet .rsvp-done :is(.mono-label, .field-hint) { color: var(--solid-ink); }
+.g-sheet .pill-ink { background: var(--g-ink); color: var(--g-bg); border-color: var(--g-ink); }
+.g-sheet .pill-ink:hover:not(:disabled) { background: var(--g-ink); color: var(--g-bg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-ink) 35%, transparent); }
+/* disabled: no fill and a dashed outline, in the section's own text colour, so it reads (7:1) and still looks off */
+.g-sheet .pill:disabled, .g-sheet .pill-ink:disabled { opacity: 1; background: transparent; color: var(--g-ink); border: 1.5px dashed var(--g-ink); }
+.g-sheet .ans-out { opacity: 1; }
+.g-sheet .form-error { color: #8E1F17; background: #FBF0EE; padding: 0.4rem 0.6rem; border-radius: 8px; }
+.g-sheet :is(.sig-note, .sig-name, .g-credit a) { color: var(--ink); }  /* --ink is the pair of whatever surface they sit on */
+.g-sheet .g-footer a { color: var(--g-ink); border: 1.5px solid var(--g-ink); background: transparent; }
+.g-sheet .g-footer a:hover { background: var(--g-ink); color: var(--g-bg); }
+.g-lock { display: inline-flex; align-items: center; gap: 0.4rem; }
+.g-lock svg { flex-shrink: 0; }
