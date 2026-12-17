@@ -1,0 +1,64 @@
+[
+ {
+  "flow": "preset",
+  "look": "hp-disco-burgundy",
+  "style_step_loading_s": 0.33,
+  "make_invite_to_is_out_usable_s": 0.59,
+  "make_invite_to_download_ready_s": 0.61,
+  "download_image_fetch_s": 0.28,
+  "download_image_bytes": 616792,
+  "invite_id": "Ibd30zi"
+ },
+ {
+  "flow": "my own inspiration",
+  "reading_images_and_brief_s": 5.86,
+  "first_option_on_screen_s": 15.86,
+  "both_options_done_s": 28.62,
+  "options_ready": 1,
+  "backend_log": [
+   [
+    0.7,
+    "inspo timing 341067f25bc84f92976899be72267a05 brief=5.3s"
+   ],
+   [
+    14.9,
+    "inspo timing cx-d325778895e34a69aa93b9802bc8f53b take attempt 1 paint=9.0s check=2.6s"
+   ],
+   [
+    14.9,
+    "inspo cx-d325778895e34a69aa93b9802bc8f53b take attempt 1 qa={'pass': True, 'missing': [], 'extras': [], 'repeated': [], 'letters': False, 'space_note'"
+   ],
+   [
+    15.3,
+    "inspo timing cx-d325778895e34a69aa93b9802bc8f53b on screen after 13.6s"
+   ],
+   [
+    15.3,
+    "inspo timing cx-581a2c6ff1974e54b60df8f981a28ae4 true attempt 1 paint=9.4s check=2.6s"
+   ],
+   [
+    15.3,
+    "inspo cx-581a2c6ff1974e54b60df8f981a28ae4 true attempt 1 qa={'pass': False, 'missing': [], 'extras': [], 'repeated': [], 'letters': False, 'space_note"
+   ],
+   [
+    28.6,
+    "inspo timing cx-581a2c6ff1974e54b60df8f981a28ae4 true attempt 2 paint=10.9s check=2.3s"
+   ],
+   [
+    28.6,
+    "inspo cx-581a2c6ff1974e54b60df8f981a28ae4 true attempt 2 qa={'pass': False, 'missing': [], 'extras': [], 'repeated': [], 'letters': False, 'space_note"
+   ],
+   [
+    28.6,
+    "inspo cx-581a2c6ff1974e54b60df8f981a28ae4 failed after retries: no attempt passed: extra blank spaces would be left empty"
+   ]
+  ],
+  "style_step_loading_s": 0.47,
+  "make_invite_to_is_out_usable_s": 0.36,
+  "make_invite_to_download_ready_s": 0.61,
+  "download_image_fetch_s": 0.4,
+  "download_image_bytes": 442696,
+  "invite_id": "XNHBLPd",
+  "total_wall_s": 38.1
+ }
+]

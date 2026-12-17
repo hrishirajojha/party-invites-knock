@@ -43,7 +43,7 @@ PIN_CACHE.mkdir(exist_ok=True)
 REF_DIR.mkdir(exist_ok=True)
 MAX_SOURCES = 3
 MAX_ROUNDS = 2
-RETRIES = 2
+RETRIES = 1  # one automatic retry per option
 REMAKES = 2  # extra goes when a take is too close to another option
 MAX_GEN_PER_ACCOUNT = 5  # invites with new artwork per signed-in account per day
 MAX_GEN_PER_CONNECTION = 40  # abuse ceiling per internet connection; never what an ordinary visitor meets
@@ -55,7 +55,7 @@ CAPS = {
     "budget": "We've made a lot of invites today. New artwork is back tomorrow, and presets are open now.",
     "rounds": "You've used both rounds of new artwork for this invite. Pick one of the options you have, or a preset.",
 }
-GEN_MODEL = "gemini-3-pro-image-preview"
+GEN_MODEL = "gemini-3.1-flash-image-preview"  # the fast painter: about 8 s an option
 VISION = ("anthropic", "claude-sonnet-5-5")
 INK, PAPER = "#15130F", "#F4EFE4"
 DEFAULT_AREA = {"x": 14, "y": 32, "w": 72, "h": 36}
@@ -646,7 +646,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
 
     async def session_payload(s: dict, owner: bool = False) -> dict:
         docs = await db.templates.find({"session_id": s["id"], "kind": "custom"}, {"_id": 0}).sort("order", 1).to_list(20)
-        looks = [Template.from_mongo(d).public() | {"status": d["status"], "qa_note": d.get("qa_note"), "profile": d.get("profile")} for d in docs]
+        looks = [Template.from_mongo(d).public() | {"status": d["status"], "stage": d.get("stage"), "qa_note": d.get("qa_note"), "profile": d.get("profile")} for d in docs]
         if "brief" not in s:
             raise HTTPException(404, "Inspiration not found")
         return {"session_id": s["id"], "palette": s["palette"], "brief": s["brief"], "ref_count": s["ref_count"],
@@ -750,6 +750,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
                 refs.append(await run_in_threadpool(to_jpeg, raw))
             except Exception:
                 raise HTTPException(400, "That file isn't an image we can read. Try a JPG or PNG.")
+        t0 = time.monotonic()
         try:
             brief = await write_brief(refs)
         except Exception as exc:
@@ -764,6 +765,9 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         for path, data in zip(ref_paths(s["id"], len(refs)), refs):
             path.write_bytes(await run_in_threadpool(to_jpeg, data, 1024))
         await db.inspo_sessions.insert_one(dict(s))
+        logger.info("inspo timing %s brief=%.1fs", s["id"], time.monotonic() - t0)
+        # how the references look on the five points, worked out while the host reads the brief
+        asyncio.create_task(ensure_ref_profile(dict(s, brief=dict(brief)), refs))
         return {"token": token, **(await session_payload(s, owner))}
 
     @r.get("/inspo/{sid}")
@@ -784,34 +788,48 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
                         system_message="You are an illustrator making invitation artwork. You return only an image.")
                 .with_model("gemini", GEN_MODEL)
                 .with_params(modalities=["image", "text"], image_config={"aspect_ratio": "9:16"}))
-        files = [ImageContent(image_base64=b64(x)) for x in refs]
+        files = [ImageContent(image_base64=b64(x, 768)) for x in refs]
         _, imgs = await chat.send_message_multimodal_response(UserMessage(text=prompt, file_contents=files))
         if not imgs:
             raise RuntimeError("no image")
         from server import to_portrait_jpeg
         return await run_in_threadpool(to_portrait_jpeg, base64.b64decode(imgs[0]["data"]))
 
+    async def set_stage(look_id: str, stage: Optional[str]) -> None:
+        await db.templates.update_one({"id": look_id}, {"$set": {"stage": stage}})
+
     async def make_art(s: dict, look_id: str, keep: list[str], decorations: list[str], refs: list[bytes],
-                       target: Optional[dict], layout: str = "band") -> tuple[bytes, dict, str]:
+                       target: Optional[dict], layout: str = "band", too_close=None) -> tuple[bytes, dict, str]:
         brief = s["brief"]
         if target and target["scale"] == "few large":  # two or three big items: decorations only as tiny marks
             decorations = [d for d in decorations if TINY.search(d)]
         prompt = gen_prompt(brief, keep, decorations, s["palette"], take_text(target, brief, s["palette"], keep, layout))
         label = "true" if target is None else "take"
         last = "no image"
-        for attempt in range(1 + RETRIES):  # a failed option is made again, up to 2 more times
-            # a take that leans on one technique only sees the references made that way
-            per_ref = brief["ref"].get("per_ref", [])
-            lean = [r for r, m in zip(refs, per_ref) if target and m == target["medium"]]
+        # a take that leans on one technique only sees the references made that way
+        per_ref = brief["ref"].get("per_ref", [])
+        lean = [r for r, m in zip(refs, per_ref) if target and m == target["medium"]]
+        for attempt in range(1 + RETRIES):
+            final = attempt == RETRIES
             try:
+                await set_stage(look_id, "painting" if attempt == 0 else "painting again")
+                t0 = time.monotonic()
                 art = await render_once(prompt, lean or refs)
-                qa = await check_art(art, keep, decorations, s["palette"], brief["ref"]["media"])
+                t1 = time.monotonic()
+                await set_stage(look_id, "checking")
+                qa = await check_art(art, keep, decorations, s["palette"], brief["ref"]["media"])  # one pass: lettering, objects, spaces, five points, name
+                t2 = time.monotonic()
             except Exception as exc:
                 last = str(exc)[:160]
                 logger.error("inspo %s %s attempt %d error: %s", look_id, label, attempt + 1, last)
                 continue
+            logger.info("inspo timing %s %s attempt %d paint=%.1fs check=%.1fs", look_id, label, attempt + 1, t1 - t0, t2 - t1)
             logger.info("inspo %s %s attempt %d qa=%s profile=%s", look_id, label, attempt + 1,
                         {k: qa[k] for k in ("pass", "missing", "extras", "repeated", "letters", "space_note")}, qa["profile"])
+            if qa["pass"] and too_close and too_close(qa["profile"]) and not final:
+                logger.info("inspo %s shares too many points with another option; making it again", look_id)
+                last = "too close to the other option"
+                continue
             if qa["pass"]:
                 return art, qa, prompt
             last = qa_note(qa)
@@ -832,7 +850,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
             "status": "ready", "image_path": res["path"], "image_version": version, "prompt": prompt, "name": name,
             "text_areas": areas, "variants": variants, "plate": plate, "plate_fit": bool(plate), "model": GEN_MODEL, **spaces,
             "on_object": bool(qa.get("panel")) and not spaces["spaces"], "text_w": text_w, "font_mood": qa["font_mood"], "profile": qa["profile"],
-            "items": items, "qa_note": None if qa["pass"] else qa_note(qa), "updated_at": now_utc().isoformat()}})
+            "items": items, "qa_note": None if qa["pass"] else qa_note(qa), "stage": None, "updated_at": now_utc().isoformat()}})
 
     async def safe(coro):
         try:
@@ -851,6 +869,8 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         await db.inspo_sessions.update_one({"id": s["id"]}, {"$set": {"brief.ref": s["brief"]["ref"]}})
 
     async def run_round(s: dict, look_ids: list[str], keep: list[str], decorations: list[str], retry: bool = False) -> None:
+        """Both options are painted at the same time; each is saved and shown the moment it passes its check."""
+        t_round = time.monotonic()
         refs = [p.read_bytes() for p in ref_paths(s["id"], s["ref_count"]) if p.exists()]
         await ensure_ref_profile(s, refs)
         ref, palette = s["brief"]["ref"], s["palette"]
@@ -859,53 +879,43 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
                                        {"_id": 0, "name": 1, "profile": 1}).to_list(20)
         names = [d["name"].lower() for d in done]
         mine = {d["id"]: d for d in await db.templates.find({"id": {"$in": look_ids}}, {"_id": 0, "id": 1, "direction": 1, "order": 1}).to_list(10)}
-        docs = sorted((mine[i] for i in look_ids), key=lambda d: d["direction"] != "true")  # A first: the others are planned against it
-        # one option at a time: each take is planned against how the earlier options really came out
+        docs = [mine[i] for i in look_ids]
         actual = [d["profile"] for d in done if d.get("profile")]
+        # takes are planned against how option A is expected to look (from the references), so nothing waits for it
         guess = {k: ref[k] for k in POINTS if k != "medium"} | {"medium": media_opts(media)[0]}
-        plans, results = [], []
-        for d in docs:
+        others = actual or [guess]
+        takes = [d for d in docs if d["direction"] != "true"]
+        targets = plan_pair(others, palette, media) if len(takes) == 2 and len(others) >= 2 else [plan_take(others, palette, media) for _ in takes]
+        finished = list(actual)
+
+        async def one(d: dict, target: Optional[dict]) -> bool:
+            lid = d["id"]
             idx = (d["order"] // 10 - 1) * 2 + d["order"] % 10
-            plans.append({"doc": d, "true": d["direction"] == "true", "items": pick_items(keep, decorations, idx),
-                          "layout": "band" if idx % 2 == 0 else "panel"})
-        for i, p in enumerate(plans):
-            lid, items = p["doc"]["id"], p["items"]
-            if p["true"]:
-                results.append(await safe(make_art(s, lid, *items, refs, None, p["layout"])))
-            else:
-                others = actual or [guess]
-                later = sum(not q["true"] for q in plans[i + 1:])
-                target = plan_pair(others, palette, media)[0] if later and len(others) >= 2 else plan_take(others, palette, media)
-                res = await safe(make_art(s, lid, *items, refs, target, p["layout"]))
-                # the stricter check: sharing more than one of the five points with an earlier option means making it again
-                worst = lambda r: max([matches(r[1]["profile"], o) for o in actual] or [0])  # noqa: E731
-                for _ in range(REMAKES):
-                    if isinstance(res, Exception) or worst(res) <= 1:
-                        break
-                    logger.info("inspo %s shares %d points with another option; making it again", lid, worst(res))
-                    again = await safe(make_art(s, lid, *items, refs, plan_take(actual, palette, media), p["layout"]))
-                    if not isinstance(again, Exception) and worst(again) < worst(res):
-                        res = again
-                results.append(res)
-            if not isinstance(results[-1], Exception):
-                actual.append(results[-1][1]["profile"])
-        for p, res in zip(plans, results):
-            lid = p["doc"]["id"]
+            items = pick_items(keep, decorations, idx)
+            layout = "band" if idx % 2 == 0 else "panel"
+            close = None if target is None else (lambda pr: max([matches(pr, o) for o in finished] or [0]) > 1)
+            res = await safe(make_art(s, lid, *items, refs, target, layout, close))
             if isinstance(res, Exception):
                 logger.error("inspo %s failed after retries: %s", lid, str(res)[:200])
-                await db.templates.update_one({"id": lid}, {"$set": {"status": "failed", "error": str(res)[:200]}})
-                continue
+                await db.templates.update_one({"id": lid}, {"$set": {"status": "failed", "stage": None, "error": str(res)[:200]}})
+                return False
             art, qa, prompt = res
+            finished.append(qa["profile"])
             pr = qa["profile"]
-            fallback = f"{'Dark' if pr['background'] == 'dark' else 'Bright'} {p['items'][0][0]}".capitalize()
+            fallback = f"{'Dark' if pr['background'] == 'dark' else 'Bright'} {items[0][0]}".capitalize()
             base = qa.get("name") or fallback
             name, n = base, 2
             while name.lower() in names:
                 name, n = f"{base} {n}", n + 1
             names.append(name.lower())
-            await save_look(s, lid, art, qa, prompt, name, {"keep": p["items"][0], "decorations": p["items"][1]})
+            await save_look(s, lid, art, qa, prompt, name, {"keep": items[0], "decorations": items[1]})
+            logger.info("inspo timing %s on screen after %.1fs", lid, time.monotonic() - t_round)
+            return True
+
+        it = iter(targets)
+        results = await asyncio.gather(*(one(d, None if d["direction"] == "true" else next(it)) for d in docs))
         # a round where nothing came out doesn't use up one of the host's rounds
-        if all(isinstance(x, Exception) for x in results) and not retry:
+        if not any(results) and not retry:
             await db.inspo_sessions.update_one({"id": s["id"], "rounds": {"$gt": 0}}, {"$inc": {"rounds": -1}})
             # nothing came out, so this invite doesn't count against the host's or the app's day
             await db.inspo_sessions.update_one({"id": s["id"], "rounds": 0}, {"$unset": {"first_generated_at": ""}})
@@ -948,7 +958,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
                 "id": lid, "kind": "custom", "session_id": sid, "occasion": "house_party",
                 "order": round_no * 10 + i, "name": "", "direction": "true" if round_no == 1 and i == 0 else "take", "source": "generated",
                 "prompt": "", "text_areas": [DEFAULT_AREA], "align": "center", "plate": None, "variants": [],
-                "approved": False, "status": "generating", "error": None, "image_path": None, "image_version": None,
+                "approved": False, "status": "generating", "stage": "colours", "error": None, "image_path": None, "image_version": None,
                 "updated_at": now_utc().isoformat()})
         s = await db.inspo_sessions.find_one({"id": sid}, {"_id": 0})
         s["brief"] = {**s["brief"], "drop": [d for d in s["brief"].get("drop", []) if d not in restored]}
@@ -970,7 +980,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         res = await db.inspo_sessions.update_one({"id": sid, "generating": False}, {"$set": {"generating": True}})
         if not res.modified_count:
             raise HTTPException(409, "Still making your look.")
-        await db.templates.update_many({"id": {"$in": [f["id"] for f in failed]}}, {"$set": {"status": "generating", "error": None}})
+        await db.templates.update_many({"id": {"$in": [f["id"] for f in failed]}}, {"$set": {"status": "generating", "stage": "colours", "error": None}})
         start_retry(s, failed)
         s = await db.inspo_sessions.find_one({"id": sid}, {"_id": 0})  # generating: true, so the page shows progress and polls
         return await session_payload(s, await is_owner(x_studio_token))

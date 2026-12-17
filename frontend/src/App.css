@@ -658,3 +658,14 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .hint-card { display: grid; gap: 0.25rem; width: 100%; margin: 0; padding: 0.7rem 0.9rem; border: 1.5px solid var(--ink, #15130F); border-radius: 12px; background: var(--card, #FBF6EA); color: var(--ink, #15130F); font: italic 400 0.98rem/1.35 "Instrument Serif", serif; }
 .hint-card p { margin: 0; }
 .hint-card-sm { width: auto; padding: 0.35rem 0.7rem; font-size: 0.92rem; justify-self: start; }
+
+/* a look being painted: paper in the tall invite shape, with a slow shimmer and what is happening in words */
+.paper-wait { position: relative; aspect-ratio: 9 / 16; border-radius: 14px; border: 1.5px solid var(--ink, #15130F); overflow: hidden; display: grid; place-items: end start; padding: 0.8rem;
+  background: #F4EDDC; }
+.paper-wait::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 70%); animation: paper-shimmer 2.6s ease-in-out infinite; }
+.paper-wait .mono-label { position: relative; z-index: 1; color: var(--ink, #15130F); }
+@keyframes paper-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .paper-wait::after { animation: none; opacity: 0; } }
+.early-fields { display: grid; gap: 0.4rem; padding: 1rem; margin: 1rem 0; border: 1.5px solid var(--ink, #15130F); border-radius: 14px; background: var(--card, #FBF6EA); }
+.is-preparing { opacity: 1; cursor: progress; border-style: dashed; }

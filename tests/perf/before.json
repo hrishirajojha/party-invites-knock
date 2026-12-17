@@ -1,0 +1,52 @@
+[
+ {
+  "flow": "preset",
+  "look": "hp-disco-burgundy",
+  "style_step_loading_s": 0.28,
+  "make_invite_to_is_out_usable_s": 0.24,
+  "make_invite_to_download_ready_s": 0.25,
+  "download_image_fetch_s": 0.54,
+  "download_image_bytes": 616738,
+  "invite_id": "Uaot8A3"
+ },
+ {
+  "flow": "my own inspiration",
+  "reading_images_and_brief_s": 3.88,
+  "first_option_on_screen_s": 107.09,
+  "both_options_done_s": 107.09,
+  "options_ready": 1,
+  "backend_log": [
+   [
+    26.4,
+    "inspo cx-fab3181e85694a5da6e126de2467c488 true attempt 1 qa={'pass': False, 'missing': [], 'extras': [], 'repeated': ['light beams'], 'letters': False"
+   ],
+   [
+    46.7,
+    "inspo cx-fab3181e85694a5da6e126de2467c488 true attempt 2 qa={'pass': False, 'missing': [], 'extras': [], 'repeated': ['light beams'], 'letters': False"
+   ],
+   [
+    67.6,
+    "inspo cx-fab3181e85694a5da6e126de2467c488 true attempt 3 qa={'pass': False, 'missing': [], 'extras': [], 'repeated': [], 'letters': False, 'space_note"
+   ],
+   [
+    86.5,
+    "inspo cx-716384689c0546a38a89e4591b8abc23 take attempt 1 qa={'pass': False, 'missing': [], 'extras': [], 'repeated': ['disco ball'], 'letters': False,"
+   ],
+   [
+    106.7,
+    "inspo cx-716384689c0546a38a89e4591b8abc23 take attempt 2 qa={'pass': True, 'missing': [], 'extras': [], 'repeated': [], 'letters': False, 'space_note'"
+   ],
+   [
+    106.7,
+    "inspo cx-fab3181e85694a5da6e126de2467c488 failed after retries: no attempt passed: title band too small for the name"
+   ]
+  ],
+  "style_step_loading_s": 1.11,
+  "make_invite_to_is_out_usable_s": 0.21,
+  "make_invite_to_download_ready_s": 0.21,
+  "download_image_fetch_s": 0.34,
+  "download_image_bytes": 459190,
+  "invite_id": "GhmLcY2",
+  "total_wall_s": 115.3
+ }
+]

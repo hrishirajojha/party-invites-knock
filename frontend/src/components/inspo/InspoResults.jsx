@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Loader2, Sparkles } from "lucide-react";
 import { SAMPLE } from "@/config/occasions";
 import { INSPO } from "@/constants/testIds";
+import { EarlyFields } from "@/components/inspo/EarlyFields";
 import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText } from "@/components/invite/InviteText";
 
@@ -22,8 +23,8 @@ const OptionTile = ({ look }) => {
   if (look.status === "generating") {
     return (
       <div className="look-tile" data-testid={INSPO.look(look.id)}>
-        <div className="art-frame"><div className="art-pending making"><Loader2 className="spin" size={20} /><span className="mono-label">making your look</span></div></div>
-        <span className="look-name">{look.name}</span>
+        <div className="paper-wait" data-testid={INSPO.placeholder(look.id)}><span className="mono-label">{STAGE_WORDS[look.stage] || "choosing colours"}</span></div>
+        <span className="look-name">&nbsp;</span>
       </div>
     );
   }
@@ -37,6 +38,18 @@ const OptionTile = ({ look }) => {
       {look.qa_note && <span className="qa-note" data-testid={INSPO.qaNote(look.id)}>heads up: {look.qa_note}</span>}
     </Link>
   );
+};
+
+const STAGE_WORDS = { colours: "choosing colours", painting: "painting", "painting again": "painting it again", checking: "checking it" };
+
+// one plain line for where the round is: choosing colours, painting your first look, checking it
+const stageLine = (looks) => {
+  const ready = looks.filter((l) => l.status === "ready").length;
+  const going = looks.filter((l) => l.status === "generating").map((l) => l.stage);
+  if (going.includes("checking")) return ready ? "checking your second look" : "checking it";
+  if (!going.length || going.every((g) => !g || g === "colours")) return "choosing colours";
+  const which = ready ? "your second look" : "your first look";
+  return going.includes("painting again") && !going.includes("painting") ? `painting ${which} again` : `painting ${which}`;
 };
 
 export const InspoResults = ({ s, onGenerate, onRetry, busy, capMessage }) => {
@@ -57,6 +70,7 @@ export const InspoResults = ({ s, onGenerate, onRetry, busy, capMessage }) => {
         </div>
       </div>
       {s.looks.some((l) => l.status !== "failed") && <div className="look-grid">{s.looks.map((l) => <OptionTile key={l.id} look={l} />)}</div>}
+      {(s.generating || s.looks.length > 0) && <EarlyFields />}
       {failed > 0 && !s.generating && (
         <p className="field-hint inspo-failed" data-testid={INSPO.failedLine}>
           {failed === 1 ? "one look didn't come out." : `${failed} looks didn't come out.`}{" "}
@@ -65,7 +79,7 @@ export const InspoResults = ({ s, onGenerate, onRetry, busy, capMessage }) => {
       )}
       <div className="gen-row">
         {s.generating ? (
-          <p className="making-line" data-testid={INSPO.making}><Loader2 size={16} className="spin" /> making your look. this takes a minute or two.</p>
+          <p className="making-line" data-testid={INSPO.making}><Loader2 size={16} className="spin" /> <span data-testid={INSPO.stage}>{stageLine(s.looks)}</span></p>
         ) : s.rounds_left > 0 && !capMessage ? (
           <button type="button" className="pill pill-ink pill-big" onClick={() => onGenerate(keep, deco, back)} disabled={busy || !keep.length} data-testid={INSPO.generate}>
             <Sparkles size={15} /> {s.rounds_used === 0 ? "make my look" : s.rounds_left > 1 ? "make 2 more" : "make 2 more (last round)"}

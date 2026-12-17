@@ -21,6 +21,7 @@ import { PlusLimit } from "@/components/maker/PlusLimit";
 import { ToneWriter } from "@/components/maker/ToneWriter";
 import { SongField } from "@/components/maker/SongField";
 import { StyleControls } from "@/components/maker/StyleControls";
+import { earlyFields } from "@/lib/earlyFields";
 import { applyStyle, defaultPick, effective, readSpot, stylePayload } from "@/lib/style";
 import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText, useFontsTick } from "@/components/invite/InviteText";
@@ -74,7 +75,7 @@ export default function EditorPage() {
   const isLoading = custom ? lookLoading : listLoading;
   const [params] = useSearchParams();
   const [draft] = useState(() => (params.get("resume") ? draftStore.load(templateId) : null));
-  const [fields, setFields] = useState(draft?.fields || EMPTY);
+  const [fields, setFields] = useState(() => draft?.fields || (custom ? { ...EMPTY, ...earlyFields.get() } : EMPTY));
   const [step, setStep] = useState(draft ? "details" : "style");
   const [pick, setPick] = useState(draft?.pick || null);
   const { isSignedIn, isLoaded } = useAuth();
@@ -122,6 +123,7 @@ export default function EditorPage() {
       const inspoToken = custom ? inspoStore.getSession()?.token : null;
       const { data: inv } = await hostApi("post", "/invites", { data: { template_id: templateId, style: stylePayload(pick, spot), fields, song_url: song.trim() || null, inspo_token: inspoToken } });
       if (custom) inspoStore.clear();
+      earlyFields.clear();
       draftStore.clear(templateId);
       navigate(`/parties/${inv.id}/out`, { replace: true });
     } catch (e) { setError(errorText(e)); setBusy(false); }

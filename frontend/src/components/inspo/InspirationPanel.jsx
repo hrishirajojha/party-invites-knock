@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 import { api, errorText } from "@/lib/api";
 import { FailNote } from "@/components/FailNote";
 import { inspoStore } from "@/lib/inspoStore";
+import { earlyFields } from "@/lib/earlyFields";
 import { INSPO } from "@/constants/testIds";
 import { SourcePicker } from "@/components/inspo/SourcePicker";
 import { InspoResults } from "@/components/inspo/InspoResults";
@@ -19,7 +20,7 @@ const useInspoSession = (saved) =>
     queryKey: ["inspo", saved?.id],
     enabled: !!saved,
     queryFn: async () => (await api.get(`/inspo/${saved.id}`, { headers: { "X-Inspo-Token": saved.token, ...owner() } })).data,
-    refetchInterval: (q) => (q.state.data?.generating ? 4000 : false),
+    refetchInterval: (q) => (q.state.data?.generating ? 1500 : false),  // each option shows the moment it is ready
   });
 
 // Limit messages read in the normal ink colour, with a way straight to the presets.
@@ -101,7 +102,7 @@ export const InspirationPanel = ({ onPresets }) => {
     finally { setBusy(false); }
   };
 
-  const restart = () => { inspoStore.clear(); setSaved(null); setRefsState([]); setCap(null); };
+  const restart = () => { inspoStore.clear(); earlyFields.clear(); setSaved(null); setRefsState([]); setCap(null); };
   const note = !cap ? null : cap.code === "signin" ? <SignInNote />
     : cap.code === "error" ? <FailNote text={cap.text} onRetry={cap.retry} testId={INSPO.cap} />
       : <CapNote text={cap.text} onPresets={onPresets} />;
@@ -113,7 +114,7 @@ export const InspirationPanel = ({ onPresets }) => {
         <>
           <SourcePicker refs={refs} onChange={setRefs} />
           <button type="button" className="pill pill-ink pill-big" disabled={!refs.length || busy} onClick={analyze} data-testid={INSPO.analyze}>
-            {busy && <Loader2 size={16} className="spin" />} {busy ? "reading your inspiration…" : "use my inspiration"}
+            {busy && <Loader2 size={16} className="spin" />} {busy ? "reading your images…" : "use my inspiration"}
           </button>
           {error && <FailNote text={error} onRetry={analyze} testId={INSPO.analyzeError} />}
           {note}

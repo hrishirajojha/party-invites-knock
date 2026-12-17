@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import csv
 import hashlib
 import hmac
@@ -183,6 +184,7 @@ def csv_safe(v) -> str:
 
 
 LINE_LIMIT, LINE_WINDOW = 15, 600
+logger = logging.getLogger("invites")
 RSVP_LIMIT, RSVP_WINDOW = 5, 3600  # new answers per connection per invite per hour (not in owner mode)
 _line_hits: dict[str, deque] = defaultdict(deque)
 
@@ -370,7 +372,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             raise HTTPException(502, "Couldn't write lines right now. Try again.")
 
     @r.post("/invites")
-    async def create_invite(body: InviteIn, user: dict = Depends(require_user)):
+    async def create_invite(body: InviteIn, request: Request, user: dict = Depends(require_user)):
         await ensure_host(db, user["user_id"])
         t = await db.templates.find_one({"id": body.template_id, "$or": [
             {"approved": True, "kind": "template", "retired": {"$ne": True}}, {"kind": "custom"}]})
@@ -404,6 +406,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
                 continue
         if session:
             await finish_session(db, session, doc["id"])
+        start_prepare(doc["id"], base_url(request))
         return {"id": doc["id"], "manage_token": token}
 
     # ----- guest -----
@@ -516,23 +519,20 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         path.write_bytes(data)
         return data
 
-    @r.get("/s/{invite_id}/preview.jpg")
-    async def og_image(invite_id: str):
-        inv = await get_invite(invite_id)
-        t = await get_template(inv.template_id)
+    def og_key(inv: Invite, t: dict) -> str:
+        return f"og2-{inv.id}-{t['image_version']}.jpg"
 
+    def tall_key(inv: Invite, t: dict, qr: int) -> str:
+        return f"tall3-{inv.id}-{t['image_version']}-qr{1 if qr else 0}.jpg"
+
+    async def og_bytes(inv: Invite, t: dict) -> bytes:
         async def make():
             art = await load_art(t)
             st, var = styled(t, inv)
-            return await run_in_threadpool(render_og, art, st, var, inv.fields.title, inv.fields.line,
-                                           await template_bg(t))
-        data = await cached_render(f"og2-{inv.id}-{t['image_version']}.jpg", make)
-        return Response(data, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=3600"})
+            return await run_in_threadpool(render_og, art, st, var, inv.fields.title, inv.fields.line, await template_bg(t))
+        return await cached_render(og_key(inv, t), make)
 
-    @r.get("/invites/{invite_id}/image.jpg")
-    async def tall_image(invite_id: str, request: Request, qr: int = 1):
-        inv = await get_invite(invite_id)
-        t = await get_template(inv.template_id)
+    async def tall_bytes(inv: Invite, t: dict, base: str, qr: int) -> bytes:
         content = {"title": inv.fields.title, "line": inv.fields.line,
                    "when": format_when(inv.fields.when), "where": HIDDEN_WHERE}
 
@@ -540,9 +540,52 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             art = await load_art(t)
             st, var = styled(t, inv)
             meta = await style_meta(t)
-            qr_url = f"{base_url(request)}/api/s/{inv.id}" if qr else None
+            qr_url = f"{base}/api/s/{inv.id}" if qr else None
             return await run_in_threadpool(render_tall, art, st, var, content, qr_url, meta["palette"])
-        data = await cached_render(f"tall3-{inv.id}-{t['image_version']}-qr{1 if qr else 0}.jpg", make)
+        return await cached_render(tall_key(inv, t, qr), make)
+
+    preparing: set[str] = set()
+
+    async def prepare(invite_id: str, base: str) -> None:
+        """The download image (with and without QR) and the link preview, made in the background after saving."""
+        if invite_id in preparing:
+            return
+        preparing.add(invite_id)
+        try:
+            inv = await get_invite(invite_id)
+            t = await get_template(inv.template_id)
+            await tall_bytes(inv, t, base, 1)
+            await tall_bytes(inv, t, base, 0)
+            await og_bytes(inv, t)
+        except Exception as exc:
+            logger.error("prepare %s: %s", invite_id, str(exc)[:200])
+        finally:
+            preparing.discard(invite_id)
+
+    def start_prepare(invite_id: str, base: str) -> None:
+        task = asyncio.create_task(prepare(invite_id, base))
+        _tasks.add(task)
+        task.add_done_callback(_tasks.discard)
+
+    @r.get("/invites/{invite_id}/image-ready")
+    async def image_ready(invite_id: str, request: Request):
+        inv = await get_invite(invite_id)
+        t = await get_template(inv.template_id)
+        ready = all((RENDER_CACHE / tall_key(inv, t, q)).exists() for q in (0, 1))
+        if not ready:
+            start_prepare(invite_id, base_url(request))  # e.g. the full-size artwork arrived after the invite was made
+        return {"ready": ready}
+
+    @r.get("/s/{invite_id}/preview.jpg")
+    async def og_image(invite_id: str):
+        inv = await get_invite(invite_id)
+        data = await og_bytes(inv, await get_template(inv.template_id))
+        return Response(data, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=3600"})
+
+    @r.get("/invites/{invite_id}/image.jpg")
+    async def tall_image(invite_id: str, request: Request, qr: int = 1):
+        inv = await get_invite(invite_id)
+        data = await tall_bytes(inv, await get_template(inv.template_id), base_url(request), qr)
         safe = re.sub(r"[^a-z0-9]+", "-", inv.fields.title.lower()).strip("-") or "invite"
         return Response(data, media_type="image/jpeg",
                         headers={"Content-Disposition": f'attachment; filename="{safe}-invite.jpg"',
