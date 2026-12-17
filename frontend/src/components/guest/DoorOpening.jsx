@@ -26,7 +26,9 @@ export const DoorOpening = ({ opening, children, onOpened }) => {
   const done = useRef(false);
   const [door, bell] = opening.text_areas.length > 1 ? opening.text_areas : [{ x: 0, y: 0, w: 100, h: 100 }, opening.text_areas[0]];
   const src = artUrl(opening.image_url);
-  const finish = () => { if (!done.current) { done.current = true; onOpened(); } };
+  const inner = useRef(null);
+  // hand the invite's last position to the full-screen invite, so it slides into place instead of jumping
+  const finish = () => { if (!done.current) { done.current = true; onOpened(inner.current?.getBoundingClientRect().left ?? null); } };
   const ring = () => {
     if (stage !== "closed") return;
     if (reduced()) { setStage("fade"); setTimeout(finish, 350); return; }
@@ -43,7 +45,7 @@ export const DoorOpening = ({ opening, children, onOpened }) => {
   return (
     <div className="door-wrap">
       <div className={`door-stage is-${stage}`} data-testid={GUEST.door} data-stage={stage}>
-        <div className="door-inner" style={{ "--fx": fx }}>
+        <div className="door-inner" ref={inner} style={{ "--fx": fx }}>
           <img className="door-wall" src={src} alt="A closed walnut door" draggable={false} />
           <div className="doorway" style={rect(door)}><div className="doorway-shadow" /></div>
           <div className="door-spill" style={{ left: pct(door.x), top: pct(door.y + door.h), width: pct(door.w) }} />

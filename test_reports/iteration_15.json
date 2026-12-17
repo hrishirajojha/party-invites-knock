@@ -1,0 +1,42 @@
+{
+  "summary": "Frontend-only test of the guest door opening (walnut-1), the fallback closed card, and the CoverHero crop fix. Tested at 390x844 and 1280x800 on /i/6jTvxTW, kZj72DB and 8zbPajN. PASS: on first visit [data-testid=guest-door] fills the viewport (stage 390x844 and 450x800 at left 415 at 1280). The page behind the column is theme.deep (#23144f, #590e15, #122732). The invite is hidden (opacity 0), there is no guest-open-button and no guest-hero before ringing, and there is no horizontal scroll. The 44px bell target sits on the photo's bell. Ringing gives data-stage ring (0ms), then open (~280ms), then enter (~1030ms), then guest-hero (~1620ms). The leaf turns in 3D (rotateY to 78deg; about 18deg at 514ms, 45deg at ~615ms, 74deg at 914ms, 78deg at ~1200ms). Then guest-hero fills the screen with the 'details and rsvp' pill. Returning guest: RSVP 'I'm in' on 6jTvxTW returned 200 and saved the token. After a reload the door showed again (stage closed), and after ringing the address '12th Main, Indiranagar' was unlocked. Host: signed in as Asha with a Clerk ticket; on /parties/6jTvxTW/out the share-open-guest link opened /i/6jTvxTW in a new tab and the door showed first (also after a reload at 390). Fallback (live; approval was toggled off and then RESTORED to approved=true, verified through the API): a full-screen closed card in details_bg (#8a1b26 with cream ink; #9fd8b1 with dark ink) showing the party name and 'tap to open', with no art and no door; tapping it opens guest-hero. Crop fix at 390: kZj72DB frame left -18.8 / right 455.9 with text at x=12. 8zbPajN and 6jTvxTW frame left -42.4 / right 432.4 (centred). All .inv-text are inside the hero. FAILURES: the closed card does not fade out; the door hint has low contrast; the invite jumps sideways when the door hands over to the hero on phones; and an iteration_14 contrast bug on the RSVP confirmation is still open.",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "GET /api/invites/{id} (invites.py guest_payload)", "issue": "The opening lookup uses find_one({occasion, kind:'opening', approved:True}) with no sort. If a second opening is ever approved for the same occasion, which door guests see is not defined. Add a sort or a priority field."}
+  ]},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ClosedCard fade-out (App.css .closed-card)", "issue": "The card never fades. .closed-card has `animation: fadeIn 0.4s ease both`. Fill-mode 'both' keeps the animation's end value (opacity 1) after it finishes, and animation values override normal declarations, so `.closed-card.is-going { opacity: 0 }` and its 0.45s transition never apply. Measured: opacity stays 1 at 13 to 413ms after the tap (class is-going, fadeIn still attached), then the card is removed at about 450ms, so it cuts instead of fading. Fix: use `animation: fadeIn 0.4s ease backwards` (or `.closed-card.is-going { animation: none; }`).", "selector": "[data-testid=guest-open-button].closed-card", "priority": "MEDIUM"},
+      {"component": "Door-to-hero handover on phones (DoorOpening .door-invite vs CoverHero)", "issue": "At 390x844 the invite inside the door ends the enter phase as a 474.75px frame at left -77 (door-inner is moved by --fx=57.35%). Then CoverHero mounts it at left -18.8 (kZj72DB) or -42.4 (the others), so the art jumps 35 to 58px sideways at the swap. On kZj72DB the title (frame x about 31) is at about x=-46, off-screen, for the whole ~550ms enter phase. Fix: during 'enter', place the .door-invite card at CoverHero's computed left/width (or animate the door-inner translate back to centre) so the last frame matches the hero.", "selector": ".door-invite, [data-testid=guest-hero] .g-hero-frame", "priority": "MEDIUM"},
+      {"component": "RSVP confirmation on dark themes (still open from iteration_14)", "issue": "On 6jTvxTW the 'you're in, TEST_Door.' title and the 'change my answer' pill are still cream on lime and unreadable. The footer is now readable.", "selector": "[data-testid=rsvp-confirmation], [data-testid=rsvp-change]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Door (all invites, 390 and 1280)", "issues": [
+        "The hint 'ring the bell to come in' is #F4EFE4 0.85rem mono text on the light wood floor (average rgb 188,165,138). Contrast is about 2.06:1, below 4.5:1, so it is hard to read. Add a dark text-shadow or a small dark pill behind it, or use dark ink.",
+        "The ring glow (.bell-ring) is centred about 6px above the bell in the photo (bell text_area y=48/h=4.6 is slightly high), and a cream glow on a cream wall is barely visible. Cosmetic.",
+        "Timing is slower than the brief: the leaf is half open at about 615ms (not 500) and fully open at about 1100 to 1200ms (not 900), because the open stage starts 240ms after the tap and the transition is 0.85s. Accept this or shorten T_OPEN and the leaf transition."
+      ]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "App.css .closed-card: change `animation: fadeIn 0.4s ease both` to `backwards` (or set animation:none on .is-going) so the 450ms fade actually runs",
+    "DoorOpening: make the final enter-phase frame of .door-invite match CoverHero's left and width on narrow screens (no jump; kZj72DB title not off-screen during enter)",
+    "Make the door hint readable over the floor (text-shadow, scrim pill or dark ink)",
+    "Inside .rsvp-done, reset the ink to dark so the confirmation title and 'change my answer' are readable on dark themes (open since iteration_14)",
+    "Optional: give the opening find_one a deterministic sort; optionally tune the timings to the 500/900ms brief"
+  ],
+  "critical_code_review_comments": [
+    "Guest.jsx: the ClosedCard branch is not wrapped in data-testid=guest-page, and it reuses GUEST.openPlain ('guest-open-button'), the testid of the old 'open the invite' button. Give it its own testid (e.g. guest-closed-card) to avoid confusion in regression tests.",
+    "DoorOpening.jsx: the ring() timeouts (T_OPEN, T_ENTER, T_DONE) and the ClosedCard setTimeout are never cleared on unmount. This is harmless today but can set state after unmount.",
+    "PlainOpening (with an 'open the invite' button) is still exported from DoorOpening.jsx but is no longer used by Guest.jsx. Remove it so the old fallback cannot come back.",
+    "Guest.jsx: `opened` is local state only, so the door shows on every load, as requested for returning guests and the host. Confirmed live."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested (frontend only)", "frontend": "about 85%: first-visit, ring sequence, returning guest, host open-as-guest, fallback display and crop fix all pass; the closed-card fade, hint contrast, handover jump and the open confirmation-contrast bug fail"},
+  "seed_data_creation": "Created one RSVP 'TEST_Door Guest' (id 76ef39b9c5c043eeb5e66958409ed830) on 6jTvxTW and deleted it by id afterwards. Toggled templates open-house-door-walnut-1 approved to false for the fallback check and RESTORED it to approved=true, verified through GET /api/invites/kZj72DB (opening id is back). Nothing was published.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The door is on: ring with [data-testid=guest-doorbell] and wait about 1.7s for guest-hero. data-stage goes closed, ring, open, enter. For the fallback, toggle approved on templates id open-house-door-walnut-1 and ALWAYS restore it to true; the card is [data-testid=guest-open-button].closed-card with title guest-closed-card-title. To check the fade, sample getComputedStyle(card).opacity per frame after the click. Host ticket sign-in: look up Asha with GET /v1/users?email_address=..., then POST /v1/sign_in_tokens, then window.Clerk.client.signIn.create({strategy:'ticket'}) on /sign-in.",
+  "rca of the issue": "Closed card does not fade: CSS animation fill-mode 'both' keeps opacity:1 after fadeIn, and animation values override the .is-going opacity:0 rule, so the transition never fires. Handover jump: DoorOpening lays out the invite inside door-inner, which is moved by --fx (57%) to keep the bell in view. CoverHero centres or clamps the frame on its own, so the two lefts differ by 35 to 58px at 390 width."
+}

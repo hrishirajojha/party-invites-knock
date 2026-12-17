@@ -45,12 +45,14 @@ const useCover = (frameRef, wide) => {
   return { h, colW, frameW: fw, left: crop && shift != null ? shift : (colW - fw) / 2, fit };
 };
 
-export const CoverHero = ({ children, wide, scrolled, onDown }) => {
+export const CoverHero = ({ children, wide, scrolled, onDown, startLeft }) => {
   const frame = useRef(null);
   const c = useCover(frame, wide);
+  const [from, setFrom] = useState(startLeft);
+  useLayoutEffect(() => { if (from != null) requestAnimationFrame(() => requestAnimationFrame(() => setFrom(null))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section className="g-hero" style={{ height: c.h, width: c.colW }} data-testid={GUEST.hero}>
-      <div ref={frame} className="g-hero-frame" style={{ width: c.frameW, left: c.left }}>{children}</div>
+      <div ref={frame} className="g-hero-frame" style={{ width: c.frameW, left: from ?? c.left, transition: startLeft != null ? "left 0.45s ease" : undefined }}>{children}</div>
       <button type="button" className={`g-down ${scrolled ? "is-gone" : ""}`} onClick={onDown} data-testid={GUEST.downPill}>
         details and rsvp <ChevronDown size={15} />
       </button>

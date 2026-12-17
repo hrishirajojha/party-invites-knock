@@ -254,7 +254,8 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .rsvp-stack { display: grid; gap: 0.5rem; }
 .stepper { display: flex; align-items: center; gap: 0.6rem; }
 .stepper-n { min-width: 2.2rem; text-align: center; font: 500 1rem/1 "DM Mono", monospace; }
-.rsvp-done { display: grid; gap: 0.75rem; justify-items: start; padding: 1.4rem; border: var(--line); border-radius: 18px; background: var(--lime); }
+.rsvp-done { display: grid; gap: 0.75rem; justify-items: start; padding: 1.4rem; border: var(--line); border-radius: 18px; background: var(--lime);
+  color: #15130F; --ink: #15130F; --paper: #F4EFE4; --line: 1.5px solid #15130F; }  /* lime card keeps dark ink on any theme */
 .rsvp-done-title { font: italic 400 1.9rem/1.05 "Instrument Serif", serif; }
 .g-credit { font: 400 0.75rem/1.4 "DM Mono", monospace; }
 .g-credit a { color: #3b3a2c; text-decoration: underline; text-underline-offset: 3px; }
@@ -528,7 +529,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .g-sheet .mono-label, .g-sheet .field-hint { color: var(--g-ink); }
 
 /* fallback opening: a plain closed card in the artwork's colour */
-.closed-card { position: fixed; inset: 0; width: 100%; height: 100dvh; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; padding: 2rem; cursor: pointer; text-align: center; transition: opacity 0.45s ease; animation: fadeIn 0.4s ease both; }
+.closed-card { position: fixed; inset: 0; width: 100%; height: 100dvh; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; padding: 2rem; cursor: pointer; text-align: center; transition: opacity 0.45s ease; animation: fadeIn 0.4s ease backwards; }
 .closed-card.is-going { opacity: 0; }
 .closed-card-title { font: 400 clamp(2.4rem, 9vw, 4.5rem)/1 "Instrument Serif", serif; max-width: 14ch; overflow-wrap: anywhere; }
 .closed-card-tap { font: 500 0.8rem/1 "DM Mono", monospace; letter-spacing: 0.08em; padding: 0.7rem 1.2rem; border: 1.5px solid currentColor; border-radius: 999px; }
@@ -539,3 +540,4 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
   .guest-door .phone { max-width: none; width: calc(100vh * 9 / 16); border: 0; border-radius: 0; }
   .guest-door .door-stage { height: 100vh; aspect-ratio: auto; }
 }
+.door-hint { left: 50%; right: auto; transform: translateX(-50%); width: max-content; padding: 0.55rem 0.9rem; border-radius: 999px; background: rgba(21, 19, 15, 0.72); }

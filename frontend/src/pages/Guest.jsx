@@ -35,6 +35,7 @@ export default function GuestPage() {
   const [token, setToken] = useState(() => localStorage.getItem(tokenKey(id)));
   const [opened, setOpened] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [startLeft, setStartLeft] = useState(null);
   const wide = useWide();
   const body = useRef(null);
   useEffect(() => {
@@ -62,7 +63,7 @@ export default function GuestPage() {
     return (
       <div className="guest-open" style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep, "--g-bg": theme.details_bg, "--g-ink": theme.details_ink }} data-testid={GUEST.page}>
         <div className="g-invite fade-in" data-testid={GUEST.invite}>
-          <CoverHero wide={wide} scrolled={scrolled} onDown={down}><Card inv={inv} /></CoverHero>
+          <CoverHero wide={wide} scrolled={scrolled} onDown={down} startLeft={wide ? null : startLeft}><Card inv={inv} /></CoverHero>
           <div className="g-sheet" ref={body} data-testid={GUEST.details}>
             <div className="g-body">
               <InviteDetails inv={inv} />
@@ -77,7 +78,7 @@ export default function GuestPage() {
       </div>
     );
   }
-  const onOpened = () => { setOpened(true); window.scrollTo(0, 0); };
+  const onOpened = (fromLeft = null) => { setStartLeft(fromLeft); setOpened(true); window.scrollTo(0, 0); };
   if (!inv.opening) return <ClosedCard title={inv.title} theme={inv.theme} onOpened={onOpened} />;
   return (
     <div className="guest-bg guest-door" style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep }} data-testid={GUEST.page}>
