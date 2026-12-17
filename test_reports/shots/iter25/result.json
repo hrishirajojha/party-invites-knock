@@ -1,0 +1,81 @@
+{
+ "analyze_button_text": "reading your images\u2026",
+ "brief_after_s": 4.2,
+ "placeholders": [
+  {
+   "id": "inspo-placeholder-cx-093bd9ca7623493faac4c3d99c55c030",
+   "w": 167,
+   "h": 297,
+   "bg": "rgb(244, 237, 220)",
+   "anim": "paper-shimmer",
+   "text": "choosing colours"
+  },
+  {
+   "id": "inspo-placeholder-cx-cd30e301c3d9454fb974e7e9af5caf73",
+   "w": 167,
+   "h": 297,
+   "bg": "rgb(244, 237, 220)",
+   "anim": "paper-shimmer",
+   "text": "choosing colours"
+  }
+ ],
+ "early_typed_at_s": 0.9,
+ "round_done_s": 24.4,
+ "stages": [
+  [
+   0.9,
+   "choosing colours"
+  ],
+  [
+   4.0,
+   "painting your first look"
+  ],
+  [
+   10.1,
+   "checking it"
+  ],
+  [
+   15.2,
+   "painting your second look again"
+  ],
+  [
+   21.3,
+   "checking your second look"
+  ]
+ ],
+ "ready_at": {
+  "inspo-look-cx-cd30e301c3d9454fb974e7e9af5caf73": 15.2
+ },
+ "max_wordless_spinner_s": 0.0,
+ "failed_line": [
+  "one look didn't come out. try again"
+ ],
+ "raw_error_in_panel": false,
+ "early_after_round": [
+  "TEST_Rooftop Riot",
+  "TEST bring your loudest laugh"
+ ],
+ "editor_title": "TEST_Rooftop Riot",
+ "editor_line": "TEST bring your loudest laugh",
+ "create_hint": [],
+ "out_page_s": 0.33,
+ "invite_id": "39tAs9M",
+ "download_initial": [
+  "preparing your image",
+  "1",
+  "SPAN"
+ ],
+ "copy_toast": [
+  "Link copied"
+ ],
+ "whatsapp_href": "https://wa.me/?text=TEST_Rooftop%20Riot.%20you're%20invited%2C%20tap%20to%20open%3A%20https%3A%2F%2Fparty-invites-knock-",
+ "download_ready_after_s": 1.3,
+ "download_text_ready": "tall image",
+ "download_fetch": [
+  200,
+  "image/jpeg",
+  459207
+ ],
+ "raw_error_on_out": false,
+ "preset_title": ""
+}

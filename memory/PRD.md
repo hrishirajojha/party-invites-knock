@@ -84,3 +84,10 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Inspiration: analyze needs sign-in or owner (server returns code signin); signed out shows "sign in to make your own look", images kept. Drop area solid ivory dashed; hints on ivory card; full = "3 of 3 added / remove one to add another", stops taking more (paste/drop too).
 - E2E test: /app/tests/e2e/test_inspiration_path.py (signed out x upload/paste/mix; signed in upload; owner mix). Review: /review/inspiration-path-390.mp4, inspiration-screen-1280.jpg.
 - Known: the "true to your images" option is often turned away by the art quality check (details panel too small / repeated / missing), so hosts often get 1 option + "try again".
+
+## Dec 17 2026 — Faster invite creation (not published)
+- Options: fast painter gemini-3.1-flash-image-preview, both painted in parallel (asyncio.gather), each saved/shown when it passes; one combined vision check per image; RETRIES=1; reference profile computed in background after the brief. Template field `stage` (colours/painting/painting again/checking) drives plain-word progress; poll 1.5 s.
+- Options are painted at the painter's standard size (768x1376, same as before); the small 512 size saved only ~1 s and would need a redraw that changes the picture and its checked text colours, so no separate full-size redraw.
+- UI: paper shimmer placeholders (9:16), stage line, "while you wait" name + tagline (sessionStorage kk_early_fields) carried into editor for custom looks.
+- "make my invite": invite saved, background prepare of tall image (QR on/off) + link preview; GET /api/invites/{id}/image-ready; download button shows "preparing your image" until ready.
+- Timings: /app/tests/perf/before.json, after.json (measure.py). Inspiration first option 107 s -> 16 s; round 107 s -> 29 s; is-out 0.2-0.6 s.

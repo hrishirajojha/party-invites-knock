@@ -1,0 +1,22 @@
+{
+  "summary": "Frontend-only test of the faster invite creation at 390x844. Owner mode used a studio token in localStorage kk_studio_token, and Host A signed in with a Clerk ticket. Ran ONE paid generation round. 'use my inspiration' showed 'reading your images…' and the brief appeared in 4.2 s. 'make my look' showed two paper placeholders: 167x297 (9:16), background rgb(244,237,220), ::after animation paper-shimmer, each with words ('choosing colours', 'painting it again'). The inspo-stage line changed in plain words: choosing colours (0.9 s) -> painting your first look (4.0 s) -> checking it (10.1 s) -> painting your second look again (15.2 s) -> checking your second look (21.3 s). The first option appeared on its own at 15.2 s while the other was still being painted (parallel, shown as soon as ready; backend log: both painted at the same time, paint ~8 s and check ~2.5 s per attempt, one retry). The round ended at 24.4 s. The second option failed its check after its retry, so the 'one look didn't come out. try again' line showed (expected behaviour). The early fields card appeared straight away; the typed 'TEST_Rooftop Riot' and 'TEST bring your loudest laugh' stayed in place and were already filled in field-party-name (style step) and field-one-line (details step). The longest wordless spinner was 0 s and no raw error text showed in the panel or the out page. After create-invite-button, /parties/39tAs9M/out with share-link showed in 0.33 s. share-download-image was first a SPAN reading 'preparing your image' (data-preparing=1) and became an <a> 'tall image' about 1.3 s later; fetching it gave 200 image/jpeg, 459 KB. Copy link worked at once ('Link copied' toast) and the whatsapp href was correct. The preset look-tile-hp-disco-burgundy opened with an empty party name even with kk_early_fields set in sessionStorage.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/e2e/test_fast_invite_flow.py", "/app/test_reports/shots/iter25/result.json"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "The editor logs a console 503 from GET /api/maps/config. This is by design: the maps key is invalid or off on preview (see test_maps_privacy TestMapsOff), and the where field still accepts typed text. Not counted as a bug.",
+    "InspoResults stageLine names looks by how many are ready ('first' or 'second'), not by which option it is. This is fine for a person reading it, but the placeholder words ('painting it again') and the stage line ('painting your second look again') say the same thing in slightly different words.",
+    "The editor reads early fields only for custom (cx-) looks, which is correct. earlyFields.clear() runs only after a successful create, so if a host leaves the editor without creating, the old early fields stay in sessionStorage for the next custom look in the same tab. Minor."
+  ],
+  "updated_files": ["/app/tests/e2e/test_fast_invite_flow.py"],
+  "success_rate": {"backend": "not tested (frontend only)", "frontend": "100%"},
+  "seed_data_creation": "Created invite 39tAs9M 'TEST_Rooftop Riot' owned by Host A, plus one inspiration session with 2 custom looks (one ready, one failed). Not deleted, per the instruction not to delete data. Nothing was published.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run: cd /app/backend && set -a && . ./.env && set +a && python3 /app/tests/e2e/test_fast_invite_flow.py. It uses one paid generation round and writes its results to /app/test_reports/shots/iter25/result.json. It reuses helpers from test_inspiration_path.py. Date and time: when-quick-next-saturday, when-quick-time-20. The create hint testid is editor-create-hint."
+}
