@@ -167,7 +167,8 @@ def slider_frame(template: dict, start_areas: list[dict]) -> dict:
     # a narrower box leaves room to travel sideways; the big bold text of generated looks keeps its full width
     # a generated look may keep a narrower box when that is what lets its text sit on calm art without a panel
     w = min(template.get("text_w") or (84 if template.get("kind") == "custom" else min(u["w"], 64)), b["w"])
-    h = min(u["h"], 45, b["h"])
+    # about the height of the name, line and date together, so the reading matches where the block really sits
+    h = min(u["h"], 45 if template.get("kind") == "custom" else 30, b["h"])
     f = {"w": round(w, 2), "h": round(h, 2), "bounds": b}
     cx, cy = u["x"] + u["w"] / 2, u["y"] + u["h"] / 2
     f["start"] = {"x": round(_to_slider(cx, b["x"], b["w"], w), 1), "y": round(_to_slider(cy, b["y"], b["h"], h), 1)}
@@ -192,16 +193,30 @@ def valign_for(y: float) -> str:
     return "top" if y < 100 / 3 else "bottom" if y > 200 / 3 else "middle"
 
 
+def own_first(choices: list[dict], template: dict, backgrounds: list[str], minimum: float) -> list[dict]:
+    """The look's own text colour leads the list whenever it reads well enough here."""
+    own = ((template.get("variants") or [{}])[0].get("color") or "").upper()
+    if not own or not backgrounds:
+        return choices
+    c = worst_contrast(own, backgrounds)
+    if c < minimum:
+        return choices
+    rest = [x for x in choices if x["hex"].upper() != own]
+    return [{"hex": own, "contrast": round(c, 1)}] + rest
+
+
 def analyse_spot(rgb, gray, palette: list[str], meta: dict, x: float, y: float, template: dict) -> dict:
     """Colours, busyness and panel need for the text box at slider values x, y (0-100)."""
     box = spot_box(meta["slider"], x, y)
     minimum = TITLE_CONTRAST if template.get("kind") == "custom" else MIN_CONTRAST
+    bgs = bg_extremes(rgb, [box])
     p = {"key": "spot", "areas": [box], "busy": round(busyness(gray, box), 1),
-         "colours": colour_choices(palette, bg_extremes(rgb, [box]), minimum)}
+         "colours": own_first(colour_choices(palette, bgs, minimum), template, bgs, minimum)}
     p = with_panel(p, rgb, palette, minimum)
     if template.get("kind") == "template" and template.get("plate"):  # the preset's own text panel travels with the text
         p.update(panel=template["plate"], panel_colours=colour_choices(palette, [template["plate"]], minimum), panel_needed=True)
-    return {**p, "box": box, "align": align_for(x), "valign": valign_for(y), "x": x, "y": y}
+    move = {"fx": x / 100, "fy": y / 100, "bounds": meta["slider"]["bounds"]}
+    return {**p, "box": box, "align": align_for(x), "valign": valign_for(y), "x": x, "y": y, "move": move}
 
 
 def compute_style_meta(art: bytes, template: dict) -> dict:
@@ -225,10 +240,11 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
             continue
         if key == "calm":
             continue  # the generated look's checked area replaces its matching band below
-        plate = template.get("plate") if key == "saved" else None
-        backgrounds = [plate] if plate else bg_extremes(rgb, areas)
-        positions.append({"key": key, "label": LABELS[key], "areas": areas, "plate": plate,
-                          "colours": colour_choices(palette, backgrounds, minimum), "busy": round(busy[key], 1)})
+        # the designed spot opens as designed: its own colour first, straight on the artwork, no panel
+        backgrounds = bg_extremes(rgb, areas)
+        positions.append({"key": key, "label": LABELS[key], "areas": areas, "plate": None,
+                          "colours": own_first(colour_choices(palette, backgrounds, minimum), template, backgrounds, minimum),
+                          "busy": round(busy[key], 1)})
     if "calm" in candidates:
         # a generated look already knows its empty area: use it for the band it sits in
         a = candidates["calm"][0]
@@ -248,7 +264,7 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
 
 
 def meta_key(template: dict) -> str:
-    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:{template.get('text_w')}:v12"
+    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:{template.get('text_w')}:v14"
 
 
 def at_start(meta: dict, choice: dict) -> bool:
@@ -271,7 +287,7 @@ def resolve_style(meta: dict, choice: dict, spot: Optional[dict] = None) -> Opti
         plate = spot["panel"] if panel else None
         return {"display": pairing["display"], "accent": pairing["accent"], "caps": pairing["caps"], "color": colour,
                 "accent_color": colour, "areas": [spot["box"]], "plate": plate, "plate_fit": bool(plate), "align": spot["align"],
-                "valign": spot["valign"]}
+                "valign": spot["valign"], "move": spot.get("move")}
     pos = next((p for p in meta["positions"] if p["key"] == choice.get("position")), None)
     if not pos or not 0 <= choice.get("pairing", -1) < len(meta["pairings"]):
         return None
@@ -281,7 +297,7 @@ def resolve_style(meta: dict, choice: dict, spot: Optional[dict] = None) -> Opti
     if not colour:
         return None
     pairing = meta["pairings"][choice["pairing"]]
-    plate = pos["panel"] if panel else pos["plate"]
+    plate = pos["panel"] if panel else (None if pos["key"] == "saved" else pos["plate"])
     return {"display": pairing["display"], "accent": pairing["accent"], "caps": pairing["caps"],
             "color": colour, "accent_color": colour, "areas": pos["areas"], "plate": plate,
             "plate_fit": bool(plate) and pos["key"] != "saved"}
@@ -292,5 +308,5 @@ def apply_style(template: dict, style: Optional[dict]) -> dict:
         return template
     v = {k: style[k] for k in ("display", "accent", "caps", "color", "accent_color")}
     return {**template, "text_areas": style["areas"], "plate": style["plate"], "variants": [v],
-            "plate_fit": style.get("plate_fit", False), "valign": style.get("valign", "middle"),
+            "plate_fit": style.get("plate_fit", False), "valign": style.get("valign", "middle"), "move": style.get("move"),
             "align": style.get("align") or (template.get("align", "center") if style["areas"] == template.get("text_areas") else "center")}

@@ -47,12 +47,13 @@ const blocks = (v, content, i, n, aw, W) => {
     const title = v.caps ? (content.title || "").toUpperCase() : content.title || "";
     const k = isScript(v.display) ? 0.18 : v.caps ? 0.14 : 0.16;
     out.push({ text: title, family: v.display, italic: false, base: k * aw, low: MIN_TITLE * W, color: v.color, lh: lineHeight("title", v.display, title), kind: "title" });
-    if (content.line) out.push({ text: content.line, family: v.accent, italic: true, base: 0.075 * aw, low: MIN_LINE * W, color: v.accent_color, lh: lineHeight("line", v.accent, content.line), kind: "line" });
+    if (content.line) out.push({ text: content.line, family: v.accent, italic: true, base: 0.52 * k * aw, low: MIN_LINE * W, color: v.accent_color, lh: lineHeight("line", v.accent, content.line), kind: "line" });
   }
   if (n === 1 || i === 1) {
-    const k = i === 1 ? 0.09 : 0.054;
+    // the one line and the date are at least half the height of the party name
+    const k = 0.52 * (isScript(v.display) ? 0.18 : v.caps ? 0.14 : 0.16);
     [content.when, content.where].filter(Boolean).forEach((m) => out.push({
-      text: m.toUpperCase(), family: v.accent, italic: false, base: k * 0.82 * aw, low: MIN_META * W, color: v.accent_color, lh: lineHeight("meta", v.accent, m), kind: "meta",
+      text: m.toUpperCase(), family: v.accent, italic: false, base: k * aw, low: MIN_META * W, color: v.accent_color, lh: lineHeight("meta", v.accent, m), kind: "meta",
     }));
   }
   return out;
@@ -85,13 +86,23 @@ const boldBlocks = (v, content, i, n, iw, W) => {
   }
   if (n === 1 || i === 1) {
     [content.when, content.where].filter(Boolean).forEach((m) => out.push({
-      text: m.toUpperCase(), family: v.accent, italic: false, base: Math.max(BOLD_META * W, 0.3 * size), low: BOLD_MIN_META * W, color: v.accent_color, lh: lineHeight("meta", v.accent, m), kind: "meta", heavy: true,
+      text: m.toUpperCase(), family: v.accent, italic: false, base: Math.max(BOLD_META * W, 0.52 * size), low: BOLD_MIN_META * W, color: v.accent_color, lh: lineHeight("meta", v.accent, m), kind: "meta", heavy: true,
     }));
   }
   return out;
 };
 
-export const layoutArea = (v, content, i, n, box0, W, H, bold = false, valign = "middle") => {
+const MOVE_PAD = 0.035;
+
+// Name, line and date as one block whose edges travel evenly from margin to margin (same maths as the server).
+const placeBlock = (L, move, W, H) => {
+  const p = MOVE_PAD * W, bw = L.widest + 2 * p, bh = L.total + 2 * p, b = move.bounds;
+  const left = (b.x / 100) * W + Math.max(0, (b.w / 100) * W - bw) * move.fx;
+  const top = (b.y / 100) * H + Math.max(0, (b.h / 100) * H - bh) * move.fy;
+  return { ...L, box: [left, top, bw, bh], top: top + p, padX: p, iw: L.widest };
+};
+
+export const layoutArea = (v, content, i, n, box0, W, H, bold = false, valign = "middle", move = null) => {
   let box = box0;
   if (bold && box[2] < BOLD_WIDTH * W) {
     const ax = Math.min(Math.max(box[0] + box[2] / 2 - (BOLD_WIDTH * W) / 2, 0.02 * W), 0.98 * W - BOLD_WIDTH * W);
@@ -127,7 +138,8 @@ export const layoutArea = (v, content, i, n, box0, W, H, bold = false, valign = 
     ih = total;
   }
   const top = valign === "top" ? ay + padY : valign === "bottom" ? ay + padY + ih - total : ay + padY + (ih - total) / 2;
-  return { box: [ax, ay, aw, ah], laid, total, widest, top, padX, iw, gap };
+  const L = { box: [ax, ay, aw, ah], laid, total, widest, top, padX, iw, gap };
+  return move ? placeBlock(L, move, W, H) : L;
 };
 
 const alignX = (align, left, iw, w) => (align === "left" ? left : align === "right" ? left + iw - w : left + (iw - w) / 2);

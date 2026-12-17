@@ -132,13 +132,14 @@ def _blocks(v: dict, content: dict, area_index: int, n_areas: int, aw: float, W:
         k = 0.18 if is_script(v["display"]) else 0.14 if v["caps"] else 0.16
         blocks.append((title, v["display"], False, k * aw, MIN_TITLE * W, v["color"], _lh("title", v["display"], title), "title", False))
         if content.get("line"):
-            blocks.append((content["line"], v["accent"], True, 0.075 * aw, MIN_LINE * W, v["accent_color"],
+            blocks.append((content["line"], v["accent"], True, 0.52 * k * aw, MIN_LINE * W, v["accent_color"],
                            _lh("line", v["accent"], content["line"]), "line", False))
     if n_areas == 1 or area_index == 1:
-        k = 0.09 if area_index == 1 else 0.054
+        # the one line and the date are at least half the height of the party name
+        k = 0.52 * (0.18 if is_script(v["display"]) else 0.14 if v["caps"] else 0.16)
         for m in (content.get("when"), content.get("where")):
             if m:
-                blocks.append((m.upper(), v["accent"], False, k * 0.82 * aw, MIN_META * W, v["accent_color"], _lh("meta", v["accent"], m), "meta", False))
+                blocks.append((m.upper(), v["accent"], False, k * aw, MIN_META * W, v["accent_color"], _lh("meta", v["accent"], m), "meta", False))
     return blocks
 
 
@@ -172,12 +173,26 @@ def _bold_blocks(measure, v: dict, content: dict, area_index: int, n_areas: int,
     if n_areas == 1 or area_index == 1:
         for m in (content.get("when"), content.get("where")):
             if m:
-                blocks.append((m.upper(), v["accent"], False, max(BOLD_META * W, 0.3 * size), BOLD_MIN_META * W, v["accent_color"],
+                blocks.append((m.upper(), v["accent"], False, max(BOLD_META * W, 0.52 * size), BOLD_MIN_META * W, v["accent_color"],
                                _lh("meta", v["accent"], m), "meta", True))
     return blocks
 
 
-def layout_area(measure, v, content, i, n, box, W, H, bold=False, valign="middle"):
+MOVE_PAD = 0.035  # equal padding around a moved text block (and its panel), in invite widths
+
+
+def _place_block(L: dict, move: dict, W: float, H: float) -> dict:
+    """Name, line and date as one block: its edges travel evenly from margin to margin as the sliders go 0 to 100."""
+    p = MOVE_PAD * W
+    bw, bh = L["widest"] + 2 * p, L["total"] + 2 * p
+    b = move["bounds"]
+    x0, y0, w0, h0 = b["x"] / 100 * W, b["y"] / 100 * H, b["w"] / 100 * W, b["h"] / 100 * H
+    left = x0 + max(0.0, w0 - bw) * move["fx"]
+    top = y0 + max(0.0, h0 - bh) * move["fy"]
+    return {**L, "box": (left, top, bw, bh), "top": top + p, "pad_x": p, "iw": L["widest"]}
+
+
+def layout_area(measure, v, content, i, n, box, W, H, bold=False, valign="middle", move=None):
     """Shrink in small steps to the readable minimum, then grow the area. Never clips."""
     ax, ay, aw, ah = box
     if bold and aw < BOLD_WIDTH * W:  # big text needs a wide area, centred where the calm area is
@@ -209,8 +224,9 @@ def layout_area(measure, v, content, i, n, box, W, H, bold=False, valign="middle
         ay = min(max(ay - grow, 0.01 * H), 0.99 * H - ah)
         ih = total
     top = {"top": ay + pad_y, "bottom": ay + pad_y + ih - total}.get(valign, ay + pad_y + (ih - total) / 2)
-    return {"box": (ax, ay, aw, ah), "laid": laid, "total": total, "widest": widest,
-            "top": top, "pad_x": pad_x, "iw": iw, "gap": gap}
+    L = {"box": (ax, ay, aw, ah), "laid": laid, "total": total, "widest": widest,
+         "top": top, "pad_x": pad_x, "iw": iw, "gap": gap}
+    return _place_block(L, move, W, H) if move else L
 
 
 class _PilMeasure:
@@ -233,7 +249,8 @@ def layout_json(template: dict, variant: int, content: dict) -> list[dict]:
     out = []
     for i, a in enumerate(areas):
         box = (a["x"] / 100 * W, a["y"] / 100 * H, a["w"] / 100 * W, a["h"] / 100 * H)
-        L = layout_area(m, v, content, i, len(areas), box, W, H, template.get("kind") == "custom", template.get("valign", "middle"))
+        L = layout_area(m, v, content, i, len(areas), box, W, H, template.get("kind") == "custom", template.get("valign", "middle"),
+                        template.get("move"))
         u = lambda x: round(x / W, 5)  # noqa: E731
         lines = []
         for b in L["laid"]:
@@ -249,12 +266,15 @@ def layout_json(template: dict, variant: int, content: dict) -> list[dict]:
 
 
 def _draw_area(draw, t, v, content, i, n, box, W, H):
-    L = layout_area(_PilMeasure(draw), v, content, i, n, box, W, H, t.get("kind") == "custom", t.get("valign", "middle"))
+    L = layout_area(_PilMeasure(draw), v, content, i, n, box, W, H, t.get("kind") == "custom", t.get("valign", "middle"), t.get("move"))
     ax, ay, aw, ah = L["box"]
     y = L["top"]
     if t.get("plate") and not t.get("plate_fit"):
         draw.rectangle([ax, ay, ax + aw, ay + ah], fill=_hex(t["plate"]))
-    if t.get("plate") and t.get("plate_fit"):
+    if t.get("plate") and t.get("move"):  # a paper panel hugging the block, equal padding all round
+        bx, bw = ax, aw
+        _paper(draw, (ax, ay, ax + aw, ay + ah), t["plate"], W)
+    elif t.get("plate") and t.get("plate_fit"):
         bw = L["widest"] + 0.14 * aw
         bx = ax if t["align"] == "left" else ax + aw - bw if t["align"] == "right" else ax + (aw - bw) / 2
         draw.rounded_rectangle([bx, y - 0.05 * aw, bx + bw, y + L["total"] + 0.05 * aw], radius=4, fill=_hex(t["plate"]))
@@ -268,11 +288,26 @@ def _draw_area(draw, t, v, content, i, n, box, W, H):
             y += b["step"]
         y += L["gap"]
     # what was actually drawn (grown area or fitted panel), in percent, for keeping the QR clear of it
-    if t.get("plate") and t.get("plate_fit"):
+    if t.get("plate") and t.get("move"):
+        x0, y0, x1, y1 = ax, ay, ax + aw, ay + ah
+    elif t.get("plate") and t.get("plate_fit"):
         x0, y0, x1, y1 = bx, L["top"] - 0.05 * aw, bx + bw, L["top"] + L["total"] + 0.05 * aw
     else:
         x0, y0, x1, y1 = ax, min(ay, L["top"]), ax + aw, max(ay + ah, L["top"] + L["total"])
     return {"x": x0 / W * 100, "y": y0 / H * 100, "w": (x1 - x0) / W * 100, "h": (y1 - y0) / H * 100}
+
+
+def _paper(draw, rect, colour: str, W: float) -> None:
+    """A sheet of paper lying on the artwork: soft offset shadow, slightly rounded corners, a hairline edge."""
+    x0, y0, x1, y1 = rect
+    r, off = 0.008 * W, 0.006 * W
+    draw.rounded_rectangle([x0 + off, y0 + off * 1.6, x1 + off, y1 + off * 1.6], radius=r, fill=tuple(int(v * 0.45) for v in _hex(colour)))
+    draw.rounded_rectangle([x0, y0, x1, y1], radius=r, fill=_hex(colour), outline=_mix_dark(colour), width=max(1, int(0.0015 * W)))
+
+
+def _mix_dark(c: str) -> tuple:
+    rgb = _hex(c)
+    return tuple(int(v * 0.82) for v in rgb[:3])
 
 
 def _footer(draw, W, H):

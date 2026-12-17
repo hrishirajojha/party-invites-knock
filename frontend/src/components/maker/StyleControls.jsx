@@ -31,10 +31,13 @@ export const StyleControls = ({ meta, pick, setPick, spot, name, move }) => {
       <Field label="text position">
         <div className="place-sliders">
           <PlaceSlider label="up · down" name="move the text up or down" value={pick.y} stopNames={["top", "middle", "bottom"]}
-            onMove={move.y} onCommit={move.commitY} testId={MAKER.sliderY} />
+            onMove={move.y} onCommit={move.commitY} testId={MAKER.sliderY} mark={meta.slider.start.y} />
           <PlaceSlider label="left · right" name="move the text left or right" value={pick.x} stopNames={["left", "centre", "right"]}
-            onMove={move.x} onCommit={move.commitX} testId={MAKER.sliderX} />
+            onMove={move.x} onCommit={move.commitX} testId={MAKER.sliderX} mark={meta.slider.start.x} />
         </div>
+        {(Math.abs(pick.x - meta.slider.start.x) >= 0.5 || Math.abs(pick.y - meta.slider.start.y) >= 0.5) && (
+          <button type="button" className="link-btn back-original" onClick={move.reset} data-testid={MAKER.backToOriginal}>back to original</button>
+        )}
       </Field>
       <Field label="text colour" hint="only colours that stay readable on this part of the artwork">
         <div className="swatch-row" role="radiogroup">

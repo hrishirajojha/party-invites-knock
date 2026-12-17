@@ -13,12 +13,13 @@ export const applyStyle = (template, meta, pick, spot) => {
   const savedPos = saved && meta.positions.find((p) => p.key === "saved");
   const panel = !saved && usesPanel(spot, pick);
   const colour = pick.colour || coloursFor(spot, panel)[0]?.hex;
-  const plate = saved ? savedPos.plate : panel ? spot.panel : null;
+  const plate = !saved && panel ? spot.panel : null;  // the designed spot opens as designed, with no panel
   return {
     ...template,
     text_areas: saved ? savedPos.areas : [boxFor(meta.slider, pick.x, pick.y)],
     plate,
-    plate_fit: !saved && !!plate,
+    plate_fit: !!plate,
+    move: saved ? null : { fx: pick.x / 100, fy: pick.y / 100, bounds: meta.slider.bounds },
     align: saved ? template.align : alignFor(pick.x),
     valign: saved ? "middle" : valignFor(pick.y),
     variants: [{ display: pairing.display, accent: pairing.accent, caps: pairing.caps, color: colour, accent_color: colour }],

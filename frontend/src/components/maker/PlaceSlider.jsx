@@ -5,7 +5,7 @@ const PULL = 7;
 const clamp = (v) => Math.min(100, Math.max(0, v));
 
 // A horizontal slider that reports every move instantly and eases into top/middle/bottom-style stops on release.
-export const PlaceSlider = ({ label, name, value, onMove, onCommit, stopNames, testId }) => {
+export const PlaceSlider = ({ label, name, value, onMove, onCommit, stopNames, testId, mark }) => {
   const root = useRef(null);
   const live = useRef(value);
   const dragging = useRef(false);
@@ -66,6 +66,7 @@ export const PlaceSlider = ({ label, name, value, onMove, onCommit, stopNames, t
         onPointerUp={() => { if (dragging.current) { dragging.current = false; settle(); } }}
         onPointerCancel={() => { if (dragging.current) { dragging.current = false; settle(); } }}>
         <span className="place-rail"><span className="place-fill" /></span>
+        {mark != null && <span className="place-mark" style={{ "--m": mark }} title="where the look was designed" data-testid={`${testId}-original-mark`} />}
         <span className="place-thumb" />
       </div>
       <div className="place-stops mono-label" aria-hidden="true">{stopNames.map((s) => <span key={s}>{s}</span>)}</div>
