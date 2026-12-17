@@ -44,12 +44,6 @@ export const InviteDetails = ({ inv }) => (
   </section>
 );
 
-export const SongPlayer = ({ song }) => (
-  <section className="g-song" data-testid={GUEST.song}>
-    <iframe title="party song" src={song.embed_url} height={song.height} loading="lazy"
-      allow="autoplay *; encrypted-media *; clipboard-write" className="song-frame" />
-  </section>
-);
 
 export const Notes = ({ notes }) => notes.length > 0 && (
   <section className="g-notes" data-testid={GUEST.notes}>

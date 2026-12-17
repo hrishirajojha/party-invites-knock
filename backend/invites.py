@@ -28,7 +28,7 @@ from clerk_auth import require_user
 from hosts import ensure_host, notify_host, optional_user
 from maps import is_share_link, maps_link, place_line, street_line
 from render import dominant_color, format_when, layout_json, render_og, render_tall
-from songs import SONG_HELP, parse_song, song_title
+from songs import NO_EMBED, SONG_HELP, parse_song, song_title, youtube_info
 from textstyle import guest_theme, analyse_spot, apply_style, at_start, compute_style_meta, meta_key, pixels, resolve_move, resolve_style, saved_ok
 
 RENDER_CACHE = Path("/tmp/knock_render_cache")
@@ -116,6 +116,7 @@ class InviteIn(BaseModel):
     variant: int = Field(default=0, ge=0, le=2)
     fields: PartyFields
     song_url: Optional[str] = Field(default=None, max_length=400)
+    song_clip: Optional["ClipIn"] = None
     inspo_token: Optional[str] = Field(default=None, max_length=100)
 
 
@@ -176,6 +177,16 @@ class LineIn(BaseModel):
 
 class SongIn(BaseModel):
     url: str = Field(min_length=1, max_length=400)
+
+
+class ClipIn(BaseModel):
+    """The part of a YouTube song that plays: start in seconds, length 15/30/45/60, and whether it starts on opening."""
+    start: float = Field(default=0, ge=0, le=6 * 3600)
+    length: Literal[15, 30, 45, 60] = 30
+    autoplay: bool = True
+
+
+InviteIn.model_rebuild()
 
 
 def csv_safe(v) -> str:
@@ -345,12 +356,22 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         return await run_in_threadpool(layout_json, apply_style(t, style), 0, content)
 
     # ----- maker -----
-    @r.post("/song/check")
-    async def song_check(body: SongIn):
-        song = parse_song(body.url)
+    async def checked_song(url: str) -> dict:
+        song = parse_song(url)
         if not song:
             raise HTTPException(400, SONG_HELP)
+        if song["provider"] == "youtube":
+            ok, title = await run_in_threadpool(youtube_info, song)
+            if not ok:
+                raise HTTPException(400, NO_EMBED)
+            song["title"] = title
+        else:
+            song["title"] = await run_in_threadpool(song_title, song)
         return song
+
+    @r.post("/song/check")
+    async def song_check(body: SongIn):
+        return await checked_song(body.url)
 
     @r.post("/write-line")
     async def write_line(body: LineIn, request: Request):
@@ -384,10 +405,10 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             raise HTTPException(400, "Only house parties are open for now")
         song = None
         if body.song_url and body.song_url.strip():
-            song = parse_song(body.song_url)
-            if not song:
-                raise HTTPException(400, SONG_HELP)
-            song["title"] = await run_in_threadpool(song_title, song)
+            song = await checked_song(body.song_url)
+            if song["provider"] == "youtube":
+                clip = body.song_clip or ClipIn()
+                song.update(start=round(clip.start, 1), end=round(clip.start + clip.length, 1), autoplay=clip.autoplay)
         style = None
         if body.style:
             style = await resolve(t, body.style)

@@ -1,65 +1,99 @@
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, Music } from "lucide-react";
+import { ExternalLink, Music, Pause, Play, RotateCcw } from "lucide-react";
 import { GUEST } from "@/constants/testIds";
+import { blockedCode, embedSrc, fade, loadYT } from "@/lib/youtube";
 
-const lum = (hex) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-const inkOn = (bg) => ((lum(bg) + 0.05) / 0.0545 >= 1.05 / (lum(bg) + 0.05) ? "#15130F" : "#F4EFE4");
+const OpenButton = ({ song }) => (
+  <section className="g-song" data-testid={GUEST.song}>
+    <a className="pill song-open" href={song.url} target="_blank" rel="noopener noreferrer" data-testid={GUEST.openSong}>
+      <ExternalLink size={14} /> open in {song.provider === "spotify" ? "Spotify" : "Apple Music"}
+    </a>
+  </section>
+);
 
-let apiPromise;
-const spotifyApi = () => {
-  apiPromise ??= new Promise((resolve) => {
-    window.onSpotifyIframeApiReady = resolve;
-    const s = document.createElement("script");
-    s.src = "https://open.spotify.com/embed/iframe-api/v1";
-    s.async = true;
-    document.body.appendChild(s);
-  });
-  return apiPromise;
-};
+// The host's clip: starts once the door has opened (the bell tap allows sound), fades in, stops at the host's end point.
+const NowPlaying = ({ song }) => {
+  const frame = useRef(null);
+  const player = useRef(null);
+  const [phase, setPhase] = useState("loading");  // loading, ready, playing, paused, ended, tap, video, blocked
+  const phaseRef = useRef(phase);
+  const go = (p) => { phaseRef.current = p; setPhase(p); };
+  const end = song.end ?? song.start + 30;
 
-const spotifyUri = (embed) => {
-  const m = /embed\/([a-z]+)\/([A-Za-z0-9]+)/.exec(embed);
-  return m ? `spotify:${m[1]}:${m[2]}` : null;
-};
-
-// Nothing loads or plays until the guest taps.
-export const PlaySong = ({ song, bg }) => {
-  const [open, setOpen] = useState(false);
-  const holder = useRef(null);
-  const isSpotify = song.provider === "spotify";
+  const start = () => {
+    const p = player.current;
+    if (!p) return;
+    p.setVolume(0);
+    p.seekTo(song.start, true);
+    p.playVideo();
+    fade(p, 0, 100, 1200);
+    // a phone that blocks the automatic start leaves the player waiting: offer a tap instead
+    // some phones (iPhone) only allow sound from a tap on YouTube's own player: then point to it
+    const next = phaseRef.current === "tap" || phaseRef.current === "video" ? "video" : "tap";
+    setTimeout(() => { if (!["playing", "ended"].includes(phaseRef.current)) go(next); }, 2500);
+  };
 
   useEffect(() => {
-    if (!open || !isSpotify || !holder.current) return;
-    let cancelled = false;
-    spotifyApi().then((IFrameAPI) => {
-      if (cancelled || !holder.current) return;
-      IFrameAPI.createController(holder.current, { uri: spotifyUri(song.embed_url), width: "100%", height: song.height },
-        (controller) => controller.addListener("ready", () => controller.play()));
+    let alive = true;
+    let watch;
+    loadYT().then((YT) => {
+      if (!alive || !frame.current) return;
+      player.current = new YT.Player(frame.current, { events: {
+        onReady: () => { if (song.autoplay) start(); else go("ready"); },
+        onStateChange: (e) => {
+          if (e.data === 1) { go("playing"); if (frame.current) frame.current.dataset.at = e.target.getCurrentTime().toFixed(1); }
+          else if (e.data === 2 && phaseRef.current === "playing") go("paused");
+          else if (e.data === 2 && phaseRef.current === "tap") go("video");
+          else if (e.data === 0) go("ended");
+        },
+        onError: (e) => { if (blockedCode(e.data)) go("blocked"); },
+      } });
+      watch = setInterval(() => {
+        const p = player.current;
+        if (phaseRef.current !== "playing" || !p?.getCurrentTime) return;
+        if (p.getCurrentTime() >= end - 0.7) { go("ended"); fade(p, 100, 0, 600).then(() => p.pauseVideo()); }
+      }, 200);
     });
-    return () => { cancelled = true; };
-  }, [open, isSpotify, song]);
+    const hide = () => { if (document.hidden && phaseRef.current === "playing") { player.current?.pauseVideo(); go("paused"); } };
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      alive = false; clearInterval(watch); document.removeEventListener("visibilitychange", hide);
+      try { player.current?.destroy(); } catch { /* gone */ }
+    };
+  }, [song.video_id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const toggle = () => {
+    const p = player.current;
+    if (phase === "playing") { p.pauseVideo(); go("paused"); } else { p.playVideo(); }
+  };
   return (
-    <section className="g-song" data-testid={GUEST.song}>
-      <div className="song-bar">
-        {!open && (
-          <button type="button" className="play-song" style={{ background: bg, color: inkOn(bg) }} onClick={() => setOpen(true)} data-testid={GUEST.playSong}>
-            <Music size={16} /> <span>play our song</span>
-            {song.title && <em className="song-title">{song.title}</em>}
-          </button>
-        )}
-        <a className="pill song-open" href={song.url} target="_blank" rel="noopener noreferrer" data-testid={GUEST.openSong}>
-          <ExternalLink size={14} /> open in {isSpotify ? "Spotify" : "Apple Music"}
-        </a>
+    <section className="g-song now-playing" data-testid={GUEST.nowPlaying} data-phase={phase}>
+      <span className="mono-label">now playing</span>
+      {song.title && <p className="song-name" data-testid={GUEST.song}>{song.title}</p>}
+      <div className="np-row">
+        <iframe ref={frame} className="yt-guest" title={song.title || "our song"} src={embedSrc(song.video_id, song.start, end)}
+          allow="autoplay; encrypted-media; picture-in-picture" />
+        <div className="np-actions">
+          {(phase === "playing" || phase === "paused") && (
+            <button type="button" className="pill pill-ink np-btn" onClick={toggle} data-testid={GUEST.songPause}>
+              {phase === "playing" ? <><Pause size={16} /> pause</> : <><Play size={16} /> play</>}
+            </button>
+          )}
+          {(phase === "tap" || phase === "ready") && (
+            <button type="button" className="pill pill-ink np-btn" onClick={start} data-testid={GUEST.songTap}>
+              <Music size={16} /> {phase === "tap" ? "tap to play our song" : "play our song"}
+            </button>
+          )}
+          {phase === "video" && <p className="np-hint" data-testid={GUEST.songTapVideo}>tap the play button on the video to start our song</p>}
+          {phase === "ended" && (
+            <button type="button" className="pill np-btn" onClick={start} data-testid={GUEST.songAgain}><RotateCcw size={16} /> play again</button>
+          )}
+          {phase === "blocked" && <p className="field-hint">this song can't play here. it opens on YouTube.</p>}
+          <a className="link-btn" href={song.url} target="_blank" rel="noopener noreferrer" data-testid={GUEST.openSong}>open on YouTube</a>
+        </div>
       </div>
-      {open && (isSpotify ? <div className="song-frame-holder"><div ref={holder} /></div> : (
-        <iframe title="party song" src={song.embed_url} height={song.height} className="song-frame"
-          allow="autoplay *; encrypted-media *; clipboard-write" />
-      ))}
     </section>
   );
 };
+
+export const PlaySong = ({ song }) => (song.provider === "youtube" && song.video_id ? <NowPlaying song={song} /> : <OpenButton song={song} />);

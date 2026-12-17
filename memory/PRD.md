@@ -91,3 +91,9 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - UI: paper shimmer placeholders (9:16), stage line, "while you wait" name + tagline (sessionStorage kk_early_fields) carried into editor for custom looks.
 - "make my invite": invite saved, background prepare of tall image (QR on/off) + link preview; GET /api/invites/{id}/image-ready; download button shows "preparing your image" until ready.
 - Timings: /app/tests/perf/before.json, after.json (measure.py). Inspiration first option 107 s -> 16 s; round 107 s -> 29 s; is-out 0.2-0.6 s.
+
+## Dec 17 2026 — Song: host-chosen YouTube clip (not published)
+- backend/songs.py: YouTube/YouTube Music links (watch, youtu.be, shorts, embed, live, music.youtube.com) -> {provider youtube, video_id}; oEmbed check refuses non-embeddable ("this video can't be played here..."). Spotify/Apple -> button only + note. Invite song stores start/end/autoplay (ClipIn: start, length 15/30/45/60, autoplay).
+- Host: components/song/ClipPicker.jsx + ClipBar.jsx (YouTube player, draggable clip window, times, length pills, play my clip, autoplay switch). Editor sends song_clip.
+- Guest: components/guest/PlaySong.jsx NowPlaying (YT iframe 200px+ with controls, start at clip start with fade in, stop at end with fade, play again, pause button, "tap to play our song", then "tap the play button on the video" for strict phones; pauses on tab hide). Spotify player card removed; only "open in Spotify/Apple Music".
+- Emulated: Pixel 7 (Chrome default policy) autostarts at the chosen point after the door; iPhone 13 emulation (strict gesture rule) needs a tap on the YouTube player. Real-device check pending by user. Test invite: /i/SONGtst (starts 1:05).
