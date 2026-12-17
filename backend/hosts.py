@@ -1,6 +1,7 @@
 import logging
 import os
 import secrets
+from maps import place_line
 from datetime import datetime, timedelta, timezone
 from html import escape
 
@@ -51,13 +52,14 @@ async def ensure_host(db, user_id: str) -> dict:
     return await db.hosts.find_one({"user_id": user_id}, {"_id": 0})
 
 
-def _reply_email(title: str, n: int, party_url: str, unsub_url: str) -> tuple[str, str]:
+def _reply_email(title: str, n: int, party_url: str, unsub_url: str, where: str = "") -> tuple[str, str]:
     subject = f"{n} new {'reply' if n == 1 else 'replies'} for {title}"
     html = (
         '<table role="presentation" width="100%" style="background:#F4EFE4"><tr><td style="padding:32px 24px;font-family:Arial,sans-serif;color:#15130F">'
         f'<p style="font-size:13px;letter-spacing:1px;text-transform:uppercase;margin:0 0 12px">knock knock</p>'
         f'<h1 style="font-size:26px;margin:0 0 16px">{escape(subject)}</h1>'
-        '<p style="font-size:15px;line-height:1.5;margin:0 0 24px">See who is coming, their plus-ones and who is bringing what.</p>'
+        + (f'<p style="font-size:14px;margin:0 0 12px">{escape(where)}</p>' if where else "")
+        + '<p style="font-size:15px;line-height:1.5;margin:0 0 24px">See who is coming, their plus-ones and who is bringing what.</p>'
         f'<a href="{escape(party_url)}" style="display:inline-block;background:#1F3FD6;color:#F4EFE4;padding:14px 24px;border-radius:999px;text-decoration:none;font-size:15px">see your guest list</a>'
         '<p style="font-size:12px;color:#5c574c;margin:32px 0 0">You get at most one of these a day per party. Sent by knock knock. '
         f'<a href="{escape(unsub_url)}" style="color:#5c574c">Stop these emails</a></p>'
@@ -68,7 +70,7 @@ def _reply_email(title: str, n: int, party_url: str, unsub_url: str) -> tuple[st
 async def notify_host(db, invite_id: str, base: str) -> None:
     """After a reply: email the host unless they already had one for this party in the last 24 hours."""
     try:
-        inv = await db.invites.find_one({"id": invite_id}, {"_id": 0, "owner_id": 1, "fields.title": 1, "last_notified_at": 1, "created_at": 1})
+        inv = await db.invites.find_one({"id": invite_id}, {"_id": 0, "owner_id": 1, "fields.title": 1, "fields.where": 1, "fields.area": 1, "last_notified_at": 1, "created_at": 1})
         if not inv or not inv.get("owner_id"):
             return
         host = await db.hosts.find_one({"user_id": inv["owner_id"]}, {"_id": 0})
@@ -84,7 +86,9 @@ async def notify_host(db, invite_id: str, base: str) -> None:
         n = await db.rsvps.count_documents({"invite_id": invite_id, "updated_at": {"$gt": since}})
         if not n:
             return
-        subject, html = _reply_email(inv["fields"]["title"], n, f"{base}/parties/{invite_id}", f"{base}/api/unsubscribe/{host['unsub_token']}")
+        f = inv["fields"]
+        subject, html = _reply_email(f["title"], n, f"{base}/parties/{invite_id}", f"{base}/api/unsubscribe/{host['unsub_token']}",
+                                     place_line(f.get("where") or "", f.get("area") or "") if f.get("where") else "")
         try:
             await send_email(to=[host["email"]], subject=subject, html=html, idempotency_key=f"replies-{invite_id}-{now:%Y%m%d%H}")
         except Exception:

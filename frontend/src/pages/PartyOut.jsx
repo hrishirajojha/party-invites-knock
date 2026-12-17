@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router-dom";
+import { placeLine } from "@/lib/place";
 import { Users } from "lucide-react";
 import { HOST, HOSTAUTH } from "@/constants/testIds";
 import { useParty } from "@/lib/useParty";
@@ -13,7 +14,7 @@ export default function PartyOutPage() {
   return (
     <HostShell testId={HOST.page}>
       <h1 className="headline">{data.invite.fields.title} <em>is out</em></h1>
-      <p className="mono-label keep-case h-when">{data.when_label} · {data.invite.fields.where}</p>
+      <p className="mono-label keep-case h-when">{data.when_label} · {placeLine(data.invite.fields.where, data.invite.fields.area)}</p>
       <SharePanel invite={data.invite} />
       <Link to={`/parties/${id}`} className="pill pill-ink pill-big" data-testid={HOSTAUTH.seeGuests}><Users size={16} /> see your guest list</Link>
     </HostShell>

@@ -25,7 +25,7 @@ from starlette.concurrency import run_in_threadpool
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 from clerk_auth import require_user
 from hosts import ensure_host, notify_host, optional_user
-from maps import is_share_link, maps_link
+from maps import is_share_link, maps_link, place_line, street_line
 from render import dominant_color, format_when, layout_json, render_og, render_tall
 from songs import SONG_HELP, parse_song, song_title
 from textstyle import guest_theme, analyse_spot, apply_style, at_start, compute_style_meta, meta_key, pixels, resolve_style
@@ -46,13 +46,6 @@ def sha(token: str) -> str:
 
 def clean(s: Optional[str]) -> str:
     return re.sub(r"\s+", " ", (s or "")).strip()
-
-
-def address_line(f) -> Optional[str]:
-    full = (f.place.address if f.place else "").removesuffix(", India").strip()
-    if full and full.lower() != f.where.lower():
-        return full
-    return f.area if f.area and f.area.lower() not in f.where.lower() else None
 
 
 # ---------- models ----------
@@ -413,7 +406,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         rsvps = await rsvps_for(inv.id)
         claimed = {x.claim: first_name(x.name) for x in rsvps if x.claim}
         f = inv.fields
-        where = f.where if me and me.answer == "in" else None
+        where = place_line(f.where, f.area) if me and me.answer == "in" else None
         st, var = styled(t, inv)
         layout = layout_json(st, var, {"title": f.title, "line": f.line, "when": format_when(f.when), "where": where or HIDDEN_WHERE})
         return {
@@ -431,8 +424,8 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             # the exact spot and its link leave the server only after "I'm in"
             "place": ({**f.place.model_dump(), "url": maps_link(f.place.model_dump(), f.where, f.area)} if f.place else
                       {"url": maps_link(None, f.where, f.area)}) if where else None,
-            # the second line under the place name: its full address, or the area the host typed
-            "address_line": (address_line(f) if where else None),
+            # the smaller line under "place, area": the street, when the host's place has one
+            "address_line": (street_line(f.place.model_dump() if f.place else None, where, f.area) if where else None),
         }
 
     async def find_me(invite_id: str, token: Optional[str]) -> Optional[Rsvp]:

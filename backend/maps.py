@@ -26,6 +26,29 @@ def typed_query(address: str, area: str = "") -> str:
     return address if not area or area.lower() in address.lower() else f"{address}, {area}"
 
 
+def _key(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+
+
+def place_line(where: str, area: str = "") -> str:
+    """'Jolly Gunj, Whitefield': the place, a comma, then its area, unless the place name already says the area."""
+    hood = (area or "").split(",")[0].strip()
+    return f"{where}, {hood}" if hood and _key(hood) not in _key(where) else where
+
+
+def street_line(place: dict | None, line: str, area: str = "") -> str | None:
+    """The street part of a picked place's full address: the parts before the area, city or postcode."""
+    parts = [p.strip() for p in ((place or {}).get("address") or "").split(",") if p.strip()]
+    stop = {_key(x) for x in (area or "").split(",") if x.strip()}
+    out = []
+    for p in parts:
+        if _key(p) in stop or re.search(r"\b\d{5,6}\b", p) or _key(p) == "india":
+            break
+        if _key(p) not in _key(line):
+            out.append(p)
+    return ", ".join(out[:3]) or None
+
+
 def maps_link(place: dict | None, address: str, area: str = "") -> str:
     """What "open in Google Maps" opens: a pasted share link as it is; a picked place's own page by its ID (its
     coordinates as the fallback, so never a list of results); a dropped pin; or a search for everything typed."""

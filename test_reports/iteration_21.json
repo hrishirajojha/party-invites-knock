@@ -1,0 +1,32 @@
+{
+  "summary": "Frontend-only test of the brushed pearl background (bg-pearl-1), run with local Playwright at 390x844 and 1280x800 against the public URL. Screens tested: '/', '/make/house_party', the editor's 'style your text' and details steps (hp-red-line-art), '/sign-in', '/parties', '/parties/merNLo9/out' and '/parties/merNLo9' (signed in as Host A with a Clerk ticket). Also checked '/i/7aeI9V8' and '/studio'. PASS: every maker screen has body classes 'pearl pearl-art'. body::before is position:fixed, has no animation and keeps z-index -1. Its background-image is the 0.5 pearl-white wash over /api/bg/bg-pearl-1/tall/780.jpg on the phone (66,911 bytes, the only bg request) and over wide/1280.jpg on the laptop (58,886 bytes, the only bg request). /i and /studio have no pearl class. These all have a solid rgb(251,250,248) background: occasion cards, pill tabs and occasion pills, inputs, pairing cards, colour picks and party rows. No element we checked was transparent. Selected pairing and colour states are lime rgb(215,242,74). Input focus shows a periwinkle rgb(61,72,168) border and ring, the primary pill hovers periwinkle, and the Clerk Continue button is rgb(61,72,168). No cream rgb(244,239,228) / (251,248,241) / (255,253,248) backgrounds on maker screens except the colour-option swatches (.colour-dot). Those show the text colour on offer, which is intended. FOUND AND FIXED one regression: App.css :root had '--cobalt: var(--cobalt)', a value that refers to itself, so the variable was invalid everywhere outside body.pearl. On /studio and /i/:id every var(--cobalt) resolved to transparent or currentColor (studio .area-tag white text on a transparent fill, .status-generating, .area-box border, toggle dot, link-btn). Restored to the previous '--cobalt: #1F3FD6' (taken from git history). Verified: studio and guest now get rgb(31,63,214) and maker screens still get #3D48A8. Contrast: text on the solid cards passes. Two small fails: (1) .char-count ('10/40') and the text-position stop labels (.place-stops 'top/middle/bottom/left/centre/right'), colour #5B564C sitting straight on the texture, reach 4.40:1 against the darkest washed pixel rgb(195,200,225), just under 4.5. (2) Field placeholders use the Tailwind default rgb(156,163,175) on pearl white, 2.43:1.",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "/api/bg/{id}/{shape}/{width}.jpg", "issue": "The backend sends 'public, max-age=31536000, immutable', but the preview ingress returns 'no-store, no-cache'. This is an environment matter, not an app bug, but on preview the image downloads again on every navigation."}
+  ]},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "App.css :root --cobalt", "issue": "FIXED by testing agent: the variable referred to itself (var(--cobalt)), so studio and guest lost every cobalt colour (e.g. studio area-tag white text on transparent). Now '--cobalt: #1F3FD6'.", "selector": ":root", "priority": "HIGH (fixed)"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Editor style step and details step (both sizes)", "issues": [".char-count (#5B564C) on the page texture is 4.40:1 against the darkest washed pixel, below 4.5. Darken to about #55504A, or give the counter its own pearl-white background.", ".place-stops labels (top/middle/bottom, left/centre/right) use the same #5B564C on the texture, 4.40:1. Same fix.", "Input and textarea placeholders are rgb(156,163,175) on #FBFAF8, 2.43:1. Add body.pearl .ink-input::placeholder { color: #67635B; opacity: 1 } to match the guest sheet."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/pearl/audit.js", "/app/tests/pearl/run_audit.py", "/app/tests/pearl/followup.py"],
+  "action_items": [
+    "Darken .char-count and .place-stops text (#5B564C) on maker screens so they reach 4.5:1 against rgb(195,200,225), e.g. #4F4A42.",
+    "Set a placeholder colour for maker fields (e.g. #67635B) instead of Tailwind's #9CA3AF.",
+    "Review the --cobalt fix in :root. It is back to #1F3FD6 so studio and guest look as they did before. Leftover cream rgba in .gen-veil, .drop-overlay and .map-thumb-credit only shows during generating, a drag-drop or on the map thumb, and was not visible in these runs. Consider pearl-white versions for maker screens."
+  ],
+  "critical_code_review_comments": [
+    "App.css line 5: '--cobalt: var(--cobalt)' looks like a find-and-replace of the hex value that also hit its own definition. Fixed.",
+    "Hardcoded rgba(61,72,168,…) in .ink-input:focus and .area-box now uses periwinkle on studio too. Fine for the focus ring, but it no longer matches the studio's #1F3FD6.",
+    "PearlLayout swallows /api/background errors silently. The fallback gradient covers this, which is OK."
+  ],
+  "updated_files": ["/app/frontend/src/App.css (line 5 only: --cobalt restored to #1F3FD6)", "/app/tests/pearl/*"],
+  "success_rate": {"backend": "skipped (frontend only)", "frontend": "95% (all structural, background, solid-card, accent and performance checks pass; 2 small contrast items)"},
+  "seed_data_creation": "None. No invites were created. Signed in as Host A with Clerk sign-in tickets only. 'TEST_Pearl' was typed into the editor but not submitted. Nothing was published.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run 'python backend/tests/mk_tickets.py' (writes /tmp/tickets.json), then 'python tests/pearl/run_audit.py [partyId]' (default merNLo9, Host A). It uses local Playwright, audits every maker screen at both sizes and prints classes, the ::before background, cream elements, transparent cards and contrast fails. inv-text fails inside .art-frame are false positives (the text sits on the artwork image), and so are the tick-label fails (a positioned label under the tick) and Clerk's 'Development mode' badge. /i/7aeI9V8 being cream is expected."
+}

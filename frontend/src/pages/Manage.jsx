@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { placeLine } from "@/lib/place";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@clerk/react";
@@ -52,7 +53,7 @@ export default function ManagePage() {
     <main className="maker fade-in" data-testid={HOST.legacyPage}>
       <MakerTop />
       <h1 className="headline">{data.invite.fields.title} <em>is out</em></h1>
-      <p className="mono-label keep-case h-when">{data.when_label} · {data.invite.fields.where}</p>
+      <p className="mono-label keep-case h-when">{data.when_label} · {placeLine(data.invite.fields.where, data.invite.fields.area)}</p>
       <Link to={`/sign-in?next=${encodeURIComponent(`/manage/${id}`)}`} className="pill pill-ink" data-testid={HOSTAUTH.keepParty}>sign in to keep this party in my parties</Link>
       <SharePanel invite={data.invite} />
       <Counts counts={data.counts} />

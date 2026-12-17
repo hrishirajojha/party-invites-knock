@@ -2,7 +2,7 @@
   --paper: #F4EFE4;
   --card: #FBFAF8;  /* pearl white: cards, fields and panels */
   --ink: #15130F;
-  --cobalt: var(--cobalt);
+  --cobalt: #1F3FD6;
   --lime: #D7F24A;
   --line: 1.5px solid var(--ink);
 }
@@ -608,3 +608,8 @@ body.pearl :where(.oc-card), body.pearl :where(.pill.is-disabled) { background-c
 .g-sheet .g-footer a:hover { background: var(--g-ink); color: var(--g-bg); }
 .g-lock { display: inline-flex; align-items: center; gap: 0.4rem; }
 .g-lock svg { flex-shrink: 0; }
+body.pearl :is(.char-count, .place-stops) { color: #48443D; }
+body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #67635B; opacity: 1; }
+.g-place { display: grid; gap: 0.15rem; flex-basis: 100%; }
+.g-place .g-place-address { margin-top: 0; font-size: 0.88rem; opacity: 1; }
+.g-row-value .g-map { margin-top: 0.35rem; }

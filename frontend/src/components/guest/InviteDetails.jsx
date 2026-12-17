@@ -14,8 +14,10 @@ export const InviteDetails = ({ inv }) => (
     <Row label="when" testId={GUEST.when}>{inv.when_label}</Row>
     {inv.where ? (
       <Row label="where" testId={GUEST.where}>
-        <span className="g-place-name" data-testid={GUEST.placeName}>{inv.where}</span>
-        {inv.address_line && <span className="g-place-address" data-testid={GUEST.placeAddress}>{inv.address_line}</span>}
+        <span className="g-place">
+          <span className="g-place-name" data-testid={GUEST.placeName}>{inv.where}</span>
+          {inv.address_line && <span className="g-place-address" data-testid={GUEST.placeAddress}>{inv.address_line}</span>}
+        </span>
         {inv.place?.lat != null && <MapThumb lat={inv.place.lat} lng={inv.place.lng} testId={GUEST.whereThumb} />}
         <a className="g-map" href={inv.place?.url} target="_blank" rel="noopener noreferrer" data-testid={GUEST.whereMapLink}>
           <MapPin size={14} /> open in Google Maps
