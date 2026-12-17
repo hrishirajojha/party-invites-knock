@@ -66,7 +66,7 @@ export const InspoResults = ({ s, onGenerate, busy, capMessage }) => {
           <p className="making-line" data-testid={INSPO.making}><Loader2 size={16} className="spin" /> making your look. this takes a minute or two.</p>
         ) : s.rounds_left > 0 && !capMessage ? (
           <button type="button" className="pill pill-ink pill-big" onClick={() => onGenerate(keep, deco, back)} disabled={busy || !keep.length} data-testid={INSPO.generate}>
-            <Sparkles size={15} /> {s.rounds_used === 0 ? "make my look" : "make 2 more (last round)"}
+            <Sparkles size={15} /> {s.rounds_used === 0 ? "make my look" : s.rounds_left > 1 ? "make 2 more" : "make 2 more (last round)"}
           </button>
         ) : null}
         {!keep.length && <p className="field-hint">keep at least one thing switched on.</p>}

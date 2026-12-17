@@ -165,7 +165,8 @@ def slider_frame(template: dict, start_areas: list[dict]) -> dict:
     else:  # the bottom edge stops above the "made with emergent" footer
         b = {"x": MARGIN, "y": MARGIN, "w": 100 - 2 * MARGIN, "h": FOOTER_TOP - MARGIN}
     # a narrower box leaves room to travel sideways; the big bold text of generated looks keeps its full width
-    w = min(84 if template.get("kind") == "custom" else min(u["w"], 64), b["w"])
+    # a generated look may keep a narrower box when that is what lets its text sit on calm art without a panel
+    w = min(template.get("text_w") or (84 if template.get("kind") == "custom" else min(u["w"], 64)), b["w"])
     h = min(u["h"], 45, b["h"])
     f = {"w": round(w, 2), "h": round(h, 2), "bounds": b}
     cx, cy = u["x"] + u["w"] / 2, u["y"] + u["h"] / 2
@@ -236,6 +237,7 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
         for p in positions:
             if p["key"] == band:
                 p["areas"] = candidates["calm"]
+                p["busy"] = round(busyness(gray, a), 1)
                 p["colours"] = colour_choices(palette, bg_extremes(rgb, p["areas"]), minimum)
     positions = [p if p["key"] == "saved" else with_panel(p, rgb, palette, minimum) for p in positions]
     default = "saved" if "saved" in candidates else min(
@@ -246,7 +248,7 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
 
 
 def meta_key(template: dict) -> str:
-    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:v12"
+    return f"{template.get('image_version')}:{json.dumps(template.get('text_areas'))}:{template.get('plate')}:{template.get('text_w')}:v12"
 
 
 def at_start(meta: dict, choice: dict) -> bool:

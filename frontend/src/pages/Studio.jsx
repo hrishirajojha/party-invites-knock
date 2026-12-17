@@ -36,13 +36,13 @@ const Group = ({ occasion, items, token, refresh }) => (
 );
 
 export default function StudioPage() {
-  const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY));
+  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const qc = useQueryClient();
-  const expire = () => { sessionStorage.removeItem(TOKEN_KEY); setToken(null); };
+  const expire = () => { localStorage.removeItem(TOKEN_KEY); setToken(null); };
   const { data, isLoading, isError, error } = useStudioTemplates(token, expire);
   const refresh = () => qc.invalidateQueries({ queryKey: ["studio-templates"] });
 
-  if (!token) return <PasscodeGate onToken={(t) => { sessionStorage.setItem(TOKEN_KEY, t); setToken(t); }} />;
+  if (!token) return <PasscodeGate onToken={(t) => { localStorage.setItem(TOKEN_KEY, t); setToken(t); }} />;
 
   const missing = data?.filter((t) => !t.image_url && t.status !== "generating").length || 0;
   const generateMissing = async () => {

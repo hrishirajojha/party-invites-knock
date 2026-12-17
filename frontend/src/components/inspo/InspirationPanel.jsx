@@ -8,11 +8,14 @@ import { SourcePicker } from "@/components/inspo/SourcePicker";
 import { InspoResults } from "@/components/inspo/InspoResults";
 import { RefStrip } from "@/components/inspo/RefStrip";
 
+// The studio owner's passcode session lifts the inspiration caps for testing.
+const owner = () => { const t = localStorage.getItem("kk_studio_token"); return t ? { "X-Studio-Token": t } : {}; };
+
 const useInspoSession = (saved) =>
   useQuery({
     queryKey: ["inspo", saved?.id],
     enabled: !!saved,
-    queryFn: async () => (await api.get(`/inspo/${saved.id}`, { headers: { "X-Inspo-Token": saved.token } })).data,
+    queryFn: async () => (await api.get(`/inspo/${saved.id}`, { headers: { "X-Inspo-Token": saved.token, ...owner() } })).data,
     refetchInterval: (q) => (q.state.data?.generating ? 4000 : false),
   });
 
@@ -33,7 +36,7 @@ export const InspirationPanel = () => {
     form.append("pins", refs.filter((r) => r.kind === "pin").map((r) => r.pinId).join(","));
     refs.filter((r) => r.kind === "upload").forEach((r) => form.append("files", r.file));
     try {
-      const { data } = await api.post("/inspo/analyze", form);
+      const { data } = await api.post("/inspo/analyze", form, { headers: owner() });
       const next = { id: data.session_id, token: data.token, refCount: data.ref_count };
       inspoStore.setSession(next);
       qc.setQueryData(["inspo", next.id], data);
@@ -44,7 +47,7 @@ export const InspirationPanel = () => {
   const generate = async (keep, decorations, bringBack = []) => {
     setBusy(true); setCap("");
     try {
-      const { data } = await api.post(`/inspo/${saved.id}/generate`, { keep, decorations, bring_back: bringBack }, { headers: { "X-Inspo-Token": saved.token } });
+      const { data } = await api.post(`/inspo/${saved.id}/generate`, { keep, decorations, bring_back: bringBack }, { headers: { "X-Inspo-Token": saved.token, ...owner() } });
       qc.setQueryData(["inspo", saved.id], data);
     } catch (e) {
       setCap(errorText(e));

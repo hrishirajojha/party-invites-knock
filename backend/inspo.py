@@ -1,5 +1,6 @@
 import asyncio
 import base64
+import hashlib
 import io
 import json
 import logging
@@ -24,7 +25,7 @@ from starlette.concurrency import run_in_threadpool
 
 from emergentintegrations.llm.chat import ImageContent, LlmChat, UserMessage
 from invites import client_ip, sha
-from textstyle import BOLD_PAIRINGS, compute_style_meta
+from textstyle import BOLD_PAIRINGS, analyse_spot, busyness, compute_style_meta, pixels, spot_box
 from pins import MAX_UPLOAD, MESSAGES, PinError, download_pin_image, fetch_pin_image, resolve_pin_id, to_jpeg
 from render import _contrast
 from storage import APP_NAME, put_object
@@ -124,15 +125,36 @@ def area_colour(art: bytes, area: dict) -> str:
     return f"#{int(r):02x}{int(g):02x}{int(b):02x}"
 
 
-def default_text(art: bytes, area: dict, mood: str) -> tuple[dict, list[dict], Optional[str]]:
-    """The editor's default text style for a new look, so the option tile shows exactly that."""
+def default_text(art: bytes, area: dict, mood: str) -> tuple[dict, list[dict], Optional[str], Optional[float]]:
+    """The editor's default text style for a new look, so the option tile shows exactly that.
+    The text box is tried at every calm height of the artwork first, judged exactly as the editor judges it;
+    the panel goes on only when no position reaches the contrast limits."""
     pairs = BOLD_PAIRINGS[mood]
-    meta = compute_style_meta(art, {"kind": "custom", "text_areas": [area], "variants": [{"display": pairs[0][0]}]})
-    pos = next(p for p in meta["positions"] if p["key"] == meta["default_position"])
-    panel = pos["panel_needed"] or not pos["colours"]
-    colour = (pos["panel_colours"] if panel else pos["colours"])[0]["hex"]
+    rgb, gray, palette = pixels(art)
+    first = None
+    for text_w in (None, 72, 62):  # full width first, then narrower boxes that fit between busy edges
+        tpl = {"kind": "custom", "text_areas": [area], "variants": [{"display": pairs[0][0]}], "text_w": text_w}
+        meta = compute_style_meta(art, tpl)
+        f = meta["slider"]
+        x0, y0 = f["start"]["x"], f["start"]["y"]
+        spots = [(x0, y0)] + sorted(((x, y) for x in (50, 0, 100) for y in range(0, 101, 5)),
+                                    key=lambda p: busyness(gray, spot_box(f, *p)))
+        for x, y in spots:
+            spot = analyse_spot(rgb, gray, palette, meta, x, y, tpl)
+            first = first or (spot, None)
+            if not spot["panel_needed"] and spot["colours"]:
+                logger.info("inspo text: plain at %s,%s width %s (busy %s)", x, y, f["w"], spot["busy"])
+                break
+        else:
+            continue
+        break
+    else:
+        spot, text_w = first
+        logger.info("inspo text: no calm position reaches the contrast limits; using a panel")
+    panel = spot["panel_needed"] or not spot["colours"]
+    colour = (spot["panel_colours"] if panel else spot["colours"])[0]["hex"]
     variants = [{"display": d, "accent": a, "color": colour, "accent_color": colour, "caps": caps} for d, a, caps in pairs]
-    return pos["areas"][0], variants, pos["panel"] if panel else None
+    return {k: round(v, 1) for k, v in spot["box"].items()}, variants, spot["panel"] if panel else None, text_w
 
 
 def text_colours(bg: str, palette: list[str]) -> tuple[str, str, Optional[str]]:
@@ -219,6 +241,11 @@ DIRECTIONS = [
         "the bottom third and hanging from the top edge, with crisp paper edges and soft paper shadows, no painted detail. "
         "The large middle of the page is plain {dom} paper with nothing on it, for the invitation text.")},
 ]
+
+
+def round_directions(round_no: int) -> list[dict]:
+    i = ((round_no - 1) * 2) % len(DIRECTIONS)
+    return DIRECTIONS[i:i + 2]
 
 
 def dominant_colours(palette: list[str], n: int) -> list[str]:
@@ -324,19 +351,26 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
     def visitor(request: Request) -> str:
         return sha(client_ip(request))
 
+    async def is_owner(token: Optional[str]) -> bool:
+        """Signed in to the studio with the passcode: the daily and per-invite caps don't apply."""
+        if not token:
+            return False
+        sess = await db.studio_sessions.find_one({"token_hash": hashlib.sha256(token.encode()).hexdigest()})
+        return bool(sess and sess["expires_at"].replace(tzinfo=timezone.utc) > now_utc())
+
     async def session_for(sid: str, token: Optional[str]) -> dict:
         s = await db.inspo_sessions.find_one({"id": sid}, {"_id": 0})
         if not s or not token or s["token_hash"] != sha(token):
             raise HTTPException(404, "Inspiration not found")
         return s
 
-    async def session_payload(s: dict) -> dict:
+    async def session_payload(s: dict, owner: bool = False) -> dict:
         docs = await db.templates.find({"session_id": s["id"], "kind": "custom"}, {"_id": 0}).sort("order", 1).to_list(20)
         looks = [Template.from_mongo(d).public() | {"status": d["status"], "qa_note": d.get("qa_note")} for d in docs]
         if "brief" not in s:
             raise HTTPException(404, "Inspiration not found")
         return {"session_id": s["id"], "palette": s["palette"], "brief": s["brief"], "ref_count": s["ref_count"],
-                "rounds_used": s["rounds"], "rounds_left": MAX_ROUNDS - s["rounds"],
+                "rounds_used": s["rounds"], "rounds_left": 99 if owner else max(0, MAX_ROUNDS - s["rounds"]), "owner": owner,
                 "generating": s.get("generating", False), "looks": looks}
 
     def ref_paths(sid: str, count: int) -> list[Path]:
@@ -387,15 +421,18 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
 
     # ----- brief -----
     @r.post("/inspo/analyze")
-    async def analyze(request: Request, pins: str = Form(default=""), files: list[UploadFile] = File(default=[])):
+    async def analyze(request: Request, pins: str = Form(default=""), files: list[UploadFile] = File(default=[]),
+                      x_studio_token: Annotated[Optional[str], Header()] = None):
         v = visitor(request)
+        owner = await is_owner(x_studio_token)
         pin_ids = [p.strip() for p in pins.split(",") if p.strip()]
         if not pin_ids and not files:
             raise HTTPException(400, "Add a pin link or an image first.")
         if len(pin_ids) + len(files) > MAX_SOURCES:
             raise HTTPException(400, f"Use up to {MAX_SOURCES} images in total.")
         since = now_utc() - timedelta(days=1)
-        if await db.inspo_sessions.count_documents({"ip_hash": v, "created_at": {"$gte": since}}) >= MAX_ANALYSES_PER_DAY:
+        if not owner and await db.inspo_sessions.count_documents(
+                {"ip_hash": v, "created_at": {"$gte": since}, "cap_reset": {"$ne": True}}) >= MAX_ANALYSES_PER_DAY:
             raise HTTPException(429, "That's a lot of inspiration for one day. Try the presets, or come back tomorrow.")
         refs = []
         for p in pin_ids:
@@ -425,11 +462,12 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         for path, data in zip(ref_paths(s["id"], len(refs)), refs):
             path.write_bytes(await run_in_threadpool(to_jpeg, data, 1024))
         await db.inspo_sessions.insert_one(dict(s))
-        return {"token": token, **(await session_payload(s))}
+        return {"token": token, **(await session_payload(s, owner))}
 
     @r.get("/inspo/{sid}")
-    async def get_session(sid: str, x_inspo_token: Annotated[Optional[str], Header()] = None):
-        return await session_payload(await session_for(sid, x_inspo_token))
+    async def get_session(sid: str, x_inspo_token: Annotated[Optional[str], Header()] = None,
+                          x_studio_token: Annotated[Optional[str], Header()] = None):
+        return await session_payload(await session_for(sid, x_inspo_token), await is_owner(x_studio_token))
 
     @r.get("/inspo/{sid}/refs/{i}.jpg")
     async def ref_image(sid: str, i: int, token: str):
@@ -471,19 +509,19 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         return art, qa, prompt
 
     async def save_look(s: dict, look_id: str, art: bytes, qa: dict, prompt: str, name: str, on_object: bool = False) -> None:
-        area, variants, plate = await run_in_threadpool(default_text, art, qa["area"], qa["font_mood"])
+        area, variants, plate, text_w = await run_in_threadpool(default_text, art, qa["area"], qa["font_mood"])
         version = uuid.uuid4().hex
         res = await run_in_threadpool(put_object, f"{APP_NAME}/custom/{s['id']}/{version}.jpg", art, "image/jpeg")
         await db.templates.update_one({"id": look_id}, {"$set": {
             "status": "ready", "image_path": res["path"], "image_version": version, "prompt": prompt, "name": name,
             "text_areas": [area], "variants": variants, "plate": plate, "plate_fit": bool(plate), "model": GEN_MODEL,
-            "on_object": on_object,
+            "on_object": on_object, "text_w": text_w,
             "qa_note": None if qa["pass"] else qa_note(qa), "updated_at": now_utc().isoformat()}})
 
     async def run_round(s: dict, look_ids: list[str], keep: list[str], decorations: list[str], round_no: int) -> None:
         refs = [p.read_bytes() for p in ref_paths(s["id"], s["ref_count"]) if p.exists()]
-        dirs = DIRECTIONS[(round_no - 1) * 2:(round_no - 1) * 2 + 2]
-        doms = dominant_colours(s["palette"], 4)[(round_no - 1) * 2:(round_no - 1) * 2 + 2]
+        dirs = round_directions(round_no)
+        doms = [dominant_colours(s["palette"], 4)[DIRECTIONS.index(d)] for d in dirs]
         results = await asyncio.gather(*(make_art(s, lid, keep, decorations, refs, d, dom)
                                          for lid, d, dom in zip(look_ids, dirs, doms)), return_exceptions=True)
         try:
@@ -503,13 +541,18 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
             name = qa.get("name") or d["name"]
             if name.lower() in names:
                 name = d["name"]
+            n = 2
+            while name.lower() in names:  # owner rounds past the second reuse the four directions
+                name, n = f"{d['name']} {n}", n + 1
             names.append(name.lower())
             await save_look(s, lid, art, qa, prompt, name, bool(d.get("frame")))
         await db.inspo_sessions.update_one({"id": s["id"]}, {"$set": {"generating": False}})
 
     @r.post("/inspo/{sid}/generate")
-    async def generate(sid: str, body: GenIn, x_inspo_token: Annotated[Optional[str], Header()] = None):
+    async def generate(sid: str, body: GenIn, x_inspo_token: Annotated[Optional[str], Header()] = None,
+                       x_studio_token: Annotated[Optional[str], Header()] = None):
         s = await session_for(sid, x_inspo_token)
+        owner = await is_owner(x_studio_token)
         brief = s["brief"]
         keep = [k for k in body.keep if k in brief["keep"]]
         restored = [d for d in body.bring_back if d in brief.get("drop", [])]
@@ -520,11 +563,12 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
             raise HTTPException(400, "This inspiration already became an invite.")
         if s.get("generating"):
             raise HTTPException(409, "Still making your look.")
-        if s["rounds"] >= MAX_ROUNDS:
+        if s["rounds"] >= MAX_ROUNDS and not owner:
             raise HTTPException(429, "You've used both rounds of new artwork for this invite. Pick one of the options you have, or start over with other images tomorrow.")
-        if s["rounds"] == 0:
+        if s["rounds"] == 0 and not owner:
             since = now_utc() - timedelta(days=1)
-            used = await db.inspo_sessions.count_documents({"ip_hash": s["ip_hash"], "first_generated_at": {"$gte": since}})
+            used = await db.inspo_sessions.count_documents(
+                {"ip_hash": s["ip_hash"], "first_generated_at": {"$gte": since}, "cap_reset": {"$ne": True}})
             if used >= MAX_GEN_SESSIONS_PER_DAY:
                 raise HTTPException(429, "You've made new artwork for 3 invites today. Come back tomorrow, or pick one of the presets.")
         res = await db.inspo_sessions.update_one(
@@ -540,14 +584,14 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
             look_ids.append(lid)
             await db.templates.insert_one({
                 "id": lid, "kind": "custom", "session_id": sid, "occasion": "house_party",
-                "order": round_no * 10 + i, "name": DIRECTIONS[(round_no - 1) * 2 + i]["name"], "source": "generated",
+                "order": round_no * 10 + i, "name": round_directions(round_no)[i]["name"], "source": "generated",
                 "prompt": "", "text_areas": [DEFAULT_AREA], "align": "center", "plate": None, "variants": [],
                 "approved": False, "status": "generating", "error": None, "image_path": None, "image_version": None,
                 "updated_at": now_utc().isoformat()})
         s = await db.inspo_sessions.find_one({"id": sid}, {"_id": 0})
         s["brief"] = {**s["brief"], "drop": [d for d in s["brief"].get("drop", []) if d not in restored]}
         asyncio.create_task(run_round(s, look_ids, keep, decorations, round_no))
-        return await session_payload(s)
+        return await session_payload(s, owner)
 
     # ----- looks for the editor -----
     @r.get("/looks/{look_id}")
