@@ -291,6 +291,8 @@ body { font: var(--f-body); background: var(--paper); color: var(--ink); }
 .answer-row, .claim-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .rsvp-line { display: flex; justify-content: space-between; align-items: center; }
 .rsvp-stack { display: grid; gap: 0.5rem; }
+.bring-remind .nowrap { white-space: nowrap; flex-shrink: 0; }
+.bring-remind .ink-input { min-width: 0; flex: 1; }
 .bring-remind { display: grid; gap: 0.9rem; margin: 0.4rem 0 0.6rem; }
 .stepper { display: flex; align-items: center; gap: 0.6rem; }
 .stepper-n { font: var(--f-heading); min-width: 2.2rem; text-align: center; }

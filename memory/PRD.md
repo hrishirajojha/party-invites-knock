@@ -320,3 +320,11 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - "nothing, just yourselves" chip (fields.bring_none, backend forces bring=[]); the guest page shows "just bring yourselves" with no claiming.
 - Tests: tests/e2e/iter47_bring_chips.py, iter47_first_item_tap.py, iter47_guest_none.py; report iteration_32.
 - Opening sounds (previous task): Chrome 27/27; in iPhone emulation sounds start on time but aren't heard (no speaker on the test machine). Needs a check on a real iPhone.
+
+## Dec 2026 — Bring-list reminders
+- When a guest says "I'm in" and claims an item, the confirmation offers "add to Google Calendar" and an .ics file (Apple/Outlook). The entry has the title, the party time (3h long), the exact place, "You're bringing: X", the invite link and a reminder the day before (VALARM -P1D).
+- Optional "want an email reminder the day before?" box (never required): PUT/DELETE /api/invites/{id}/reminder (X-Guest-Token); stores reminder_email, the guest's browser tz, the base URL and a stop token on the rsvp.
+- Cron .emergent/crons.yml "bring-reminders" runs at 0,30 * * * * and calls POST /api/cron/reminders (Bearer WEBHOOK_CRON_SECRET, run_id is idempotent). It sends once per (party time | item) between 10am local the day before and the party start. Emergent managed email; the email has the exact address and a cancel link (GET /api/reminders/stop/{token}).
+- Tests: tests/e2e/iter48_bring_reminder.py (11/11), iter48_reminder_ui.py; report iteration_33.
+- Known: the 10am uses the guest's browser timezone (invites store no timezone). Email links are built from the request host, not a configured app URL.
+- User confirmed the opening sounds play in Safari on Mac; no iPhone check is needed.

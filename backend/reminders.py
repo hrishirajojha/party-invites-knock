@@ -84,7 +84,7 @@ def create_reminder_router(db) -> APIRouter:
             raise HTTPException(400, "Claim something to bring first")
         now = datetime.now(timezone.utc)
         last = doc.get("reminder_set_at")
-        if last and datetime.fromisoformat(last) > now - timedelta(seconds=20):
+        if last and doc.get("reminder_email") and datetime.fromisoformat(last) > now - timedelta(seconds=20):
             raise HTTPException(429, "Saved a moment ago. Try again in a few seconds.")
         await db.rsvps.update_one({"id": doc["id"]}, {"$set": {
             "reminder_email": str(body.email).lower(), "reminder_tz": _zone(body.tz).key, "reminder_base": base_url(request),

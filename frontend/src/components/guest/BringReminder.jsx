@@ -39,7 +39,7 @@ const EmailReminder = ({ inv, token, saved }) => {
     try {
       const { data: out } = await api.request({ method, url: `/invites/${inv.id}/reminder`, data, headers: { "X-Guest-Token": token } });
       setDone(out.reminder_email || ""); if (!out.reminder_email) setEmail("");
-    } catch (e) { setError(errorText(e)); } finally { setBusy(false); }
+    } catch (e) { setError(e.response?.status === 422 ? "that email doesn't look right. check it and try again." : errorText(e)); } finally { setBusy(false); }
   };
   if (done) return (
     <p className="field-hint" data-testid="reminder-email-saved">we'll email {done} the day before.{" "}
@@ -50,9 +50,9 @@ const EmailReminder = ({ inv, token, saved }) => {
     <form className="rsvp-stack" onSubmit={(e) => { e.preventDefault(); if (email.trim()) call("put", { email: email.trim(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone }); }}>
       <label className="mono-label" htmlFor="reminder-email">want an email reminder the day before?</label>
       <div className="inline-row">
-        <input id="reminder-email" type="email" className="ink-input" value={email} maxLength={200} placeholder="you@example.com (optional)"
+        <input id="reminder-email" type="email" className="ink-input" value={email} maxLength={200} placeholder="you@example.com"
           onChange={(e) => setEmail(e.target.value)} data-testid="reminder-email-input" />
-        <button type="submit" className="pill" disabled={busy || !email.trim()} data-testid="reminder-email-save">
+        <button type="submit" className="pill nowrap" disabled={busy || !email.trim()} data-testid="reminder-email-save">
           {busy && <Loader2 size={14} className="spin" />} remind me
         </button>
       </div>
