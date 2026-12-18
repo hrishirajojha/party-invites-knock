@@ -102,7 +102,8 @@ export default function EditorPage() {
   const ready_ = !!shown?.colour;
   const [song, setSong] = useState(draft?.song || "");
   const [songOk, setSongOk] = useState(true);
-  const [clip, setClip] = useState(draft?.clip || { start: 0, length: 30, autoplay: true });
+  const [clip, setClip] = useState(draft?.clip || { start: 0, length: 30, autoplay: false });
+  const [songMeta, setSongMeta] = useState(draft?.songMeta || { title: "", by: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (k) => (v) => setFields((f) => ({ ...f, [k]: v }));
@@ -129,7 +130,7 @@ export default function EditorPage() {
     : songOk === false ? "the song link doesn't work. fix it or clear the field to continue" : null;
   function create() {
     if (!isSignedIn) {
-      draftStore.save(templateId, { fields, pick, song, clip });
+      draftStore.save(templateId, { fields, pick, song, clip, songMeta });
       navigate(`/sign-in?next=${encodeURIComponent(`/make/${occasion}/${templateId}?resume=1`)}`);
       return;
     }
@@ -139,7 +140,7 @@ export default function EditorPage() {
     setBusy(true); setError("");
     try {
       const inspoToken = custom ? inspoStore.getSession()?.token : null;
-      const { data: inv } = await hostApi("post", "/invites", { data: { template_id: templateId, style: stylePayload(pick, spot), fields: { ...(wedding ? withMainEvent(fields) : fields), registry_url: fields.registry_url?.trim() || null, hotel_url: fields.hotel_url?.trim() || null }, song_url: song.trim() || null, song_clip: song.trim() ? clip : null, inspo_token: inspoToken } });
+      const { data: inv } = await hostApi("post", "/invites", { data: { template_id: templateId, style: stylePayload(pick, spot), fields: { ...(wedding ? withMainEvent(fields) : fields), registry_url: fields.registry_url?.trim() || null, hotel_url: fields.hotel_url?.trim() || null }, song_url: song.trim() || null, song_clip: song.trim() ? clip : null, song_title: song.trim() ? songMeta.title : null, song_by: song.trim() ? songMeta.by : null, inspo_token: inspoToken } });
       if (custom) inspoStore.clear();
       earlyFields.clear();
       draftStore.clear(templateId);
@@ -207,7 +208,7 @@ export default function EditorPage() {
           </>}
           {occasion === "outdoor_party" && <BringList kind="carry" items={fields.carry || []} onChange={set("carry")} />}
           <PlusLimit value={fields.plus_ones_max ?? null} onChange={set("plus_ones_max")} />
-          <SongField value={song} onChange={setSong} onStatus={setSongOk} clip={clip} onClip={setClip} />
+          <SongField value={song} onChange={setSong} onStatus={setSongOk} clip={clip} onClip={setClip} meta={songMeta} onMeta={setSongMeta} />
           {error && <FailNote text={error} onRetry={send} testId={MAKER.formError} />}
           <button type="button" className="pill pill-ink pill-big" disabled={!ready || busy} onClick={create} data-testid={MAKER.create}>
             {busy && <Loader2 size={16} className="spin" />} make my invite

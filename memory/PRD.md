@@ -240,3 +240,9 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - SongHint "♪ the couple's / party's song is below" at the top of the details, in flow, scrolls to the card.
 - Backend stores the YouTube channel as song.author (youtube_info returns 3 values). Year only appears when the YouTube title contains it.
 - Test /app/tests/e2e/iter37_record_card.py: wedding + house at 390/1280 all pass.
+
+## 2026-12-18 Songs from YouTube, Spotify and Apple Music
+- backend/songs.py rewritten: parse_song detects YouTube (watch, youtu.be, music.youtube), Spotify track (+ spotify.link), Apple song / album?i=; anything else -> "Paste a link to one song." song_details pulls public title/artist/year/cover (YouTube oEmbed, Spotify oEmbed + embed page, iTunes lookup). Host can edit show_title / show_by (song_title, song_by on create).
+- Start: YouTube clip window; Spotify start slider (seek only when inside what Spotify plays: unsigned guests get a 30 s preview); Apple none.
+- Guest record card shared (RecordCard in PlaySong.jsx): YouTube square player, Spotify compact embed via iFrame API (lib/spotify.js), Apple embed mounted only while open; "open in ..." link; no autoplay.
+- Test /app/tests/e2e/iter38_three_services.py: 28/28 at 390 and 1280. Sheet /review/record-card-three-services.jpg.

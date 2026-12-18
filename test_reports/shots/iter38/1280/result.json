@@ -1,0 +1,114 @@
+{
+ "one_box_label": {
+  "pass": true,
+  "info": "paste a song link"
+ },
+ "rejects_playlist": {
+  "pass": true,
+  "info": "Paste a link to one song."
+ },
+ "rejects_us": {
+  "pass": true,
+  "info": "Paste a link to one song."
+ },
+ "rejects_playlist?l": {
+  "pass": true,
+  "info": "Paste a link to one song."
+ },
+ "rejects_episode": {
+  "pass": true,
+  "info": "Paste a link to one song."
+ },
+ "youtube_details": {
+  "pass": true,
+  "info": "Never Gonna Give You Up | Rick Astley | https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg | icon 1"
+ },
+ "youtube_clip_picker": {
+  "pass": true,
+  "info": ""
+ },
+ "youtube_no_autoplay": {
+  "pass": true,
+  "info": ""
+ },
+ "youtube_card_text": {
+  "pass": true,
+  "info": "Never Gonna Give You Up | Rick Astley (host edit)"
+ },
+ "youtube_play": {
+  "pass": true,
+  "info": "phase playing player [200, 200] visible True"
+ },
+ "youtube_square_200": {
+  "pass": true,
+  "info": ""
+ },
+ "youtube_open_in_link": {
+  "pass": true,
+  "info": "open in YouTube -> https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+ },
+ "youtube_pause_slides_back": {
+  "pass": true,
+  "info": "phase paused panel closed True"
+ },
+ "spotify_details": {
+  "pass": true,
+  "info": "Never Gonna Give You Up | Rick Astley | https://image-cdn-fa.spotifycdn.com/image/ab67616d | icon 1"
+ },
+ "spotify_start_slider": {
+  "pass": true,
+  "info": ""
+ },
+ "spotify_no_autoplay": {
+  "pass": true,
+  "info": ""
+ },
+ "spotify_card_text": {
+  "pass": true,
+  "info": "Never Gonna Give You Up | Rick Astley (host edit) · 1987"
+ },
+ "spotify_play": {
+  "pass": true,
+  "info": "phase playing player [410, 80] visible True"
+ },
+ "spotify_open_in_link": {
+  "pass": true,
+  "info": "open in Spotify -> https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8"
+ },
+ "spotify_pause_slides_back": {
+  "pass": true,
+  "info": "phase paused panel closed True"
+ },
+ "apple_details": {
+  "pass": true,
+  "info": "Never Gonna Give You Up | Rick Astley | https://is1-ssl.mzstatic.com/image/thumb/Music221/ | icon 1"
+ },
+ "apple_preview_line": {
+  "pass": true,
+  "info": ""
+ },
+ "apple_no_autoplay": {
+  "pass": true,
+  "info": ""
+ },
+ "apple_card_text": {
+  "pass": true,
+  "info": "Never Gonna Give You Up | Rick Astley (host edit) · 1987"
+ },
+ "apple_play": {
+  "pass": true,
+  "info": "phase open player [410, 175] visible True"
+ },
+ "apple_player_play_pressed": {
+  "pass": true,
+  "info": ""
+ },
+ "apple_open_in_link": {
+  "pass": true,
+  "info": "open in Apple Music -> https://music.apple.com/us/song/1773293184"
+ },
+ "apple_pause_slides_back": {
+  "pass": true,
+  "info": "phase ready panel closed True"
+ }
+}

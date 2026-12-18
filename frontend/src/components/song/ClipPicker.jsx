@@ -54,10 +54,6 @@ export const ClipPicker = ({ song, clip, onChange }) => {
       </div>
       <div className="s-row">
         <button type="button" className="pill pill-ink" onClick={playClip} disabled={!dur} data-testid={MAKER.clipPlay}><Play size={15} /> play my clip</button>
-        <button type="button" role="switch" aria-checked={clip.autoplay} className={`toggle ${clip.autoplay ? "is-on" : ""}`}
-          onClick={() => set("autoplay")(!clip.autoplay)} data-testid={MAKER.clipAutoplay}>
-          <span className="toggle-dot" /> start the song when the invite opens
-        </button>
       </div>
     </div>
   );

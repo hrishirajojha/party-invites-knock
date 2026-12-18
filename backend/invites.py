@@ -29,7 +29,7 @@ from clerk_auth import require_user
 from hosts import ensure_host, notify_host, optional_user
 from maps import is_share_link, maps_link, place_line, street_line
 from render import dominant_color, format_when, layout_json, render_og, render_tall
-from songs import NO_EMBED, SONG_HELP, parse_song, song_title, youtube_info
+from songs import SongError, clean_title, parse_song, song_details
 from textstyle import CURATED_COLOURS, guest_colours, guest_theme, analyse_spot, apply_style, at_start, compute_style_meta, meta_key, pixels, resolve_move, resolve_style, saved_ok
 
 RENDER_CACHE = Path("/tmp/knock_render_cache")
@@ -194,6 +194,8 @@ class InviteIn(BaseModel):
     fields: PartyFields
     song_url: Optional[str] = Field(default=None, max_length=400)
     song_clip: Optional["ClipIn"] = None
+    song_title: Optional[str] = Field(default=None, max_length=80)
+    song_by: Optional[str] = Field(default=None, max_length=80)
     inspo_token: Optional[str] = Field(default=None, max_length=100)
 
 
@@ -459,16 +461,17 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
 
     # ----- maker -----
     async def checked_song(url: str) -> dict:
-        song = parse_song(url)
-        if not song:
-            raise HTTPException(400, SONG_HELP)
+        """One song from YouTube, Spotify or Apple Music with its public title, artist, year and cover."""
+        try:
+            song = await run_in_threadpool(lambda: song_details(parse_song(url)))
+        except SongError as e:
+            raise HTTPException(400, str(e))
         if song["provider"] == "youtube":
-            ok, title, author = await run_in_threadpool(youtube_info, song)
-            if not ok:
-                raise HTTPException(400, NO_EMBED)
-            song["title"], song["author"] = title, author
+            title, by = clean_title(song.get("title") or "")
+            by = by or re.sub(r"\s*(-\s*Topic|VEVO|Official)$", "", song.get("author") or "", flags=re.I).strip()
         else:
-            song["title"] = await run_in_threadpool(song_title, song)
+            title, by = song.get("title") or "", song.get("author") or ""
+        song["show_title"], song["show_by"] = title[:80] or "our song", by[:80]
         return song
 
     @r.post("/song/check")
@@ -523,9 +526,16 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         song = None
         if body.song_url and body.song_url.strip():
             song = await checked_song(body.song_url)
+            clip = body.song_clip or ClipIn()
             if song["provider"] == "youtube":
-                clip = body.song_clip or ClipIn()
-                song.update(start=round(clip.start, 1), end=round(clip.start + clip.length, 1), autoplay=clip.autoplay)
+                song.update(start=round(clip.start, 1), end=round(clip.start + clip.length, 1), autoplay=False)
+            elif song["provider"] == "spotify":
+                song.update(start=round(min(clip.start, max(0, (song.get("duration") or 600) - 5)), 1))
+            # Apple Music plays its own 30-second preview: no start point
+            if body.song_title and body.song_title.strip():
+                song["show_title"] = clean(body.song_title)[:80]
+            if body.song_by is not None:
+                song["show_by"] = clean(body.song_by)[:80]
         style = None
         if body.style:
             style = await resolve(t, body.style)

@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, Pause, Play } from "lucide-react";
+import { ExternalLink, Pause, Play, X } from "lucide-react";
 import { GUEST } from "@/constants/testIds";
 import { blockedCode, embedSrc, fade, loadYT, songMeta } from "@/lib/youtube";
+import { loadSpotify } from "@/lib/spotify";
+import { ServiceIcon, SERVICE_NAME } from "@/components/song/ServiceIcon";
+
+export const isPlayable = (song) => !!song && ["youtube", "spotify", "apple"].includes(song.provider) && !!(song.video_id || song.track_id || song.song_id);
 
 export const OpenButton = ({ song }) => (
   <section className="g-song" data-testid={GUEST.song}>
     <a className="pill song-open" href={song.url} target="_blank" rel="noopener noreferrer" data-testid={GUEST.openSong}>
-      <ExternalLink size={14} /> open in {song.provider === "spotify" ? "Spotify" : "Apple Music"}
+      <ExternalLink size={14} /> open the song
     </a>
   </section>
 );
-
-export const isPlayable = (song) => song?.provider === "youtube" && !!song.video_id;
 
 // "♪ the couple's song is below": a quiet line in the page flow, scrolls to the record card
 export const SongHint = ({ wedding, target }) => (
@@ -21,23 +23,46 @@ export const SongHint = ({ wedding, target }) => (
   </button>
 );
 
-const Record = ({ label, spinning }) => (
-  <div className={`rc-disc ${spinning ? "is-spinning" : ""}`} aria-hidden="true" data-testid="guest-record">
-    <span className="rc-label">{label}</span>
-  </div>
-);
+const words = (song) => {
+  if (song.show_title) return { title: song.show_title, by: song.show_by || "", year: song.year || "" };
+  const m = songMeta(song);
+  return { ...m, year: m.year || song.year || "" };
+};
 
-// The record card: plays only when the guest presses play; the square player slides out from behind the record
-// and goes back when paused or finished. The host's clip window is kept (start second to end second).
-export const GuestSong = ({ song, label, cardRef }) => {
+// The shell every service shares: vinyl with the initials, NOW PLAYING, title, artist line, round button,
+// the service's own player sliding out from behind the record, and an "open in" link under the card.
+const RecordCard = ({ song, label, cardRef, open, spinning, phase, onPress, pressLabel, PressIcon, children, note }) => {
+  const w = words(song);
+  return (
+    <section ref={cardRef} className={`g-song record-card ${open ? "is-open" : ""}`} data-testid={GUEST.nowPlaying} data-phase={phase} data-provider={song.provider}>
+      <div className="rc-pill">
+        <div className={`rc-disc ${spinning ? "is-spinning" : ""}`} aria-hidden="true" data-testid="guest-record"><span className="rc-label">{label}</span></div>
+        <div className="rc-meta">
+          <span className="mono-label">now playing</span>
+          <p className="song-name" data-testid={GUEST.song}>{w.title}</p>
+          {(w.by || w.year) && <p className="rc-by" data-testid="guest-song-by">{[w.by, w.year].filter(Boolean).join(" · ")}</p>}
+        </div>
+        <button type="button" className="rc-play" onClick={onPress} disabled={phase === "loading" || phase === "blocked"} aria-label={pressLabel} data-testid={GUEST.songPause}>
+          <PressIcon size={22} />
+        </button>
+      </div>
+      <div className={`rc-video rc-${song.provider}`} aria-hidden={!open} data-testid="guest-song-panel">{children}</div>
+      {note && <p className="np-hint" data-testid={GUEST.songTapVideo}>{note}</p>}
+      <a className="rc-open" href={song.url} target="_blank" rel="noopener noreferrer" data-testid={GUEST.openSong}>
+        <ServiceIcon provider={song.provider} size={14} /> open in {SERVICE_NAME[song.provider]}
+      </a>
+    </section>
+  );
+};
+
+// YouTube: the square player plays the host's clip window
+const YouTubeCard = ({ song, label, cardRef }) => {
   const frame = useRef(null), player = useRef(null), nudge = useRef(null);
-  const [phase, setPhase] = useState("loading");  // loading, ready, playing, paused, ended, video, blocked
+  const [phase, setPhase] = useState("loading");
   const phaseRef = useRef(phase);
   const go = (p) => { phaseRef.current = p; setPhase(p); if (p !== "loading" && p !== "ready") clearTimeout(nudge.current); };
   const [open, setOpen] = useState(false);
   const end = song.end ?? song.start + 30;
-  const meta = songMeta(song);
-
   useEffect(() => {
     let alive = true, watch;
     loadYT().then((YT) => {
@@ -59,42 +84,89 @@ export const GuestSong = ({ song, label, cardRef }) => {
     });
     const hide = () => { if (document.hidden && phaseRef.current === "playing") { player.current?.pauseVideo(); go("paused"); setOpen(false); } };
     document.addEventListener("visibilitychange", hide);
-    return () => {
-      alive = false; clearInterval(watch); clearTimeout(nudge.current); document.removeEventListener("visibilitychange", hide);
-      try { player.current?.destroy(); } catch { /* gone */ }
-    };
+    return () => { alive = false; clearInterval(watch); clearTimeout(nudge.current); document.removeEventListener("visibilitychange", hide); try { player.current?.destroy(); } catch { /* gone */ } };
   }, [song.video_id]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const press = () => {
     const p = player.current;
     if (!p) return;
     if (phase === "playing") { p.pauseVideo(); go("paused"); setOpen(false); return; }
-    setOpen(true);  // the player is out and on screen before it starts
+    setOpen(true);
     if (phase !== "paused") { p.setVolume(0); p.seekTo(song.start, true); fade(p, 0, 100, 1200); }
     p.playVideo();
     clearTimeout(nudge.current);
     nudge.current = setTimeout(() => { if (phaseRef.current !== "playing" && phaseRef.current !== "blocked") go("video"); }, 2500);
   };
   const playing = phase === "playing";
+  const note = phase === "video" ? "tap the play button on the video to start our song" : phase === "blocked" ? "this song can't play here. open it on YouTube below." : null;
   return (
-    <section ref={cardRef} className={`g-song record-card ${open ? "is-open" : ""}`} data-testid={GUEST.nowPlaying} data-phase={phase}>
-      <div className="rc-pill">
-        <Record label={label} spinning={playing} />
-        <div className="rc-meta">
-          <span className="mono-label">now playing</span>
-          <p className="song-name" data-testid={GUEST.song}>{meta.title}</p>
-          {(meta.by || meta.year) && <p className="rc-by" data-testid="guest-song-by">{[meta.by, meta.year].filter(Boolean).join(" · ")}</p>}
-        </div>
-        <button type="button" className="rc-play" onClick={press} disabled={phase === "loading" || phase === "blocked"}
-          aria-label={playing ? "pause our song" : "play our song"} data-testid={GUEST.songPause}>
-          {playing ? <Pause size={22} /> : <Play size={22} />}
-        </button>
-      </div>
-      <div className="rc-video" aria-hidden={!open}>
-        <iframe ref={frame} className="yt-guest" title={meta.title} src={embedSrc(song.video_id, song.start, end)} allow="autoplay; encrypted-media" />
-      </div>
-      {phase === "video" && <p className="np-hint" data-testid={GUEST.songTapVideo}>tap the play button on the video to start our song</p>}
-      {phase === "blocked" && <p className="np-hint">this song can't play here. <a className="link-btn" href={song.url} target="_blank" rel="noopener noreferrer" data-testid={GUEST.openSong}>open it on YouTube</a></p>}
-    </section>
+    <RecordCard song={song} label={label} cardRef={cardRef} open={open} spinning={playing} phase={phase} onPress={press}
+      pressLabel={playing ? "pause our song" : "play our song"} PressIcon={playing ? Pause : Play} note={note}>
+      <iframe ref={frame} className="yt-guest" title={words(song).title} src={embedSrc(song.video_id, song.start, end)} allow="autoplay; encrypted-media" />
+    </RecordCard>
   );
+};
+
+// Spotify: its official compact embed, started at the host's start point; paused before it slides back
+const SpotifyCard = ({ song, label, cardRef }) => {
+  const host = useRef(null), ctl = useRef(null), seeked = useRef(false), nudge = useRef(null);
+  const [phase, setPhase] = useState("loading");
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    loadSpotify().then((API) => {
+      if (!alive || !host.current) return;
+      API.createController(host.current, { uri: `spotify:track:${song.track_id}`, width: "100%", height: 80 }, (c) => {
+        ctl.current = c;
+        c.addListener("ready", () => setPhase((p) => (p === "loading" ? "ready" : p)));
+        c.addListener("playback_update", (e) => {
+          const { isPaused, position, duration } = e.data;
+          // the host's start point, only when it falls inside what Spotify plays here (a guest who isn't signed in hears a 30-second preview)
+          if (!isPaused && !seeked.current && song.start > 0 && duration > song.start * 1000 + 5000 && position < song.start * 1000 - 1500) { seeked.current = true; c.seek(song.start); }
+          const done = duration && position >= duration - 400;
+          // "playing" only while the position is inside the track, so the record never spins over a silent player
+          if (done) setPhase((p) => (p === "loading" || p === "ready" ? p : "ended"));
+          else if (!isPaused && position > 0) { clearTimeout(nudge.current); setPhase("playing"); setOpen(true); }
+          else if (isPaused && position > 0) setPhase("paused");
+        });
+      });
+    });
+    return () => { alive = false; clearTimeout(nudge.current); try { ctl.current?.destroy(); } catch { /* gone */ } };
+  }, [song.track_id, song.start]);
+  useEffect(() => { if (phase === "ended") setOpen(false); }, [phase]);
+  const press = () => {
+    const c = ctl.current;
+    if (!c) return;
+    if (phase === "playing" || phase === "video") { c.pause(); setPhase("paused"); setOpen(false); return; }
+    setOpen(true);
+    if (phase === "paused") c.resume(); else { seeked.current = false; c.play(); }
+    clearTimeout(nudge.current);
+    nudge.current = setTimeout(() => setPhase((p) => (p === "playing" ? p : "video")), 4000);
+  };
+  const playing = phase === "playing";
+  return (
+    <RecordCard song={song} label={label} cardRef={cardRef} open={open} spinning={playing} phase={phase} onPress={press}
+      pressLabel={playing ? "pause our song" : phase === "video" ? "close the player" : "play our song"} PressIcon={playing ? Pause : phase === "video" ? X : Play}
+      note={phase === "video" ? "press play on the Spotify player" : null}>
+      <div className="sp-host"><div ref={host} /></div>
+    </RecordCard>
+  );
+};
+
+// Apple Music: its official embed plays its own preview; the guest presses play on it. Closing removes the player, so nothing plays unseen.
+const AppleCard = ({ song, label, cardRef }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <RecordCard song={song} label={label} cardRef={cardRef} open={open} spinning={open} phase={open ? "open" : "ready"} onPress={() => setOpen(!open)}
+      pressLabel={open ? "close the player" : "play our song"} PressIcon={open ? X : Play}
+      note={open ? "press play on the Apple Music player" : null}>
+      {open && <iframe className="am-guest" title={words(song).title} src={`${song.embed || `https://embed.music.apple.com/${song.country || "us"}/song/${song.song_id}`}?theme=auto`}
+        allow="autoplay *; encrypted-media *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation" />}
+    </RecordCard>
+  );
+};
+
+export const GuestSong = ({ song, label, cardRef }) => {
+  if (song.provider === "spotify") return <SpotifyCard song={song} label={label} cardRef={cardRef} />;
+  if (song.provider === "apple") return <AppleCard song={song} label={label} cardRef={cardRef} />;
+  return <YouTubeCard song={song} label={label} cardRef={cardRef} />;
 };
