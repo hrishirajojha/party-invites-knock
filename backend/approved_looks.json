@@ -2294,7 +2294,7 @@
  },
  "pat-outdoor_party": {
   "align": "center",
-  "approved": false,
+  "approved": true,
   "image_path": "knock-knock/patterns/outdoor_party-3f8e8b49f6a8.jpg",
   "image_version": "3f8e8b49f6a8",
   "kind": "pattern",

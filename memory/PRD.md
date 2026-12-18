@@ -387,3 +387,4 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Text area on tiled cards: .oc-text::before is a plain card-colour veil at 0.67 opacity, inset -80px, feathered over 80px with intersecting linear masks, so the print sits at 1/3 strength behind the text. No blur.
   - Lowest contrast is house party cream on red at 1/3 print: 6.2:1, so no card needs the crisp panel.
 - Outdoor tile v3 (Dec 2026): ditsy wildflower print (daisies, buttercups, cornflowers, clover, ferns, grasses, a few bees and butterflies), two shades of sage, cut on its exact 512px repeat and laid 2x2. Named 'Ditsy wildflowers' and waiting for the host's approval (the gingham tile was never approved and has been replaced). Review: /review/home-patterns/outdoor-wildflowers-390/1280.jpg
+- All six card tiles approved (outdoor 'Ditsy wildflowers' approved by the host, Dec 2026).
