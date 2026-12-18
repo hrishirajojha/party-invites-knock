@@ -255,6 +255,7 @@ class Rsvp(BaseModel):
     side: Optional[str] = None
     meal: Optional[str] = None
     song_request: str = ""
+    reminder_email: Optional[str] = None
     created_at: str
     updated_at: str
 
@@ -263,7 +264,7 @@ class Rsvp(BaseModel):
         return cls(**{k: v for k, v in doc.items() if k != "_id"})
 
     def mine(self) -> dict:
-        return self.model_dump(include={"name", "answer", "plus_ones", "claim", "note", "ride", "events", "side", "meal", "song_request"})
+        return self.model_dump(include={"name", "answer", "plus_ones", "claim", "note", "ride", "events", "side", "meal", "song_request", "reminder_email"})
 
 
 class LineIn(BaseModel):

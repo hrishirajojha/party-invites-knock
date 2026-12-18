@@ -33,6 +33,7 @@ from maps import create_maps_router
 from clerk_auth import clerk_router
 from hosts import create_host_router
 from invites import create_invite_router  # noqa: E402
+from reminders import create_reminder_router  # noqa: E402
 from inspo import create_inspo_router  # noqa: E402
 from openings import DEFAULT_BELL, DEFAULT_CORNERS, bbox, bell_box, build_layers, to_jpeg  # noqa: E402
 from textstyle import HOUSE_PAIRINGS, house_fix, house_variants, look_mood  # noqa: E402
@@ -857,6 +858,7 @@ app.include_router(create_maps_router(db))
 app.include_router(clerk_router)
 app.include_router(create_host_router(db))
 app.include_router(create_invite_router(db, Template, load_art))
+app.include_router(create_reminder_router(db))
 inspo_router = create_inspo_router(db, Template, load_art)
 app.include_router(inspo_router)
 app.add_middleware(

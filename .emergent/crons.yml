@@ -1,0 +1,8 @@
+crons:
+  - name: bring-reminders
+    description: "Emails guests who asked, at 10am local the day before, what they're bringing"
+    cron: "0,30 * * * *"
+    endpoint: "{{BASE_URL}}/api/cron/reminders"
+    method: POST
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    enabled: true

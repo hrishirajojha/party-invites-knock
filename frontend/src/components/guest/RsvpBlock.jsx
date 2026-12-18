@@ -4,6 +4,7 @@ import { api, errorText } from "@/lib/api";
 import { FailNote } from "@/components/FailNote";
 import { GUEST } from "@/constants/testIds";
 import { EmergentLine } from "@/components/guest/EmergentCredit";
+import { BringReminder } from "@/components/guest/BringReminder";
 
 const ANSWERS = [["in", "I'm in"], ["maybe", "maybe"], ["out", "can't"]];
 const US_ANSWERS = [["in", "attending"], ["out", "not attending"]];
@@ -59,10 +60,11 @@ const WeddingAnswers = ({ inv, form, setForm }) => {
   );
 };
 
-const Confirmation = ({ me, onChange }) => (
+const Confirmation = ({ inv, token, me, onChange }) => (
   <div className="rsvp-done fade-in" data-testid={GUEST.confirm}>
     <p className="rsvp-done-title">{CONFIRM[me.answer]}, {me.name.split(" ")[0]}.</p>
     {me.claim && <p className="field-hint">you're bringing {me.claim}.</p>}
+    {me.claim && me.answer === "in" && inv.when && <BringReminder inv={inv} me={me} token={token} />}
     <button type="button" className="pill" onClick={onChange} data-testid={GUEST.change}>change my answer</button>
     <EmergentLine />
   </div>
@@ -79,7 +81,7 @@ export const RsvpBlock = ({ inv, token, onSaved, onConflict }) => {
   const [error, setError] = useState("");
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
 
-  if (me && !editing) return <Confirmation me={me} onChange={() => setEditing(true)} />;
+  if (me && !editing) return <Confirmation inv={inv} token={token} me={me} onChange={() => setEditing(true)} />;
 
   const submit = async (e) => {
     e.preventDefault();
