@@ -6,7 +6,7 @@ const appearance = {
   variables: {
     colorPrimary: "#7A4A14", colorPrimaryForeground: "#FBF6EA", colorBackground: "#FBF6EA",
     colorForeground: "#15130F", colorInput: "#FBF6EA", colorInputForeground: "#15130F",
-    colorBorder: "#15130F", fontFamily: "Archivo, sans-serif", borderRadius: "12px",
+    colorBorder: "#15130F", fontFamily: "'DM Mono', monospace", borderRadius: "12px",
   },
 };
 

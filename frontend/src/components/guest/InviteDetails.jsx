@@ -13,7 +13,7 @@ const Row = ({ label, children, testId }) => (
 const EventRow = ({ e }) => (
   <Row label={e.label} testId={GUEST.event(e.key)}>
     <span className="g-place">
-      <span className="g-place-name">{e.when_label}</span>
+      <span className="g-place-name g-date">{e.when_label}</span>
       {e.where ? <a className="g-map" href={e.place?.url} target="_blank" rel="noopener noreferrer"><MapPin size={14} /> {e.where}</a>
         : <span className="g-lock">{e.area && `${e.area} · `}<Lock size={14} aria-hidden="true" /> place unlocks when you say you're coming</span>}
       {e.dress && <span className="g-place-address">dress: {e.dress}</span>}
@@ -24,7 +24,7 @@ const EventRow = ({ e }) => (
 export const InviteDetails = ({ inv }) => (
   <section className="g-details">
     {inv.events?.length > 0 ? inv.events.map((e) => <EventRow key={e.key} e={e} />) : <>
-    <Row label="when" testId={GUEST.when}>{inv.when_label}</Row>
+    <Row label="when" testId={GUEST.when}><span className="g-date">{inv.when_label}</span></Row>
     {inv.where ? (
       <Row label="where" testId={GUEST.where}>
         <span className="g-place">

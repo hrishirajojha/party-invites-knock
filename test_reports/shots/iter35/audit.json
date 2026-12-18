@@ -1,0 +1,211 @@
+{
+ "1_first_screen": {
+  "DM Mono 400 15px": [
+   "NOSCRIPT"
+  ],
+  "Instrument Serif 400 28px": [
+   "wordmark",
+   "oc-label"
+  ],
+  "DM Mono 500 14px": [
+   "pill sign-pill",
+   "mono-label"
+  ],
+  "Instrument Serif 400 40px": [
+   "headline"
+  ],
+  "Instrument Serif 400 40px italic": [
+   "EM"
+  ],
+  "Instrument Serif 400 20px italic": [
+   "oc-opens"
+  ]
+ },
+ "2_pick_a_look": {
+  "DM Mono 400 15px": [
+   "NOSCRIPT"
+  ],
+  "Instrument Serif 400 28px": [
+   "wordmark"
+  ],
+  "DM Mono 500 14px": [
+   "back-link",
+   "pill sign-pill",
+   "pill-tab is-on",
+   "pill-tab ",
+   "pill ",
+   "pill pill-lime",
+   "look-name"
+  ],
+  "Instrument Serif 400 40px": [
+   "headline"
+  ],
+  "Instrument Serif 400 40px italic": [
+   "EM"
+  ]
+ },
+ "4_my_own_inspiration": {
+  "DM Mono 400 15px": [
+   "NOSCRIPT",
+   "drop-area ",
+   "P",
+   "ink-input"
+  ],
+  "Instrument Serif 400 28px": [
+   "wordmark",
+   "drop-title"
+  ],
+  "DM Mono 500 14px": [
+   "back-link",
+   "pill sign-pill",
+   "pill-tab ",
+   "pill-tab is-on",
+   "pill ",
+   "pill pill-lime",
+   "mono-label drop-sub",
+   "mono-label"
+  ],
+  "Instrument Serif 400 40px": [
+   "headline"
+  ],
+  "Instrument Serif 400 40px italic": [
+   "EM"
+  ],
+  "Instrument Serif 400 20px italic": [
+   "P",
+   "SPAN",
+   "hint-card hint-card-sm"
+  ]
+ },
+ "5_guest_below_invite": {
+  "DM Mono 400 15px": [
+   "NOSCRIPT",
+   "g-lock",
+   "SPAN",
+   "LI",
+   "ink-input"
+  ],
+  "DM Mono 500 14px": [
+   "g-down is-gone",
+   "mono-label",
+   "pill ",
+   "pill pill-ink pill-big",
+   "pill pill-ink np-btn",
+   "link-btn"
+  ],
+  "Instrument Serif 400 28px": [
+   "g-date",
+   "rsvp-title"
+  ],
+  "Instrument Serif 400 28px italic": [
+   "EM"
+  ],
+  "DM Mono 400 12px": [
+   "A"
+  ],
+  "Instrument Serif 400 20px": [
+   "song-name"
+  ]
+ },
+ "6_rsvp_confirmation": {
+  "DM Mono 400 15px": [
+   "NOSCRIPT",
+   "g-place-name",
+   "LI"
+  ],
+  "DM Mono 500 14px": [
+   "g-down is-gone",
+   "mono-label",
+   "pill",
+   "pill np-btn",
+   "link-btn"
+  ],
+  "Instrument Serif 400 28px": [
+   "g-date"
+  ],
+  "DM Mono 400 12px": [
+   "g-map",
+   "A"
+  ],
+  "Instrument Serif 400 20px italic": [
+   "rsvp-done-title",
+   "SPAN"
+  ],
+  "Instrument Serif 400 20px": [
+   "song-name"
+  ]
+ },
+ "3_details": {
+  "DM Mono 400 15px": [
+   "NOSCRIPT",
+   "editor-preview",
+   "ink-input",
+   "day-card "
+  ],
+  "Instrument Serif 400 28px": [
+   "wordmark",
+   "day-num"
+  ],
+  "DM Mono 500 14px": [
+   "back-link",
+   "host-menu-link",
+   "host-initial",
+   "pill",
+   "mono-label",
+   "char-count mono-label ",
+   "SPAN",
+   "pill "
+  ],
+  "Instrument Serif 400 40px": [
+   "headline",
+   "time-big"
+  ],
+  "Instrument Serif 400 40px italic": [
+   "EM"
+  ],
+  "Instrument Serif 400 20px italic": [
+   "field-hint preview-hint",
+   "day-mon",
+   "field-hint"
+  ],
+  "DM Mono 400 12px": [
+   "SPAN"
+  ]
+ },
+ "7_host_page": {
+  "DM Mono 400 15px": [
+   "NOSCRIPT"
+  ],
+  "Instrument Serif 400 28px": [
+   "wordmark",
+   "g-date",
+   "h-count-n",
+   "h-title"
+  ],
+  "DM Mono 500 14px": [
+   "host-menu-link",
+   "host-initial",
+   "back-link",
+   "mono-label keep-case",
+   "mono-label",
+   "pill ",
+   "pill pill-ink",
+   "pill"
+  ],
+  "Instrument Serif 400 40px": [
+   "headline"
+  ],
+  "Instrument Serif 400 40px italic": [
+   "EM"
+  ],
+  "Instrument Serif 400 28px italic": [
+   "EM"
+  ],
+  "Instrument Serif 400 20px italic": [
+   "field-hint"
+  ],
+  "DM Mono 400 12px": [
+   "A"
+  ]
+ }
+}

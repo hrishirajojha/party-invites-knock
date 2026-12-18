@@ -29,7 +29,7 @@ export default function PartyPage() {
     <HostShell testId={HOSTAUTH.partyPage}>
       <Link to="/parties" className="back-link" data-testid={HOSTAUTH.backToParties}>← my invites</Link>
       <h1 className="headline">{data.invite.fields.title} <em>guest list</em></h1>
-      <p className="mono-label keep-case h-when">{data.when_label} · {placeLine(data.invite.fields.where, data.invite.fields.area)}</p>
+      <p className="keep-case h-when"><span className="g-date">{data.when_label}</span> <span className="mono-label keep-case">{placeLine(data.invite.fields.where, data.invite.fields.area)}</span></p>
       <Counts counts={data.counts} occasion={data.invite.occasion} />
       <GuestList guests={data.guests} limit={data.invite.fields.plus_ones_max ?? 5} occasion={data.invite.occasion} />
       <PlusLimit value={data.invite.fields.plus_ones_max ?? null} onChange={setLimit} disabled={saving} />

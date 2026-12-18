@@ -214,3 +214,8 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Docks into the record card (SongSlot) when the clip ends or the slot scrolls into view; blocked start -> pulsing "tap to play"; clip window kept (seek to start, stop at end).
 - Test /app/tests/e2e/iter34_song_autoplay.py (test invites SONGhp/xm/ny/bd/iw/us/od): Chrome 390 + 1280 all 7 start by themselves; iPhone emulation (Chromium, iPhone 13 profile, gesture-required policy) all 7 show "tap to play".
 - Noted: no seasonal or birthday looks are approved in the db or approved_looks.json.
+
+## 2026-12-18 App screens: two typefaces
+- App screens use only Instrument Serif (display 40/56, heading 28/36, note italic 20, song title 20) and DM Mono (body 400 15/1.5, label 500 14 +0.02em, small 400 12) via CSS vars --f-* at the top of App.css. Archivo, DM Sans and Caveat removed from screens (Archivo dropped from the font link). Tiro Devanagari Hindi is only a glyph fallback for Hindi text.
+- Untouched: invite artwork text, pairing samples (.pairing-*, .variant), closed-card title, envelope initials.
+- Dates use .g-date (guest details, host heading line). Audit + 390 shots: /app/tests/e2e/iter35_fonts.py -> /review/app-fonts-390.jpg.
