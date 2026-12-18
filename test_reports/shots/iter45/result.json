@@ -13,11 +13,15 @@
  },
  "390x844_ny-disco-dancer_invite_created": {
   "pass": true,
-  "info": "LkJrVUh"
+  "info": "MbuwGum"
  },
  "390x844_ny-disco-dancer_guest_heading": {
   "pass": true,
-  "info": "Midnight at the Mehtas | One last dance before the | countdown | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHEN YO"
+  "info": "Midnight at the Mehtas | One last dance before the | countdown | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHEN | YO"
+ },
+ "390x844_ny-disco-dancer_smallest_text": {
+  "pass": true,
+  "info": "[['SAT 26 DEC \u00b7 8 PM', 12.0824], ['ADDRESS UNLOCKS WHEN', 12.0824], ['YOU RSVP', 12.0824], ['when', 14]]"
  },
  "390x844_ny-disco-dancer_guest_button_contrast": {
   "pass": true,
@@ -36,86 +40,6 @@
   "info": "2 buttons; low: []"
  },
  "390x844_ny-disco-dancer_confirmed_panels_inside_screen": {
-  "pass": true,
-  "info": "[]"
- },
- "390x844_ny-gold-gown_grid_four_looks": {
-  "pass": true,
-  "info": "['ny-deco-champagne', 'ny-champagne-tower', 'ny-disco-dancer', 'ny-gold-gown']"
- },
- "390x844_ny-gold-gown_pick_look_button_contrast": {
-  "pass": true,
-  "info": "11 buttons; low: []"
- },
- "390x844_ny-gold-gown_details_button_contrast": {
-  "pass": true,
-  "info": "205 buttons; low: []"
- },
- "390x844_ny-gold-gown_invite_created": {
-  "pass": true,
-  "info": "57i3W5p"
- },
- "390x844_ny-gold-gown_guest_heading": {
-  "pass": true,
-  "info": "Midnight at the Mehtas | One last dance before the | countdown | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHEN YO"
- },
- "390x844_ny-gold-gown_guest_button_contrast": {
-  "pass": true,
-  "info": "4 buttons; low: []"
- },
- "390x844_ny-gold-gown_rsvp_filled_button_contrast": {
-  "pass": true,
-  "info": "5 buttons; low: []"
- },
- "390x844_ny-gold-gown_rsvp_confirmed": {
-  "pass": true,
-  "info": ""
- },
- "390x844_ny-gold-gown_confirmed_button_contrast": {
-  "pass": true,
-  "info": "2 buttons; low: []"
- },
- "390x844_ny-gold-gown_confirmed_panels_inside_screen": {
-  "pass": true,
-  "info": "[]"
- },
- "390x844_ny-deco-champagne_grid_four_looks": {
-  "pass": true,
-  "info": "['ny-deco-champagne', 'ny-champagne-tower', 'ny-disco-dancer', 'ny-gold-gown']"
- },
- "390x844_ny-deco-champagne_pick_look_button_contrast": {
-  "pass": true,
-  "info": "11 buttons; low: []"
- },
- "390x844_ny-deco-champagne_details_button_contrast": {
-  "pass": true,
-  "info": "205 buttons; low: []"
- },
- "390x844_ny-deco-champagne_invite_created": {
-  "pass": true,
-  "info": "wymlXdg"
- },
- "390x844_ny-deco-champagne_guest_heading": {
-  "pass": true,
-  "info": "Midnight at the Mehtas | One last dance before the countdown | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHEN YO"
- },
- "390x844_ny-deco-champagne_guest_button_contrast": {
-  "pass": true,
-  "info": "4 buttons; low: []"
- },
- "390x844_ny-deco-champagne_rsvp_filled_button_contrast": {
-  "pass": true,
-  "info": "5 buttons; low: []"
- },
- "390x844_ny-deco-champagne_rsvp_confirmed": {
-  "pass": true,
-  "info": ""
- },
- "390x844_ny-deco-champagne_confirmed_button_contrast": {
-  "pass": true,
-  "info": "2 buttons; low: []"
- },
- "390x844_ny-deco-champagne_confirmed_panels_inside_screen": {
   "pass": true,
   "info": "[]"
  }

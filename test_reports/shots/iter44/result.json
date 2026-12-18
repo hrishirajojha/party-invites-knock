@@ -1,44 +1,4 @@
 {
- "390x844_xm-lace-and-stripes_grid_four_looks": {
-  "pass": true,
-  "info": "['xm-lace-and-stripes', 'xm-ornament-garland', 'xm-tartan-place-card', 'xm-stitched-wreath']"
- },
- "390x844_xm-lace-and-stripes_pick_look_button_contrast": {
-  "pass": true,
-  "info": "11 buttons; low: []"
- },
- "390x844_xm-lace-and-stripes_details_button_contrast": {
-  "pass": true,
-  "info": "205 buttons; low: []"
- },
- "390x844_xm-lace-and-stripes_invite_created": {
-  "pass": true,
-  "info": "HFjXdKF"
- },
- "390x844_xm-lace-and-stripes_guest_heading": {
-  "pass": false,
-  "info": "Christmas at | the Wilsons | Mulled wine and | carols by the fire | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHEN | Y"
- },
- "390x844_xm-lace-and-stripes_guest_button_contrast": {
-  "pass": true,
-  "info": "4 buttons; low: []"
- },
- "390x844_xm-lace-and-stripes_rsvp_filled_button_contrast": {
-  "pass": true,
-  "info": "5 buttons; low: []"
- },
- "390x844_xm-lace-and-stripes_rsvp_confirmed": {
-  "pass": true,
-  "info": ""
- },
- "390x844_xm-lace-and-stripes_confirmed_button_contrast": {
-  "pass": true,
-  "info": "2 buttons; low: []"
- },
- "390x844_xm-lace-and-stripes_confirmed_panels_inside_screen": {
-  "pass": true,
-  "info": "[]"
- },
  "390x844_xm-ornament-garland_grid_four_looks": {
   "pass": true,
   "info": "['xm-lace-and-stripes', 'xm-ornament-garland', 'xm-tartan-place-card', 'xm-stitched-wreath']"
@@ -53,11 +13,15 @@
  },
  "390x844_xm-ornament-garland_invite_created": {
   "pass": true,
-  "info": "7u7rhkn"
+  "info": "Qupbr3H"
  },
  "390x844_xm-ornament-garland_guest_heading": {
-  "pass": false,
+  "pass": true,
   "info": "Christmas at | the Wilsons | Mulled wine and | carols by the fire | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHEN | Y"
+ },
+ "390x844_xm-ornament-garland_smallest_text": {
+  "pass": true,
+  "info": "[['when', 14], ['where', 14], ['Koregaon Park', 15], [\"\u201cI'm in\u201d\", 15]]"
  },
  "390x844_xm-ornament-garland_guest_button_contrast": {
   "pass": true,
@@ -76,6 +40,50 @@
   "info": "2 buttons; low: []"
  },
  "390x844_xm-ornament-garland_confirmed_panels_inside_screen": {
+  "pass": true,
+  "info": "[]"
+ },
+ "390x844_xm-lace-and-stripes_grid_four_looks": {
+  "pass": true,
+  "info": "['xm-lace-and-stripes', 'xm-ornament-garland', 'xm-tartan-place-card', 'xm-stitched-wreath']"
+ },
+ "390x844_xm-lace-and-stripes_pick_look_button_contrast": {
+  "pass": true,
+  "info": "11 buttons; low: []"
+ },
+ "390x844_xm-lace-and-stripes_details_button_contrast": {
+  "pass": true,
+  "info": "205 buttons; low: []"
+ },
+ "390x844_xm-lace-and-stripes_invite_created": {
+  "pass": true,
+  "info": "expwJct"
+ },
+ "390x844_xm-lace-and-stripes_guest_heading": {
+  "pass": true,
+  "info": "Christmas at | the Wilsons | Mulled wine and | carols by the fire | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHEN | Y"
+ },
+ "390x844_xm-lace-and-stripes_smallest_text": {
+  "pass": true,
+  "info": "[['SAT 26 DEC \u00b7 8 PM', 12.8847], ['ADDRESS UNLOCKS WHEN', 12.8847], ['YOU RSVP', 12.8847], ['when', 14]]"
+ },
+ "390x844_xm-lace-and-stripes_guest_button_contrast": {
+  "pass": true,
+  "info": "4 buttons; low: []"
+ },
+ "390x844_xm-lace-and-stripes_rsvp_filled_button_contrast": {
+  "pass": true,
+  "info": "5 buttons; low: []"
+ },
+ "390x844_xm-lace-and-stripes_rsvp_confirmed": {
+  "pass": true,
+  "info": ""
+ },
+ "390x844_xm-lace-and-stripes_confirmed_button_contrast": {
+  "pass": true,
+  "info": "2 buttons; low: []"
+ },
+ "390x844_xm-lace-and-stripes_confirmed_panels_inside_screen": {
   "pass": true,
   "info": "[]"
  }

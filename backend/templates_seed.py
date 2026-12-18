@@ -121,7 +121,7 @@ OUTDOOR = [
 NEW_YEAR = [
     _look("ny-deco-champagne", "Deco champagne", "bold", "#E2BE6E", "#1B1712",
           "Vintage printed Art Deco poster on thick cream card stock with visible paper grain, flat front-on view, filling the whole frame edge to edge. A thick matte gold foil Art Deco border runs around the card a little in from the edges, with stepped corners. In the middle, a tall arched window, about two thirds of the card width and half of its height, showing a grainy black and white-toned vintage photograph of a champagne coupe tower being poured, amber champagne, on a black background. Directly above the arch, one wide black fan-shaped Art Deco banner with gold foil edging, spanning most of the card width, completely plain and empty. Directly below the arch, one cream rounded plaque with a thin gold outline, about two thirds of the card width, completely plain and empty. Small gold Art Deco stars in the cream corners. Text spaces: the black banner and the cream plaque.",
-          [_area(24, 11.5, 52, 6), _area(25, 81.5, 50, 6)], spaces=True, title_band=True),
+          [_area(24, 11.5, 52, 6), _area(13, 78.6, 74, 13.4)], spaces=True, title_band=True),
     _look("ny-champagne-tower", "Champagne tower", "classic", "#1B1712", "#8A6A2A",
           "Warm ivory paper with ink and wash illustration: a tower of champagne coupes along the bottom third, small gold confetti dots near the top edge only. Text space: the plain upper half of the page, empty ivory paper, large enough for a big party name, a tagline and three lines of details.",
           [_area(10, 10, 80, 40)]),
@@ -132,7 +132,7 @@ CHRISTMAS = [
           [_area(24, 38, 52, 40)]),
     _look("xm-ornament-garland", "Ornament garland", "retro", "#FFF6EA", "#F7DDB0",
           "Hand-painted watercolour on cold-press watercolour paper with visible grain, flat front-on view: a deep burgundy painted ground fills the whole page edge to edge. All around the edges, cropped by the edges, a frame of hand-painted watercolour Christmas baubles: striped, floral and ribbed, in red, pink, deep green, white and soft blue, with small gold caps, joined by strings of tiny painted beads, loose pink ribbons and small gold stars. The baubles stay at the outer edges; the centre is a large area of plain burgundy with nothing in it. Text space: the plain burgundy centre.",
-          [_area(25, 30, 50, 40)]),
+          [_area(19, 25, 62, 50)]),
     _look("xm-tartan-place-card", "Tartan place card", "classic", "#2A1A0E", "#7A1E1E",
           "Photograph from directly above: red and green wool tartan fabric with visible weave fills the frame. In the centre lies one large plain cream paper place card, about two thirds of the image width, tied with natural twine, with one small sprig of holly with red berries tucked under the twine at its top corner. Text space: the plain cream place card, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
           [_area(34, 34, 52, 44)]),
@@ -162,14 +162,6 @@ HOUSE_PARTY = [
         "variants": [_v("Archivo Black", "DM Serif Display", "#15130F"),
                      _v("Anton", "Instrument Serif", "#15130F"),
                      _v("Alfa Slab One", "Playfair Display", "#15130F")],
-    },
-    {
-        "id": "hp-scrapbook-note", "name": "Scrapbook note",
-        "prompt": "Scrapbook collage on a dark purple grainy paper ground: a blank sheet of lined notebook paper taped at a slight angle in the upper part, a blank yellow sticky note in the lower right, vintage black-and-white party snapshots, paper party hats and a slice of cake around the edges. Text areas: the blank notebook paper and the blank sticky note.",
-        "text_areas": [_area(16, 18, 60, 38), _area(54, 64, 32, 18)], "align": "left", "plate": None,
-        "variants": [_v("Caveat", "Caveat", "#1E2A5A", caps=False),
-                     _v("Kalam", "Kalam", "#1E2A5A", caps=False),
-                     _v("Gochi Hand", "Gochi Hand", "#15130F", caps=False)],
     },
     {
         "id": "hp-red-line-art", "name": "Red line art",

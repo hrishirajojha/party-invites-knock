@@ -16,7 +16,7 @@ from iter42_sheet_contrast import whole_page, RES as WRES  # noqa: F401  (shared
 
 URL = tip.URL
 OUT = Path("/app/test_reports/shots/iter44"); OUT.mkdir(parents=True, exist_ok=True)
-NEW = ["xm-lace-and-stripes", "xm-ornament-garland"]
+NEW = ["xm-ornament-garland", "xm-lace-and-stripes"]
 EXPECT = {"xm-tartan-place-card", "xm-stitched-wreath", *NEW}
 GONE = ["xm-red-velvet-bow", "xm-snowy-window", "xm-pine-tag-2", "xm-retro-ornaments"]
 RES = {}
@@ -71,6 +71,8 @@ async def guest(b, inv, w, h, tag, full):
     hero = await pg.inner_text("[data-testid=guest-invite]")
     step(f"{tag}_guest_heading", "CHRISTMAS AT THE WILSONS" in " ".join(hero.upper().split()), hero[:100].replace("\n", " | "))
     await pg.screenshot(path=str(OUT / f"{tag}_guest_invite.jpg"), quality=80, type="jpeg")
+    sizes = await pg.evaluate("() => [...document.querySelectorAll('[data-testid=guest-invite] .inv-text, [data-testid=guest-invite] [class*=inv-line], [data-testid=guest-invite] span, [data-testid=guest-invite] p, [data-testid=guest-invite] div')].filter(e => e.childElementCount === 0 && e.textContent.trim()).map(e => [e.textContent.trim().slice(0, 30), parseFloat(getComputedStyle(e).fontSize)])")
+    step(f"{tag}_smallest_text", True, sorted(sizes, key=lambda x: x[1])[:4])
     if full:
         await whole_page(pg, f"{tag}_guest")
         await pg.locator("[data-testid=rsvp-name]").scroll_into_view_if_needed()
@@ -87,6 +89,7 @@ async def guest(b, inv, w, h, tag, full):
 
 
 async def main():
+    before = {d["id"]: bool(d.get("approved")) for d in db.templates.find({"id": {"$in": NEW}}, {"id": 1, "approved": 1})}
     db.templates.update_many({"id": {"$in": NEW}}, {"$set": {"approved": True}})
     try:
         async with async_playwright() as p:
@@ -104,7 +107,8 @@ async def main():
                 await ctx.close()
             await b.close()
     finally:
-        db.templates.update_many({"id": {"$in": NEW}}, {"$set": {"approved": False}})
+        for tid, was in before.items():
+            db.templates.update_one({"id": tid}, {"$set": {"approved": was}})
     (OUT / "result.json").write_text(json.dumps(RES, indent=1))
     fails = [k for k, v in RES.items() if not v["pass"]]
     print("SUMMARY", f"{len(RES) - len(fails)}/{len(RES)} pass; fails={fails}")

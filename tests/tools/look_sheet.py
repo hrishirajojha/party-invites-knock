@@ -9,7 +9,8 @@ from storage import get_object
 
 db = pymongo.MongoClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
 out, title, groups = sys.argv[1], sys.argv[2], [g.split("=", 1) for g in sys.argv[3:]]
-TW, TH, PAD, HEAD = 270, 480, 24, 64
+S = float(os.environ.get("SHEET_SCALE", "1"))
+TW, TH, PAD, HEAD = int(270 * S), int(480 * S), 24, 64
 F = lambda s: ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", s)
 cols = max(len(ids.split(",")) for _, ids in groups)
 W = PAD + cols * (TW + PAD)

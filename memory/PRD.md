@@ -302,3 +302,9 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - textstyle._space_extremes: the "as designed" name colour check follows the space's tilt.
 - Birthday approved (pinned): Balloon bunch, Ruby disco, Birthday collage (banknotes → red/gold ribbon curls), Martini toast, Gold foil.
 - Test: iter45_newyear_looks.py (390, 30/30).
+
+## 2026-12 Final look approvals
+- Approved & pinned: Gold gown, Disco dancer (face/hair redrawn generic, details area x6 y56 w45.5 h16 = uncovered orange only), Deco champagne (painted larger cream plaque; details area x13 y78.6 w74 h13.4 → 13.1px details at 390), Lace and stripes, Ornament garland (text area widened to x19 y25 w62 h50).
+- Scrapbook note retired/deleted (no invites; dropped from seed). Dusk garden: cream arched band around the pond removed (Gemini edit composited below 66%), uploaded: True, NOT approved.
+- Approved totals: Birthday 5, Christmas 4, NYE 4, House 5, Outdoor 5, Indian wedding 5, US wedding 4. Sheet: /review/final-looks-all-occasions.jpg (tests/tools/look_sheet.py, SHEET_SCALE env).
+- iter43/44/45 now restore each look's previous approval state after the run and log the smallest invite text size.

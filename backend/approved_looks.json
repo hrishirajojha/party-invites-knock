@@ -1194,13 +1194,93 @@
    }
   ]
  },
- "ny-disco-dancer": {
+ "ny-deco-champagne": {
   "align": "center",
-  "approved": false,
+  "approved": true,
   "font_mood": "bold",
   "group": "new_year",
-  "image_path": "knock-knock/art/ny-disco-dancer/804ef52337dd4f0089a2921415fe1bd2.jpg",
-  "image_version": "804ef52337dd4f0089a2921415fe1bd2",
+  "image_path": "knock-knock/art/ny-deco-champagne/e8fd6bb3cb6542da9e9ef2e67ff5286a.jpg",
+  "image_version": "e8fd6bb3cb6542da9e9ef2e67ff5286a",
+  "kind": "template",
+  "name": "Deco champagne",
+  "occasion": "seasonal_party",
+  "order": 0,
+  "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render, no neon glow. Few elements, placed with care, nothing extra. No words, letters, numbers, logos or watermarks. No faces (hands are fine). No religious symbols. Original artwork, not a copy of any existing invitation or poster. No paper border, torn or deckled edge, or margin: the artwork runs to all four edges. Vintage printed Art Deco poster on thick cream card stock with visible paper grain, flat front-on view, filling the whole frame edge to edge. A thick matte gold foil Art Deco border runs around the card a little in from the edges, with stepped corners. In the middle, a tall arched window, about two thirds of the card width and half of its height, showing a grainy black and white-toned vintage photograph of a champagne coupe tower being poured, amber champagne, on a black background. Directly above the arch, one wide black fan-shaped Art Deco banner with gold foil edging, spanning most of the card width, completely plain and empty. Directly below the arch, one cream rounded plaque with a thin gold outline, about two thirds of the card width, completely plain and empty. Small gold Art Deco stars in the cream corners. Text spaces: the black banner and the cream plaque.",
+  "spaces": true,
+  "text_areas": [
+   {
+    "h": 6,
+    "w": 52,
+    "x": 24,
+    "y": 11.5
+   },
+   {
+    "h": 13.4,
+    "w": 74,
+    "x": 13,
+    "y": 78.6
+   }
+  ],
+  "title_band": true,
+  "uploaded": true,
+  "variants": [
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#1B1712",
+    "caps": false,
+    "color": "#E2BE6E",
+    "detail": "DM Mono",
+    "display": "Bebas Neue"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#1B1712",
+    "caps": false,
+    "color": "#E2BE6E",
+    "detail": "Josefin Sans",
+    "display": "Titan One"
+   },
+   {
+    "accent": "Covered By Your Grace",
+    "accent_color": "#1B1712",
+    "caps": false,
+    "color": "#E2BE6E",
+    "detail": "Space Mono",
+    "display": "Sedgwick Ave Display"
+   },
+   {
+    "accent": "DM Mono",
+    "accent_color": "#1B1712",
+    "caps": false,
+    "color": "#E2BE6E",
+    "detail": "DM Mono",
+    "display": "Pixel"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#1B1712",
+    "caps": false,
+    "color": "#E2BE6E",
+    "detail": "Josefin Sans",
+    "display": "Yesteryear"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#1B1712",
+    "caps": false,
+    "color": "#E2BE6E",
+    "detail": "Marcellus SC",
+    "display": "Old London"
+   }
+  ]
+ },
+ "ny-disco-dancer": {
+  "align": "center",
+  "approved": true,
+  "font_mood": "bold",
+  "group": "new_year",
+  "image_path": "knock-knock/art/ny-disco-dancer/8ee1f0f746c04a319c65e42390bc0b56.jpg",
+  "image_version": "8ee1f0f746c04a319c65e42390bc0b56",
   "kind": "template",
   "name": "Disco dancer",
   "occasion": "seasonal_party",
@@ -1216,11 +1296,10 @@
     "y": 17.6
    },
    {
-    "h": 16.3,
-    "tilt": 0.0,
-    "w": 54,
-    "x": 6.3,
-    "y": 55.8
+    "h": 16,
+    "w": 45.5,
+    "x": 6,
+    "y": 56
    }
   ],
   "title_band": true,
@@ -1278,7 +1357,7 @@
  },
  "ny-gold-gown": {
   "align": "center",
-  "approved": false,
+  "approved": true,
   "font_mood": "retro",
   "group": "new_year",
   "image_path": "knock-knock/art/ny-gold-gown/37e1a8aa90794ed5a77c00fe8e07e398.jpg",
@@ -1432,6 +1511,78 @@
     "color": "#1E2A52",
     "detail": "Marcellus SC",
     "display": "Cormorant Garamond"
+   }
+  ]
+ },
+ "op-dusk-garden": {
+  "align": "center",
+  "approved": false,
+  "font_mood": "classic",
+  "image_path": "knock-knock/art/op-dusk-garden/11c318c8f98b460ebd1ac230454e85da.jpg",
+  "image_version": "11c318c8f98b460ebd1ac230454e85da",
+  "kind": "template",
+  "name": "Dusk garden",
+  "occasion": "outdoor_party",
+  "order": 3,
+  "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render. Few elements, nothing extra. No words, letters, numbers, logos or watermarks. No faces. Original artwork. Indian miniature painting style on handmade paper: a garden at dusk with a soft pink sky, dense dark-green trees on the left and right, two deer, a lotus pond in front at the bottom. Text space: the calm pink sky and plain lawn in the centre.",
+  "text_areas": [
+   {
+    "h": 27.0,
+    "tilt": 0,
+    "w": 56.0,
+    "x": 22.0,
+    "y": 5.0
+   }
+  ],
+  "uploaded": true,
+  "variants": [
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#7A2E3A",
+    "caps": false,
+    "color": "#2A1E22",
+    "detail": "Marcellus SC",
+    "display": "Cormorant Garamond"
+   },
+   {
+    "accent": "Covered By Your Grace",
+    "accent_color": "#7A2E3A",
+    "caps": false,
+    "color": "#2A1E22",
+    "detail": "DM Mono",
+    "display": "Playfair Display"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#7A2E3A",
+    "caps": false,
+    "color": "#2A1E22",
+    "detail": "Josefin Sans",
+    "display": "Yesteryear"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#7A2E3A",
+    "caps": false,
+    "color": "#2A1E22",
+    "detail": "DM Mono",
+    "display": "Special Elite"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#7A2E3A",
+    "caps": false,
+    "color": "#2A1E22",
+    "detail": "DM Mono",
+    "display": "Bebas Neue"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#7A2E3A",
+    "caps": false,
+    "color": "#2A1E22",
+    "detail": "Josefin Sans",
+    "display": "Titan One"
    }
   ]
  },
@@ -2366,6 +2517,148 @@
     "color": "#4A1E28",
     "detail": "DM Mono",
     "display": "Gloock"
+   }
+  ]
+ },
+ "xm-lace-and-stripes": {
+  "align": "center",
+  "approved": true,
+  "font_mood": "retro",
+  "group": "christmas",
+  "image_path": "knock-knock/art/xm-lace-and-stripes/8cb13b8b3628489ebc62ae199a6c8234.jpg",
+  "image_version": "8cb13b8b3628489ebc62ae199a6c8234",
+  "kind": "template",
+  "name": "Lace and stripes",
+  "occasion": "seasonal_party",
+  "order": 0,
+  "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render, no neon glow. Few elements, placed with care, nothing extra. No words, letters, numbers, logos or watermarks. No faces (hands are fine). No religious symbols. Original artwork, not a copy of any existing invitation or poster. No paper border, torn or deckled edge, or margin: the artwork runs to all four edges. Printed on thick matte paper with visible grain, flat front-on view: the whole background is deep oxblood and burgundy vertical stripes of equal width, edge to edge. Over it, one large antique cream cotton lace doily with a scalloped, openwork edge and embossed floral corners fills most of the page, leaving only a band of stripes around it. Inside the lace frame, a large area of plain smooth cream paper. In the upper third of that cream paper, one small vintage storybook-style hand-painted reindeer in soft browns pulling a small wooden sleigh that carries a little decorated green tree, about one third of the cream width. Below the reindeer, the cream paper is completely plain and empty. Text space: the plain cream paper below the reindeer.",
+  "text_areas": [
+   {
+    "h": 40,
+    "w": 52,
+    "x": 24,
+    "y": 38
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#8E2428",
+    "caps": false,
+    "color": "#7A1E22",
+    "detail": "Josefin Sans",
+    "display": "Yesteryear"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#8E2428",
+    "caps": false,
+    "color": "#7A1E22",
+    "detail": "DM Mono",
+    "display": "Bebas Neue"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#8E2428",
+    "caps": false,
+    "color": "#7A1E22",
+    "detail": "Josefin Sans",
+    "display": "Titan One"
+   },
+   {
+    "accent": "DM Mono",
+    "accent_color": "#8E2428",
+    "caps": false,
+    "color": "#7A1E22",
+    "detail": "DM Mono",
+    "display": "Pixel"
+   },
+   {
+    "accent": "Covered By Your Grace",
+    "accent_color": "#8E2428",
+    "caps": false,
+    "color": "#7A1E22",
+    "detail": "Space Mono",
+    "display": "Sedgwick Ave Display"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#8E2428",
+    "caps": false,
+    "color": "#7A1E22",
+    "detail": "Marcellus SC",
+    "display": "Old London"
+   }
+  ]
+ },
+ "xm-ornament-garland": {
+  "align": "center",
+  "approved": true,
+  "font_mood": "retro",
+  "group": "christmas",
+  "image_path": "knock-knock/art/xm-ornament-garland/f285e2a04d6c4e75b4caa00803d651ad.jpg",
+  "image_version": "f285e2a04d6c4e75b4caa00803d651ad",
+  "kind": "template",
+  "name": "Ornament garland",
+  "occasion": "seasonal_party",
+  "order": 1,
+  "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render, no neon glow. Few elements, placed with care, nothing extra. No words, letters, numbers, logos or watermarks. No faces (hands are fine). No religious symbols. Original artwork, not a copy of any existing invitation or poster. No paper border, torn or deckled edge, or margin: the artwork runs to all four edges. Hand-painted watercolour on cold-press watercolour paper with visible grain, flat front-on view: a deep burgundy painted ground fills the whole page edge to edge. All around the edges, cropped by the edges, a frame of hand-painted watercolour Christmas baubles: striped, floral and ribbed, in red, pink, deep green, white and soft blue, with small gold caps, joined by strings of tiny painted beads, loose pink ribbons and small gold stars. The baubles stay at the outer edges; the centre is a large area of plain burgundy with nothing in it. Text space: the plain burgundy centre.",
+  "text_areas": [
+   {
+    "h": 50,
+    "w": 62,
+    "x": 19,
+    "y": 25
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#F7DDB0",
+    "caps": false,
+    "color": "#FFF6EA",
+    "detail": "Josefin Sans",
+    "display": "Yesteryear"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#F7DDB0",
+    "caps": false,
+    "color": "#FFF6EA",
+    "detail": "DM Mono",
+    "display": "Bebas Neue"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#F7DDB0",
+    "caps": false,
+    "color": "#FFF6EA",
+    "detail": "Josefin Sans",
+    "display": "Titan One"
+   },
+   {
+    "accent": "DM Mono",
+    "accent_color": "#F7DDB0",
+    "caps": false,
+    "color": "#FFF6EA",
+    "detail": "DM Mono",
+    "display": "Pixel"
+   },
+   {
+    "accent": "Covered By Your Grace",
+    "accent_color": "#F7DDB0",
+    "caps": false,
+    "color": "#FFF6EA",
+    "detail": "Space Mono",
+    "display": "Sedgwick Ave Display"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#F7DDB0",
+    "caps": false,
+    "color": "#FFF6EA",
+    "detail": "Marcellus SC",
+    "display": "Old London"
    }
   ]
  },

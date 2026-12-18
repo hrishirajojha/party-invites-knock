@@ -884,7 +884,7 @@ RETIRED_LOOKS = ["hp-sticker-party", "hp-desi-pop", "hp-carpet-velvet", "open-ho
                  "xm-red-velvet-bow", "xm-snowy-window", "xm-pine-tag-2", "xm-retro-ornaments",
                  "us-oxblood-seal", "us-coastal-navy", "us-night-sky",
                  "ny-midnight-sparklers", "ny-disco-countdown", "ny-confetti-morning", "ny-midnight-watch", "ny-gold-fringe",
-                 "bd-kids-pop", "bd-evening-glam", "bd-soft-pastel"]
+                 "bd-kids-pop", "bd-evening-glam", "bd-soft-pastel", "hp-scrapbook-note"]
 
 
 async def retire_looks() -> None:
