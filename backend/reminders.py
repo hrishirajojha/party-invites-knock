@@ -13,7 +13,7 @@ from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, EmailStr, Field
 
-from emailer import send_email
+from emailer import app_url, send_email
 from maps import place_line
 from invites import sha
 from render import format_when
@@ -63,11 +63,6 @@ def _email(title: str, when_label: str, where: str, item: str, invite_url: str, 
     return subject, html
 
 
-def base_url(request: Request) -> str:
-    proto = request.headers.get("x-forwarded-proto", request.url.scheme).split(",")[0].strip()
-    return f"{proto}://{request.headers.get('x-forwarded-host') or request.headers.get('host')}"
-
-
 def create_reminder_router(db) -> APIRouter:
     r = APIRouter(prefix="/api")
 
@@ -78,7 +73,7 @@ def create_reminder_router(db) -> APIRouter:
         return doc
 
     @r.put("/invites/{invite_id}/reminder")
-    async def set_reminder(invite_id: str, body: ReminderIn, request: Request, x_guest_token: Annotated[Optional[str], Header()] = None):
+    async def set_reminder(invite_id: str, body: ReminderIn, x_guest_token: Annotated[Optional[str], Header()] = None):
         doc = await mine(invite_id, x_guest_token)
         if doc.get("answer") != "in" or not doc.get("claim"):
             raise HTTPException(400, "Claim something to bring first")
@@ -87,7 +82,7 @@ def create_reminder_router(db) -> APIRouter:
         if last and doc.get("reminder_email") and datetime.fromisoformat(last) > now - timedelta(seconds=20):
             raise HTTPException(429, "Saved a moment ago. Try again in a few seconds.")
         await db.rsvps.update_one({"id": doc["id"]}, {"$set": {
-            "reminder_email": str(body.email).lower(), "reminder_tz": _zone(body.tz).key, "reminder_base": base_url(request),
+            "reminder_email": str(body.email).lower(), "reminder_tz": _zone(body.tz).key,
             "reminder_stop": doc.get("reminder_stop") or secrets.token_urlsafe(24), "reminder_set_at": now.isoformat()}})
         return {"reminder_email": str(body.email).lower()}
 
@@ -107,11 +102,11 @@ def create_reminder_router(db) -> APIRouter:
         now = datetime.now(timezone.utc)
         sent = 0
         async for doc in db.rsvps.find({"reminder_email": {"$nin": [None, ""]}, "answer": "in", "claim": {"$ne": None}}, {"_id": 0}):
-            inv = await db.invites.find_one({"id": doc["invite_id"]}, {"_id": 0, "fields": 1})
+            inv = await db.invites.find_one({"id": doc["invite_id"]}, {"_id": 0, "fields": 1, "tz": 1})
             if not inv:
                 continue
             f = inv["fields"]
-            start = party_start(f.get("when") or "", doc.get("reminder_tz") or "UTC")
+            start = party_start(f.get("when") or "", inv.get("tz") or doc.get("reminder_tz") or "UTC")
             key = f"{f.get('when')}|{doc['claim']}"
             if not start or doc.get("reminder_sent_key") == key or not (send_time(start) <= now < start):
                 continue
@@ -119,7 +114,7 @@ def create_reminder_router(db) -> APIRouter:
             took = await db.rsvps.update_one({"id": doc["id"], "reminder_sent_key": {"$ne": key}}, {"$set": {"reminder_sent_key": key}})
             if not took.modified_count:
                 continue
-            base = doc["reminder_base"]
+            base = app_url()
             subject, html = _email(f["title"], format_when(f["when"]), place_line(f.get("where") or "", f.get("area") or ""), doc["claim"],
                                    f"{base}/i/{doc['invite_id']}", f"{base}/api/reminders/stop/{doc['reminder_stop']}")
             try:

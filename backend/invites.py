@@ -140,6 +140,21 @@ class PartyFields(BaseModel):
         return out
 
 
+_tzf = None
+
+
+def place_zone(f: "PartyFields") -> Optional[str]:
+    """The party's time zone, from the map location of its place (or the first event's)."""
+    global _tzf
+    spot = next((p for p in [f.place, *(e.place for e in f.events)] if p and p.lat is not None and p.lng is not None), None)
+    if not spot:
+        return None
+    if _tzf is None:
+        from timezonefinder import TimezoneFinder
+        _tzf = TimezoneFinder()
+    return _tzf.timezone_at(lat=spot.lat, lng=spot.lng)
+
+
 def heading(f: "PartyFields") -> str:
     return f"{f.title} turns {f.turning}" if f.turning and f.show_age else f.title
 
@@ -555,7 +570,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             if not style:
                 raise HTTPException(400, "That text style isn't available for this look. Pick again.")
         token = secrets.token_urlsafe(32)
-        doc = {"occasion": occasion, "template_id": t["id"], "variant": min(body.variant, len(t["variants"]) - 1),
+        doc = {"tz": place_zone(body.fields), "occasion": occasion, "template_id": t["id"], "variant": min(body.variant, len(t["variants"]) - 1),
                "fields": body.fields.model_dump(), "song": song, "style": style, "created_at": now_iso(),
                "manage_token_hash": sha(token), "owner_id": user["user_id"]}
         for _ in range(5):
@@ -667,7 +682,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         except DuplicateKeyError:
             raise HTTPException(409, "Someone just claimed that item. Pick another.")
         payload = await guest_payload(inv, await find_me(invite_id, token))
-        task = asyncio.create_task(notify_host(db, invite_id, base_url(request)))
+        task = asyncio.create_task(notify_host(db, invite_id))
         _tasks.add(task)
         task.add_done_callback(_tasks.discard)
         return {"guest_token": token, **payload}

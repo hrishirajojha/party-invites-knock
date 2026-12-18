@@ -90,7 +90,7 @@ export const WhereField = ({ fields, setFields, id = "f-where", label }) => {
             <MapPin size={14} /> pick the spot on a map
           </button>}
           <button type="button" className="map-btn" onClick={() => { setList([]); setPasting(true); }} data-testid={MAKER.shareBtn}>
-            <Link2 size={14} /> paste a Google Maps link
+            <Link2 size={14} /> paste a <span className="keep-case">Google Maps</span> link
           </button>
         </div>
       )}

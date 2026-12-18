@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse
 from starlette.concurrency import run_in_threadpool
 
 from clerk_auth import CLERK_BACKEND_API, require_user
-from emailer import send_email
+from emailer import app_url, send_email
 
 logger = logging.getLogger(__name__)
 NOTIFY_GAP = timedelta(hours=24)
@@ -67,7 +67,7 @@ def _reply_email(title: str, n: int, party_url: str, unsub_url: str, where: str 
     return subject, html
 
 
-async def notify_host(db, invite_id: str, base: str) -> None:
+async def notify_host(db, invite_id: str) -> None:
     """After a reply: email the host unless they already had one for this party in the last 24 hours."""
     try:
         inv = await db.invites.find_one({"id": invite_id}, {"_id": 0, "owner_id": 1, "fields.title": 1, "fields.where": 1, "fields.area": 1, "last_notified_at": 1, "created_at": 1})
@@ -87,6 +87,7 @@ async def notify_host(db, invite_id: str, base: str) -> None:
         if not n:
             return
         f = inv["fields"]
+        base = app_url()
         subject, html = _reply_email(f["title"], n, f"{base}/parties/{invite_id}", f"{base}/api/unsubscribe/{host['unsub_token']}",
                                      place_line(f.get("where") or "", f.get("area") or "") if f.get("where") else "")
         try:

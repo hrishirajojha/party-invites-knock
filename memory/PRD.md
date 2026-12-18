@@ -328,3 +328,9 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Tests: tests/e2e/iter48_bring_reminder.py (11/11), iter48_reminder_ui.py; report iteration_33.
 - Known: the 10am uses the guest's browser timezone (invites store no timezone). Email links are built from the request host, not a configured app URL.
 - User confirmed the opening sounds play in Safari on Mac; no iPhone check is needed.
+
+## Dec 2026 — Email links, party time zone, brand capitals
+- APP_URL in backend/.env is the one address for every email link (emailer.app_url(); host reply email + reminders). reminder_base was removed. In production, APP_URL must be https://party-invites-knock.emergent.host.
+- On create, the invite stores `tz` from its place's coordinates (or the first wedding event's) via timezonefinder. Reminders use inv.tz, else the guest's browser tz (older invites).
+- Brand names keep their capitals inside lowercase labels (keep-case spans): Google Calendar, Apple / Outlook, Google Maps, YouTube/Spotify/Apple Music.
+- Test: tests/e2e/iter49_party_tz.py (Tokyo invite sent after 10am Tokyo, Auckland one held).

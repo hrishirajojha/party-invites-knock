@@ -74,7 +74,7 @@ const RecordCard = ({ song, label, cardRef, open, spinning, phase, onPress, pres
         </div>
       </div>
       <a className="rc-open" href={song.url} target="_blank" rel="noopener noreferrer" data-testid={GUEST.openSong}>
-        <ServiceIcon provider={song.provider} size={14} /> open in {SERVICE_NAME[song.provider]}
+        <ServiceIcon provider={song.provider} size={14} /> open in <span className="keep-case">{SERVICE_NAME[song.provider]}</span>
       </a>
     </section>
   );

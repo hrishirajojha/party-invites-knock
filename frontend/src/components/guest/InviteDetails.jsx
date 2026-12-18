@@ -33,7 +33,7 @@ export const InviteDetails = ({ inv }) => (
         </span>
         {inv.place?.lat != null && <MapThumb lat={inv.place.lat} lng={inv.place.lng} testId={GUEST.whereThumb} />}
         <a className="g-map" href={inv.place?.url} target="_blank" rel="noopener noreferrer" data-testid={GUEST.whereMapLink}>
-          <MapPin size={14} /> open in Google Maps
+          <MapPin size={14} /> open in <span className="keep-case">Google Maps</span>
         </a>
       </Row>
     ) : (

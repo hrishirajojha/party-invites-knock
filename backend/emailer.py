@@ -14,6 +14,11 @@ EMAIL_REPLY_TO = None
 BILLING_CODES = ("insufficient_credits", "integration_disabled", "daily_limit_reached")
 
 
+def app_url() -> str:
+    """The app's one fixed address for every link in an email (APP_URL in the server config)."""
+    return os.environ["APP_URL"].rstrip("/")
+
+
 async def send_email(*, to: list[str], subject: str, html: str, idempotency_key: str | None = None) -> str:
     """Send one email; `html` comes from a server-side template (G4). Returns the provider id."""
     _assert_safe_email(subject, html)

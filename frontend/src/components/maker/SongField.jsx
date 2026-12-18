@@ -11,7 +11,7 @@ const Details = ({ song, meta, onMeta }) => (
   <div className="song-found fade-in" data-testid={MAKER.songStatus}>
     {song.cover && <img className="song-cover" src={song.cover} alt="" data-testid="song-cover" />}
     <div className="song-found-fields">
-      <span className="mono-label song-service"><ServiceIcon provider={song.provider} /> {SERVICE_NAME[song.provider]}</span>
+      <span className="mono-label song-service"><ServiceIcon provider={song.provider} /> <span className="keep-case">{SERVICE_NAME[song.provider]}</span></span>
       <label className="mono-label" htmlFor="f-song-title">song title</label>
       <input id="f-song-title" className="ink-input" maxLength={80} value={meta.title} onChange={(e) => onMeta({ ...meta, title: e.target.value })} data-testid="song-title-input" />
       <label className="mono-label" htmlFor="f-song-by">film or artist</label>

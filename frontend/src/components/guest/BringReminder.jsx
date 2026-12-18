@@ -66,8 +66,8 @@ export const BringReminder = ({ inv, me, token }) => {
   return (
     <div className="bring-remind" data-testid="bring-reminder">
       <div className="s-row">
-        <a className="pill" href={googleLink(e)} target="_blank" rel="noopener noreferrer" data-testid="calendar-google"><CalendarPlus size={15} /> add to Google Calendar</a>
-        <button type="button" className="pill" onClick={() => downloadIcs(e, `${inv.id}-${me.claim}`)} data-testid="calendar-ics"><Download size={15} /> Apple / Outlook (.ics)</button>
+        <a className="pill" href={googleLink(e)} target="_blank" rel="noopener noreferrer" data-testid="calendar-google"><CalendarPlus size={15} /> add to <span className="keep-case">Google Calendar</span></a>
+        <button type="button" className="pill" onClick={() => downloadIcs(e, `${inv.id}-${me.claim}`)} data-testid="calendar-ics"><Download size={15} /> <span className="keep-case">Apple / Outlook</span> (.ics)</button>
       </div>
       <EmailReminder inv={inv} token={token} saved={me.reminder_email} />
     </div>
