@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ExternalLink, Pause, Play, X } from "lucide-react";
 import { GUEST } from "@/constants/testIds";
 import { blockedCode, embedSrc, fade, loadYT, songMeta } from "@/lib/youtube";
@@ -29,25 +29,49 @@ const words = (song) => {
   return { ...m, year: m.year || song.year || "" };
 };
 
-// The shell every service shares: vinyl with the initials, NOW PLAYING, title, artist line, round button,
-// the service's own player sliding out from behind the record, and an "open in" link under the card.
+// keeps the last two words together so no word sits alone on a second line
+const keepPair = (t) => { const w = (t || "").trim().split(/\s+/); return w.length < 3 ? t : `${w.slice(0, -1).join(" ")}\u00a0${w[w.length - 1]}`; };
+
+// the title steps down a size only when two lines at the type-system size can't hold it
+const useFitTitle = (text) => {
+  const ref = useRef(null);
+  const [size, setSize] = useState(0);
+  useLayoutEffect(() => { setSize(0); }, [text]);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || size >= 2) return;
+    const line = parseFloat(getComputedStyle(el).lineHeight) || 26;
+    if (el.scrollHeight > line * 2 + 2) setSize(size + 1);
+  });
+  return [ref, size];
+};
+
+// The shell every service shares: one card with the vinyl, NOW PLAYING, title, artist line and round button;
+// on play it grows downwards and the service's own player sits inside it. "open in" link under the card.
 const RecordCard = ({ song, label, cardRef, open, spinning, phase, onPress, pressLabel, PressIcon, children, note }) => {
   const w = words(song);
+  const [titleRef, size] = useFitTitle(w.title);
   return (
     <section ref={cardRef} className={`g-song record-card ${open ? "is-open" : ""}`} data-testid={GUEST.nowPlaying} data-phase={phase} data-provider={song.provider}>
-      <div className="rc-pill">
-        <div className={`rc-disc ${spinning ? "is-spinning" : ""}`} aria-hidden="true" data-testid="guest-record"><span className="rc-label">{label}</span></div>
-        <div className="rc-meta">
-          <span className="mono-label">now playing</span>
-          <p className="song-name" data-testid={GUEST.song}>{w.title}</p>
-          {(w.by || w.year) && <p className="rc-by" data-testid="guest-song-by">{[w.by, w.year].filter(Boolean).join(" · ")}</p>}
+      <div className="rc-card" data-testid="guest-record-card">
+        <div className="rc-row">
+          <div className={`rc-disc ${spinning ? "is-spinning" : ""}`} aria-hidden="true" data-testid="guest-record"><span className="rc-label" data-testid="guest-record-label">{label}</span></div>
+          <div className="rc-meta">
+            <span className="mono-label">now playing</span>
+            <p ref={titleRef} className={`song-name rc-title fit-${size}`} data-testid={GUEST.song}>{keepPair(w.title)}</p>
+            {(w.by || w.year) && <p className="rc-by" data-testid="guest-song-by">{keepPair([w.by, w.year].filter(Boolean).join(" · "))}</p>}
+          </div>
+          <button type="button" className="rc-play" onClick={onPress} disabled={phase === "loading" || phase === "blocked"} aria-label={pressLabel} data-testid={GUEST.songPause}>
+            <PressIcon size={22} />
+          </button>
         </div>
-        <button type="button" className="rc-play" onClick={onPress} disabled={phase === "loading" || phase === "blocked"} aria-label={pressLabel} data-testid={GUEST.songPause}>
-          <PressIcon size={22} />
-        </button>
+        <div className={`rc-video rc-${song.provider}`} aria-hidden={!open} data-testid="guest-song-panel">
+          <div className="rc-video-in">
+            {note && <p className="np-hint" data-testid={GUEST.songTapVideo}>{note}</p>}
+            {children}
+          </div>
+        </div>
       </div>
-      <div className={`rc-video rc-${song.provider}`} aria-hidden={!open} data-testid="guest-song-panel">{children}</div>
-      {note && <p className="np-hint" data-testid={GUEST.songTapVideo}>{note}</p>}
       <a className="rc-open" href={song.url} target="_blank" rel="noopener noreferrer" data-testid={GUEST.openSong}>
         <ServiceIcon provider={song.provider} size={14} /> open in {SERVICE_NAME[song.provider]}
       </a>
@@ -99,7 +123,7 @@ const YouTubeCard = ({ song, label, cardRef }) => {
   const playing = phase === "playing";
   const note = phase === "video" ? "tap the play button on the video to start our song" : phase === "blocked" ? "this song can't play here. open it on YouTube below." : null;
   return (
-    <RecordCard song={song} label={label} cardRef={cardRef} open={open} spinning={playing} phase={phase} onPress={press}
+    <RecordCard song={song} label={label} cardRef={cardRef} open={open || phase === "blocked"} spinning={playing} phase={phase} onPress={press}
       pressLabel={playing ? "pause our song" : "play our song"} PressIcon={playing ? Pause : Play} note={note}>
       <iframe ref={frame} className="yt-guest" title={words(song).title} src={embedSrc(song.video_id, song.start, end)} allow="autoplay; encrypted-media" />
     </RecordCard>
@@ -154,12 +178,19 @@ const SpotifyCard = ({ song, label, cardRef }) => {
 
 // Apple Music: its official embed plays its own preview; the guest presses play on it. Closing removes the player, so nothing plays unseen.
 const AppleCard = ({ song, label, cardRef }) => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false), [mounted, setMounted] = useState(false);
+  const shut = useRef(null);
+  useEffect(() => () => clearTimeout(shut.current), []);
+  const press = () => {
+    clearTimeout(shut.current);
+    if (open) { setOpen(false); shut.current = setTimeout(() => setMounted(false), 420); return; }
+    setMounted(true); setOpen(true);
+  };
   return (
-    <RecordCard song={song} label={label} cardRef={cardRef} open={open} spinning={open} phase={open ? "open" : "ready"} onPress={() => setOpen(!open)}
+    <RecordCard song={song} label={label} cardRef={cardRef} open={open} spinning={open} phase={open ? "open" : "ready"} onPress={press}
       pressLabel={open ? "close the player" : "play our song"} PressIcon={open ? X : Play}
-      note={open ? "press play on the Apple Music player" : null}>
-      {open && <iframe className="am-guest" title={words(song).title} src={`${song.embed || `https://embed.music.apple.com/${song.country || "us"}/song/${song.song_id}`}?theme=auto`}
+      note={mounted ? "press play on the player" : null}>
+      {mounted && <iframe className="am-guest" title={words(song).title} src={`${song.embed || `https://embed.music.apple.com/${song.country || "us"}/song/${song.song_id}`}?theme=auto`}
         allow="autoplay *; encrypted-media *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation" />}
     </RecordCard>
   );

@@ -869,36 +869,37 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 /* ---------- the record card: lives only in its own section under the invite ---------- */
 .song-hint { justify-self: start; background: none; border: 0; padding: 0.25rem 0; font: var(--f-small); color: var(--g-ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--g-accent); text-underline-offset: 4px; }
 .record-card { display: grid; gap: 0; }
-.rc-pill { display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 12px; border-radius: 999px; background: var(--g-card); border: 1.5px solid var(--g-ink); position: relative; z-index: 2; }
-.rc-disc { flex: 0 0 auto; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center;
+.rc-card { background: var(--g-card); border: 1.5px solid var(--g-ink); border-radius: 56px; overflow: hidden; transition: border-radius 0.4s ease; }
+.record-card.is-open .rc-card { border-radius: 28px; }
+.rc-row { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 12px; }
+.rc-disc { flex: 0 0 auto; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
   background: repeating-radial-gradient(circle at 50% 50%, #141210 0 2px, #26221e 2px 4px); box-shadow: inset 0 0 0 2px #0c0b0a; }
 .rc-disc.is-spinning { animation: rc-spin 2.4s linear infinite; }
-.rc-label { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--g-accent); color: var(--g-on-accent);
-  font: 500 12px/1 "DM Mono", "Tiro Devanagari Hindi", monospace; letter-spacing: 0.02em; box-shadow: 0 0 0 3px #0c0b0a; }
-.rc-meta { min-width: 0; flex: 1; display: grid; gap: 2px; }
-.rc-meta .song-name { color: var(--g-ink); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.rc-by { margin: 0; font: var(--f-small); color: var(--g-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-label { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--g-accent); color: var(--g-on-accent);
+  font: 500 16px/1 "DM Mono", "Tiro Devanagari Hindi", monospace; letter-spacing: 0; box-shadow: 0 0 0 3px #0c0b0a; }
+.rc-meta { min-width: 0; flex: 1; display: grid; gap: 3px; }
+.rc-meta .mono-label { color: var(--g-ink); }
+.rc-title { font: var(--f-title); color: var(--g-ink); text-wrap: balance; overflow-wrap: anywhere; }
+.rc-title.fit-1 { font-size: 18px; }
+.rc-title.fit-2 { font-size: 16px; }
+.rc-by { margin: 0; font: var(--f-small); color: var(--g-ink); text-wrap: balance; overflow-wrap: anywhere; }
 .rc-play { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
   background: var(--g-accent); color: var(--g-on-accent); transition: transform 0.15s ease, box-shadow 0.15s ease; }
 .rc-play:hover:not(:disabled) { transform: scale(1.06); box-shadow: 0 0 0 4px color-mix(in srgb, var(--g-accent) 35%, transparent); }
 .rc-play:focus-visible { outline: 2px solid var(--g-ink); outline-offset: 3px; }
 .rc-play:disabled { opacity: 0.6; cursor: default; }
-.rc-video { display: grid; justify-items: start; padding-left: 28px; height: 0; overflow: hidden; position: relative; z-index: 1;
-  transition: height 0.4s ease; }
-.rc-video .yt-guest { width: 200px; min-width: 200px; height: 200px; border-radius: 0 0 14px 14px; transform: translateY(-100%); transition: transform 0.4s ease; }
-.record-card.is-open .rc-video { height: 212px; }
-.record-card.is-open .rc-video .yt-guest { transform: translateY(0); }
-.record-card .np-hint { margin-top: 0.6rem; }
-@keyframes rc-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .rc-disc.is-spinning { animation: none; } .rc-video, .rc-video .yt-guest { transition: none; } }
-.rc-video.rc-spotify, .rc-video.rc-apple { padding-left: 0; justify-items: stretch; }
-.record-card.is-open .rc-video.rc-spotify { height: 92px; }
-.record-card.is-open .rc-video.rc-apple { height: 187px; }
-.rc-spotify .sp-host { padding-top: 12px; transform: translateY(-100%); transition: transform 0.4s ease; }
+.rc-video { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s ease; }
+.record-card.is-open .rc-video { grid-template-rows: 1fr; }
+.rc-video-in { min-height: 0; overflow: hidden; display: grid; justify-items: center; gap: 8px; padding: 0 16px; transition: padding 0.4s ease; }
+.record-card.is-open .rc-video-in { padding: 4px 16px 16px; }
+.rc-video .yt-guest { width: 220px; min-width: 220px; height: 220px; border: 0; border-radius: 14px; background: #000; }
+.rc-spotify .sp-host { width: 100%; }
 .rc-spotify .sp-host iframe { display: block; width: 100%; height: 80px; border: 0; border-radius: 12px; }
-.record-card.is-open .rc-spotify .sp-host { transform: translateY(0); }
-.am-guest { display: block; width: 100%; max-width: 660px; height: 175px; margin-top: 12px; border: 0; border-radius: 12px; background: transparent; animation: rc-slide 0.4s ease both; }
-@keyframes rc-slide { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+.am-guest { display: block; width: 100%; height: 175px; border: 0; border-radius: 12px; background: transparent; }
+.record-card .np-hint { font: var(--f-small); max-width: none; margin: 0; text-align: center; color: var(--g-ink); justify-self: stretch; }
+@keyframes rc-spin { to { transform: rotate(360deg); } }
+@media (min-width: 640px) { .rc-row { gap: 14px; padding: 12px 14px 12px 12px; } .rc-disc { width: 84px; height: 84px; } .rc-label { width: 48px; height: 48px; } }
+@media (prefers-reduced-motion: reduce) { .rc-disc.is-spinning { animation: none; } .rc-card, .rc-video, .rc-video-in { transition: none; } }
 .rc-open { justify-self: start; margin-top: 0.7rem; display: inline-flex; align-items: center; gap: 6px; font: var(--f-small); color: var(--g-ink); text-decoration: underline; text-decoration-color: var(--g-accent); text-underline-offset: 3px; --paper: var(--g-bg); }
 .song-found { display: flex; gap: 14px; align-items: flex-start; margin-top: 0.8rem; }
 .song-cover { width: 88px; height: 88px; object-fit: cover; border-radius: 10px; border: 1.5px solid var(--ink); flex: 0 0 auto; }
@@ -906,4 +907,3 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .song-service { display: inline-flex; align-items: center; gap: 6px; }
 .spotify-start { display: grid; gap: 6px; margin-top: 0.8rem; }
 .spotify-start input[type=range] { width: 100%; accent-color: var(--gold); }
-@media (prefers-reduced-motion: reduce) { .rc-spotify .sp-host, .am-guest { transition: none; animation: none; } }

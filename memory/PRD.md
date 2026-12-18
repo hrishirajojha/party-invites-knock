@@ -255,3 +255,10 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Approved now: Birthday 2, Christmas 3, New Year 2 (older seasonal/birthday looks were never approved).
 - Guest page: "details and rsvp" sits in flow below the invite picture (.g-down-row). Song step: optional year box (song_year), auto-filled from the service.
 - Review copies: /review/record-card/, /review/song-links/, /review/approved-birthday-christmas-newyear.jpg, /review/midnight-watch-closed.jpg.
+
+## 2026-12 Record card polish
+- Record card is one bordered piece: on play it grows downwards (grid-rows transition) with the service player centred inside, 16px even padding; shrinks back on pause/end/close. YouTube square 220px.
+- Title: Instrument Serif 20px, text-wrap balance + last two words kept together; steps to 18/16px only if two lines can't hold it. Artist/film line DM Mono, wraps to 2 lines, no ellipsis.
+- Apple: × button; "press play on the player" small DM Mono line above Apple's player inside the card.
+- Record label initials 16px DM Mono on a 46px label.
+- Test: /app/tests/e2e/iter39_card_polish.py (390). Screenshots in /review/record-card-polish/.
