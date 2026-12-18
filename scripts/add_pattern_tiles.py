@@ -13,8 +13,10 @@ NAMES = {"indian_wedding": "Jaipur block print", "seasonal_party": "Bells and co
          "house_party": "Deco disco", "outdoor_party": "Picnic daisies", "us_wedding": "Dove and rose toile"}
 
 
-async def main(folder: Path):
+async def main(folder: Path, only: list):
     for i, (occ, name) in enumerate(NAMES.items()):
+        if occ not in only:
+            continue
         data = (folder / f"{occ}.jpg").read_bytes()
         version = hashlib.sha256(data).hexdigest()[:12]
         path = f"{APP_NAME}/patterns/{occ}-{version}.jpg"
@@ -22,8 +24,10 @@ async def main(folder: Path):
         await server.db.templates.update_one({"id": f"pat-{occ}"}, {"$set": {
             "id": f"pat-{occ}", "name": name, "occasion": occ, "kind": "pattern", "order": i, "prompt": f"printed card tile: {name}",
             "text_areas": [], "align": "center", "variants": [], "status": "ready", "error": None, "image_path": path, "image_version": version,
-            "uploaded": True, "approved": False, "history": [], "updated_at": datetime.now(timezone.utc).isoformat()}}, upsert=True)
+            "uploaded": True, "history": [], "updated_at": datetime.now(timezone.utc).isoformat()}}, upsert=True)
+        # a new picture keeps its approval; a brand-new tile starts unapproved
+        await server.db.templates.update_one({"id": f"pat-{occ}", "approved": {"$exists": False}}, {"$set": {"approved": False}})
         print(occ, version)
     await server.pin_approvals()
 
-asyncio.run(main(Path(sys.argv[1])))
+asyncio.run(main(Path(sys.argv[1]), sys.argv[2].split(",") if len(sys.argv) > 2 else list(NAMES)))

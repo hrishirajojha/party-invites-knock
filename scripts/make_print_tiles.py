@@ -16,6 +16,10 @@ SHADES = {
     "us_wedding": ("#F6EEDB", "#B9B3A4"),
 }
 N = 1024
+# grids that repeat regularly are cut on their own repeat instead of blended, so no lines double at the joins
+PERIOD = {"house_party": (512, 512), "outdoor_party": (736, 684)}  # (rows, columns): whole repeats of the motif grid
+# the outdoor cloth: the gingham checks print at 40% of the ink (about 10% darker than the sage), daisies and suns at full ink
+SOFT_CHECKS = {"outdoor_party"}
 rng = np.random.default_rng(7)
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], dtype=np.float32)
 
@@ -38,12 +42,35 @@ def seamless(ink: np.ndarray) -> np.ndarray:
     return ink * w + rolled * (1 - w)
 
 
-def tile(src: Path, bg: str, fg: str) -> Image.Image:
+def on_repeat(g: np.ndarray, p: tuple) -> np.ndarray:
+    """Cuts one exact repeat where the rows and columns a repeat apart match best, then scales it to the tile."""
+    band = lambda a, i: a[i:i + 5]
+    py, px = p
+    y0 = min(range(0, g.shape[0] - py - 5), key=lambda y: float(np.mean(np.abs(band(g, y) - band(g, y + py)))))
+    x0 = min(range(0, g.shape[1] - px - 5), key=lambda x: float(np.mean(np.abs(band(g.T, x) - band(g.T, x + px)))))
+    reps = max(1, round(N / max(py, px)))  # small repeats are laid 2x2 so the motifs keep their drawn size
+    crop = Image.fromarray((np.tile(g[y0:y0 + py, x0:x0 + px], (reps, reps)) * 255).astype(np.uint8))
+    return np.asarray(crop.resize((N, N), Image.LANCZOS), dtype=np.float32) / 255
+
+
+def smooth(t: np.ndarray, a: float, b: float) -> np.ndarray:
+    x = np.clip((t - a) / (b - a), 0, 1)
+    return x * x * (3 - 2 * x)
+
+
+def tile(src: Path, bg: str, fg: str, key: str) -> Image.Image:
     g = np.asarray(Image.open(src).convert("L").resize((N, N), Image.LANCZOS), dtype=np.float32) / 255
-    lo, hi = np.percentile(g, 6), np.percentile(g, 82)
-    ink = np.clip((hi - g) / max(hi - lo, 1e-3), 0, 1)
-    ink = seamless(ink)
-    ink = np.clip((ink - 0.28) / 0.44, 0, 1)  # firm, printed edges: two shades, not a photo of grey
+    if key in PERIOD:
+        g = on_repeat(np.asarray(Image.open(src).convert("L"), dtype=np.float32) / 255, PERIOD[key])
+    if key in SOFT_CHECKS:
+        t = np.clip((0.98 - g) / 0.9, 0, 1)
+        ink = 0.4 * smooth(t, 0.04, 0.09) + 0.6 * smooth(t, 0.3, 0.55)
+    else:
+        lo, hi = np.percentile(g, 6), np.percentile(g, 82)
+        ink = np.clip((hi - g) / max(hi - lo, 1e-3), 0, 1)
+        if key not in PERIOD:
+            ink = seamless(ink)
+        ink = np.clip((ink - 0.28) / 0.44, 0, 1)  # firm, printed edges: two shades, not a photo of grey
     ink *= soft_noise(64, 0.22) * soft_noise(12, 0.12)  # uneven ink
     b, f = rgb(bg), rgb(fg)
     out = b[None, None] * (1 - ink[..., None]) + f[None, None] * ink[..., None]
@@ -54,7 +81,9 @@ def tile(src: Path, bg: str, fg: str) -> Image.Image:
 
 if __name__ == "__main__":
     src, dst = Path(sys.argv[1]), Path(sys.argv[2])
+    only = sys.argv[3].split(",") if len(sys.argv) > 3 else list(SHADES)
     dst.mkdir(parents=True, exist_ok=True)
-    for k, (bg, fg) in SHADES.items():
-        tile(src / f"{k}.jpg", bg, fg).save(dst / f"{k}.jpg", "JPEG", quality=88, optimize=True, progressive=True)
+    for k in only:
+        bg, fg = SHADES[k]
+        tile(src / f"{k}.jpg", bg, fg, k).save(dst / f"{k}.jpg", "JPEG", quality=88, optimize=True, progressive=True)
         print(k)

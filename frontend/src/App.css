@@ -563,8 +563,12 @@ body { font: var(--f-body); background: var(--paper); color: var(--ink); }
 /* an approved printed tile replaces the line pattern: repeated at 50% of its size on phones, 70% on laptops */
 .home .oc-card.has-tile { background: var(--tile) 0 0 / 512px 512px repeat; }
 .home .oc-card.has-tile::before { content: none; }
-.home .oc-card.has-tile .oc-text::before { inset: -10px -14px; background: var(--oc-bg); border-radius: 28px;
-  box-shadow: 0 0 18px 14px var(--oc-bg); -webkit-mask-image: none; mask-image: none; }
+/* behind the text the print fades to a third of its strength: a two-thirds veil of plain card colour, feathered over 80px, no visible edge */
+.home .oc-card.has-tile .oc-text::before { inset: -80px; background: var(--oc-bg); opacity: 0.67;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 80px, #000 calc(100% - 80px), transparent), linear-gradient(to bottom, transparent, #000 80px, #000 calc(100% - 80px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 80px, #000 calc(100% - 80px), transparent), linear-gradient(to bottom, transparent, #000 80px, #000 calc(100% - 80px), transparent);
+  mask-composite: intersect; }
 @media (min-width: 768px) { .home .oc-card.has-tile { background-size: 717px 717px; } }
 .s-pattern { aspect-ratio: 1; border: var(--line); border-radius: 12px; background-size: 50% 50%; background-repeat: repeat; }
 @media (max-width: 767px) {  /* phones: the same shade, a tighter calm patch so as much pattern shows as on laptops */

@@ -381,3 +381,8 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Studio: "Home card patterns" group (PatternCard). Approving keeps one per occasion. GET /api/patterns returns the approved tiles; ?preview=1 returns the ones awaiting approval (the home page with ?patterns=preview, for review).
 - Home: a card with an approved tile gets .has-tile: the tile at 512px on phones and 717px on laptops, plus a plain rounded panel in the card colour with blurred edges (box-shadow) behind the text. Without one, it falls back to the line SVG pattern. The seasonal tile mixes Christmas and New Year motifs, so it doesn't switch by date.
 - Review: /review/home-patterns/printed-tiles-sheet.jpg, printed-first-screen-390/1280.jpg, printed-bottom-of-page-*.jpg
+- Approved card tiles: Indian wedding, Seasonal, Birthday, House party, US wedding. Outdoor party (v2) is waiting for the host's approval.
+  - Outdoor v2: plain suns. The checks print at 40% ink (about 10% darker than the sage) and the motifs at 25%.
+  - make_print_tiles.py PERIOD cuts house_party (512, laid 2x2) and outdoor (736x684) on their exact repeat instead of blending, so nothing doubles at the joins. add_pattern_tiles.py takes a list of occasions and keeps existing approvals.
+- Text area on tiled cards: .oc-text::before is a plain card-colour veil at 0.67 opacity, inset -80px, feathered over 80px with intersecting linear masks, so the print sits at 1/3 strength behind the text. No blur.
+  - Lowest contrast is house party cream on red at 1/3 print: 6.2:1, so no card needs the crisp panel.
