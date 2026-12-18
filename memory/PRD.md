@@ -308,3 +308,9 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Scrapbook note retired/deleted (no invites; dropped from seed). Dusk garden: cream arched band around the pond removed (Gemini edit composited below 66%), uploaded: True, NOT approved.
 - Approved totals: Birthday 5, Christmas 4, NYE 4, House 5, Outdoor 5, Indian wedding 5, US wedding 4. Sheet: /review/final-looks-all-occasions.jpg (tests/tools/look_sheet.py, SHEET_SCALE env).
 - iter43/44/45 now restore each look's previous approval state after the run and log the smallest invite text size.
+
+## 2026-12 Opening sounds (host's recordings)
+- 7 recordings stored as each opening's sound_path/sound_version (pinned): doorbell, cloth flap, door creak, envelope option A, gift box lid, cork pop, candles blown.
+- lib/doorSound.js: one AudioContext + master gain (mute, localStorage "kk-opening-sound-muted"), 70% per sound, decoded with the opening images, started inside the tap; scheduled on the audio clock (envelope +180 ms when the flap lifts); skips each file's quiet lead-in (no other change). stopOpeningSounds() called when the record card plays. Cake: plays on blow; unlockAudio() on pointerdown and on the mic button so a mic blow can still play.
+- SoundToggle (guest-opening-sound-toggle) top-right during the opening only.
+- Test: iter46_opening_sounds.py [chromium|webkit] at 390 (Chromium 27/27; WebKit timing ≈27 ms but the container's WebKit has no audio device → context "interrupted").

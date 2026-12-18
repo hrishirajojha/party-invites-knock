@@ -961,3 +961,8 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .ev-place-offer .seg-btn { border: var(--line); background-color: var(--card); }
 .ev-place-offer .seg-btn.is-on { background: var(--gold); box-shadow: none; }
 @media (min-width: 768px) { .howto-foot { display: flex; justify-content: center; } }
+.sound-toggle { position: absolute; top: 12px; right: 12px; z-index: 30; width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
+  background: rgba(21, 19, 15, 0.55); color: #F4EFE4; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: background-color 0.15s ease; }
+.sound-toggle:hover { background: rgba(21, 19, 15, 0.75); }
+.sound-toggle:focus-visible { outline: 2px solid #F4EFE4; outline-offset: 2px; }
+.guest-door .phone { position: relative; }

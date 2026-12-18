@@ -1913,6 +1913,8 @@
   "out_version": "2339e1411a",
   "photo": true,
   "prompt": "The host's own opening photos, used as they are.",
+  "sound_path": "knock-knock/sound/open-birthday-cake/c07d601023.mp3",
+  "sound_version": "c07d601023",
   "text_areas": [
    {
     "h": 100,
@@ -1951,6 +1953,8 @@
   "out_version": "fa7ff3f1ab",
   "photo": true,
   "prompt": "The host's own opening photos, used as they are.",
+  "sound_path": "knock-knock/sound/open-christmas-gift/6082a182e0.mp3",
+  "sound_version": "6082a182e0",
   "text_areas": [
    {
     "h": 15,
@@ -2099,6 +2103,8 @@
   "out_version": "90a82eee6b",
   "photo": true,
   "prompt": "The host's own opening photos, used as they are.",
+  "sound_path": "knock-knock/sound/open-indian-doors/2d12186566.mp3",
+  "sound_version": "2d12186566",
   "text_areas": [
    {
     "h": 84,
@@ -2137,6 +2143,8 @@
   "out_version": "fcf283d3cb",
   "photo": true,
   "prompt": "The host's own opening photos, used as they are.",
+  "sound_path": "knock-knock/sound/open-nye-bottle/96227620d4.mp3",
+  "sound_version": "96227620d4",
   "text_areas": [
    {
     "h": 7,
@@ -2181,6 +2189,8 @@
   "out_version": "557f63cb01",
   "photo": true,
   "prompt": "The host's own opening photos, used as they are.",
+  "sound_path": "knock-knock/sound/open-outdoor-blanket/b9e2281a68.mp3",
+  "sound_version": "b9e2281a68",
   "text_areas": [
    {
     "h": 34,
@@ -2221,6 +2231,8 @@
   "out_version": "6a6b3746e1",
   "photo": true,
   "prompt": "The host's own opening photos, used as they are.",
+  "sound_path": "knock-knock/sound/open-us-envelope/37fd143975.mp3",
+  "sound_version": "37fd143975",
   "text_areas": [
    {
     "h": 19,

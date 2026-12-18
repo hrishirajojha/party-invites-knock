@@ -1,0 +1,110 @@
+{
+ "chromium_house_party_sound_on_time": {
+  "pass": true,
+  "info": "{'tap_to_start_call_ms': 9, 'scheduled_wait_ms': 0, 'leading_silence_ms': 0, 'output_latency_ms': 42, 'quiet_lead_in_skipped_ms': 0, 'heard_after_tap_ms': 51, 'moving_part_at_ms': 0, 'late_by_ms': 51, 'ctx': 'running', 'length_ms': 920}"
+ },
+ "chromium_house_party_volume_70": {
+  "pass": true,
+  "info": "0.699999988079071"
+ },
+ "chromium_house_party_one_sound_only": {
+  "pass": true,
+  "info": "1"
+ },
+ "chromium_outdoor_party_sound_on_time": {
+  "pass": true,
+  "info": "{'tap_to_start_call_ms': 8, 'scheduled_wait_ms': 0, 'leading_silence_ms': 5, 'output_latency_ms': 42, 'quiet_lead_in_skipped_ms': 20, 'heard_after_tap_ms': 56, 'moving_part_at_ms': 0, 'late_by_ms': 56, 'ctx': 'running', 'length_ms': 1900}"
+ },
+ "chromium_outdoor_party_volume_70": {
+  "pass": true,
+  "info": "0.699999988079071"
+ },
+ "chromium_outdoor_party_one_sound_only": {
+  "pass": true,
+  "info": "1"
+ },
+ "chromium_indian_wedding_sound_on_time": {
+  "pass": true,
+  "info": "{'tap_to_start_call_ms': 9, 'scheduled_wait_ms': 0, 'leading_silence_ms': 5, 'output_latency_ms': 42, 'quiet_lead_in_skipped_ms': 18, 'heard_after_tap_ms': 56, 'moving_part_at_ms': 0, 'late_by_ms': 56, 'ctx': 'running', 'length_ms': 2360}"
+ },
+ "chromium_indian_wedding_volume_70": {
+  "pass": true,
+  "info": "0.699999988079071"
+ },
+ "chromium_indian_wedding_one_sound_only": {
+  "pass": true,
+  "info": "1"
+ },
+ "chromium_us_wedding_sound_on_time": {
+  "pass": true,
+  "info": "{'tap_to_start_call_ms': 8, 'scheduled_wait_ms': 180, 'leading_silence_ms': 5, 'output_latency_ms': 42, 'quiet_lead_in_skipped_ms': 14, 'heard_after_tap_ms': 236, 'moving_part_at_ms': 180, 'late_by_ms': 56, 'ctx': 'running', 'length_ms': 1100}"
+ },
+ "chromium_us_wedding_volume_70": {
+  "pass": true,
+  "info": "0.699999988079071"
+ },
+ "chromium_us_wedding_one_sound_only": {
+  "pass": true,
+  "info": "1"
+ },
+ "chromium_christmas_sound_on_time": {
+  "pass": true,
+  "info": "{'tap_to_start_call_ms': 9, 'scheduled_wait_ms': 0, 'leading_silence_ms': 5, 'output_latency_ms': 42, 'quiet_lead_in_skipped_ms': 5, 'heard_after_tap_ms': 56, 'moving_part_at_ms': 0, 'late_by_ms': 56, 'ctx': 'running', 'length_ms': 1340}"
+ },
+ "chromium_christmas_volume_70": {
+  "pass": true,
+  "info": "0.699999988079071"
+ },
+ "chromium_christmas_one_sound_only": {
+  "pass": true,
+  "info": "1"
+ },
+ "chromium_new_years_eve_sound_on_time": {
+  "pass": true,
+  "info": "{'tap_to_start_call_ms': 9, 'scheduled_wait_ms': 0, 'leading_silence_ms': 5, 'output_latency_ms': 42, 'quiet_lead_in_skipped_ms': 110, 'heard_after_tap_ms': 56, 'moving_part_at_ms': 0, 'late_by_ms': 56, 'ctx': 'running', 'length_ms': 620}"
+ },
+ "chromium_new_years_eve_volume_70": {
+  "pass": true,
+  "info": "0.699999988079071"
+ },
+ "chromium_new_years_eve_one_sound_only": {
+  "pass": true,
+  "info": "1"
+ },
+ "chromium_birthday_sound_on_time": {
+  "pass": true,
+  "info": "{'tap_to_start_call_ms': 4, 'scheduled_wait_ms': 0, 'leading_silence_ms': 5, 'output_latency_ms': 42, 'quiet_lead_in_skipped_ms': 83, 'heard_after_tap_ms': 51, 'moving_part_at_ms': 0, 'late_by_ms': 51, 'ctx': 'running', 'length_ms': 574}"
+ },
+ "chromium_birthday_volume_70": {
+  "pass": true,
+  "info": "0.699999988079071"
+ },
+ "chromium_birthday_one_sound_only": {
+  "pass": true,
+  "info": "1"
+ },
+ "chromium_house_party_muted_mute_remembered": {
+  "pass": true,
+  "info": ""
+ },
+ "chromium_house_party_muted_sound_on_time": {
+  "pass": true,
+  "info": "{'tap_to_start_call_ms': 5, 'scheduled_wait_ms': 0, 'leading_silence_ms': 0, 'output_latency_ms': 42, 'quiet_lead_in_skipped_ms': 0, 'heard_after_tap_ms': 47, 'moving_part_at_ms': 0, 'late_by_ms': 47, 'ctx': 'running', 'length_ms': 920}"
+ },
+ "chromium_house_party_muted_volume_70": {
+  "pass": true,
+  "info": "0.699999988079071"
+ },
+ "chromium_house_party_muted_muted_plays_silent": {
+  "pass": true,
+  "info": "0"
+ },
+ "chromium_house_party_muted_one_sound_only": {
+  "pass": true,
+  "info": "1"
+ },
+ "chromium_song_never_overlaps": {
+  "pass": true,
+  "info": "{'stops': 0, 'opening_sound_ended_before_song': True}"
+ }
+}

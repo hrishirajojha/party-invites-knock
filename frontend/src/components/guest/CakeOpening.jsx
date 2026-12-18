@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { artUrl } from "@/lib/api";
 import { GUEST } from "@/constants/testIds";
 import { useBlowDetector } from "@/lib/useBlowDetector";
+import { loadSound, playSound, unlockAudio } from "@/lib/doorSound";
 
 // flames go out left to right within 400 ms, smoke rises, the blown-out photo brightens in, the invite comes forward
 const OUT_SPAN = 400, SMOKE_MS = 700, BRIGHT_MS = 700, ENTER_MS = 800;
@@ -28,10 +29,12 @@ export const CakeOpening = ({ opening, children, onOpened, onTap }) => {
   const flames = [...(opening.flames || [])].sort((a, b) => a.x - b.x);
   const step = flames.length > 1 ? OUT_SPAN / (flames.length - 1) : 0;
   const out = artUrl(opening.out_url);
-  useEffect(() => { const img = new Image(); img.src = out; }, [out]);
+  const sound = opening.sound_url && artUrl(opening.sound_url);
+  useEffect(() => { const img = new Image(); img.src = out; if (sound) loadSound(sound); }, [out, sound]);
   const blow = () => {
     if (stage !== "lit") return;
     onTap?.();
+    if (sound) playSound(sound, 0.7);  // the first flame goes out on the blow itself
     try { navigator.vibrate?.(20); } catch { /* not every phone can */ }
     const quick = reduced();
     const gone = quick ? 0 : OUT_SPAN + 120;
@@ -42,7 +45,7 @@ export const CakeOpening = ({ opening, children, onOpened, onTap }) => {
   };
   const mic = useBlowDetector(blow, stage === "lit");
   const start = useRef(null);
-  const down = (e) => { start.current = e.clientY; };
+  const down = (e) => { unlockAudio(); start.current = e.clientY; };
   const up = (e) => { if (start.current == null || start.current - e.clientY > -30) blow(); start.current = null; };
   return (
     <div className="door-wrap">
@@ -60,7 +63,7 @@ export const CakeOpening = ({ opening, children, onOpened, onTap }) => {
       <div className={`cake-hint ${stage !== "lit" ? "is-gone" : ""}`}>
         <p className="door-hint" data-testid={GUEST.cakeHint}>{mic.state === "on" ? "blow now" : "tap the cake or swipe up to blow out the candles"}</p>
         {mic.state !== "on" && (
-          <button type="button" className="cake-mic" onClick={mic.start} disabled={mic.state === "asking"} data-testid={GUEST.cakeMic}>
+          <button type="button" className="cake-mic" onClick={(e) => { unlockAudio(); mic.start(e); }} disabled={mic.state === "asking"} data-testid={GUEST.cakeMic}>
             {mic.state === "denied" ? "no microphone, tap the cake instead" : "or blow into your phone"}
           </button>
         )}

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { stopOpeningSounds } from "@/lib/doorSound";
 import { ExternalLink, Pause, Play, X } from "lucide-react";
 import { GUEST } from "@/constants/testIds";
 import { blockedCode, embedSrc, fade, loadYT, songMeta } from "@/lib/youtube";
@@ -111,6 +112,7 @@ const YouTubeCard = ({ song, label, cardRef }) => {
     return () => { alive = false; clearInterval(watch); clearTimeout(nudge.current); document.removeEventListener("visibilitychange", hide); try { player.current?.destroy(); } catch { /* gone */ } };
   }, [song.video_id]); // eslint-disable-line react-hooks/exhaustive-deps
   const press = () => {
+    stopOpeningSounds();
     const p = player.current;
     if (!p) return;
     if (phase === "playing") { p.pauseVideo(); go("paused"); setOpen(false); return; }
@@ -158,6 +160,7 @@ const SpotifyCard = ({ song, label, cardRef }) => {
   }, [song.track_id, song.start]);
   useEffect(() => { if (phase === "ended") setOpen(false); }, [phase]);
   const press = () => {
+    stopOpeningSounds();
     const c = ctl.current;
     if (!c) return;
     if (phase === "playing" || phase === "video") { c.pause(); setPhase("paused"); setOpen(false); return; }
@@ -182,6 +185,7 @@ const AppleCard = ({ song, label, cardRef }) => {
   const shut = useRef(null);
   useEffect(() => () => clearTimeout(shut.current), []);
   const press = () => {
+    stopOpeningSounds();
     clearTimeout(shut.current);
     if (open) { setOpen(false); shut.current = setTimeout(() => setMounted(false), 420); return; }
     setMounted(true); setOpen(true);

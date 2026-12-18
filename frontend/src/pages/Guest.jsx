@@ -11,6 +11,7 @@ import { InviteText } from "@/components/invite/InviteText";
 import { ClosedCard, DoorOpening } from "@/components/guest/DoorOpening";
 import { CakeOpening } from "@/components/guest/CakeOpening";
 import { PairOpening } from "@/components/guest/PairOpening";
+import { SoundToggle } from "@/components/guest/SoundToggle";
 import { InviteDetails, Notes } from "@/components/guest/InviteDetails";
 import { GuestSong, OpenButton, SongHint, isPlayable } from "@/components/guest/PlaySong";
 import { monogram } from "@/lib/wedding";
@@ -97,6 +98,7 @@ export default function GuestPage() {
     <div className="guest-bg guest-door" style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep }} data-testid={GUEST.page}>
       <div className="phone">
         <Opening opening={inv.opening} onOpened={onOpened} title={inv.title}><Card inv={inv} /></Opening>
+        {inv.opening.sound_url && <SoundToggle />}
       </div>
     </div>
   </>);

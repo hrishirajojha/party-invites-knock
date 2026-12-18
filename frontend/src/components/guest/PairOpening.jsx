@@ -82,7 +82,8 @@ export const PairOpening = ({ opening: o, children, onOpened, onTap, title }) =>
   const go = () => {
     if (stage !== "closed") return;
     onTap?.();
-    if (o.sound_url) playSound(artUrl(o.sound_url), 0.7);
+    // the envelope's flap lifts a moment after the seal is pressed; every other part moves on the tap
+    if (o.sound_url) playSound(artUrl(o.sound_url), 0.7, o.effect === "envelope" && !reduced() ? TIMES.envelope[0] : 0);
     try { navigator.vibrate?.(20); } catch { /* not every phone can */ }
     const rm = reduced();
     const [move, opened, enter, end] = rm ? [0, 0, 300, 800] : TIMES[o.effect];
