@@ -1,0 +1,170 @@
+{
+ "390x844_home_button_contrast": {
+  "pass": true,
+  "info": "2 buttons; low: []"
+ },
+ "390x844_sheet_fits": {
+  "pass": true,
+  "info": "{'sheet': [137, 844, 0, 390], 'vh': 844, 'vw': 390, 'head': [161, 194], 'close': [156, 200], 'start': [776, 828, 350], 'startBg': 'rgb(31, 26, 23)', 'startColor': 'rgb(244, 239, 228)', 'startFont': '\"DM Mono\" 14px 500', 'stepsScroll': False, 'svgs': 4, 'imgs': 0, 'svgSize': [96, 96, 96, 96]}"
+ },
+ "390x844_start_button": {
+  "pass": true,
+  "info": "{'sheet': [137, 844, 0, 390], 'vh': 844, 'vw': 390, 'head': [161, 194], 'close': [156, 200], 'start': [776, 828, 350], 'startBg': 'rgb(31, 26, 23)', 'startColor': 'rgb(244, 239, 228)', 'startFont': '\"DM Mono\" 14px 500', 'stepsScroll': False, 'svgs': 4, 'imgs': 0, 'svgSize': [96, 96, 96, 96]}"
+ },
+ "390x844_four_drawings": {
+  "pass": true,
+  "info": "[96, 96, 96, 96]"
+ },
+ "390x844_sheet_panels_inside_screen": {
+  "pass": true,
+  "info": "[{'testid': 'how-to-use-sheet', 'top': 137, 'bottom': 844, 'left': 0, 'right': 390, 'inside': True}]"
+ },
+ "390x844_sheet_button_contrast": {
+  "pass": true,
+  "info": "3 buttons; low: []"
+ },
+ "390x844_fixed_head_and_foot": {
+  "pass": true,
+  "info": "[161, 776] vs [161, 776]"
+ },
+ "390x844_sheet_hover_button_contrast": {
+  "pass": true,
+  "info": "3 buttons; low: []"
+ },
+ "390x844_start_closes": {
+  "pass": true,
+  "info": ""
+ },
+ "390x844_pick_look_button_contrast": {
+  "pass": true,
+  "info": "9 buttons; low: []"
+ },
+ "390x844_editor_style_button_contrast": {
+  "pass": true,
+  "info": "12 buttons; low: []"
+ },
+ "390x844_editor_details_button_contrast": {
+  "pass": true,
+  "info": "203 buttons; low: []"
+ },
+ "390x844_my_invites_button_contrast": {
+  "pass": true,
+  "info": "2 buttons; low: []"
+ },
+ "390x844_guest_button_contrast": {
+  "pass": true,
+  "info": "8 buttons; low: []"
+ },
+ "1280x800_home_button_contrast": {
+  "pass": true,
+  "info": "2 buttons; low: []"
+ },
+ "1280x800_sheet_fits": {
+  "pass": true,
+  "info": "{'sheet': [42, 758, 330, 950], 'vh': 800, 'vw': 1280, 'head': [69, 109], 'close': [67, 111], 'start': [681, 733, 240], 'startBg': 'rgb(31, 26, 23)', 'startColor': 'rgb(244, 239, 228)', 'startFont': '\"DM Mono\" 14px 500', 'stepsScroll': False, 'svgs': 4, 'imgs': 0, 'svgSize': [96, 96, 96, 96]}"
+ },
+ "1280x800_start_button": {
+  "pass": true,
+  "info": "{'sheet': [42, 758, 330, 950], 'vh': 800, 'vw': 1280, 'head': [69, 109], 'close': [67, 111], 'start': [681, 733, 240], 'startBg': 'rgb(31, 26, 23)', 'startColor': 'rgb(244, 239, 228)', 'startFont': '\"DM Mono\" 14px 500', 'stepsScroll': False, 'svgs': 4, 'imgs': 0, 'svgSize': [96, 96, 96, 96]}"
+ },
+ "1280x800_four_drawings": {
+  "pass": true,
+  "info": "[96, 96, 96, 96]"
+ },
+ "1280x800_sheet_panels_inside_screen": {
+  "pass": true,
+  "info": "[{'testid': 'how-to-use-sheet', 'top': 42, 'bottom': 758, 'left': 330, 'right': 950, 'inside': True}]"
+ },
+ "1280x800_sheet_button_contrast": {
+  "pass": true,
+  "info": "3 buttons; low: []"
+ },
+ "1280x800_fixed_head_and_foot": {
+  "pass": true,
+  "info": "[69, 681] vs [69, 681]"
+ },
+ "1280x800_sheet_hover_button_contrast": {
+  "pass": true,
+  "info": "3 buttons; low: []"
+ },
+ "1280x800_start_closes": {
+  "pass": true,
+  "info": ""
+ },
+ "1280x800_pick_look_button_contrast": {
+  "pass": true,
+  "info": "9 buttons; low: []"
+ },
+ "1280x800_editor_style_button_contrast": {
+  "pass": true,
+  "info": "12 buttons; low: []"
+ },
+ "1280x800_editor_details_button_contrast": {
+  "pass": true,
+  "info": "203 buttons; low: []"
+ },
+ "1280x800_my_invites_button_contrast": {
+  "pass": true,
+  "info": "2 buttons; low: []"
+ },
+ "1280x800_guest_button_contrast": {
+  "pass": true,
+  "info": "8 buttons; low: []"
+ },
+ "1440x800_home_button_contrast": {
+  "pass": true,
+  "info": "2 buttons; low: []"
+ },
+ "1440x800_sheet_fits": {
+  "pass": true,
+  "info": "{'sheet': [42, 758, 410, 1030], 'vh': 800, 'vw': 1440, 'head': [69, 109], 'close': [67, 111], 'start': [681, 733, 240], 'startBg': 'rgb(31, 26, 23)', 'startColor': 'rgb(244, 239, 228)', 'startFont': '\"DM Mono\" 14px 500', 'stepsScroll': False, 'svgs': 4, 'imgs': 0, 'svgSize': [96, 96, 96, 96]}"
+ },
+ "1440x800_start_button": {
+  "pass": true,
+  "info": "{'sheet': [42, 758, 410, 1030], 'vh': 800, 'vw': 1440, 'head': [69, 109], 'close': [67, 111], 'start': [681, 733, 240], 'startBg': 'rgb(31, 26, 23)', 'startColor': 'rgb(244, 239, 228)', 'startFont': '\"DM Mono\" 14px 500', 'stepsScroll': False, 'svgs': 4, 'imgs': 0, 'svgSize': [96, 96, 96, 96]}"
+ },
+ "1440x800_four_drawings": {
+  "pass": true,
+  "info": "[96, 96, 96, 96]"
+ },
+ "1440x800_sheet_panels_inside_screen": {
+  "pass": true,
+  "info": "[{'testid': 'how-to-use-sheet', 'top': 42, 'bottom': 758, 'left': 410, 'right': 1030, 'inside': True}]"
+ },
+ "1440x800_sheet_button_contrast": {
+  "pass": true,
+  "info": "3 buttons; low: []"
+ },
+ "1440x800_fixed_head_and_foot": {
+  "pass": true,
+  "info": "[69, 681] vs [69, 681]"
+ },
+ "1440x800_sheet_hover_button_contrast": {
+  "pass": true,
+  "info": "3 buttons; low: []"
+ },
+ "1440x800_start_closes": {
+  "pass": true,
+  "info": ""
+ },
+ "1440x800_pick_look_button_contrast": {
+  "pass": true,
+  "info": "9 buttons; low: []"
+ },
+ "1440x800_editor_style_button_contrast": {
+  "pass": true,
+  "info": "12 buttons; low: []"
+ },
+ "1440x800_editor_details_button_contrast": {
+  "pass": true,
+  "info": "203 buttons; low: []"
+ },
+ "1440x800_my_invites_button_contrast": {
+  "pass": true,
+  "info": "2 buttons; low: []"
+ },
+ "1440x800_guest_button_contrast": {
+  "pass": true,
+  "info": "8 buttons; low: []"
+ }
+}

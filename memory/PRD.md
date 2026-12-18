@@ -277,3 +277,8 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Approved (pinned in approved_looks.json): Birthday 5, Christmas 6, NYE 6, house 5, outdoor 5, Indian wedding 5, US wedding 7 + one opening per occasion + gold background. xm-pine-tag-2 added to templates_seed (it was pinned but not seeded, would have been lost on a fresh build). Snowy window trimmed 36px left.
 - Older unapproved birthday looks: Confetti pop, Midnight glam, Pastel frosting (sheet /review/older-birthday-looks.jpg).
 - Tests: iter41_wedding_venues.py (390, 18/18), iter39_card_polish.py 390 + 1280 (39/39 each). Sheet tool: tests/tools/look_sheet.py.
+
+## 2026-12 "how to use" sheet fix
+- Overlay is a fixed flex frame (24px padding, no transforms); sheet = flex column: fixed head (heading + close), scrolling steps, fixed foot with "start making" (#1f1a17, cream DM Mono 14px/500, full width phones, 240px laptops).
+- Step pictures replaced by hand-drawn SVGs (HowToArt.jsx, #a9853f 1.5px, cream wash, 96px). /public/how-to screenshots deleted.
+- tests/e2e/contrast_checks.py: button text vs own background ≥4.5 and dialogs/sheets inside viewport; used by iter42_sheet_contrast.py at 390x844, 1280x800, 1440x800 (42/42).

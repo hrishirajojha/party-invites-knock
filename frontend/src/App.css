@@ -913,33 +913,42 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .maker-top.is-home .wordmark { font: 400 20px/1.2 "Instrument Serif", "Tiro Devanagari Hindi", serif; }
 .maker-top.is-home .maker-top-right { gap: 1.1rem; }
 .home-lede { font: var(--f-body); margin: 1rem 0 0; max-width: 36rem; color: var(--ink); }
-.howto-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(21, 19, 15, 0.42); animation: fadeIn 0.25s ease both; }
-.howto-sheet { position: fixed; z-index: 61; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow-y: auto; overscroll-behavior: contain;
-  background: var(--card, #FBF7EE); color: var(--ink); border-top: var(--line); border-radius: 24px 24px 0 0; padding: 1.25rem 1.25rem 1.5rem;
+.howto-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(21, 19, 15, 0.42); display: flex; align-items: flex-end; justify-content: center;
+  padding: 24px 0 0; animation: fadeIn 0.25s ease both; }
+.howto-sheet { position: relative; width: 100%; max-height: 100%; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--card, #FBF6EA); color: var(--ink); border-top: var(--line); border-radius: 24px 24px 0 0;
   animation: howto-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .howto-sheet:focus { outline: none; }
-.howto-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.howto-head { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 1.25rem 0.9rem; border-bottom: 1px solid rgba(21, 19, 15, 0.14); }
 .howto-heading { font: var(--f-heading); margin: 0; }
-.howto-close { width: 44px; height: 44px; border-radius: 50%; border: var(--line); background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background-color 0.15s ease; }
+.howto-close { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; border: var(--line); background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background-color 0.15s ease; }
 .howto-close:hover { background: rgba(21, 19, 15, 0.06); }
 .howto-close:focus-visible, .howto-start:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.howto-steps { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; gap: 1rem; }
-.howto-step { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 0.9rem; align-items: start; padding-top: 1rem; border-top: 1px solid rgba(21, 19, 15, 0.14); }
-.howto-pic { width: 108px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; border: var(--line); display: block; background: var(--paper); }
+.howto-steps { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 0.25rem 1.25rem 1rem; display: grid; align-content: start; gap: 0; }
+.howto-step { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 0.9rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid rgba(21, 19, 15, 0.1); }
+.howto-step:last-child { border-bottom: 0; }
+.howto-art { display: grid; place-items: center; }
+.howto-pic { display: block; width: 96px; height: 96px; }
 .howto-words { display: grid; gap: 0.2rem; min-width: 0; }
 .howto-num { font: var(--f-label); letter-spacing: 0.02em; }
 .howto-title { font: var(--f-title); margin: 0; }
 .howto-text { font: var(--f-small); margin: 0; }
-.howto-start { width: 100%; margin-top: 1.5rem; justify-content: center; }
+.howto-foot { flex: 0 0 auto; padding: 0.9rem 1.25rem calc(1rem + env(safe-area-inset-bottom)); border-top: 1px solid rgba(21, 19, 15, 0.14); background: inherit; }
+.howto-start { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; padding: 0 1.5rem; border: 0; border-radius: 999px; cursor: pointer;
+  background: #1f1a17; color: #F4EFE4; font: 500 14px/1 "DM Mono", "Tiro Devanagari Hindi", monospace; letter-spacing: 0.02em; transition: background-color 0.15s ease, transform 0.15s ease; }
+.howto-start:hover { background: #3a302a; }
+.howto-start:active { transform: translateY(1px); }
 @keyframes howto-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
-@keyframes howto-in { from { opacity: 0; transform: translate(-50%, -48%) scale(0.98); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes howto-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
 @media (min-width: 768px) {
-  .howto-sheet { left: 50%; right: auto; bottom: auto; top: 50%; width: min(620px, calc(100vw - 4rem)); max-height: 86vh; transform: translate(-50%, -50%);
-    border: var(--line); border-radius: 24px; padding: 1.75rem 2rem 2rem; animation: howto-in 0.25s ease both; }
+  .howto-overlay { align-items: center; padding: 24px 2rem; }
+  .howto-sheet { width: min(620px, 100%); border: var(--line); border-radius: 24px; animation: howto-in 0.25s ease both; }
+  .howto-head { padding: 1.5rem 2rem 1.1rem; }
+  .howto-steps { padding: 0.25rem 2rem 1rem; }
   .howto-step { grid-template-columns: 150px minmax(0, 1fr); gap: 1.25rem; }
-  .howto-pic { width: 150px; }
   .howto-text { font: var(--f-body); }
-  .howto-start { width: auto; padding: 0 2.25rem; }
+  .howto-foot { padding: 1rem 2rem 1.5rem; }
+  .howto-start { width: 240px; }
 }
 @media (prefers-reduced-motion: reduce) { .howto-sheet, .howto-overlay { animation: none; } }
 
@@ -951,3 +960,4 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .ev-add { justify-self: start; font: var(--f-label); }
 .ev-place-offer .seg-btn { border: var(--line); background-color: var(--card); }
 .ev-place-offer .seg-btn.is-on { background: var(--gold); box-shadow: none; }
+@media (min-width: 768px) { .howto-foot { display: flex; justify-content: center; } }
