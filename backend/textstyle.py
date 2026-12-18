@@ -64,9 +64,27 @@ OUTDOOR_ORDER = {
     "elegant": ["garden", "sunny", "postcard", "typewriter", "poster", "picnic"],
     "classic": ["garden", "postcard", "sunny", "typewriter", "poster", "picnic"],
 }
+# Indian wedding: the two names / tagline / details
+INDIAN_PAIRINGS = {
+    "royal": ("Royal", "Cinzel Decorative", "Cormorant Garamond", "Marcellus SC", False),
+    "classic": ("Classic", "Cormorant Garamond", "Cormorant Garamond", "Marcellus SC", False),
+    "script": ("Flowing script", "Great Vibes", "Playfair Display", "Josefin Sans", False),
+    "regal": ("Regal serif", "Playfair Display", "Playfair Display", "Marcellus", False),
+    "folk": ("Folk", "Yatra One", "Fraunces", "Josefin Sans", False),
+    "modern": ("Modern", "Gloock", "Instrument Serif", "DM Mono", False),
+}
+INDIAN_ORDER = {
+    "bold": ["folk", "modern", "regal", "royal", "classic", "script"],
+    "retro": ["modern", "regal", "folk", "royal", "classic", "script"],
+    "handmade": ["folk", "script", "classic", "royal", "regal", "modern"],
+    "storybook": ["classic", "folk", "royal", "script", "regal", "modern"],
+    "elegant": ["royal", "script", "classic", "regal", "modern", "folk"],
+    "classic": ["classic", "royal", "regal", "script", "modern", "folk"],
+}
 # each occasion's six three-font pairings, best match first for the artwork's mood
 PAIRING_SETS = {"house_party": (HOUSE_PAIRINGS, HOUSE_ORDER), "seasonal_party": (HOUSE_PAIRINGS, HOUSE_ORDER),
-                "birthday": (HOUSE_PAIRINGS, HOUSE_ORDER), "outdoor_party": (OUTDOOR_PAIRINGS, OUTDOOR_ORDER)}
+                "birthday": (HOUSE_PAIRINGS, HOUSE_ORDER), "outdoor_party": (OUTDOOR_PAIRINGS, OUTDOOR_ORDER),
+                "indian_wedding": (INDIAN_PAIRINGS, INDIAN_ORDER)}
 TITLE_CONTRAST = 7.0
 AFFINITY = {
     "storybook": ["storybook", "classic", "elegant", "handmade", "retro", "bold"],

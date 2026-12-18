@@ -41,6 +41,41 @@ def _out(id_, name, mood, color, accent, prompt, areas, align="center", plate=No
     return {**_look(id_, name, mood, color, accent, "", areas, align, plate, "outdoor_party"), "prompt": OUTDOOR_RULES + prompt}
 
 
+IW_RULES = ("Tall portrait 9:16. Painted or printed on real paper with visible grain; not glossy, not a 3D render. Rich but "
+            "uncluttered. No words, letters, numbers, logos or watermarks. No people's faces. No religious symbols or deity "
+            "imagery. Original artwork, not a copy of any existing invitation. No paper border or margin: the artwork runs "
+            "to all four edges. The text space is plain and large enough for two names and the details. ")
+
+
+def _iw(id_, name, mood, color, accent, prompt, areas, align="center", plate=None):
+    return {"id": id_, "name": name, "font_mood": mood, "prompt": IW_RULES + prompt, "text_areas": areas, "align": align,
+            "plate": plate, "variants": house_variants(mood, color, accent, "indian_wedding")}
+
+
+INDIAN = [
+    _iw("iw-maroon-durbar", "Maroon durbar", "elegant", "#F3E3BE", "#D9B25E",
+        "A deep maroon ground with faint tone-on-tone floral motifs. Draped maroon and gold curtains with gold tassels at the top corners only. At the bottom, a small domed white palace beside a calm river with marigolds and pink lotus flowers along the water. Text space: the plain maroon centre.",
+        [_area(16, 22, 68, 44)]),
+    _iw("iw-palace-scroll", "Palace scroll", "classic", "#5A1E2A", "#B5577A",
+        "On a soft pink ground, two hands at the top and bottom edges hold open a cream paper scroll that fills most of the page. Inside the scroll, a scalloped arch outline hung with small lotus garlands. Text space: the plain cream inside the arch.",
+        [_area(24, 30, 52, 44)]),
+    _iw("iw-lotus-garden", "Lotus garden", "storybook", "#3A2418", "#B5577A",
+        "A Pichwai-inspired painting on cream textured paper: pink lotus flowers, a few white cows and a small garden pavilion, with banana leaves framing the left and right edges and the bottom. Text space: the plain cream centre.",
+        [_area(22, 18, 50, 34)]),
+    _iw("iw-sealed-envelope", "Sealed envelope", "classic", "#F6F1E4", "#C76A7E",
+        "A sage-green envelope with an embossed floral texture fills the whole frame, flap closed, with a rose-pink wax seal in the centre. Text space: the plain lower third of the envelope.",
+        [_area(14, 64, 72, 28)]),
+    _iw("iw-folk-sunburst", "Folk sunburst", "bold", "#3A1E12", "#C2185B",
+        "Cream sunburst rays radiating from the centre, pink lotus flowers in the four corners, and bright folk-pattern borders in green, pink and marigold along the top and bottom edges only. Text space: the plain cream centre.",
+        [_area(16, 26, 68, 46)]),
+    _iw("iw-card-deck", "Card deck", "elegant", "#2F3A2C", "#B08A3E",
+        "On a sage-green ground, a hand at the top holds three cream cards with thin gold borders, fanned out; the front card shows a small painted floral wedding pavilion. Text space: the plain sage-green lower part.",
+        [_area(12, 62, 76, 30)]),
+    _iw("iw-theatre-stage", "Theatre stage", "retro", "#3A1414", "#8E1B1B",
+        "Deep red velvet theatre curtains drawn to the sides, a gold chandelier at the top, a black-and-cream checkered floor at the bottom, and one large blank cream card standing centre stage. Text space: the blank cream card.",
+        [_area(28, 45, 44, 31)], plate="#F4EBD6"),
+]
+
 OUTDOOR = [
     _out("op-poolside-ticket", "Poolside ticket", "retro", "#1B2A33", "#1F6E8C",
          "Top-down photograph of swimming pool water with light ripples over a blue tile grid, nothing else. Over the water lies one large blank cream paper ticket with a perforated edge, plain, large enough for a big party name, a tagline and three lines of details.",
@@ -234,6 +269,8 @@ def seed_templates():
     docs = []
     for order, t in enumerate(HOUSE_PARTY):
         docs.append({**t, "occasion": "house_party", "order": order, "kind": "template"})
+    for order, t in enumerate(INDIAN):
+        docs.append({**t, "occasion": "indian_wedding", "order": order, "kind": "template"})
     for order, t in enumerate(OUTDOOR):
         docs.append({**t, "occasion": "outdoor_party", "order": order, "kind": "template"})
     for order, t in enumerate(BIRTHDAY):

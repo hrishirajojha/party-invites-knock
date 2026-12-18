@@ -45,9 +45,14 @@ FONT_FILES = {
     "Fraunces": ("Fraunces-SemiBoldItalic.ttf", "Fraunces-SemiBoldItalic.ttf", None),
     "Covered By Your Grace": ("CoveredByYourGrace-Regular.ttf", None, None),
     "Space Mono": ("SpaceMono-Bold.ttf", None, None),
+    "Cinzel Decorative": ("CinzelDecorative-Bold.ttf", None, None),
+    "Yatra One": ("YatraOne-Regular.ttf", None, None),
+    "Gloock": ("Gloock-Regular.ttf", None, None),
 }
+# Devanagari partners that match a face better than the default serif (Yatra One draws Hindi itself)
+HINDI_FILES = {"Yatra One": "YatraOne-Regular.ttf", "Gloock": "RozhaOne-Regular.ttf"}
 SERIF = {"Cormorant Garamond", "Playfair Display", "Instrument Serif", "DM Serif Display", "Marcellus", "Cinzel", "Old London",
-         "Marcellus SC", "Fraunces"}
+         "Marcellus SC", "Fraunces", "Cinzel Decorative", "Gloock"}
 SCRIPT = {"Pinyon Script", "Great Vibes", "Yellowtail", "Pacifico", "Damion", "Yesteryear", "Old London", "Sedgwick Ave Display"}
 HAND = {"Caveat", "Kalam", "Gochi Hand", "Covered By Your Grace"}
 
@@ -60,6 +65,8 @@ ITALIC_WEIGHT = {"Playfair Display": 600}
 @lru_cache(maxsize=512)
 def _font(family: str, italic: bool, size: int, hindi: bool, heavy: bool = False) -> ImageFont.FreeTypeFont:
     if hindi:
+        if family in HINDI_FILES:
+            return ImageFont.truetype(str(FONT_DIR / HINDI_FILES[family]), size, layout_engine=ImageFont.Layout.RAQM)
         if family in HAND:
             return ImageFont.truetype(str(FONT_DIR / "Kalam-Bold.ttf"), size, layout_engine=ImageFont.Layout.RAQM)
         if family in SERIF or family in SCRIPT:

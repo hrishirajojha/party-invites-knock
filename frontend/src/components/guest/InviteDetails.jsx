@@ -9,8 +9,21 @@ const Row = ({ label, children, testId }) => (
   </div>
 );
 
+// a wedding lists each event; its exact place shows once the guest says they're coming to it
+const EventRow = ({ e }) => (
+  <Row label={e.label} testId={GUEST.event(e.key)}>
+    <span className="g-place">
+      <span className="g-place-name">{e.when_label}</span>
+      {e.where ? <a className="g-map" href={e.place?.url} target="_blank" rel="noopener noreferrer"><MapPin size={14} /> {e.where}</a>
+        : <span className="g-lock">{e.area && `${e.area} · `}<Lock size={14} aria-hidden="true" /> place unlocks when you say you're coming</span>}
+      {e.dress && <span className="g-place-address">dress: {e.dress}</span>}
+    </span>
+  </Row>
+);
+
 export const InviteDetails = ({ inv }) => (
   <section className="g-details">
+    {inv.events?.length > 0 ? inv.events.map((e) => <EventRow key={e.key} e={e} />) : <>
     <Row label="when" testId={GUEST.when}>{inv.when_label}</Row>
     {inv.where ? (
       <Row label="where" testId={GUEST.where}>
@@ -29,6 +42,7 @@ export const InviteDetails = ({ inv }) => (
         <span className="g-lock" data-testid={GUEST.lockNote}><Lock size={14} aria-hidden="true" /> the exact address unlocks when you say “I'm in”</span>
       </Row>
     )}
+    </>}
     {inv.dress_code && <Row label="dress code" testId={GUEST.dress}>{inv.dress_code}</Row>}
     {inv.gifts && <Row label="gifts" testId={GUEST.gifts}>{inv.gifts}</Row>}
     {inv.carry?.length > 0 && (

@@ -29,11 +29,27 @@ const Rides = ({ guests }) => {
   );
 };
 
+// Indian wedding: guests (with their plus-ones) per event and per side
+const LABELS = { haldi: "Haldi", mehendi: "Mehendi", sangeet: "Sangeet", wedding: "Wedding", reception: "Reception" };
+const WeddingCounts = ({ guests }) => {
+  const heads = (g) => 1 + (g.plus_ones || 0);
+  const keys = Object.keys(LABELS).filter((k) => guests.some((g) => g.events && k in g.events));
+  if (!keys.length) return null;
+  const sum = (fn) => guests.filter(fn).reduce((n, g) => n + heads(g), 0);
+  return (
+    <div className="rides hint-card" data-testid="host-wedding-counts">
+      {keys.map((k) => <p key={k} data-testid={`host-event-count-${k}`}><strong>{LABELS[k]}:</strong> {sum((g) => g.events?.[k])} coming</p>)}
+      <p data-testid="host-side-counts"><strong>bride's side:</strong> {sum((g) => g.answer === "in" && g.side === "bride")} · <strong>groom's side:</strong> {sum((g) => g.answer === "in" && g.side === "groom")}</p>
+    </div>
+  );
+};
+
 export const GuestList = ({ guests, limit = 5 }) => (
   <section>
     <h2 className="h-title">guest <em>list</em></h2>
     {!guests.length && <p className="field-hint">no answers yet. share the link.</p>}
     <Rides guests={guests} />
+    <WeddingCounts guests={guests} />
     {GROUPS.map(([k, label]) => {
       const group = guests.map((g, i) => [g, i]).filter(([g]) => g.answer === k);
       return group.length > 0 && <GuestGroup key={k} k={k} label={label} group={group} limit={limit} />;
@@ -53,6 +69,9 @@ const GuestGroup = ({ k, label, group, limit }) => (
             <span className={`ans ans-${g.answer}`}>{LABEL[g.answer]}</span>
           </div>
           {g.claim && <span className="mono-label keep-case">bringing {g.claim}</span>}
+          {g.side && <span className="mono-label" data-testid={`host-side-${g.id}`}>{g.side === "bride" ? "bride's side" : "groom's side"}</span>}
+          {g.events && Object.keys(g.events).length > 0 && <span className="mono-label" data-testid={`host-events-${g.id}`}>
+            {Object.entries(g.events).filter(([, v]) => v).map(([k]) => LABELS[k]).join(", ") || "not coming"}</span>}
           {g.ride && <span className="mono-label" data-testid={`host-ride-${g.id}`}>{g.ride === "need" ? "needs a ride" : "can offer a ride"}</span>}
           {g.note && <span className="h-note">“{g.note}”</span>}
         </li>

@@ -1,0 +1,58 @@
+import { Field } from "@/components/maker/Field";
+import { WhenPicker } from "@/components/maker/WhenPicker";
+import { WhereField } from "@/components/maps/WhereField";
+import { MAKER } from "@/constants/testIds";
+
+export const EVENTS = [["haldi", "Haldi"], ["mehendi", "Mehendi"], ["sangeet", "Sangeet"], ["wedding", "Wedding"], ["reception", "Reception"]];
+const blank = (key) => ({ key, when: "", where: "", area: "", place: null, dress: "" });
+
+// two names in English or Hindi; the heading reads "Asha & Ravi"
+export const splitNames = (title = "") => { const [a = "", ...b] = title.split(" & "); return [a, b.join(" & ")]; };
+export const WeddingNames = ({ title, onChange }) => {
+  const [a, b] = splitNames(title);
+  const put = (x, y) => onChange(y ? `${x} & ${y}` : x);
+  return (
+    <Field label="the two names" htmlFor="f-name-a" hint="type them in English or Hindi">
+      <div className="s-row wedding-names">
+        <input id="f-name-a" className="ink-input" maxLength={20} value={a} placeholder="Asha" lang="hi-Latn"
+          onChange={(e) => put(e.target.value.replace(/&/g, ""), b)} data-testid={MAKER.nameA} />
+        <span className="mono-label" aria-hidden="true">&amp;</span>
+        <input className="ink-input" maxLength={20} value={b} placeholder="Ravi" aria-label="second name"
+          onChange={(e) => put(a, e.target.value.replace(/&/g, ""))} data-testid={MAKER.nameB} />
+      </div>
+    </Field>
+  );
+};
+
+// the events the host switches on, each with its own date, time, place and dress note
+export const WeddingEvents = ({ events, onChange }) => {
+  const byKey = Object.fromEntries(events.map((e) => [e.key, e]));
+  const toggle = (key) => onChange(byKey[key] ? events.filter((e) => e.key !== key)
+    : EVENTS.map(([k]) => byKey[k] || (k === key ? blank(k) : null)).filter(Boolean));
+  const put = (key) => (fn) => onChange(events.map((e) => (e.key === key ? (typeof fn === "function" ? fn(e) : { ...e, ...fn }) : e)));
+  return (
+    <div className="wedding-events" data-testid={MAKER.events}>
+      <span className="field-label">the events</span>
+      {EVENTS.map(([key, label]) => (
+        <section key={key} className={`wedding-event ${byKey[key] ? "is-on" : ""}`} data-testid={MAKER.event(key)}>
+          <button type="button" role="switch" aria-checked={!!byKey[key]} className={`toggle ${byKey[key] ? "is-on" : ""}`}
+            onClick={() => toggle(key)} data-testid={MAKER.eventSwitch(key)}><span className="toggle-dot" /> {label}</button>
+          {byKey[key] && (
+            <div className="wedding-event-fields">
+              <Field label={`${label}: when`}><WhenPicker value={byKey[key].when} onChange={(v) => put(key)({ when: v })} /></Field>
+              <Field label={`${label}: where`} hint="the exact place shows to guests coming to this event">
+                <WhereField fields={byKey[key]} setFields={put(key)} />
+              </Field>
+              <Field label={`${label}: dress (optional)`}>
+                <input className="ink-input" maxLength={80} value={byKey[key].dress} placeholder="yellow, comfortable"
+                  onChange={(e) => put(key)({ dress: e.target.value })} data-testid={MAKER.eventDress(key)} />
+              </Field>
+            </div>
+          )}
+        </section>
+      ))}
+    </div>
+  );
+};
+
+export const eventsReady = (events) => events.length > 0 && events.every((e) => e.when && e.where.trim());

@@ -149,3 +149,11 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - One card layout (Home.jsx OccasionCard + .home .oc-* CSS): text left, 9:16 thumb right (66px phone / 84px >=768), card min-height = 1.5x thumb, equal rows, phone one per row. Thumb slot only after the image loads (no blank box).
 - Seasonal thumb: Christmas until 26 Dec, then champagne until 1 Jan (useOpeningThumbs). US wedding card thumb = sealed reference photo (card_path/card_version on open-us-envelope).
 - Screenshots: /review/home-cards-{390,1280,1440}.png
+
+## 2026-12-18 Indian wedding opened (looks awaiting approval, not published)
+- 7 looks iw-* (IW_RULES) generated, unapproved; Maroon durbar + Theatre stage edited to full bleed; sheet /review/indian-wedding-looks.jpg.
+- Fonts: INDIAN_PAIRINGS (Royal/Classic/Flowing script/Regal serif/Folk/Modern) + INDIAN_ORDER; new files CinzelDecorative-Bold, YatraOne, Gloock, RozhaOne (Hindi partner for Gloock; Yatra One draws Hindi). index.html loads them.
+- Details: WeddingFields.jsx (two names -> "A & B", events Haldi/Mehendi/Sangeet/Wedding/Reception each when/where/dress). Main when/where = Wedding event (or first). Backend PartyFields.events (WeddingEvent), title max 46; create requires >=1 event.
+- RSVP: per-event switches (answer in if any), side bride/groom (required), plus-ones, "a note to the couple". Guest payload events with place shown per event only if guest attends it. Host: per-event & per-side counts (GuestList WeddingCounts), CSV side + events columns.
+- indian_wedding live:true on first screen and LIVE_OCCASIONS.
+- PENDING: user approves looks -> full flow test (2 looks, one Hindi name, 390+1280, contrast). Opening: user's photo pair (open-indian-doors) already approved; ask whether to still generate 3 candidates.

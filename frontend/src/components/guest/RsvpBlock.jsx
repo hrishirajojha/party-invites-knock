@@ -7,6 +7,7 @@ import { EmergentLine } from "@/components/guest/EmergentCredit";
 
 const ANSWERS = [["in", "I'm in"], ["maybe", "maybe"], ["out", "can't"]];
 const CONFIRM = { in: "you're in", maybe: "noted as a maybe", out: "sorry you can't make it" };
+const START = (inv) => (inv.occasion === "indian_wedding" ? "out" : "");
 
 const Stepper = ({ value, max, onChange }) => (
   <div className="stepper">
@@ -29,6 +30,34 @@ const ClaimPicker = ({ bring, mine, value, onChange }) => (
   </div>
 );
 
+// Indian wedding: one switch per event, and which side the guest is from
+const WeddingAnswers = ({ inv, form, setForm }) => {
+  const flip = (k) => setForm((f) => {
+    const events = { ...f.events, [k]: !f.events[k] };
+    return { ...f, events, answer: Object.values(events).some(Boolean) ? "in" : "out" };
+  });
+  return (
+    <>
+      <div className="rsvp-stack" data-testid={GUEST.events}>
+        {inv.events.map((e) => (
+          <button key={e.key} type="button" role="switch" aria-checked={!!form.events[e.key]} className={`toggle ${form.events[e.key] ? "is-on" : ""}`}
+            onClick={() => flip(e.key)} data-testid={GUEST.rsvpEvent(e.key)}>
+            <span className="toggle-dot" /> {e.label} <span className="mono-label">· {e.when_label}</span>
+          </button>
+        ))}
+      </div>
+      <div className="rsvp-stack"><span className="mono-label">i'm from</span>
+        <div className="claim-list" role="group" aria-label="side">
+          {[["bride", "the bride's side"], ["groom", "the groom's side"]].map(([k, label]) => (
+            <button key={k} type="button" className={`pill ${form.side === k ? "pill-lime" : ""}`} aria-pressed={form.side === k}
+              onClick={() => setForm((f) => ({ ...f, side: k }))} data-testid={GUEST.side(k)}>{label}</button>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+};
+
 const Confirmation = ({ me, onChange }) => (
   <div className="rsvp-done fade-in" data-testid={GUEST.confirm}>
     <p className="rsvp-done-title">{CONFIRM[me.answer]}, {me.name.split(" ")[0]}.</p>
@@ -41,7 +70,9 @@ const Confirmation = ({ me, onChange }) => (
 export const RsvpBlock = ({ inv, token, onSaved, onConflict }) => {
   const me = inv.me;
   const [editing, setEditing] = useState(!me);
-  const [form, setForm] = useState({ name: me?.name || "", answer: me?.answer || "", plus_ones: me?.plus_ones || 0, claim: me?.claim || null, note: me?.note || "", ride: me?.ride || null });
+  const [form, setForm] = useState({ name: me?.name || "", answer: me?.answer || START(inv), plus_ones: me?.plus_ones || 0, claim: me?.claim || null, note: me?.note || "", ride: me?.ride || null,
+    events: me?.events || {}, side: me?.side || null });
+  const wedding = inv.occasion === "indian_wedding";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
@@ -67,11 +98,11 @@ export const RsvpBlock = ({ inv, token, onSaved, onConflict }) => {
     <form className="rsvp" onSubmit={submit}>
       <h2 className="rsvp-title">are you <em>coming?</em></h2>
       <input className="ink-input" placeholder="your name" maxLength={40} value={form.name} onChange={(e) => set("name")(e.target.value)} aria-label="your name" data-testid={GUEST.name} />
-      <div className="answer-row">
+      {wedding ? <WeddingAnswers inv={inv} form={form} setForm={setForm} /> : <div className="answer-row">
         {ANSWERS.map(([k, label]) => (
           <button key={k} type="button" className={`pill ${form.answer === k ? "pill-lime" : ""}`} onClick={() => set("answer")(k)} data-testid={GUEST.answer(k)}>{label}</button>
         ))}
-      </div>
+      </div>}
       {form.answer && form.answer !== "out" && (
         <>
           {inv.plus_ones_max > 0 && (
@@ -100,9 +131,9 @@ export const RsvpBlock = ({ inv, token, onSaved, onConflict }) => {
           )}
         </>
       )}
-      <input className="ink-input" placeholder={inv.occasion === "birthday" ? "leave a birthday wish (optional)" : "leave a one-line note (optional)"} maxLength={80} value={form.note} onChange={(e) => set("note")(e.target.value)} aria-label="note" data-testid={GUEST.note} />
+      <input className="ink-input" placeholder={inv.occasion === "birthday" ? "leave a birthday wish (optional)" : wedding ? "a note to the couple (optional)" : "leave a one-line note (optional)"} maxLength={80} value={form.note} onChange={(e) => set("note")(e.target.value)} aria-label="note" data-testid={GUEST.note} />
       {error && <FailNote text={error} onRetry={() => submit({ preventDefault() {} })} testId={GUEST.error} />}
-      <button type="submit" className="pill pill-ink pill-big" disabled={busy || !form.name.trim() || !form.answer} data-testid={GUEST.submit}>
+      <button type="submit" className="pill pill-ink pill-big" disabled={busy || !form.name.trim() || (wedding ? !form.side : !form.answer)} data-testid={GUEST.submit}>
         {busy && <Loader2 size={16} className="spin" />} send my answer
       </button>
     </form>

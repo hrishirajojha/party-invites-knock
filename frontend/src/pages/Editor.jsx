@@ -18,6 +18,7 @@ import { MakerTop } from "@/components/maker/MakerTop";
 import { Field } from "@/components/maker/Field";
 import { BringList } from "@/components/maker/BringList";
 import { BirthdayFields, birthdayHeading } from "@/components/maker/BirthdayFields";
+import { WeddingEvents, WeddingNames, eventsReady } from "@/components/maker/WeddingFields";
 import { PlusLimit } from "@/components/maker/PlusLimit";
 import { ToneWriter } from "@/components/maker/ToneWriter";
 import { SongField } from "@/components/maker/SongField";
@@ -29,7 +30,12 @@ import { InviteText, useFontsTick } from "@/components/invite/InviteText";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 const EMPTY = { title: "", line: "", when: "", where: "", area: "", place: null, dress_code: "", bring: [], carry: [], plus_ones_max: null,
-  turning: null, show_age: true, gifts: "" };
+  turning: null, show_age: true, gifts: "", events: [] };
+// a wedding's main date and place (for the card and the share image) come from the wedding itself, else the first event
+const withMainEvent = (f) => {
+  const main = f.events.find((e) => e.key === "wedding") || f.events[0];
+  return main ? { ...f, when: main.when, where: main.where, area: main.area, place: main.place } : f;
+};
 
 const TextInput = ({ id, value, onChange, testId, ...rest }) => (
   <input id={id} className="ink-input" value={value} onChange={(e) => onChange(e.target.value)} data-testid={testId} {...rest} />
@@ -42,10 +48,10 @@ const Counted = ({ value, max, testId, ...rest }) => (
   </div>
 );
 
-const previewContent = (fields) => ({
+const previewContent = (raw) => { const fields = withMainEvent(raw); return ({
   title: fields.title ? birthdayHeading(fields) : "Your party name", line: fields.line,
   when: formatWhen(fields.when) || "the day · the time", where: fields.where ? HIDDEN_WHERE : "",
-});
+}); };
 
 const PreviewArt = ({ template, variant, fields, layout, local }) => (
   <ArtFrame template={template}>
@@ -108,10 +114,11 @@ export default function EditorPage() {
   const layout = step === "style" ? null : serverLayout;  // the style step draws its own layout, the same one during a drag
 
   const birthday = occasion === "birthday";
-  const nameLabel = birthday ? "whose birthday" : "party name";
-  const basicsDone = fields.title.trim() && fields.when && fields.where.trim();
+  const wedding = occasion === "indian_wedding";
+  const nameLabel = birthday ? "whose birthday" : wedding ? "the two names" : "party name";
+  const basicsDone = wedding ? fields.title.trim() && eventsReady(fields.events) : fields.title.trim() && fields.when && fields.where.trim();
   const ready = basicsDone && songOk !== false;
-  const hint = !basicsDone ? `${nameLabel}, when and where are needed`
+  const hint = !basicsDone ? (wedding ? "the two names and, for each event switched on, when and where are needed" : `${nameLabel}, when and where are needed`)
     : songOk === false ? "the song link doesn't work. fix it or clear the field to continue" : null;
   function create() {
     if (!isSignedIn) {
@@ -125,7 +132,7 @@ export default function EditorPage() {
     setBusy(true); setError("");
     try {
       const inspoToken = custom ? inspoStore.getSession()?.token : null;
-      const { data: inv } = await hostApi("post", "/invites", { data: { template_id: templateId, style: stylePayload(pick, spot), fields, song_url: song.trim() || null, song_clip: song.trim() ? clip : null, inspo_token: inspoToken } });
+      const { data: inv } = await hostApi("post", "/invites", { data: { template_id: templateId, style: stylePayload(pick, spot), fields: wedding ? withMainEvent(fields) : fields, song_url: song.trim() || null, song_clip: song.trim() ? clip : null, inspo_token: inspoToken } });
       if (custom) inspoStore.clear();
       earlyFields.clear();
       draftStore.clear(templateId);
@@ -150,14 +157,16 @@ export default function EditorPage() {
         {step === "style" ? (
           <div className="editor-fields style-step" data-testid={MAKER.styleStep}>
             {custom && <RefStrip label="your inspiration, only you see this" />}
-            <Field label={nameLabel} htmlFor="f-title">
-              <Counted id="f-title" value={fields.title} onChange={set("title")} max={40} placeholder={birthday ? "Riya" : "Rooftop Riot"} testId={MAKER.title} />
-            </Field>
+            {wedding ? <WeddingNames title={fields.title} onChange={set("title")} /> : (
+              <Field label={nameLabel} htmlFor="f-title">
+                <Counted id="f-title" value={fields.title} onChange={set("title")} max={40} placeholder={birthday ? "Riya" : "Rooftop Riot"} testId={MAKER.title} />
+              </Field>
+            )}
             {meta && ready_ && move ? <StyleControls meta={meta} pick={shown} setPick={setPick} spot={spot} name={previewContent(fields).title} move={move} />
               : <p className="mono-label">reading the artwork…</p>}
             <button type="button" className="pill pill-ink pill-big" disabled={!fields.title.trim() || !ready_}
               onClick={() => { setStep("details"); window.scrollTo({ top: 0 }); }} data-testid={MAKER.styleNext}>next: the details</button>
-            {!fields.title.trim() && <p className="field-hint" data-testid={MAKER.styleNameHint}>add {birthday ? "whose birthday it is" : "a party name"} to continue</p>}
+            {!fields.title.trim() && <p className="field-hint" data-testid={MAKER.styleNameHint}>add {birthday ? "whose birthday it is" : wedding ? "the two names" : "a party name"} to continue</p>}
           </div>
         ) : (
         <div className="editor-fields">
@@ -166,15 +175,17 @@ export default function EditorPage() {
             <ToneWriter fields={fields} onPick={set("line")} />
           </Field>
           {birthday && <BirthdayFields fields={fields} set={set} />}
-          <Field label="when">
-            <WhenPicker value={fields.when} onChange={set("when")} />
-          </Field>
-          <Field label="where" htmlFor="f-where" hint="only guests who say “I'm in” get to see the address">
-            <WhereField fields={fields} setFields={setFields} />
-          </Field>
-          <Field label="dress code (optional)" htmlFor="f-dress">
-            <TextInput id="f-dress" value={fields.dress_code} onChange={set("dress_code")} maxLength={80} placeholder="all black, one sparkle" testId={MAKER.dress} />
-          </Field>
+          {wedding ? <WeddingEvents events={fields.events} onChange={set("events")} /> : <>
+            <Field label="when">
+              <WhenPicker value={fields.when} onChange={set("when")} />
+            </Field>
+            <Field label="where" htmlFor="f-where" hint="only guests who say “I'm in” get to see the address">
+              <WhereField fields={fields} setFields={setFields} />
+            </Field>
+            <Field label="dress code (optional)" htmlFor="f-dress">
+              <TextInput id="f-dress" value={fields.dress_code} onChange={set("dress_code")} maxLength={80} placeholder="all black, one sparkle" testId={MAKER.dress} />
+            </Field>
+          </>}
           <BringList items={fields.bring} onChange={set("bring")} />
           {occasion === "outdoor_party" && <BringList kind="carry" items={fields.carry || []} onChange={set("carry")} />}
           <PlusLimit value={fields.plus_ones_max ?? null} onChange={set("plus_ones_max")} />

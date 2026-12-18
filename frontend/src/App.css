@@ -831,3 +831,9 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .s-line-envelope { left: 0; right: 0; height: 2px; margin-top: -1px; }
 .s-swap { flex-wrap: wrap; }
 .s-audio { height: 36px; max-width: 100%; }
+.wedding-names { flex-wrap: nowrap; align-items: center; }
+.wedding-names .ink-input { min-width: 0; flex: 1; }
+.wedding-events { display: grid; gap: 0.75rem; }
+.wedding-event { border: var(--line); border-radius: 14px; padding: 0.75rem; }
+.wedding-event.is-on { background: rgba(255, 255, 255, 0.35); }
+.wedding-event-fields { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
