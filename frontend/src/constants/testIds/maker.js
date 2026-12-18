@@ -1,4 +1,5 @@
 export const MAKER = {
+  occasionStatus: (id) => `occasion-status-${id}`,
   turning: "field-turning",
   showAge: "field-show-age",
   gifts: (k) => `field-gifts-${k}`,

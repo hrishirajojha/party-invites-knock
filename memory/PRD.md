@@ -144,3 +144,8 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Frontend: PairOpening.jsx (blanket/doors/envelope/gift/cork), DoorOpening uses open photo + own sound, CakeOpening; reduced motion = fade. Studio Openings: PairCard (mark part/tap, line slider, replace closed/open/sound via FileSwap, try, approve), FileSwap also on door + cake cards. /try-opening/:occasion[?group=] page shows an approved opening full screen.
 - Home thumbnails = closed photos (seasonal: in-season kind). US wedding line "break the wax seal to open". Birthday now live (cake approved).
 - Recording: /app/frontend/public/review/all-seven-openings-390.mp4 (script /app/tests/record_openings.py). No mic requested in any opening.
+
+## 2026-12-18 First-screen cards rebuilt
+- One card layout (Home.jsx OccasionCard + .home .oc-* CSS): text left, 9:16 thumb right (66px phone / 84px >=768), card min-height = 1.5x thumb, equal rows, phone one per row. Thumb slot only after the image loads (no blank box).
+- Seasonal thumb: Christmas until 26 Dec, then champagne until 1 Jan (useOpeningThumbs). US wedding card thumb = sealed reference photo (card_path/card_version on open-us-envelope).
+- Screenshots: /review/home-cards-{390,1280,1440}.png

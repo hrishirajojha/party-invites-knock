@@ -41,8 +41,11 @@ export const useOpeningThumbs = () => {
   const { data: seasons } = useSeasons();
   const ids = ["birthday", "house_party", "outdoor_party", "indian_wedding", "us_wedding"];
   const per = ids.map((id) => useOpening(id).data); // eslint-disable-line react-hooks/rules-of-hooks
-  const seasonal = useOpening("seasonal_party", seasons?.[0]?.id).data;
-  return Object.fromEntries([...ids.map((id, i) => [id, per[i]?.thumb_url]), ["seasonal_party", seasons?.length ? seasonal?.thumb_url : null]]);
+  // Christmas box until 26 December, then the champagne bottle until 1 January; otherwise whichever kind is in season
+  const now = new Date(), m = now.getMonth() + 1, d = now.getDate();
+  const kind = m === 12 && d <= 26 ? "christmas" : (m === 12 || (m === 1 && d === 1)) ? "new_year" : seasons?.[0]?.id;
+  const seasonal = useOpening("seasonal_party", kind).data;
+  return Object.fromEntries([...ids.map((id, i) => [id, per[i]?.thumb_url]), ["seasonal_party", kind ? seasonal?.thumb_url : null]]);
 };
 
 // an occasion that needs its opening shows as "coming soon" until that opening is approved

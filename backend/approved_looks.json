@@ -873,6 +873,11 @@
  "open-birthday-cake": {
   "align": "center",
   "approved": true,
+  "bell": {
+   "d": 30.0,
+   "x": 50.0,
+   "y": 60.0
+  },
   "cake": true,
   "effect": "cake",
   "flames": [
@@ -931,6 +936,11 @@
  "open-christmas-gift": {
   "align": "center",
   "approved": true,
+  "bell": {
+   "d": 30.0,
+   "x": 50.0,
+   "y": 38.5
+  },
   "cake": false,
   "effect": "gift",
   "group": "christmas",
@@ -1022,6 +1032,11 @@
  "open-indian-doors": {
   "align": "center",
   "approved": true,
+  "bell": {
+   "d": 10,
+   "x": 50.0,
+   "y": 61.0
+  },
   "cake": false,
   "effect": "doors",
   "image_path": "knock-knock/art/open-indian-doors/4652ae5df7.jpg",
@@ -1055,6 +1070,11 @@
  "open-nye-bottle": {
   "align": "center",
   "approved": true,
+  "bell": {
+   "d": 16,
+   "x": 50.0,
+   "y": 23.0
+  },
   "cake": false,
   "effect": "cork",
   "group": "new_year",
@@ -1088,6 +1108,11 @@
  "open-outdoor-blanket": {
   "align": "center",
   "approved": true,
+  "bell": {
+   "d": 30.0,
+   "x": 50.0,
+   "y": 50.0
+  },
   "cake": false,
   "effect": "blanket",
   "image_path": "knock-knock/art/open-outdoor-blanket/cf724858b4.jpg",
@@ -1127,7 +1152,14 @@
  "open-us-envelope": {
   "align": "center",
   "approved": true,
+  "bell": {
+   "d": 22,
+   "x": 50.0,
+   "y": 54.0
+  },
   "cake": false,
+  "card_path": "knock-knock/art/open-us-envelope/card-64e15fcfad.jpg",
+  "card_version": "64e15fcfad",
   "effect": "envelope",
   "image_path": "knock-knock/art/open-us-envelope/6a6b3746e1.jpg",
   "image_version": "6a6b3746e1",

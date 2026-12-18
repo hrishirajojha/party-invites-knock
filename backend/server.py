@@ -151,7 +151,8 @@ class Template(BaseModel):
     effect: Optional[str] = None  # opening from the host's closed + open photos: door, blanket, doors, envelope, gift, cork, cake
     line: Optional[float] = None  # the hinge or fold line, % (doors: the centre split across; envelope: the fold down)
     sound_version: Optional[str] = None
-    open_area: Optional[TextArea] = None  # blanket: where the spread blanket lies in the open photo
+    open_area: Optional[TextArea] = None
+    card_version: Optional[str] = None  # blanket: where the spread blanket lies in the open photo
     out_version: Optional[str] = None
     flames: list[Point] = []  # each candle flame, % of the image, found from the two photos
     approved: bool = False
@@ -169,7 +170,8 @@ class Template(BaseModel):
     def public(self) -> dict:
         d = self.model_dump(exclude={"prompt", "error", "image_path", "model"})
         d["image_url"] = f"/api/art/{self.id}?v={self.image_version}" if self.image_version else None
-        d["thumb_url"] = f"/api/art/{self.id}/thumb?v={self.image_version}" if self.image_version else None
+        tv = self.card_version or self.image_version  # the envelope's card shows the sealed reference photo
+        d["thumb_url"] = f"/api/art/{self.id}/thumb?v={tv}" if tv else None
         if self.layers_version:
             d["leaf_url"] = f"/api/door-layer/{self.id}/leaf.png?v={self.layers_version}"
             d["front_url"] = f"/api/door-layer/{self.id}/front.png?v={self.layers_version}"
@@ -435,7 +437,7 @@ async def measure_door(template_id: str, jpeg: bytes) -> None:
 PINS_FILE = ROOT_DIR / "approved_looks.json"
 PIN_FIELDS = ("approved", "image_path", "image_version", "wide_path", "wide_version", "text_areas", "prompt", "variants",
               "corners", "bell", "hinge", "plate", "spaces", "title_band", "plate_fit", "text_w", "object_bounds",
-              "cake", "out_path", "out_version", "flames", "effect", "line", "group", "open_area", "sound_path", "sound_version", "bell", "hinge", "photo", "uploaded", "name", "occasion", "kind", "order", "align")
+              "cake", "out_path", "out_version", "flames", "effect", "line", "group", "open_area", "card_path", "card_version", "sound_path", "sound_version", "bell", "hinge", "photo", "uploaded", "name", "occasion", "kind", "order", "align")
 
 
 async def pin_approvals() -> None:
@@ -783,7 +785,9 @@ def make_thumb(data: bytes) -> bytes:
 
 @api.get("/art/{template_id}/thumb")
 async def art_thumb(template_id: str):
-    doc = await db.templates.find_one({"id": template_id}, {"image_path": 1, "image_version": 1})
+    doc = await db.templates.find_one({"id": template_id}, {"image_path": 1, "image_version": 1, "card_path": 1, "card_version": 1})
+    if doc and doc.get("card_path"):
+        doc = {"image_path": doc["card_path"], "image_version": doc["card_version"]}
     if not doc or not doc.get("image_path"):
         raise HTTPException(404, "Artwork pending")
     cached = ART_CACHE / f"{doc['image_version']}-w{THUMB_W}.jpg"
