@@ -22,7 +22,7 @@ const Flame = ({ f, i, step, out }) => {
   );
 };
 
-export const CakeOpening = ({ opening, children, onOpened }) => {
+export const CakeOpening = ({ opening, children, onOpened, onTap }) => {
   const [stage, setStage] = useState("lit");
   const done = useRef(false);
   const flames = [...(opening.flames || [])].sort((a, b) => a.x - b.x);
@@ -31,6 +31,7 @@ export const CakeOpening = ({ opening, children, onOpened }) => {
   useEffect(() => { const img = new Image(); img.src = out; }, [out]);
   const blow = () => {
     if (stage !== "lit") return;
+    onTap?.();
     try { navigator.vibrate?.(20); } catch { /* not every phone can */ }
     const quick = reduced();
     const gone = quick ? 0 : OUT_SPAN + 120;

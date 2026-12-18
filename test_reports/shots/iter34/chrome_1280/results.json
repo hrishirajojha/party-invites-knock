@@ -1,0 +1,144 @@
+[
+ {
+  "opening": "doorbell",
+  "invite": "SONGhp",
+  "iframe_before_tap": true,
+  "allow": "autoplay; encrypted-media",
+  "cued_start": true,
+  "ready_before_tap": true,
+  "mode_before_tap": "cued",
+  "mode_after_tap": "mini",
+  "mini_video_px": [
+   200,
+   200
+  ],
+  "mini_fully_visible": true,
+  "result": "starts by itself",
+  "started_at_s": "65.0",
+  "mode_after_open": "mini",
+  "clip_end_phase": "ended",
+  "stopped_at_s": null,
+  "docked_after_end": true,
+  "docked_over_slot": true
+ },
+ {
+  "opening": "bow",
+  "invite": "SONGxm",
+  "iframe_before_tap": true,
+  "allow": "autoplay; encrypted-media",
+  "cued_start": true,
+  "ready_before_tap": true,
+  "mode_before_tap": "cued",
+  "mode_after_tap": "mini",
+  "mini_video_px": [
+   200,
+   200
+  ],
+  "mini_fully_visible": true,
+  "result": "starts by itself",
+  "started_at_s": "65.0",
+  "mode_after_open": "mini",
+  "docked_on_scroll": true,
+  "docked_over_slot": true
+ },
+ {
+  "opening": "cork",
+  "invite": "SONGny",
+  "iframe_before_tap": true,
+  "allow": "autoplay; encrypted-media",
+  "cued_start": true,
+  "ready_before_tap": true,
+  "mode_before_tap": "cued",
+  "mode_after_tap": "mini",
+  "mini_video_px": [
+   200,
+   200
+  ],
+  "mini_fully_visible": true,
+  "result": "starts by itself",
+  "started_at_s": "65.0",
+  "mode_after_open": "mini",
+  "docked_on_scroll": true,
+  "docked_over_slot": true
+ },
+ {
+  "opening": "cake",
+  "invite": "SONGbd",
+  "iframe_before_tap": true,
+  "allow": "autoplay; encrypted-media",
+  "cued_start": true,
+  "ready_before_tap": true,
+  "mode_before_tap": "cued",
+  "mode_after_tap": "mini",
+  "mini_video_px": [
+   200,
+   200
+  ],
+  "mini_fully_visible": true,
+  "result": "starts by itself",
+  "started_at_s": "65.0",
+  "mode_after_open": "mini",
+  "docked_on_scroll": true,
+  "docked_over_slot": true
+ },
+ {
+  "opening": "tassel",
+  "invite": "SONGiw",
+  "iframe_before_tap": true,
+  "allow": "autoplay; encrypted-media",
+  "cued_start": true,
+  "ready_before_tap": true,
+  "mode_before_tap": "cued",
+  "mode_after_tap": "mini",
+  "mini_video_px": [
+   200,
+   200
+  ],
+  "mini_fully_visible": true,
+  "result": "starts by itself",
+  "started_at_s": "65.0",
+  "mode_after_open": "mini",
+  "docked_on_scroll": true,
+  "docked_over_slot": true
+ },
+ {
+  "opening": "seal",
+  "invite": "SONGus",
+  "iframe_before_tap": true,
+  "allow": "autoplay; encrypted-media",
+  "cued_start": true,
+  "ready_before_tap": true,
+  "mode_before_tap": "cued",
+  "mode_after_tap": "mini",
+  "mini_video_px": [
+   200,
+   200
+  ],
+  "mini_fully_visible": true,
+  "result": "starts by itself",
+  "started_at_s": "65.0",
+  "mode_after_open": "mini",
+  "docked_on_scroll": true,
+  "docked_over_slot": true
+ },
+ {
+  "opening": "blanket",
+  "invite": "SONGod",
+  "iframe_before_tap": true,
+  "allow": "autoplay; encrypted-media",
+  "cued_start": true,
+  "ready_before_tap": true,
+  "mode_before_tap": "cued",
+  "mode_after_tap": "mini",
+  "mini_video_px": [
+   200,
+   200
+  ],
+  "mini_fully_visible": true,
+  "result": "starts by itself",
+  "started_at_s": "65.0",
+  "mode_after_open": "mini",
+  "docked_on_scroll": true,
+  "docked_over_slot": true
+ }
+]

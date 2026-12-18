@@ -841,3 +841,21 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .wedding-event { border: var(--line); border-radius: 14px; padding: 0.75rem; }
 .wedding-event.is-on { background: rgba(255, 255, 255, 0.35); }
 .wedding-event-fields { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+
+/* the song player: loaded with the page, pinned as a mini player from the opening tap, docked in its card later */
+.song-dock { z-index: 1; box-sizing: border-box; }
+.song-dock[data-mode="cued"] { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0.01; pointer-events: none; }
+.song-dock[data-mode="mini"] { position: fixed; z-index: 80; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: min(calc(100vw - 16px), 460px); padding: 10px 12px 12px; border-radius: 18px; background: var(--g-bg, #F4EFE4);
+  border: 2px solid var(--g-ink, #15130F); box-shadow: 0 10px 30px rgba(21, 19, 15, 0.28); animation: dock-in 0.35s ease both; }
+.song-dock[data-mode="mini"] .np-row { flex-wrap: nowrap; align-items: center; }
+.song-dock[data-mode="mini"] .yt-guest { width: 200px; min-width: 200px; height: 200px; }
+.song-dock[data-mode="mini"] .np-actions { min-width: 0; }
+.song-dock[data-mode="mini"] .np-btn { white-space: nowrap; }
+.song-dock[data-mode="mini"] .song-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-dock[data-mode="docked"] { position: absolute; }
+.song-slot { margin: 0; }
+@keyframes dock-in { from { opacity: 0.4; } to { opacity: 1; } }
+.np-pulse { animation: np-pulse 1.6s ease-in-out infinite; }
+@keyframes np-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(21, 19, 15, 0.35); } 50% { box-shadow: 0 0 0 9px rgba(21, 19, 15, 0); } }
+@media (prefers-reduced-motion: reduce) { .np-pulse, .song-dock[data-mode="mini"] { animation: none; } }

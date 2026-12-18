@@ -12,7 +12,7 @@ import { ClosedCard, DoorOpening } from "@/components/guest/DoorOpening";
 import { CakeOpening } from "@/components/guest/CakeOpening";
 import { PairOpening } from "@/components/guest/PairOpening";
 import { InviteDetails, Notes } from "@/components/guest/InviteDetails";
-import { PlaySong } from "@/components/guest/PlaySong";
+import { GuestSong, OpenButton, SongSlot, isPlayable } from "@/components/guest/PlaySong";
 import { RsvpBlock } from "@/components/guest/RsvpBlock";
 import { EmergentFooter } from "@/components/guest/EmergentCredit";
 
@@ -41,6 +41,8 @@ export default function GuestPage() {
   const [startLeft, setStartLeft] = useState(null);
   const wide = useWide();
   const body = useRef(null);
+  const song = useRef(null);
+  const slot = useRef(null);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24);
     window.addEventListener("scroll", on, { passive: true });
@@ -61,16 +63,21 @@ export default function GuestPage() {
   if (isError) return <div className="guest-bg"><div className="phone">{error?.response?.status === 404 ? <p className="form-error g-pad" data-testid="guest-missing">This invite isn't here any more.</p> : <FailNote className="g-pad" text={errorText(error)} onRetry={() => refetch()} testId="guest-load-failed" />}</div></div>;
 
   const theme = inv.theme || {};
+  const yt = isPlayable(inv.song);
+  // the song player is loaded with the page and stays mounted from the closed invite to the open one
+  const player = yt && <GuestSong song={inv.song} api={song} slot={slot} opened={opened}
+    vars={{ "--g-ink": theme.details_ink, "--g-bg": theme.details_bg }} />;
+  const onTap = () => song.current?.tapPlay();  // straight from the opening tap, so the browser counts it as the guest's
   const down = () => body.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   if (opened) {
-    return (
+    return (<>
       <div className="guest-open" style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep, "--g-bg": theme.details_bg, "--g-ink": theme.details_ink }} data-testid={GUEST.page}>
         <div className="g-invite fade-in" data-testid={GUEST.invite}>
           <CoverHero wide={wide} scrolled={scrolled} onDown={down} startLeft={wide ? null : startLeft}><Card inv={inv} /></CoverHero>
           <div className="g-sheet" ref={body} data-testid={GUEST.details}>
             <div className="g-body">
               <InviteDetails inv={inv} />
-              {inv.song && <PlaySong song={inv.song} bg={inv.bg} />}
+              {yt ? <SongSlot slotRef={slot} /> : inv.song && <OpenButton song={inv.song} />}
               <RsvpBlock key={token || "new"} inv={inv} token={token} onSaved={saved}
                 onConflict={() => qc.invalidateQueries({ queryKey: ["invite", id] })} />
               <Notes notes={inv.notes} title={inv.occasion === "birthday" ? "birthday wishes" : undefined} />
@@ -79,16 +86,18 @@ export default function GuestPage() {
           </div>
         </div>
       </div>
-    );
+      {player}
+    </>);
   }
   const onOpened = (fromLeft = null) => { setStartLeft(fromLeft); setOpened(true); window.scrollTo(0, 0); };
-  if (!inv.opening) return <ClosedCard title={inv.title} theme={inv.theme} onOpened={onOpened} />;
+  if (!inv.opening) return <><ClosedCard title={inv.title} theme={inv.theme} onOpened={onOpened} onTap={onTap} />{player}</>;
   const Opening = inv.opening.cake ? CakeOpening : inv.opening.corners ? DoorOpening : PairOpening;
-  return (
+  return (<>
     <div className="guest-bg guest-door" style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep }} data-testid={GUEST.page}>
       <div className="phone">
-        <Opening opening={inv.opening} onOpened={onOpened} title={inv.title}><Card inv={inv} /></Opening>
+        <Opening opening={inv.opening} onOpened={onOpened} onTap={onTap} title={inv.title}><Card inv={inv} /></Opening>
       </div>
     </div>
-  );
+    {player}
+  </>);
 }

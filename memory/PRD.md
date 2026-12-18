@@ -207,3 +207,10 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Weddings: monogram of the couple's initials ("A · R", Hindi "आ · र") above the names; same rule in backend/invites.py (monogram/initial) and frontend/src/lib/wedding.js; drawn as a "mono" block in render.py and fit.js (all three layouts).
 - Indian wedding: optional bride_family / groom_family fields (FamiliesField) -> "with the blessings of X & Y" under the tagline ("blessing" block); on preview, guest invite and download (tall5 cache key).
 - Test /app/tests/e2e/iter33_monogram.py: Indian 390 (Hindi names), Indian 1280 (Hindi names + families), US 390 (Hindi), US 1280 (English) all pass. Sheet /review/wedding-monogram-hindi.jpg.
+
+## 2026-12-18 Song starts from the opening tap
+- GuestSong (components/guest/PlaySong.jsx) is mounted with the guest page (iframe allow="autoplay; encrypted-media", cued at the clip start), outside the open/closed views so it never reloads.
+- Every opening (doorbell, bow, cork, cake, tassel, seal, blanket, plain card) calls onTap first in its tap handler -> tapPlay(): pins the card as a 200x200 mini player (data-mode mini) and calls playVideo in the same tap.
+- Docks into the record card (SongSlot) when the clip ends or the slot scrolls into view; blocked start -> pulsing "tap to play"; clip window kept (seek to start, stop at end).
+- Test /app/tests/e2e/iter34_song_autoplay.py (test invites SONGhp/xm/ny/bd/iw/us/od): Chrome 390 + 1280 all 7 start by themselves; iPhone emulation (Chromium, iPhone 13 profile, gesture-required policy) all 7 show "tap to play".
+- Noted: no seasonal or birthday looks are approved in the db or approved_looks.json.

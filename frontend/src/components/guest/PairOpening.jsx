@@ -73,7 +73,7 @@ const Parts = ({ o, closed, open, title }) => {
 };
 
 // one opening for the host's photo pairs: the closed photo, a moving part in 3D, the open photo behind it, the invite forward
-export const PairOpening = ({ opening: o, children, onOpened, title }) => {
+export const PairOpening = ({ opening: o, children, onOpened, onTap, title }) => {
   const [stage, setStage] = useState("closed");
   const [calm, setCalm] = useState(false);
   const done = useRef(false);
@@ -81,6 +81,7 @@ export const PairOpening = ({ opening: o, children, onOpened, title }) => {
   useEffect(() => { const i = new Image(); i.src = open; if (o.sound_url) loadSound(artUrl(o.sound_url)); }, [open, o.sound_url]);
   const go = () => {
     if (stage !== "closed") return;
+    onTap?.();
     if (o.sound_url) playSound(artUrl(o.sound_url), 0.7);
     try { navigator.vibrate?.(20); } catch { /* not every phone can */ }
     const rm = reduced();
