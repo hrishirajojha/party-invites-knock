@@ -506,6 +506,13 @@ CURATED_COLOURS = {
     "iw-palace-scroll": {"paper": "#f6dcd6", "ink": "#3e1631", "accent": "#a2566b"},
     "iw-theatre-stage": {"paper": "#4a1118", "ink": "#f5e6c8", "accent": "#d9a441"},
     "us-night-sky": {"paper": "#13223d", "ink": "#f3e9d2", "accent": "#d8b45c"},
+    "bd-cake-top": {"paper": "#e3aaae", "ink": "#220d0b", "accent": "#821b1b"},
+    "bd-instant-photo": {"paper": "#e8dbc4", "ink": "#342b1b", "accent": "#7e5211"},
+    "bd-sprinkle-sheet": {"paper": "#f4efe4", "ink": "#36322e", "accent": "#b02f62"},
+    "ny-gold-fringe": {"paper": "#252b2a", "ink": "#f5ecd9", "accent": "#cab07c"},
+    "ny-midnight-watch": {"paper": "#060b0e", "ink": "#d2cfc6", "accent": "#c9a45c"},
+    "xm-stitched-wreath": {"paper": "#bcb6aa", "ink": "#1d1611", "accent": "#812121"},
+    "xm-tartan-place-card": {"paper": "#ece6da", "ink": "#170d0a", "accent": "#b60713"},
 }
 
 

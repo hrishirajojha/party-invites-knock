@@ -225,3 +225,10 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Each look stores guest_colours {paper, ink, accent} (textstyle.guest_colours, stored on first guest view; CURATED_COLOURS for Maroon durbar, Palace scroll, Theatre stage, Night sky). guest_theme adds on_accent + card; fit_accent keeps accent 3:1 vs paper and its text 4.5:1.
 - Guest sheet + song card: unselected = ink outline; selected/main = accent fill + check mark; event rows are pills (no blue circles); "you're in" card = card shade + accent top line.
 - Test /app/tests/e2e/iter36_guest_colours.py (test invites COLmd/COLps/COLts/COLns/COLhp): 0 contrast failures, no neon. Sheet /review/guest-colours-390.jpg.
+
+## 2026-12-18 New seasonal + birthday looks (unapproved, awaiting the user)
+- Added to templates_seed.py and generated: bd-cake-top, bd-instant-photo (zoomed in once to remove an unpainted margin), bd-sprinkle-sheet,
+  xm-tartan-place-card, xm-stitched-wreath, ny-midnight-watch, ny-gold-fringe. All approved=False. Guest colours stored (db + CURATED_COLOURS).
+- Counts now: Birthday 9, Christmas 8 tiles (6 designs + 2 Pine and big tag versions), New Year 6. Approvals unchanged (30). Openings unchanged.
+- Fixes: Midnight sparklers already edge to edge (edge pixels checked); Pine and big tag 1/2 text areas widened to the tag interiors.
+- Contact sheet: /review/seasonal-birthday-new-looks.jpg.

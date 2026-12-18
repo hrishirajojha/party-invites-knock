@@ -140,6 +140,12 @@ NEW_YEAR = [
     _look("ny-confetti-morning", "Confetti morning", "retro", "#15130F", "#B3261E",
           "Cream paper with real paper confetti and curled streamers in red, cobalt and pink, scattered only around the edges. Text space: one plain ivory card lying flat in the centre, large enough for a big party name, a tagline and three lines of details.",
           [_area(20, 28, 60, 48)], plate="#FBF6EA"),
+    _look("ny-midnight-watch", "Midnight watch", "elegant", "#F3E6C8", "#D9B66A",
+          "Photograph with film grain: deep black velvet fabric with soft nap fills the frame. An antique gold pocket watch with its chain lies in the lower right corner only, its plain face with no numerals or markings and two hands: the long minute hand points to the upper LEFT, toward the 11 o'clock position (about 30 degrees left of straight up), and the short hour hand points almost straight up, tilted a hair to the left: the time is 11:55, five minutes to midnight. Both hands lean left of vertical. Text space: the plain dark velvet of the upper two thirds, for light text, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
+          [_area(10, 8, 80, 50)]),
+    _look("ny-gold-fringe", "Gold fringe", "bold", "#F3E6C8", "#D9B66A",
+          "Photograph with film grain: a gold foil fringe curtain fills the whole frame, matte, softly catching light, no glow. In front of it, hanging from a thin black thread at the top centre, one large matte black paper card with visible paper fibre, about two thirds of the image width and two fifths of its height. Text space: the black paper card, for light text, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
+          [_area(21, 31, 58, 30)]),
 ]
 CHRISTMAS = [
     _look("xm-red-velvet-bow", "Red velvet bow", "elegant", "#F7EBD8", "#E8CFA0",
@@ -161,6 +167,12 @@ CHRISTMAS = [
     _look("xm-retro-ornaments", "Retro ornaments", "retro", "#1D2B24", "#B3261E",
           "1960s screen-print style on mint green paper: illustrated baubles hanging on strings from the top edge, filling only the top third. Text space: the plain mint lower two thirds, large enough for a big party name, a tagline and three lines of details.",
           [_area(10, 40, 80, 50)]),
+    _look("xm-tartan-place-card", "Tartan place card", "classic", "#2A1A0E", "#7A1E1E",
+          "Photograph from directly above: red and green wool tartan fabric with visible weave fills the frame. In the centre lies one large plain cream paper place card, about two thirds of the image width, tied with natural twine, with one small sprig of holly with red berries tucked under the twine at its top corner. Text space: the plain cream place card, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
+          [_area(34, 34, 52, 44)]),
+    _look("xm-stitched-wreath", "Stitched wreath", "storybook", "#2A2A1E", "#8A1E1E",
+          "Photograph from directly above: natural linen fabric with visible weave fills the frame, stretched in a large wooden embroidery hoop whose wood touches near the left and right edges. On the linen, a cross-stitch embroidered round wreath of green leaves and red berries in small stitches. The linen inside the wreath is plain and empty. Text space: the plain linen inside the wreath, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
+          [_area(28, 37, 44, 26)]),
 ]
 BIRTHDAY = [
     _look("bd-candle-glow", "Candle glow", "elegant", "#F7EDDC", "#F0C987",
@@ -181,6 +193,15 @@ BIRTHDAY = [
     _look("bd-soft-pastel", "Pastel frosting", "storybook", "#3A2A33", "#B5577A",
           "Soft pastel watercolour on cotton paper: pale pink, butter yellow and powder blue swirls of frosting and a few sugar sprinkles only around the edges, lots of soft air. Text space: the plain pale centre, large enough for a big name, a tagline and three lines of details.",
           [_area(16, 28, 68, 42)]),
+    _look("bd-cake-top", "Cake top", "storybook", "#4A2232", "#B5577A",
+          "Photograph from directly above: a round pastel pink frosted cake fills the frame almost to the edges, with ornate piped frosting borders around its rim and glossy red cherries placed evenly around the edge. The centre of the cake top is smooth, plain pink frosting. Text space: the smooth frosting in the centre, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
+          [_area(16, 30, 68, 40)], occasion="birthday"),
+    _look("bd-instant-photo", "Instant photo", "handmade", "#2A2118", "#B3261E",
+          "Close-up photograph, the camera so close that a butter-yellow painted wall with visible brush texture fills the entire frame to all four edges: no unpainted paper, no cream or white edge, no margin anywhere. Across the top, a string of small round paper lanterns. In the centre, one large blank cream instant photo, about two thirds of the image width, taped to the wall with strips of patterned washi tape at its top corners; its picture area is blank cream, nothing printed. Text space: the blank picture area of the photo, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
+          [_area(24, 34, 53, 30)], occasion="birthday"),
+    _look("bd-sprinkle-sheet", "Sprinkle sheet", "retro", "#2A2118", "#B3261E",
+          "Cream watercolour paper with visible grain. Hand-painted rainbow sprinkles, little rods in pink, yellow, blue, green and red, scattered only along the top edge and the bottom edge. The whole middle band of the page is plain cream paper. Text space: the plain cream middle band, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
+          [_area(10, 22, 80, 54)], occasion="birthday"),
 ]
 
 HOUSE_PARTY = [
