@@ -1,0 +1,289 @@
+{
+ "look": "iw-lotus-garden",
+ "width": 1280,
+ "lang": "en",
+ "steps": {
+  "maker_direct_url_no_redirect": {
+   "pass": true,
+   "info": "https://party-invites-knock--8az0eb0z.preview.emergentagent.com/make/indian_wedding/iw-lotus-garden"
+  },
+  "six_indian_pairings": {
+   "pass": true,
+   "info": "['Classic', 'Folk', 'Royal', 'Flowing script', 'Regal serif', 'Modern']"
+  },
+  "preview_heading_A_and_B": {
+   "pass": true,
+   "info": "['Asha & Ravi', '\"Cormorant Garamond\", \"Tiro Devanagari Hindi\", serif']"
+  },
+  "five_event_switches": {
+   "pass": true,
+   "info": "['haldi:false', 'mehendi:true', 'sangeet:false', 'wedding:true', 'reception:false']"
+  },
+  "fix2_where_ids_labels": {
+   "pass": true,
+   "info": "{\"dup\": 0, \"m\": \"Mehendi place\", \"w\": \"Wedding place\", \"mv\": \"TEST_Rose Courtyard lotus1280, 4 Mall Road\", \"wv\": \"TEST_Palace Lawn lotus1280, 9 Fort Road\", \"allIds\": []}"
+  },
+  "create_gate": {
+   "pass": true,
+   "info": "no-events=True switched-empty=True mehendi-only-filled=True all-filled=False"
+  },
+  "invite_created": {
+   "pass": true,
+   "info": "qXaFkzk"
+  },
+  "api_events_hide_exact": {
+   "pass": true,
+   "info": "{\"mehendi\": {\"where\": null, \"area\": \"TEST Civil Lines, Jaipur\", \"dress\": \"green or yellow\", \"when_label\": \"Sat 19 Dec · 8 pm\"}, \"wedding\": {\"where\": null, \"area\": \"TEST Amer, Jaipur\", \"dress\": \"festive, no white\", \"when_label\": \"Sat 26 Dec · 7 pm\"}}"
+  },
+  "download_image": {
+   "pass": true,
+   "info": "image/jpeg 578173B"
+  },
+  "TEST_GuestAlotus1280_opening_doors": {
+   "pass": true,
+   "info": "door-stage pair-stage fx-doors is-closed "
+  },
+  "TEST_GuestAlotus1280_event_row_mehendi": {
+   "pass": true,
+   "info": "mehendi Sat 19 Dec · 8 pm TEST Civil Lines, Jaipur · place unlocks when you say you're coming dress: green or yellow"
+  },
+  "TEST_GuestAlotus1280_event_row_wedding": {
+   "pass": true,
+   "info": "wedding Sat 26 Dec · 7 pm TEST Amer, Jaipur · place unlocks when you say you're coming dress: festive, no white"
+  },
+  "TEST_GuestAlotus1280_note_placeholder": {
+   "pass": true,
+   "info": "a note to the couple (optional)"
+  },
+  "TEST_GuestAlotus1280_side_required": {
+   "pass": true,
+   "info": "submit disabled before side=True"
+  },
+  "TEST_GuestAlotus1280_plus_capped_at_2": {
+   "pass": true,
+   "info": "count=+2 disabled=True"
+  },
+  "TEST_GuestAlotus1280_exact_mehendi_hidden": {
+   "pass": true,
+   "info": "mehendi Sat 19 Dec · 8 pm TEST Civil Lines, Jaipur · place unlocks when you say you're coming dress: green or yellow"
+  },
+  "TEST_GuestAlotus1280_exact_wedding_shown": {
+   "pass": true,
+   "info": "wedding Sat 26 Dec · 7 pm TEST_Palace Lawn lotus1280, 9 Fort Road, TEST Amer dress: festive, no white"
+  },
+  "TEST_GuestBlotus1280_opening_doors": {
+   "pass": true,
+   "info": "door-stage pair-stage fx-doors is-closed "
+  },
+  "TEST_GuestBlotus1280_event_row_mehendi": {
+   "pass": true,
+   "info": "mehendi Sat 19 Dec · 8 pm TEST Civil Lines, Jaipur · place unlocks when you say you're coming dress: green or yellow"
+  },
+  "TEST_GuestBlotus1280_event_row_wedding": {
+   "pass": true,
+   "info": "wedding Sat 26 Dec · 7 pm TEST Amer, Jaipur · place unlocks when you say you're coming dress: festive, no white"
+  },
+  "TEST_GuestBlotus1280_note_placeholder": {
+   "pass": true,
+   "info": "a note to the couple (optional)"
+  },
+  "TEST_GuestBlotus1280_side_required": {
+   "pass": true,
+   "info": "submit disabled before side=True"
+  },
+  "TEST_GuestBlotus1280_exact_mehendi_shown": {
+   "pass": true,
+   "info": "mehendi Sat 19 Dec · 8 pm TEST_Rose Courtyard lotus1280, 4 Mall Road, TEST Civil Lines dress: green or yellow"
+  },
+  "TEST_GuestBlotus1280_exact_wedding_shown": {
+   "pass": true,
+   "info": "wedding Sat 26 Dec · 7 pm TEST_Palace Lawn lotus1280, 9 Fort Road, TEST Amer dress: festive, no white"
+  },
+  "host_event_counts": {
+   "pass": true,
+   "info": "Mehendi: 1 coming | Wedding: 3 coming"
+  },
+  "host_side_counts": {
+   "pass": true,
+   "info": "bride's side: 2 · groom's side: 1"
+  },
+  "host_rows_side_events": {
+   "pass": true,
+   "info": "TEST_GuestAlotus1280 +1 I'm in bride's side wedding “TEST so happy for you” || TEST_GuestBlotus1280 I'm in groom's side mehendi, wedding “TEST so happy for you”"
+  },
+  "fix3_gap_counts_to_group_title": {
+   "pass": true,
+   "info": "gap=24px"
+  },
+  "csv_side_events": {
+   "pass": true,
+   "info": "{\"TEST_GuestAlotus1280\": [\"bride\", \"Mehendi: no, Wedding: yes\"], \"TEST_GuestBlotus1280\": [\"groom\", \"Mehendi: yes, Wedding: yes\"]}"
+  }
+ },
+ "contrast": {
+  "maker_preview": [
+   {
+    "kind": "title",
+    "text": "Asha & Ravi",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 12.33,
+    "min": 11.03,
+    "median": 12.72,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "With the blessings of our",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 12.38,
+    "min": 11.56,
+    "median": 12.78,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "families",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 12.22,
+    "min": 11.79,
+    "median": 12.76,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC · 7 PM",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 12.33,
+    "min": 10.85,
+    "median": 12.77,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN YOU",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 12.42,
+    "min": 9.21,
+    "median": 12.78,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "RSVP",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 12.33,
+    "min": 11.45,
+    "median": 12.78,
+    "pass": true
+   }
+  ],
+  "guest_invite": [
+   {
+    "kind": "title",
+    "text": "Asha & Ravi",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 12.33,
+    "min": 10.82,
+    "median": 12.72,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "With the blessings of our",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 12.36,
+    "min": 11.56,
+    "median": 12.78,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "families",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 12.31,
+    "min": 11.78,
+    "median": 12.77,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC · 7 PM",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 12.34,
+    "min": 10.98,
+    "median": 12.77,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN YOU",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 12.4,
+    "min": 9.4,
+    "median": 12.78,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "RSVP",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 12.43,
+    "min": 11.34,
+    "median": 12.78,
+    "pass": true
+   }
+  ],
+  "download": [
+   {
+    "kind": "title",
+    "text": "Asha & Ravi",
+    "p5": 12.23,
+    "median": 12.84,
+    "text_frac": 0.36,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "With the blessings of our",
+    "p5": 12.33,
+    "median": 12.89,
+    "text_frac": 0.51,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "families",
+    "p5": 12.21,
+    "median": 12.84,
+    "text_frac": 0.56,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC · 7 PM",
+    "p5": 12.22,
+    "median": 12.84,
+    "text_frac": 0.58,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN YOU",
+    "p5": 12.22,
+    "median": 12.89,
+    "text_frac": 0.69,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "RSVP",
+    "p5": 12.24,
+    "median": 12.95,
+    "text_frac": 0.73,
+    "pass": true
+   }
+  ]
+ },
+ "one_name_next_enabled": false,
+ "invite_id": "qXaFkzk"
+}

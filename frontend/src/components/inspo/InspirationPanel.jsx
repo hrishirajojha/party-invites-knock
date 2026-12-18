@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@clerk/react";
 import { Loader2 } from "lucide-react";
-import { api, errorText } from "@/lib/api";
+import { FAILED, api, errorText } from "@/lib/api";
 import { FailNote } from "@/components/FailNote";
 import { inspoStore } from "@/lib/inspoStore";
 import { earlyFields } from "@/lib/earlyFields";
@@ -47,6 +47,10 @@ const useOwner = () => useQuery({
   staleTime: 60000,
 });
 
+// never the bare "That didn't work": say what happened and that the pictures are still here
+const SOFT = "Something went wrong on our side. Your pictures are saved, try again in a minute.";
+const calm = (e) => (errorText(e) === FAILED ? SOFT : errorText(e));
+
 export const InspirationPanel = ({ onPresets, occasion = "house_party" }) => {
   const qc = useQueryClient();
   const { isSignedIn, getToken } = useAuth();
@@ -77,7 +81,7 @@ export const InspirationPanel = ({ onPresets, occasion = "house_party" }) => {
       setSaved(next);
     } catch (e) {
       if (e.response?.data?.code) setCap({ code: e.response.data.code, text: errorText(e), retry: analyze });
-      else setError(errorText(e));
+      else setError(calm(e));
     } finally { setBusy(false); }
   };
 
@@ -89,7 +93,7 @@ export const InspirationPanel = ({ onPresets, occasion = "house_party" }) => {
         { headers: { "X-Inspo-Token": saved.token, ...owner(), ...(await signedHeaders()) } });
       qc.setQueryData(["inspo", saved.id], data);
     } catch (e) {
-      setCap({ code: e.response?.data?.code || "error", text: errorText(e), retry: () => generate(keep, decorations, bringBack) });
+      setCap({ code: e.response?.data?.code || "error", text: calm(e), retry: () => generate(keep, decorations, bringBack) });
       qc.invalidateQueries({ queryKey: ["inspo", saved.id] });
     } finally { setBusy(false); }
   };

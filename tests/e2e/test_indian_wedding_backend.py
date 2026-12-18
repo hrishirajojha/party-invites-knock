@@ -39,7 +39,8 @@ def inv_id(auth):
 # create: the payload the maker actually sends today (registry/hotel as "") -> blocker
 def test_create_with_empty_registry_hotel_like_ui(auth):
     s, d = api("POST", "/api/invites", {"template_id": "iw-palace-scroll", "style": STYLE, "fields": fields(registry_url="", hotel_url="")}, auth)
-    assert s == 200, f"{s} {str(d)[:300]}"
+    # iter30: the maker now sends null for empty links; the server stays strict (https or null) and answers 422 for ""
+    assert s == 422 and "registry_url" in str(d), f"{s} {str(d)[:200]}"
 
 
 def test_create_requires_auth():
@@ -57,7 +58,10 @@ def test_public_hides_every_exact_place(inv_id):
 
 def test_rsvp_without_side_rejected(inv_id):
     s, d = api("POST", f"/api/invites/{inv_id}/rsvp", {"name": "TEST_NoSide", "answer": "in", "events": {"wedding": True}, "plus_ones": 0})
-    assert s in (400, 422), f"accepted without side: {s} {str(d)[:200]}"
+    assert s == 400, f"accepted without side: {s} {str(d)[:200]}"
+    assert d.get("detail") == "Please choose the bride's or the groom's side", d
+    s2, d2 = api("POST", f"/api/invites/{inv_id}/rsvp", {"name": "TEST_BadSide", "answer": "in", "events": {"wedding": True}, "side": "aunt", "plus_ones": 0})
+    assert s2 in (400, 422), f"bad side accepted: {s2}"
 
 
 def test_rsvp_over_plus_limit_rejected(inv_id):

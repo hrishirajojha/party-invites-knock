@@ -59,7 +59,8 @@ def test_http_link_rejected(auth):
 
 def test_empty_string_link_like_old_ui(auth):
     s, d = api("POST", "/api/invites", {"template_id": LOOK, "style": STYLE, "fields": fields(registry_url="", hotel_url="")}, auth)
-    assert s == 200, f"{s} {str(d)[:200]}"
+    # iter30: the maker now sends null for empty links; the server stays strict (https or null) and answers 422 for ""
+    assert s == 422 and "registry_url" in str(d), f"{s} {str(d)[:200]}"
 
 
 def test_indian_wedding_drops_us_fields(auth):

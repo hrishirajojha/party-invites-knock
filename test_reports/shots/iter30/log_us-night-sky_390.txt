@@ -1,0 +1,66 @@
+[PASS] seven_us_looks ['us-oxblood-seal', 'us-stained-glass', 'us-golden-sun', 'us-rococo-romance', 'us-coastal-navy', 'us-night-sky', 'us-lace-lilies'] :: Emma & James Together with their families SAT 13 JUN · 4 PM ADDRESS AFTER YOU RSVP Oxblood seal | Emma & James Together with their families SAT 13 JUN · 4 PM ADDRESS AFTER YOU RSVP Stained glass | Emma & James Together with their families SAT 13 JUN · 4 PM ADDRESS AFTER YOU RSVP Golden sun | Emma & 
+[PASS] next_needs_both_names empty=True one_name=True
+[PASS] six_us_pairings ['Calligraphy', 'Timeless', 'Romantic', 'Editorial', 'Modern serif', 'Coastal']
+[PASS] preview_heading_Emma_James Emma & James
+[PASS] no_events_no_bring switches=0 bring_input=0
+CONSOLE ERR: Failed to load resource: the server responded with a status of 503 ()
+[PASS] where_keeps_text_after_time TEST_Rosewood Hall night390, 12 Elm St
+[PASS] bad_hotel_link_blocks disabled=True hint='links need to start with https://'
+[PASS] http_link_blocked disabled=True hint='links need to start with https://'
+[PASS] meal_input_present 
+[PASS] meal_chips ['chicken', 'fish', 'vegetarian']
+[PASS] create_enabled 
+   contrast maker_preview title 'Emma &' font="Great Vibes", "Tiro Devanagari Hindi",  p5=13.81 min=13.56 med=14.15 need 7.0 -> PASS
+   contrast maker_preview title 'James' font="Great Vibes", "Tiro Devanagari Hindi",  p5=13.69 min=13.23 med=13.94 need 7.0 -> PASS
+   contrast maker_preview line  'Together with their families' font="Cormorant Garamond", "Tiro Devanagari H p5=13.56 min=13.32 med=13.95 need 4.5 -> PASS
+   contrast maker_preview meta  'SAT 26 DEC · 7 PM' font="Marcellus SC", "Tiro Devanagari Hindi", p5=13.8 min=13.56 med=14.07 need 4.5 -> PASS
+   contrast maker_preview meta  'ADDRESS UNLOCKS WHEN' font="Marcellus SC", "Tiro Devanagari Hindi", p5=13.69 min=13.56 med=14.06 need 4.5 -> PASS
+   contrast maker_preview meta  'YOU RSVP' font="Marcellus SC", "Tiro Devanagari Hindi", p5=13.81 min=13.81 med=14.06 need 4.5 -> PASS
+[PASS] invite_created QtsH8MN
+[PASS] api_public_fields {"title": "Emma & James", "registry_url": "https://example.com/TEST_registry", "hotel_url": "https://example.com/TEST_hotel", "meals": ["chicken", "fish", "vegetarian"], "plus_ones_max": 1, "where": null, "area": "TEST Napa, CA", "when_label": "Sat 26 Dec \u00b7 7 pm"}
+[PASS] download_image image/jpeg 467861B
+[PASS] api_rejects_maybe_and_no_meal maybe=400 {'detail': 'Please choose attending or not'} | nomeal=400 {'detail': 'Please choose a meal'} | badmeal=400
+[PASS] TEST_G1night390_seal_initials_EJ ['E&J\nE&J'] cls=door-stage pair-stage fx-envelope is-closed 
+[PASS] TEST_G1night390_invite_opens 
+   contrast guest_invite title 'Emma &' font="Great Vibes", "Tiro Devanagari Hindi",  p5=13.55 min=12.37 med=14.25 need 7.0 -> PASS
+   contrast guest_invite title 'James' font="Great Vibes", "Tiro Devanagari Hindi",  p5=13.32 min=12.17 med=14.13 need 7.0 -> PASS
+   contrast guest_invite line  'Together with their families' font="Cormorant Garamond", "Tiro Devanagari H p5=13.44 min=12.25 med=14.19 need 4.5 -> PASS
+   contrast guest_invite meta  'SAT 26 DEC · 7 PM' font="Marcellus SC", "Tiro Devanagari Hindi", p5=13.32 min=11.15 med=14.19 need 4.5 -> PASS
+   contrast guest_invite meta  'ADDRESS UNLOCKS WHEN' font="Marcellus SC", "Tiro Devanagari Hindi", p5=13.43 min=11.38 med=14.19 need 4.5 -> PASS
+   contrast guest_invite meta  'YOU RSVP' font="Marcellus SC", "Tiro Devanagari Hindi", p5=13.56 min=12.97 med=14.32 need 4.5 -> PASS
+[PASS] TEST_G1night390_registry_hotel_links https://example.com/TEST_registry | https://example.com/TEST_hotel
+[PASS] TEST_G1night390_no_bring_list 
+[PASS] TEST_G1night390_lock_note_attending the exact address unlocks when you say you're attending
+[PASS] TEST_G1night390_two_answers_only ['in:attending', 'out:not attending']
+[PASS] TEST_G1night390_note_placeholder a note to the couple (optional)
+[PASS] TEST_G1night390_meal_required meals=['chicken', 'fish', 'vegetarian'] submit_disabled_before_meal=True
+[PASS] TEST_G1night390_submit_enabled_after_meal 
+[PASS] TEST_G1night390_plus_capped_at_1 plus-ones · up to 1 count=+1
+[PASS] TEST_G1night390_rsvp_saved you're in, TEST_G1night390.  change my answer  this invite maker was vibe-coded with emergent. make 
+[PASS] TEST_G1night390_exact_place_unlocked ['TEST_Rosewood Hall night390, 12 Elm St, TEST Napa']
+   contrast download title 'Emma &' {'kind': 'title', 'text': 'Emma &', 'p5': 13.32, 'median': 14.32, 'text_frac': 0.35, 'pass': True} -> PASS
+   contrast download title 'James' {'kind': 'title', 'text': 'James', 'p5': 13.26, 'median': 14.23, 'text_frac': 0.35, 'pass': True} -> PASS
+   contrast download line  'Together with their families' {'kind': 'line', 'text': 'Together with their families', 'p5': 13.31, 'median': 14.21, 'text_frac': 0.48, 'pass': True} -> PASS
+   contrast download meta  'SAT 26 DEC · 7 PM' {'kind': 'meta', 'text': 'SAT 26 DEC · 7 PM', 'p5': 13.34, 'median': 14.43, 'text_frac': 0.55, 'pass': True} -> PASS
+   contrast download meta  'ADDRESS UNLOCKS WHEN' {'kind': 'meta', 'text': 'ADDRESS UNLOCKS WHEN', 'p5': 13.19, 'median': 14.25, 'text_frac': 0.68, 'pass': True} -> PASS
+   contrast download meta  'YOU RSVP' {'kind': 'meta', 'text': 'YOU RSVP', 'p5': 13.39, 'median': 14.31, 'text_frac': 0.65, 'pass': True} -> PASS
+[PASS] TEST_G2night390_seal_initials_EJ ['E&J\nE&J'] cls=door-stage pair-stage fx-envelope is-closed 
+[PASS] TEST_G2night390_invite_opens 
+[PASS] TEST_G2night390_lock_note_attending the exact address unlocks when you say you're attending
+[PASS] TEST_G2night390_two_answers_only ['in:attending', 'out:not attending']
+[PASS] TEST_G2night390_note_placeholder a note to the couple (optional)
+[PASS] TEST_G2night390_meal_required meals=['chicken', 'fish', 'vegetarian'] submit_disabled_before_meal=True
+[PASS] TEST_G2night390_submit_enabled_after_meal 
+[PASS] TEST_G2night390_rsvp_saved you're in, TEST_G2night390.  change my answer  this invite maker was vibe-coded with emergent. make 
+[PASS] TEST_G2night390_exact_place_unlocked ['TEST_Rosewood Hall night390, 12 Elm St, TEST Napa']
+[PASS] TEST_G3night390_seal_initials_EJ ['E&J\nE&J'] cls=door-stage pair-stage fx-envelope is-closed 
+[PASS] TEST_G3night390_invite_opens 
+[PASS] TEST_G3night390_lock_note_attending the exact address unlocks when you say you're attending
+[PASS] TEST_G3night390_two_answers_only ['in:attending', 'out:not attending']
+[PASS] TEST_G3night390_note_placeholder a note to the couple (optional)
+[PASS] TEST_G3night390_out_hides_meal 
+[PASS] TEST_G3night390_rsvp_saved sorry you can't make it, TEST_G3night390.  change my answer  this invite maker was vibe-coded with e
+[PASS] host_meal_counts attending: 2 · not attending: 1  fish: 1  vegetarian: 1 || fish: 1 | vegetarian: 1
+[PASS] host_rows_meal_song test_g1night390 +1 i'm in meal: fish song: september “test so happy for you” || test_g2night390 i'm in meal: vegetarian “test so happy for you” || test_g3night390 can't “test so happy for you”
+[PASS] fix3_gap_counts_to_group_title gap=24px
+[PASS] csv_meal_song {"TEST_G1night390": ["I'm in", "fish", "September", "1"], "TEST_G2night390": ["I'm in", "vegetarian", "", "0"], "TEST_G3night390": ["can't", "", "", "0"]}

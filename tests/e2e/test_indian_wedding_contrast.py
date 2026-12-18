@@ -23,14 +23,15 @@ from test_inspiration_path import URL, browser_path, sign_in  # noqa: E402
 
 LOOK, W, LANG = sys.argv[1], int(sys.argv[2]), (sys.argv[3] if len(sys.argv) > 3 else "en")
 H = 844 if W == 390 else 800
-OUT = Path(f"/app/test_reports/shots/iter28/{LOOK}_{W}")
+import os
+OUT = Path(f"/app/test_reports/shots/{os.environ.get('ITER', 'iter28')}/{LOOK}_{W}")
 OUT.mkdir(parents=True, exist_ok=True)
 R = {"look": LOOK, "width": W, "lang": LANG, "steps": {}, "contrast": {}}
 TAG = f"{LOOK.split('-')[1]}{W}"
 NA, NB = ("आशा", "रवि") if LANG == "hi" else ("Asha", "Ravi")
 EV = {"mehendi": (f"TEST_Rose Courtyard {TAG}, 4 Mall Road", "TEST Civil Lines, Jaipur", "green or yellow", "this-saturday", 20),
       "wedding": (f"TEST_Palace Lawn {TAG}, 9 Fort Road", "TEST Amer, Jaipur", "festive, no white", "next-saturday", 19)}
-WORKAROUND = "--no-workaround" not in sys.argv
+WORKAROUND = "--workaround" in sys.argv  # iter30: off by default (blocker fixed)
 NEED = {"title": 7.0, "line": 4.5, "meta": 4.5}
 
 
@@ -178,7 +179,7 @@ async def fill_event(pg, k):
     await sec.locator(f"[data-testid=when-quick-{day}]").click()
     if await sec.locator(f"[data-testid=when-quick-time-{hour}]").count():
         await sec.locator(f"[data-testid=when-quick-time-{hour}]").click()
-    await pg.wait_for_timeout(1500)  # the time ruler animates; typing the place during it loses the place (stale events closure)
+    await pg.wait_for_timeout(400)  # the time ruler animates; typing the place during it loses the place (stale events closure)
     await sec.locator("[data-testid=field-where]").fill(exact)
     await pg.keyboard.press("Tab")
     await pg.wait_for_timeout(1200)
@@ -256,6 +257,12 @@ async def main():
             await pg.click("[data-testid=plus-limit-2]")
             await pg.wait_for_timeout(800)
             dis3 = await pg.locator("[data-testid=create-invite-button]").is_disabled()
+            ids = await pg.evaluate("""() => ({ dup: document.querySelectorAll('#f-where').length,
+                m: document.querySelector('#f-where-mehendi')?.getAttribute('aria-label'), w: document.querySelector('#f-where-wedding')?.getAttribute('aria-label'),
+                mv: document.querySelector('#f-where-mehendi')?.value, wv: document.querySelector('#f-where-wedding')?.value,
+                allIds: [...document.querySelectorAll('[id]')].map(e => e.id).filter((v, i, a) => a.indexOf(v) !== i) })""")
+            step("fix2_where_ids_labels", ids["dup"] == 0 and ids["m"] == "Mehendi place" and ids["w"] == "Wedding place" and not ids["allIds"]
+                 and (ids["mv"] or "").startswith("TEST_Rose") and (ids["wv"] or "").startswith("TEST_Palace"), json.dumps(ids, ensure_ascii=False))
             step("create_gate", dis0 and dis1 and dis2 and not dis3, f"no-events={dis0} switched-empty={dis1} mehendi-only-filled={dis2} all-filled={dis3}")
             await pg.wait_for_timeout(2500)
             await pg.screenshot(path=str(OUT / "maker.jpg"), quality=40, type="jpeg")
@@ -302,6 +309,9 @@ async def main():
             ok = any(g1.lower() in r and "bride's side" in r and "wedding" in r and "mehendi" not in r for r in lo) and \
                 any(g2.lower() in r and "groom's side" in r and "mehendi, wedding" in r for r in lo)
             step("host_rows_side_events", ok, rt[:300])
+            gap = await pg.evaluate("""() => { const c = document.querySelector('[data-testid=host-wedding-counts]'); const t = document.querySelector('.h-group-title');
+                if (!c || !t) return null; return t.getBoundingClientRect().top - c.getBoundingClientRect().bottom; }""")
+            step("fix3_gap_counts_to_group_title", gap is not None and gap >= 16, f"gap={gap}px")
             await pg.locator("[data-testid=host-wedding-counts]").scroll_into_view_if_needed()
             await pg.screenshot(path=str(OUT / "host_guest_list.jpg"), quality=40, type="jpeg")
             async with pg.expect_download(timeout=30000) as d:

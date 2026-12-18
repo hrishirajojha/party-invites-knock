@@ -1,0 +1,72 @@
+{
+  "summary": "I re-ran the Indian wedding test and ran the US wedding test, each with 2 approved looks at 390 and 1280 px, through the real UI with signed-out guests. I also checked the first screen and the four fixes. Everything passes: 8 of 8 look x width runs, 0 failed steps, every contrast check in the maker preview, the guest invite and the downloaded image, all 4 fixes, and 18 of 18 backend tests. Indian: 'make my invite' now works with nothing rewritten in the request. The workaround is off and there were no 422 errors. Maroon durbar with Hindi names आशा & रवि gets the Tiro Devanagari Hindi font. Lotus garden uses Asha & Ravi. US: http:// and www. links are blocked with 'links need to start with https://'. The seal shows 'E&J', and 'Mary Ann & James' gives 'M&J'. The lock note says 'you're attending'. A meal is required when attending, and song requests appear in the host rows and the CSV. Nothing was published, no look was approved or unapproved, and nothing was deleted. No app code was changed.",
+  "results_per_item": {
+    "first_screen": "PASS at 390 and 1280: occasion-status-indian_wedding and occasion-status-us_wedding both read 'start here'. The Indian grid has 5 looks (iw-maroon-durbar, iw-palace-scroll, iw-lotus-garden, iw-folk-sunburst, iw-theatre-stage). The US grid has 7 (us-oxblood-seal, us-stained-glass, us-golden-sun, us-rococo-romance, us-coastal-navy, us-night-sky, us-lace-lilies).",
+    "indian_maroon_durbar_hindi": "390 PASS (30/30 steps), invite vTy5FUX. 1280 PASS (30/30), invite DvhEiRo.",
+    "indian_lotus_garden_en": "390 PASS (29/29), invite UiWfEeo. 1280 PASS (29/29), invite qXaFkzk.",
+    "indian_steps_covered": "Next stays off with only one name. 6 font pairings. 5 event switches. The create button stays off until both events are filled. Places are typed by hand 400 ms after picking a time and are kept. Plus-ones limit is 2. Create works with no rewriting. The public API hides the exact places. Download is a JPEG of about 490-578 KB. The carved doors open (fx-doors). Each event has its own row with area, 'unlocks' and dress. Submit stays off until a side is chosen. Plus-ones stop at +2. The exact place shows only for events answered yes. Host counts: Mehendi 1, Wedding 3; bride's side 2, groom's side 1. Host rows show the side and the events. The CSV has side and events columns.",
+    "us_oxblood_seal": "390 PASS (47/47), invite JALArTt. 1280 PASS (47/47), invite b5Pzdkc.",
+    "us_night_sky": "390 PASS (47/47), invite QtsH8MN. 1280 PASS (47/47), invite 3eZl6TK. Dark ink sits on the torn cream paper.",
+    "us_steps_covered": "Next needs both names. 6 font pairings. No event switches and no bring list. The place is kept when typed 300 ms after picking a time. www. and http:// links are both blocked with the exact hint. Meal chips: chicken, fish, vegetarian. Plus-ones limit is 1. The public API has the https links, the meals and no exact place. The API rejects 'maybe', a missing meal and an unknown meal with 400. The envelope opens and the seal shows E&J. Lock note: 'the exact address unlocks when you say you're attending'. Only 'attending' and 'not attending' are offered. A meal is required when attending. Plus-ones stop at +1. Song request 'September'. 'Not attending' hides the meal choice. host-meal-counts shows 'fish: 1', 'vegetarian: 1' and no chicken. The CSV has meal and song request columns.",
+    "initials_mary_ann_james": "PASS: guest-seal-initials shows 'M&J' (invite LOUYi3b, made through the API).",
+    "FIX1_side_required": "PASS: POST /api/invites/<id>/rsvp with events but no side returns 400 {detail: \"Please choose the bride's or the groom's side\"}. An unknown side returns 400 or 422.",
+    "FIX2_where_ids": "PASS in all 4 Indian runs: #f-where-mehendi has aria-label 'Mehendi place' and #f-where-wedding has 'Wedding place'. Each box keeps its own typed value. No #f-where on the page and no duplicate ids anywhere.",
+    "FIX3_spacing": "PASS: the gap from host-wedding-counts or host-meal-counts to the first .h-group-title is 24 px in all 8 runs (16 px needed).",
+    "FIX4_brunch_plate": "PASS. Grid tile at 1280 on the cream plate: name 12.96, tagline 6.08, details 6.08. Real outdoor invite 8C1R34P at 1280: maker 17.6/17.6/17.6, guest 17.6/17.6/17.6, download 17.41/17.51/16.63. The outdoor guest flow, rides, host lists and CSV all pass (19/19)."
+  },
+  "contrast_min_p5_name_tagline_details": {
+    "iw-maroon-durbar_390": "maker 8.69/8.58/8.59, guest 8.35/8.24/8.24, download 8.12/8.09/8.10",
+    "iw-maroon-durbar_1280": "maker 8.34/8.28/8.34, guest 8.34/8.28/8.35, download 8.11/8.09/8.10",
+    "iw-lotus-garden_390": "maker 12.44/12.44/12.42, guest 12.38/12.33/12.43, download 12.22/12.16/12.22",
+    "iw-lotus-garden_1280": "maker 12.33/12.22/12.33, guest 12.33/12.31/12.34, download 12.23/12.21/12.22",
+    "us-oxblood-seal_390": "maker 12.10/12.00/11.99, guest 11.89/11.78/11.78, download 11.67/11.67/11.67",
+    "us-oxblood-seal_1280": "maker 11.85/11.79/11.78, guest 11.79/11.79/11.78, download 11.67/11.67/11.66",
+    "us-night-sky_390": "maker 13.69/13.56/13.69, guest 13.32/13.44/13.32, download 13.26/13.31/13.19",
+    "us-night-sky_1280": "maker 13.32/13.32/13.44, guest 13.32/13.32/13.44, download 13.26/13.21/13.19",
+    "note": "Each value is the 5th-percentile ratio of the text colour against the pixels behind that line, measured with the text hidden (live) or on the background pixels (download). Names need 7, everything else needs 4.5. Every line passes."
+  },
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/invites", "issue": "Not a bug, just to know: the server still answers 422 for registry_url or hotel_url sent as \"\" (it accepts only https or null). The maker now sends null, so the UI is fine. The old tests that expected 200 were changed to expect 422."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Host guest list (US wedding)", "issues": ["The count tiles still say \"i'm in / maybe / can't\", and the 'maybe' tile always shows 0, even though US wedding guests can only choose attending or not attending. The row pill also says \"I'm in\" and the CSV answer column says \"I'm in\" / \"can't\". Consider 'attending / not attending' wording and hiding 'maybe' for US weddings (low priority)."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/tests/e2e/test_indian_wedding_contrast.py",
+    "/app/tests/e2e/test_us_wedding_contrast.py",
+    "/app/tests/e2e/test_outdoor_rides_contrast.py",
+    "/app/tests/e2e/iter30_checks.py",
+    "/app/tests/e2e/iter30_initials.py",
+    "/app/tests/e2e/test_indian_wedding_backend.py",
+    "/app/tests/e2e/test_us_wedding_backend.py",
+    "/app/test_reports/pytest/iter30_backend.xml"
+  ],
+  "action_items": [
+    "Optional, low priority: for US weddings, use attending / not attending wording in the host count tiles, row pills and CSV, and hide the 'maybe' tile."
+  ],
+  "critical_code_review_comments": [
+    "initialsOf splits the title on ' & '. A title typed with '&' and no spaces, or with 'and', gives one initial. The maker builds the title from two name fields, so this is fine today.",
+    "The server's link pattern ^https://\\S+$ is strict and the UI matches it. Keep the UI sending null for empty links, because \"\" still answers 422."
+  ],
+  "updated_files": [
+    "/app/tests/e2e/test_indian_wedding_contrast.py (ITER output dir from the environment; the workaround is now off unless --workaround is passed; 400 ms wait after the time; new fix2_where_ids_labels and fix3_gap checks)",
+    "/app/tests/e2e/test_us_wedding_contrast.py (ITER output dir; 7 looks including Golden sun; http_link_blocked step; lock_note_attending step; fix3 gap check)",
+    "/app/tests/e2e/test_outdoor_rides_contrast.py (ITER output dir; the opener accepts guest-opening-tap)",
+    "/app/tests/e2e/test_indian_wedding_backend.py (FIX1 checks for 400 and the exact message plus the unknown-side case; empty-link create now expects 422)",
+    "/app/tests/e2e/test_us_wedding_backend.py (empty-link create now expects 422)",
+    "/app/tests/e2e/iter30_checks.py (new)",
+    "/app/tests/e2e/iter30_initials.py (new)"
+  ],
+  "success_rate": {"backend": "100% (18/18)", "frontend": "100% (8/8 look x width runs, 0 failed steps; first screen and fixes 2, 3 and 4 pass)"},
+  "seed_data_creation": "Unpublished invites I created, owned by host asha+clerk_test, with TEST_ guests (none deleted, as the request said): Indian vTy5FUX, DvhEiRo, UiWfEeo, qXaFkzk; US JALArTt, b5Pzdkc, QtsH8MN, 3eZl6TK; outdoor X9uU2qK (the first run stopped at the guest step because of a script selector, so it has no replies) and 8C1R34P; LOUYi3b 'Mary Ann & James' (line 'TEST_ initials check'); plus the TEST_ invites made by the backend pytest run.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run from /app/backend with 'set -a && . ./.env && set +a' and ITER=iter30 (or a new folder). UI runs: python3 /app/tests/e2e/test_indian_wedding_contrast.py <look> <390|1280> <hi|en> (add --workaround only to rewrite \"\" links, which is no longer needed); python3 /app/tests/e2e/test_us_wedding_contrast.py <look> <w>; python3 /app/tests/e2e/test_outdoor_rides_contrast.py op-brunch-plate 1280. First screen, grids and the Brunch tile contrast: python3 /app/tests/e2e/iter30_checks.py. Backend: pytest /app/tests/e2e/test_indian_wedding_backend.py /app/tests/e2e/test_us_wedding_backend.py -o addopts=''. Each run makes a fresh invite, so runs can go in parallel (limit: 5 replies per invite per IP per hour). The 503 on /api/maps/config is expected (invalid Maps key on preview)."
+}

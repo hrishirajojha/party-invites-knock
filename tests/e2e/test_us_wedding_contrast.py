@@ -22,13 +22,14 @@ from bd_helpers import api  # noqa: E402
 
 LOOK, W = sys.argv[1], int(sys.argv[2])
 H = 844 if W == 390 else 800
-OUT = Path(f"/app/test_reports/shots/iter29/{LOOK}_{W}")
+import os
+OUT = Path(f"/app/test_reports/shots/{os.environ.get('ITER', 'iter29')}/{LOOK}_{W}")
 OUT.mkdir(parents=True, exist_ok=True)
 iw.OUT = OUT
 R = iw.R
 R.update({"look": LOOK, "width": W, "lang": "en"})
 TAG = f"{LOOK.split('-')[1]}{W}"
-WANT_LOOKS = {"Oxblood seal", "Stained glass", "Rococo romance", "Coastal navy", "Night sky", "Lace and lilies"}
+WANT_LOOKS = {"Oxblood seal", "Stained glass", "Golden sun", "Rococo romance", "Coastal navy", "Night sky", "Lace and lilies"}
 step = iw.step
 
 
@@ -61,6 +62,8 @@ async def guest(b, inv_id, gname, answer, meal_i, plus, song, measure):
             step(f"{gname}_registry_hotel_links", rh == "https://example.com/TEST_registry" and hh == "https://example.com/TEST_hotel", f"{rh} | {hh}")
             body = await pg.inner_text("body")
             step(f"{gname}_no_bring_list", "what to bring" not in body.lower() and not await pg.locator("[data-testid^=guest-bring-item-]").count(), "")
+        lock = (await pg.inner_text("[data-testid=guest-lock-note]")).strip() if await pg.locator("[data-testid=guest-lock-note]").count() else ""
+        step(f"{gname}_lock_note_attending", "you're attending" in lock, lock)
         await pg.locator("[data-testid=rsvp-name]").scroll_into_view_if_needed()
         answers = await pg.locator("[data-testid^=rsvp-answer-]").evaluate_all("els => els.map(e => e.dataset.testid.replace('rsvp-answer-','') + ':' + e.innerText.trim())")
         step(f"{gname}_two_answers_only", answers == ["in:attending", "out:not attending"], str(answers))
@@ -121,8 +124,7 @@ async def main():
             tiles = await pg.locator("[data-testid^=look-tile-]").evaluate_all(
                 "els => els.map(e => [e.dataset.testid.replace('look-tile-',''), (e.getAttribute('aria-label')||e.innerText||'').trim()])")
             names = " | ".join(t[1].replace("\n", " ") for t in tiles)
-            step("six_us_looks_no_golden_sun", len(tiles) == 6 and all(n.lower() in names.lower() for n in WANT_LOOKS) and "golden" not in names.lower()
-                 and not any("golden" in t[0] for t in tiles), f"{[t[0] for t in tiles]} :: {names[:300]}")
+            step("seven_us_looks", len(tiles) == 7 and all(n.lower() in names.lower() for n in WANT_LOOKS), f"{[t[0] for t in tiles]} :: {names[:300]}")
             await pg.screenshot(path=str(OUT / "look_grid.jpg"), quality=40, type="jpeg")
             await pg.goto(f"{URL}/make/us_wedding/{LOOK}", wait_until="networkidle")
             await pg.locator("[data-testid=field-name-a]").wait_for(timeout=20000)
@@ -167,8 +169,9 @@ async def main():
             step("bad_hotel_link_blocks", dis and hint == "links need to start with https://", f"disabled={dis} hint='{hint}'")
             await pg.fill("[data-testid=field-hotel]", "http://example.com/TEST_hotel")
             await pg.wait_for_timeout(300)
-            R["http_link_allowed"] = not await pg.locator("[data-testid=create-invite-button]").is_disabled()
-            print("   info: http:// link accepted by maker =", R["http_link_allowed"])
+            dis_h = await pg.locator("[data-testid=create-invite-button]").is_disabled()
+            hint_h = (await pg.inner_text("[data-testid=editor-create-hint]")).strip() if await pg.locator("[data-testid=editor-create-hint]").count() else ""
+            step("http_link_blocked", dis_h and hint_h == "links need to start with https://", f"disabled={dis_h} hint='{hint_h}'")
             await pg.fill("[data-testid=field-hotel]", "https://example.com/TEST_hotel")
             meal_in = pg.locator("[data-testid=field-carry-input]")
             step("meal_input_present", await meal_in.count() == 1, "")
@@ -228,6 +231,9 @@ async def main():
             lo = [r.lower().replace("\n", " ") for r in rows]
             ok = any(g1.lower() in r and "meal: fish" in r and "song: september" in r for r in lo) and any(g2.lower() in r and "meal: vegetarian" in r for r in lo) and any(g3.lower() in r for r in lo)
             step("host_rows_meal_song", ok, " || ".join(lo)[:400])
+            gap = await pg.evaluate("""() => { const c = document.querySelector('[data-testid=host-meal-counts]'); const t = document.querySelector('.h-group-title');
+                if (!c || !t) return null; return t.getBoundingClientRect().top - c.getBoundingClientRect().bottom; }""")
+            step("fix3_gap_counts_to_group_title", gap is not None and gap >= 16, f"gap={gap}px")
             await pg.locator("[data-testid=host-meal-counts]").scroll_into_view_if_needed()
             await pg.screenshot(path=str(OUT / "host_guest_list.jpg"), quality=40, type="jpeg")
             async with pg.expect_download(timeout=30000) as d:

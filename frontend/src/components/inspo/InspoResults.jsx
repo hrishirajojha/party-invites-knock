@@ -65,6 +65,7 @@ export const InspoResults = ({ s, onGenerate, onRetry, busy, capMessage }) => {
         <Chips label="decorations" items={s.brief.decorations} on={deco} toggle={flip(deco, setDeco)} kind="deco" />
         <Chips label="leaving out · tap one to bring it back" items={s.brief.drop} on={back} toggle={flip(back, setBack)} kind="drop" />
         <p className="style-note" data-testid={INSPO.styleNote}>{s.brief.medium}. {s.brief.composition}.</p>
+        {s.brief.has_people && <p className="style-note" data-testid="inspo-people-note">Those pictures have people in them, so we kept the setting and left them out.</p>}
         <div className="palette" data-testid={INSPO.palette}>
           {s.palette.map((c) => <span key={c} className="swatch" style={{ background: c }} title={c} />)}
         </div>

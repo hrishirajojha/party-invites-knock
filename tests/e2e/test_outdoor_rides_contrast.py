@@ -22,7 +22,8 @@ from test_inspiration_path import URL, browser_path, sign_in  # noqa: E402
 
 LOOK, W = sys.argv[1], int(sys.argv[2])
 H = 844 if W == 390 else 800
-OUT = Path(f"/app/test_reports/shots/iter26/{LOOK}_{W}")
+import os
+OUT = Path(f"/app/test_reports/shots/{os.environ.get('ITER', 'iter26')}/{LOOK}_{W}")
 OUT.mkdir(parents=True, exist_ok=True)
 R = {"look": LOOK, "width": W, "steps": {}, "contrast": {}}
 TAG = f"{LOOK.split('-')[1]}{W}"
@@ -124,7 +125,7 @@ async def guest(b, inv_id, gname, ride, measure):
     pg = await ctx.new_page()
     try:
         await pg.goto(f"{URL}/i/{inv_id}", wait_until="networkidle")
-        await pg.locator("[data-testid=guest-open-button]").first.click(timeout=20000)
+        await pg.locator("[data-testid=guest-open-button], [data-testid=guest-opening-tap]").first.click(timeout=25000)
         await pg.locator("[data-testid=guest-invite]").wait_for(timeout=20000)
         await pg.wait_for_timeout(2500)
         if measure:

@@ -1,0 +1,38 @@
+[PASS] look_in_pick_a_look op-brunch-plate
+CONSOLE ERR: Failed to load resource: the server responded with a status of 503 ()
+[PASS] maker_fields_filled where='TEST_Lakeside Lawn brunch1280, 12 Lake Road'
+   contrast maker_preview title 'TEST_Sun Day' p5=17.6 min=17.6 med=17.6 need 7.0 -> PASS
+   contrast maker_preview title 'brunch1280' p5=17.6 min=17.6 med=17.6 need 7.0 -> PASS
+   contrast maker_preview line  'Bring your sunniest smile' p5=17.6 min=17.6 med=17.6 need 4.5 -> PASS
+   contrast maker_preview meta  'SAT 26 DEC · 8 PM' p5=17.6 min=17.6 med=17.6 need 4.5 -> PASS
+   contrast maker_preview meta  'ADDRESS UNLOCKS WHEN' p5=17.6 min=17.6 med=17.6 need 4.5 -> PASS
+   contrast maker_preview meta  'YOU RSVP' p5=17.6 min=17.6 med=17.6 need 4.5 -> PASS
+[PASS] invite_sent_link_shown 8C1R34P https://party-invites-knock--8az0eb0z.preview.emergentagent.com/api/s/8C1R34P
+[PASS] api_hides_exact_place where=None area=TEST Lakeside, Pune carry=['sunscreen', 'a blanket', 'water bottle']
+[PASS] download_image image/jpeg 531312B
+   contrast guest_invite title 'TEST_Sun Day' p5=17.6 min=17.6 med=17.6 need 7.0 -> PASS
+   contrast guest_invite title 'brunch1280' p5=17.6 min=17.6 med=17.6 need 7.0 -> PASS
+   contrast guest_invite line  'Bring your sunniest smile' p5=17.6 min=17.6 med=17.6 need 4.5 -> PASS
+   contrast guest_invite meta  'SAT 26 DEC · 8 PM' p5=17.6 min=17.6 med=17.6 need 4.5 -> PASS
+   contrast guest_invite meta  'ADDRESS UNLOCKS WHEN' p5=17.6 min=17.6 med=17.6 need 4.5 -> PASS
+   contrast guest_invite meta  'YOU RSVP' p5=17.6 min=17.6 med=17.6 need 4.5 -> PASS
+[PASS] TEST_Guestbrunch12801_area_shown_exact_hidden area='TEST Lakeside, Pune' exact_in_body=False
+[PASS] TEST_Guestbrunch12801_carry_list ['sunscreen', 'a blanket', 'water bottle']
+[PASS] TEST_Guestbrunch12801_plus_ones_capped label='plus-ones · up to 2' count=+2 plus_disabled=True
+[PASS] TEST_Guestbrunch12801_ride_need_selected aria-pressed=true
+[PASS] TEST_Guestbrunch12801_exact_place_after_in place='TEST_Lakeside Lawn brunch1280, 12 Lake Road'
+   contrast download title 'TEST_Sun Day' {'kind': 'title', 'text': 'TEST_Sun Day', 'p5': 17.47, 'median': 17.72, 'text_frac': 0.4, 'pass': True} -> PASS
+   contrast download title 'brunch1280' {'kind': 'title', 'text': 'brunch1280', 'p5': 17.41, 'median': 17.72, 'text_frac': 0.4, 'pass': True} -> PASS
+   contrast download line  'Bring your sunniest smile' {'kind': 'line', 'text': 'Bring your sunniest smile', 'p5': 17.51, 'median': 17.72, 'text_frac': 0.53, 'pass': True} -> PASS
+   contrast download meta  'SAT 26 DEC · 8 PM' {'kind': 'meta', 'text': 'SAT 26 DEC · 8 PM', 'p5': 16.63, 'median': 17.69, 'text_frac': 0.63, 'pass': True} -> PASS
+   contrast download meta  'ADDRESS UNLOCKS WHEN' {'kind': 'meta', 'text': 'ADDRESS UNLOCKS WHEN', 'p5': 17.2, 'median': 17.7, 'text_frac': 0.77, 'pass': True} -> PASS
+   contrast download meta  'YOU RSVP' {'kind': 'meta', 'text': 'YOU RSVP', 'p5': 17.24, 'median': 17.72, 'text_frac': 0.77, 'pass': True} -> PASS
+[PASS] TEST_Guestbrunch12802_area_shown_exact_hidden area='TEST Lakeside, Pune' exact_in_body=False
+[PASS] TEST_Guestbrunch12802_carry_list ['sunscreen', 'a blanket', 'water bottle']
+[PASS] TEST_Guestbrunch12802_plus_ones_capped label='plus-ones · up to 2' count=+2 plus_disabled=True
+[PASS] TEST_Guestbrunch12802_ride_offer_selected aria-pressed=true
+[PASS] TEST_Guestbrunch12802_exact_place_after_in place='TEST_Lakeside Lawn brunch1280, 12 Lake Road'
+[PASS] host_ride_lists need a ride: TEST_Guestbrunch12801 |  | can offer a ride: TEST_Guestbrunch12802
+[PASS] host_ride_note_per_row ['needs a ride', 'can offer a ride']
+[PASS] ride_lists_above_guest_rows [528.09375, 622.8125]
+[PASS] csv_ride_column {'TEST_Guestbrunch12801': 'needs a ride', 'TEST_Guestbrunch12802': 'can offer a ride'}

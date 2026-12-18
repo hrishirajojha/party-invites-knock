@@ -139,7 +139,7 @@ def area_colour(art: bytes, area: dict) -> str:
     return f"#{int(r):02x}{int(g):02x}{int(b):02x}"
 
 
-def default_text(art: bytes, area: dict, mood: str) -> tuple[dict, list[dict], Optional[str], Optional[float]]:
+def default_text(art: bytes, area: dict, mood: str, occasion: str = "house_party") -> tuple[dict, list[dict], Optional[str], Optional[float]]:
     """The editor's default text style for a new look, so the option tile shows exactly that.
     The text box is tried at every calm height of the artwork first, judged exactly as the editor judges it;
     the panel goes on only when no position reaches the contrast limits."""
@@ -167,7 +167,7 @@ def default_text(art: bytes, area: dict, mood: str) -> tuple[dict, list[dict], O
         logger.info("inspo text: no calm position reaches the contrast limits; using a panel")
     panel = spot["panel_needed"] or not spot["colours"]
     colour = (spot["panel_colours"] if panel else spot["colours"])[0]["hex"]
-    variants = house_variants(mood, colour, colour)
+    variants = house_variants(mood, colour, colour, occasion)  # each occasion keeps its own font pairings
     return {k: round(v, 1) for k, v in spot["box"].items()}, variants, spot["panel"] if panel else None, text_w
 
 
@@ -197,11 +197,14 @@ def _items(v, limit=8) -> list[str]:
 
 
 LETTERING = re.compile(r"\b(letter\w*|text\w*|typograph\w*|headline\w*|words?|fonts?|logos?|slogans?|titles?|captions?)\b", re.I)
+# people in the references never become part of the artwork: the setting, flowers and style do
+PEOPLE = re.compile(r"\b(people|person|persons|guests?|dancers?|dancing|bride\w*|groom\w*|couple|man|men|woman|women|girls?|boys?|"
+                    r"child\w*|kids?|faces?|figures?|hands?|musicians?|players?|crowd|family|portraits?)\b", re.I)
 
 
 def no_lettering(items: list[str]) -> list[str]:
     """Lettering is never an element of the artwork; the invite's own text goes on top."""
-    return [i for i in items if not LETTERING.search(i)]
+    return [i for i in items if not LETTERING.search(i) and not PEOPLE.search(i)]
 
 
 async def write_brief(refs: list[bytes]) -> dict:
@@ -214,11 +217,14 @@ async def write_brief(refs: list[bytes]) -> dict:
         '"drop": [notable things that appear in only one reference, max 6], '
         '"medium": "medium and finish in a few words, e.g. painterly storybook illustration with crayon texture", '
         '"composition": "the composition they share, e.g. symmetrical, framed by an arch, open sky in the middle", '
-        '"mood": "three or four words", '
+        '"mood": "three or four words", "has_people": true if any reference shows people, figures, guests, a bride or groom or dancers, else false, '
         '"palette": [5 distinct hex colours that define the look: the main ground colours plus the accent colours that stand out, '
         'such as the warm glow of lights. Not an average. e.g. "#2a1f4e"]}\n'
         + ("With only one reference: keep = its main elements, decorations = its smaller details, drop = []. " if n == 1 else "")
-        + "Ignore any text, lettering, headlines, typography, logos, watermarks and people's faces: never list them as elements "
+        + "Ignore any text, lettering, headlines, typography, logos, watermarks and all people: never list people, figures, guests, "
+        "dancers, a bride or groom, hands or faces as elements. Take only the setting, architecture, colours, flowers, objects and "
+        "art style from them. "
+        "Never list them as elements "
         "(a headline area may be described as a plain panel). Describe the medium exactly as it is, e.g. cut-out paper collage "
         "if the references are collages; never call a collage a painting. Use plain everyday words."
     )
@@ -227,9 +233,9 @@ async def write_brief(refs: list[bytes]) -> dict:
     keep = no_lettering(_items(data.get("keep"), 5))
     if not keep:
         raise ValueError("empty brief")
-    return {"keep": keep, "decorations": no_lettering(_items(data.get("decorations"), 5)), "drop": _items(data.get("drop"), 6),
+    return {"keep": keep, "decorations": no_lettering(_items(data.get("decorations"), 5)), "drop": no_lettering(_items(data.get("drop"), 6)),
             "medium": str(data.get("medium", ""))[:140], "composition": str(data.get("composition", ""))[:160],
-            "mood": str(data.get("mood", ""))[:60],
+            "mood": str(data.get("mood", ""))[:60], "has_people": bool(data.get("has_people")),
             "palette": [c.lower() for c in data.get("palette", []) if re.fullmatch(r"#[0-9a-fA-F]{6}", str(c))][:5]}
 
 
@@ -535,7 +541,7 @@ def text_spaces(raw, calm: Optional[dict]) -> tuple[Optional[dict], str]:
     return None, "no clear text spaces" if not found else "extra blank spaces would be left empty"
 
 
-def space_text(art: bytes, spaces: dict, mood: str) -> tuple[list[dict], list[dict]]:
+def space_text(art: bytes, spaces: dict, mood: str, occasion: str = "house_party") -> tuple[list[dict], list[dict]]:
     """Each space gets the colour that reads best on it; a calm details area gets paper only if nothing reads there."""
     rgb, _, palette = pixels(art)
     choices = list(dict.fromkeys(palette + [PAPER, INK]))
@@ -551,7 +557,7 @@ def space_text(art: bytes, spaces: dict, mood: str) -> tuple[list[dict], list[di
         areas.append(area)
         colours.append(best)
     title_c, detail_c = colours[0], colours[-1]
-    return areas, house_variants(mood, title_c, detail_c)
+    return areas, house_variants(mood, title_c, detail_c, occasion)
 
 
 def short_name(raw: str) -> str:
@@ -722,7 +728,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
 
     @r.post("/inspo/analyze")
     async def analyze(request: Request, pins: str = Form(default=""), files: list[UploadFile] = File(default=[]),
-                      occasion: Literal["house_party", "seasonal_party", "outdoor_party"] = Form(default="house_party"),
+                      occasion: Literal["house_party", "seasonal_party", "outdoor_party", "birthday", "indian_wedding", "us_wedding"] = Form(default="house_party"),
                       x_studio_token: Annotated[Optional[str], Header()] = None):
         v = visitor(request)
         owner = await is_owner(x_studio_token)
@@ -756,7 +762,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
             brief = await write_brief(refs)
         except Exception as exc:
             logger.error("brief failed: %s", str(exc)[:200])
-            raise HTTPException(502, "Couldn't read your inspiration right now. Try again.")
+            raise HTTPException(502, "Something went wrong on our side. Your pictures are saved, try again in a minute.")
         palette = merge_palette(brief.pop("palette"), await run_in_threadpool(distinct_palette, refs))
         token = secrets.token_urlsafe(24)
         s = {"id": uuid.uuid4().hex, "token_hash": sha(token), "ip_hash": v, "palette": palette, "brief": brief,
@@ -840,10 +846,10 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
 
     async def save_look(s: dict, look_id: str, art: bytes, qa: dict, prompt: str, name: str, items: dict) -> None:
         if qa.get("spaces"):  # the words go in the blank spaces the artwork made for them
-            areas, variants = await run_in_threadpool(space_text, art, qa["spaces"], qa["font_mood"])
+            areas, variants = await run_in_threadpool(space_text, art, qa["spaces"], qa["font_mood"], s.get("occasion", "house_party"))
             plate, text_w, spaces = None, None, {"spaces": True, "title_band": qa["spaces"]["title_band"]}
         else:
-            area, variants, plate, text_w = await run_in_threadpool(default_text, art, qa["area"], qa["font_mood"])
+            area, variants, plate, text_w = await run_in_threadpool(default_text, art, qa["area"], qa["font_mood"], s.get("occasion", "house_party"))
             areas, spaces = [area], {"spaces": False, "title_band": False}
         version = uuid.uuid4().hex
         res = await run_in_threadpool(put_object, f"{APP_NAME}/custom/{s['id']}/{version}.jpg", art, "image/jpeg")

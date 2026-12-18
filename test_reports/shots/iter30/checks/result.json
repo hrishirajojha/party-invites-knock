@@ -1,0 +1,80 @@
+{
+ "home_390_both_weddings_start_here": {
+  "pass": true,
+  "info": "indian='start here' us='start here'"
+ },
+ "grid_390_indian_wedding_5_looks": {
+  "pass": true,
+  "info": "['iw-maroon-durbar', 'iw-palace-scroll', 'iw-lotus-garden', 'iw-folk-sunburst', 'iw-theatre-stage']"
+ },
+ "grid_390_us_wedding_7_looks": {
+  "pass": true,
+  "info": "['us-oxblood-seal', 'us-stained-glass', 'us-golden-sun', 'us-rococo-romance', 'us-coastal-navy', 'us-night-sky', 'us-lace-lilies']"
+ },
+ "home_1280_both_weddings_start_here": {
+  "pass": true,
+  "info": "indian='start here' us='start here'"
+ },
+ "grid_1280_indian_wedding_5_looks": {
+  "pass": true,
+  "info": "['iw-maroon-durbar', 'iw-palace-scroll', 'iw-lotus-garden', 'iw-folk-sunburst', 'iw-theatre-stage']"
+ },
+ "grid_1280_us_wedding_7_looks": {
+  "pass": true,
+  "info": "['us-oxblood-seal', 'us-stained-glass', 'us-golden-sun', 'us-rococo-romance', 'us-coastal-navy', 'us-night-sky', 'us-lace-lilies']"
+ },
+ "brunch_tile_contrast": [
+  {
+   "kind": "title",
+   "text": "Sunday in the",
+   "p5": 12.96,
+   "min": 12.96,
+   "need": 7.0,
+   "pass": true
+  },
+  {
+   "kind": "title",
+   "text": "Garden",
+   "p5": 12.96,
+   "min": 12.96,
+   "need": 7.0,
+   "pass": true
+  },
+  {
+   "kind": "line",
+   "text": "Bring a hat and an",
+   "p5": 6.08,
+   "min": 6.08,
+   "need": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "line",
+   "text": "appetite",
+   "p5": 6.08,
+   "min": 6.08,
+   "need": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "meta",
+   "text": "SUN 22 FEB · 1 PM",
+   "p5": 6.08,
+   "min": 6.08,
+   "need": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "meta",
+   "text": "PLACE AFTER YOU RSVP",
+   "p5": 6.08,
+   "min": 6.08,
+   "need": 4.5,
+   "pass": true
+  }
+ ],
+ "fix4_brunch_tile_contrast_1280": {
+  "pass": true,
+  "info": "[{\"kind\": \"title\", \"text\": \"Sunday in the\", \"p5\": 12.96, \"min\": 12.96, \"need\": 7.0, \"pass\": true}, {\"kind\": \"title\", \"text\": \"Garden\", \"p5\": 12.96, \"min\": 12.96, \"need\": 7.0, \"pass\": true}, {\"kind\": \"line\", \"text\": \"Bring a hat and an\", \"p5\": 6.08, \"min\": 6.08, \"need\": 4.5, \"pass\": true}, {\"kind\": \"line\", \"text\": \"appetite\", \"p5\": 6.08, \"min\": 6.08, \"need\": 4.5, \"pass\": true}, {\"kind\": \"meta\", \"te"
+ }
+}

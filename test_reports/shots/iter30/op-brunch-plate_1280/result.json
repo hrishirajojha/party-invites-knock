@@ -1,0 +1,247 @@
+{
+ "look": "op-brunch-plate",
+ "width": 1280,
+ "steps": {
+  "look_in_pick_a_look": {
+   "pass": true,
+   "info": "op-brunch-plate"
+  },
+  "maker_fields_filled": {
+   "pass": true,
+   "info": "where='TEST_Lakeside Lawn brunch1280, 12 Lake Road'"
+  },
+  "invite_sent_link_shown": {
+   "pass": true,
+   "info": "8C1R34P https://party-invites-knock--8az0eb0z.preview.emergentagent.com/api/s/8C1R34P"
+  },
+  "api_hides_exact_place": {
+   "pass": true,
+   "info": "where=None area=TEST Lakeside, Pune carry=['sunscreen', 'a blanket', 'water bottle']"
+  },
+  "download_image": {
+   "pass": true,
+   "info": "image/jpeg 531312B"
+  },
+  "TEST_Guestbrunch12801_area_shown_exact_hidden": {
+   "pass": true,
+   "info": "area='TEST Lakeside, Pune' exact_in_body=False"
+  },
+  "TEST_Guestbrunch12801_carry_list": {
+   "pass": true,
+   "info": "['sunscreen', 'a blanket', 'water bottle']"
+  },
+  "TEST_Guestbrunch12801_plus_ones_capped": {
+   "pass": true,
+   "info": "label='plus-ones \u00b7 up to 2' count=+2 plus_disabled=True"
+  },
+  "TEST_Guestbrunch12801_ride_need_selected": {
+   "pass": true,
+   "info": "aria-pressed=true"
+  },
+  "TEST_Guestbrunch12801_exact_place_after_in": {
+   "pass": true,
+   "info": "place='TEST_Lakeside Lawn brunch1280, 12 Lake Road'"
+  },
+  "TEST_Guestbrunch12802_area_shown_exact_hidden": {
+   "pass": true,
+   "info": "area='TEST Lakeside, Pune' exact_in_body=False"
+  },
+  "TEST_Guestbrunch12802_carry_list": {
+   "pass": true,
+   "info": "['sunscreen', 'a blanket', 'water bottle']"
+  },
+  "TEST_Guestbrunch12802_plus_ones_capped": {
+   "pass": true,
+   "info": "label='plus-ones \u00b7 up to 2' count=+2 plus_disabled=True"
+  },
+  "TEST_Guestbrunch12802_ride_offer_selected": {
+   "pass": true,
+   "info": "aria-pressed=true"
+  },
+  "TEST_Guestbrunch12802_exact_place_after_in": {
+   "pass": true,
+   "info": "place='TEST_Lakeside Lawn brunch1280, 12 Lake Road'"
+  },
+  "host_ride_lists": {
+   "pass": true,
+   "info": "need a ride: TEST_Guestbrunch12801 |  | can offer a ride: TEST_Guestbrunch12802"
+  },
+  "host_ride_note_per_row": {
+   "pass": true,
+   "info": "['needs a ride', 'can offer a ride']"
+  },
+  "ride_lists_above_guest_rows": {
+   "pass": true,
+   "info": "[528.09375, 622.8125]"
+  },
+  "csv_ride_column": {
+   "pass": true,
+   "info": "{'TEST_Guestbrunch12801': 'needs a ride', 'TEST_Guestbrunch12802': 'can offer a ride'}"
+  }
+ },
+ "contrast": {
+  "maker_preview": [
+   {
+    "kind": "title",
+    "text": "TEST_Sun Day",
+    "color": "rgb(13, 17, 24)",
+    "p5": 17.6,
+    "min": 17.6,
+    "median": 17.6,
+    "pass": true
+   },
+   {
+    "kind": "title",
+    "text": "brunch1280",
+    "color": "rgb(13, 17, 24)",
+    "p5": 17.6,
+    "min": 17.6,
+    "median": 17.6,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "Bring your sunniest smile",
+    "color": "rgb(13, 17, 24)",
+    "p5": 17.6,
+    "min": 17.6,
+    "median": 17.6,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC \u00b7 8 PM",
+    "color": "rgb(13, 17, 24)",
+    "p5": 17.6,
+    "min": 17.6,
+    "median": 17.6,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN",
+    "color": "rgb(13, 17, 24)",
+    "p5": 17.6,
+    "min": 17.6,
+    "median": 17.6,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "YOU RSVP",
+    "color": "rgb(13, 17, 24)",
+    "p5": 17.6,
+    "min": 17.6,
+    "median": 17.6,
+    "pass": true
+   }
+  ],
+  "guest_invite": [
+   {
+    "kind": "title",
+    "text": "TEST_Sun Day",
+    "color": "rgb(13, 17, 24)",
+    "p5": 17.6,
+    "min": 17.6,
+    "median": 17.6,
+    "pass": true
+   },
+   {
+    "kind": "title",
+    "text": "brunch1280",
+    "color": "rgb(13, 17, 24)",
+    "p5": 17.6,
+    "min": 17.6,
+    "median": 17.6,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "Bring your sunniest smile",
+    "color": "rgb(13, 17, 24)",
+    "p5": 17.6,
+    "min": 17.6,
+    "median": 17.6,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC \u00b7 8 PM",
+    "color": "rgb(13, 17, 24)",
+    "p5": 17.6,
+    "min": 17.6,
+    "median": 17.6,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN",
+    "color": "rgb(13, 17, 24)",
+    "p5": 17.6,
+    "min": 17.6,
+    "median": 17.6,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "YOU RSVP",
+    "color": "rgb(13, 17, 24)",
+    "p5": 17.6,
+    "min": 17.6,
+    "median": 17.6,
+    "pass": true
+   }
+  ],
+  "download": [
+   {
+    "kind": "title",
+    "text": "TEST_Sun Day",
+    "p5": 17.47,
+    "median": 17.72,
+    "text_frac": 0.4,
+    "pass": true
+   },
+   {
+    "kind": "title",
+    "text": "brunch1280",
+    "p5": 17.41,
+    "median": 17.72,
+    "text_frac": 0.4,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "Bring your sunniest smile",
+    "p5": 17.51,
+    "median": 17.72,
+    "text_frac": 0.53,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC \u00b7 8 PM",
+    "p5": 16.63,
+    "median": 17.69,
+    "text_frac": 0.63,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN",
+    "p5": 17.2,
+    "median": 17.7,
+    "text_frac": 0.77,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "YOU RSVP",
+    "p5": 17.24,
+    "median": 17.72,
+    "text_frac": 0.77,
+    "pass": true
+   }
+  ]
+ },
+ "invite_id": "8C1R34P"
+}

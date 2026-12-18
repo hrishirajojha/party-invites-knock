@@ -1,0 +1,361 @@
+{
+ "look": "us-oxblood-seal",
+ "width": 390,
+ "lang": "en",
+ "steps": {
+  "seven_us_looks": {
+   "pass": true,
+   "info": "['us-oxblood-seal', 'us-stained-glass', 'us-golden-sun', 'us-rococo-romance', 'us-coastal-navy', 'us-night-sky', 'us-lace-lilies'] :: Emma & James Together with their families SAT 13 JUN · 4 PM ADDRESS AFTER YOU RSVP Oxblood seal | Emma & James Together with their families SAT 13 JUN · 4 PM ADDRESS AFTER YOU RSVP Stained glass | Emma & James Together with their families SAT 13 JUN · 4 PM ADDRESS AFTER YOU RSVP Golden sun | Emma & "
+  },
+  "next_needs_both_names": {
+   "pass": true,
+   "info": "empty=True one_name=True"
+  },
+  "six_us_pairings": {
+   "pass": true,
+   "info": "['Timeless', 'Coastal', 'Editorial', 'Calligraphy', 'Modern serif', 'Romantic']"
+  },
+  "preview_heading_Emma_James": {
+   "pass": true,
+   "info": "Emma & James"
+  },
+  "no_events_no_bring": {
+   "pass": true,
+   "info": "switches=0 bring_input=0"
+  },
+  "where_keeps_text_after_time": {
+   "pass": true,
+   "info": "TEST_Rosewood Hall oxblood390, 12 Elm St"
+  },
+  "bad_hotel_link_blocks": {
+   "pass": true,
+   "info": "disabled=True hint='links need to start with https://'"
+  },
+  "http_link_blocked": {
+   "pass": true,
+   "info": "disabled=True hint='links need to start with https://'"
+  },
+  "meal_input_present": {
+   "pass": true,
+   "info": ""
+  },
+  "meal_chips": {
+   "pass": true,
+   "info": "['chicken', 'fish', 'vegetarian']"
+  },
+  "create_enabled": {
+   "pass": true,
+   "info": ""
+  },
+  "invite_created": {
+   "pass": true,
+   "info": "JALArTt"
+  },
+  "api_public_fields": {
+   "pass": true,
+   "info": "{\"title\": \"Emma & James\", \"registry_url\": \"https://example.com/TEST_registry\", \"hotel_url\": \"https://example.com/TEST_hotel\", \"meals\": [\"chicken\", \"fish\", \"vegetarian\"], \"plus_ones_max\": 1, \"where\": null, \"area\": \"TEST Napa, CA\", \"when_label\": \"Sat 26 Dec \\u00b7 7 pm\"}"
+  },
+  "download_image": {
+   "pass": true,
+   "info": "image/jpeg 515215B"
+  },
+  "api_rejects_maybe_and_no_meal": {
+   "pass": true,
+   "info": "maybe=400 {'detail': 'Please choose attending or not'} | nomeal=400 {'detail': 'Please choose a meal'} | badmeal=400"
+  },
+  "TEST_G1oxblood390_seal_initials_EJ": {
+   "pass": true,
+   "info": "['E&J\\nE&J'] cls=door-stage pair-stage fx-envelope is-closed "
+  },
+  "TEST_G1oxblood390_invite_opens": {
+   "pass": true,
+   "info": ""
+  },
+  "TEST_G1oxblood390_registry_hotel_links": {
+   "pass": true,
+   "info": "https://example.com/TEST_registry | https://example.com/TEST_hotel"
+  },
+  "TEST_G1oxblood390_no_bring_list": {
+   "pass": true,
+   "info": ""
+  },
+  "TEST_G1oxblood390_lock_note_attending": {
+   "pass": true,
+   "info": "the exact address unlocks when you say you're attending"
+  },
+  "TEST_G1oxblood390_two_answers_only": {
+   "pass": true,
+   "info": "['in:attending', 'out:not attending']"
+  },
+  "TEST_G1oxblood390_note_placeholder": {
+   "pass": true,
+   "info": "a note to the couple (optional)"
+  },
+  "TEST_G1oxblood390_meal_required": {
+   "pass": true,
+   "info": "meals=['chicken', 'fish', 'vegetarian'] submit_disabled_before_meal=True"
+  },
+  "TEST_G1oxblood390_submit_enabled_after_meal": {
+   "pass": true,
+   "info": ""
+  },
+  "TEST_G1oxblood390_plus_capped_at_1": {
+   "pass": true,
+   "info": "plus-ones · up to 1 count=+1"
+  },
+  "TEST_G1oxblood390_rsvp_saved": {
+   "pass": true,
+   "info": "you're in, TEST_G1oxblood390.  change my answer  this invite maker was vibe-coded with emergent. mak"
+  },
+  "TEST_G1oxblood390_exact_place_unlocked": {
+   "pass": true,
+   "info": "['TEST_Rosewood Hall oxblood390, 12 Elm St, TEST Napa']"
+  },
+  "TEST_G2oxblood390_seal_initials_EJ": {
+   "pass": true,
+   "info": "['E&J\\nE&J'] cls=door-stage pair-stage fx-envelope is-closed "
+  },
+  "TEST_G2oxblood390_invite_opens": {
+   "pass": true,
+   "info": ""
+  },
+  "TEST_G2oxblood390_lock_note_attending": {
+   "pass": true,
+   "info": "the exact address unlocks when you say you're attending"
+  },
+  "TEST_G2oxblood390_two_answers_only": {
+   "pass": true,
+   "info": "['in:attending', 'out:not attending']"
+  },
+  "TEST_G2oxblood390_note_placeholder": {
+   "pass": true,
+   "info": "a note to the couple (optional)"
+  },
+  "TEST_G2oxblood390_meal_required": {
+   "pass": true,
+   "info": "meals=['chicken', 'fish', 'vegetarian'] submit_disabled_before_meal=True"
+  },
+  "TEST_G2oxblood390_submit_enabled_after_meal": {
+   "pass": true,
+   "info": ""
+  },
+  "TEST_G2oxblood390_rsvp_saved": {
+   "pass": true,
+   "info": "you're in, TEST_G2oxblood390.  change my answer  this invite maker was vibe-coded with emergent. mak"
+  },
+  "TEST_G2oxblood390_exact_place_unlocked": {
+   "pass": true,
+   "info": "['TEST_Rosewood Hall oxblood390, 12 Elm St, TEST Napa']"
+  },
+  "TEST_G3oxblood390_seal_initials_EJ": {
+   "pass": true,
+   "info": "['E&J\\nE&J'] cls=door-stage pair-stage fx-envelope is-closed "
+  },
+  "TEST_G3oxblood390_invite_opens": {
+   "pass": true,
+   "info": ""
+  },
+  "TEST_G3oxblood390_lock_note_attending": {
+   "pass": true,
+   "info": "the exact address unlocks when you say you're attending"
+  },
+  "TEST_G3oxblood390_two_answers_only": {
+   "pass": true,
+   "info": "['in:attending', 'out:not attending']"
+  },
+  "TEST_G3oxblood390_note_placeholder": {
+   "pass": true,
+   "info": "a note to the couple (optional)"
+  },
+  "TEST_G3oxblood390_out_hides_meal": {
+   "pass": true,
+   "info": ""
+  },
+  "TEST_G3oxblood390_rsvp_saved": {
+   "pass": true,
+   "info": "sorry you can't make it, TEST_G3oxblood390.  change my answer  this invite maker was vibe-coded with"
+  },
+  "host_meal_counts": {
+   "pass": true,
+   "info": "attending: 2 · not attending: 1  fish: 1  vegetarian: 1 || fish: 1 | vegetarian: 1"
+  },
+  "host_rows_meal_song": {
+   "pass": true,
+   "info": "test_g1oxblood390 +1 i'm in meal: fish song: september “test so happy for you” || test_g2oxblood390 i'm in meal: vegetarian “test so happy for you” || test_g3oxblood390 can't “test so happy for you”"
+  },
+  "fix3_gap_counts_to_group_title": {
+   "pass": true,
+   "info": "gap=24px"
+  },
+  "csv_meal_song": {
+   "pass": true,
+   "info": "{\"TEST_G1oxblood390\": [\"I'm in\", \"fish\", \"September\", \"1\"], \"TEST_G2oxblood390\": [\"I'm in\", \"vegetarian\", \"\", \"0\"], \"TEST_G3oxblood390\": [\"can't\", \"\", \"\", \"0\"]}"
+  }
+ },
+ "contrast": {
+  "maker_preview": [
+   {
+    "kind": "title",
+    "text": "Emma &",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 12.11,
+    "min": 11.88,
+    "median": 12.23,
+    "pass": true
+   },
+   {
+    "kind": "title",
+    "text": "James",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 12.1,
+    "min": 11.89,
+    "median": 12.23,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "Together with their families",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 12.0,
+    "min": 11.78,
+    "median": 12.23,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC · 7 PM",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 12.0,
+    "min": 11.89,
+    "median": 12.22,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN YOU",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 12.0,
+    "min": 11.75,
+    "median": 12.22,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "RSVP",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 11.99,
+    "min": 11.78,
+    "median": 12.23,
+    "pass": true
+   }
+  ],
+  "guest_invite": [
+   {
+    "kind": "title",
+    "text": "Emma &",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 11.89,
+    "min": 11.13,
+    "median": 12.34,
+    "pass": true
+   },
+   {
+    "kind": "title",
+    "text": "James",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 11.89,
+    "min": 11.03,
+    "median": 12.34,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "Together with their families",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 11.78,
+    "min": 11.03,
+    "median": 12.33,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC · 7 PM",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 11.78,
+    "min": 11.24,
+    "median": 12.33,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN YOU",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 11.79,
+    "min": 11.03,
+    "median": 12.33,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "RSVP",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 11.89,
+    "min": 11.66,
+    "median": 12.34,
+    "pass": true
+   }
+  ],
+  "download": [
+   {
+    "kind": "title",
+    "text": "Emma &",
+    "p5": 11.72,
+    "median": 12.44,
+    "text_frac": 0.35,
+    "pass": true
+   },
+   {
+    "kind": "title",
+    "text": "James",
+    "p5": 11.67,
+    "median": 12.44,
+    "text_frac": 0.37,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "Together with their families",
+    "p5": 11.67,
+    "median": 12.44,
+    "text_frac": 0.51,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC · 7 PM",
+    "p5": 11.67,
+    "median": 12.39,
+    "text_frac": 0.56,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN YOU",
+    "p5": 11.67,
+    "median": 12.44,
+    "text_frac": 0.66,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "RSVP",
+    "p5": 11.67,
+    "median": 12.4,
+    "text_frac": 0.72,
+    "pass": true
+   }
+  ]
+ },
+ "invite_id": "JALArTt",
+ "host_meal_counts_text": "attending: 2 · not attending: 1  fish: 1  vegetarian: 1"
+}

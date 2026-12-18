@@ -1,0 +1,52 @@
+[PASS] maker_direct_url_no_redirect https://party-invites-knock--8az0eb0z.preview.emergentagent.com/make/indian_wedding/iw-maroon-durbar
+CONSOLE ERR: %s a style property during rerender (%s) when a conflicting property is set (%s) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand 
+   info: next enabled with only the first name = False
+[PASS] six_indian_pairings ['Royal', 'Flowing script', 'Classic', 'Regal serif', 'Modern', 'Folk']
+   hindi note: these fonts have no Hindi letters, so the Hindi words use a matching Hindi font
+[PASS] preview_heading_A_and_B ['आशा & रवि', '"Cinzel Decorative", "Tiro Devanagari Hindi", serif']
+[PASS] hindi_devanagari_font ['आशा & रवि', '"Cinzel Decorative", "Tiro Devanagari Hindi", serif']
+[PASS] five_event_switches ['haldi:false', 'mehendi:true', 'sangeet:false', 'wedding:true', 'reception:false']
+CONSOLE ERR: Failed to load resource: the server responded with a status of 503 ()
+[PASS] fix2_where_ids_labels {"dup": 0, "m": "Mehendi place", "w": "Wedding place", "mv": "TEST_Rose Courtyard maroon390, 4 Mall Road", "wv": "TEST_Palace Lawn maroon390, 9 Fort Road", "allIds": []}
+[PASS] create_gate no-events=True switched-empty=True mehendi-only-filled=True all-filled=False
+   contrast maker_preview title 'आशा & रवि' font="Cinzel Decorative", "Tiro Devanagari Hi p5=8.69 min=8.39 med=8.93 need 7.0 -> PASS
+   contrast maker_preview line  'With the blessings of our' font="Cormorant Garamond", "Tiro Devanagari H p5=8.58 min=8.42 med=8.83 need 4.5 -> PASS
+   contrast maker_preview line  'families' font="Cormorant Garamond", "Tiro Devanagari H p5=8.58 min=8.41 med=8.77 need 4.5 -> PASS
+   contrast maker_preview meta  'SAT 26 DEC · 7 PM' font="Marcellus SC", "Tiro Devanagari Hindi", p5=8.59 min=8.4 med=8.83 need 4.5 -> PASS
+   contrast maker_preview meta  'ADDRESS UNLOCKS WHEN YOU' font="Marcellus SC", "Tiro Devanagari Hindi", p5=8.59 min=8.53 med=8.83 need 4.5 -> PASS
+   contrast maker_preview meta  'RSVP' font="Marcellus SC", "Tiro Devanagari Hindi", p5=8.69 min=8.59 med=8.89 need 4.5 -> PASS
+[PASS] invite_created vTy5FUX
+[PASS] api_events_hide_exact {"mehendi": {"where": null, "area": "TEST Civil Lines, Jaipur", "dress": "green or yellow", "when_label": "Sat 19 Dec · 8 pm"}, "wedding": {"where": null, "area": "TEST Amer, Jaipur", "dress": "festive, no white", "when_label": "Sat 26 Dec · 7 pm"}}
+[PASS] download_image image/jpeg 493185B
+[PASS] TEST_GuestAmaroon390_opening_doors door-stage pair-stage fx-doors is-closed 
+   contrast guest_invite title 'आशा & रवि' font="Cinzel Decorative", "Tiro Devanagari Hi p5=8.35 min=7.49 med=8.87 need 7.0 -> PASS
+   contrast guest_invite line  'With the blessings of our' font="Cormorant Garamond", "Tiro Devanagari H p5=8.28 min=7.77 med=8.71 need 4.5 -> PASS
+   contrast guest_invite line  'families' font="Cormorant Garamond", "Tiro Devanagari H p5=8.24 min=7.9 med=8.7 need 4.5 -> PASS
+   contrast guest_invite meta  'SAT 26 DEC · 7 PM' font="Marcellus SC", "Tiro Devanagari Hindi", p5=8.24 min=7.88 med=8.71 need 4.5 -> PASS
+   contrast guest_invite meta  'ADDRESS UNLOCKS WHEN YOU' font="Marcellus SC", "Tiro Devanagari Hindi", p5=8.35 min=7.89 med=8.71 need 4.5 -> PASS
+   contrast guest_invite meta  'RSVP' font="Marcellus SC", "Tiro Devanagari Hindi", p5=8.24 min=8.01 med=8.71 need 4.5 -> PASS
+[PASS] TEST_GuestAmaroon390_event_row_mehendi mehendi Sat 19 Dec · 8 pm TEST Civil Lines, Jaipur · place unlocks when you say you're coming dress: green or yellow
+[PASS] TEST_GuestAmaroon390_event_row_wedding wedding Sat 26 Dec · 7 pm TEST Amer, Jaipur · place unlocks when you say you're coming dress: festive, no white
+[PASS] TEST_GuestAmaroon390_note_placeholder a note to the couple (optional)
+[PASS] TEST_GuestAmaroon390_side_required submit disabled before side=True
+[PASS] TEST_GuestAmaroon390_plus_capped_at_2 count=+2 disabled=True
+[PASS] TEST_GuestAmaroon390_exact_mehendi_hidden mehendi Sat 19 Dec · 8 pm TEST Civil Lines, Jaipur · place unlocks when you say you're coming dress: green or yellow
+[PASS] TEST_GuestAmaroon390_exact_wedding_shown wedding Sat 26 Dec · 7 pm TEST_Palace Lawn maroon390, 9 Fort Road, TEST Amer dress: festive, no white
+   contrast download title 'आशा & रवि' {'kind': 'title', 'text': 'आशा & रवि', 'p5': 8.12, 'median': 8.7, 'text_frac': 0.33, 'pass': True} -> PASS
+   contrast download line  'With the blessings of our' {'kind': 'line', 'text': 'With the blessings of our', 'p5': 8.09, 'median': 8.63, 'text_frac': 0.45, 'pass': True} -> PASS
+   contrast download line  'families' {'kind': 'line', 'text': 'families', 'p5': 8.11, 'median': 8.59, 'text_frac': 0.51, 'pass': True} -> PASS
+   contrast download meta  'SAT 26 DEC · 7 PM' {'kind': 'meta', 'text': 'SAT 26 DEC · 7 PM', 'p5': 8.11, 'median': 8.63, 'text_frac': 0.45, 'pass': True} -> PASS
+   contrast download meta  'ADDRESS UNLOCKS WHEN YOU' {'kind': 'meta', 'text': 'ADDRESS UNLOCKS WHEN YOU', 'p5': 8.1, 'median': 8.6, 'text_frac': 0.56, 'pass': True} -> PASS
+   contrast download meta  'RSVP' {'kind': 'meta', 'text': 'RSVP', 'p5': 8.12, 'median': 8.6, 'text_frac': 0.6, 'pass': True} -> PASS
+[PASS] TEST_GuestBmaroon390_opening_doors door-stage pair-stage fx-doors is-closed 
+[PASS] TEST_GuestBmaroon390_event_row_mehendi mehendi Sat 19 Dec · 8 pm TEST Civil Lines, Jaipur · place unlocks when you say you're coming dress: green or yellow
+[PASS] TEST_GuestBmaroon390_event_row_wedding wedding Sat 26 Dec · 7 pm TEST Amer, Jaipur · place unlocks when you say you're coming dress: festive, no white
+[PASS] TEST_GuestBmaroon390_note_placeholder a note to the couple (optional)
+[PASS] TEST_GuestBmaroon390_side_required submit disabled before side=True
+[PASS] TEST_GuestBmaroon390_exact_mehendi_shown mehendi Sat 19 Dec · 8 pm TEST_Rose Courtyard maroon390, 4 Mall Road, TEST Civil Lines dress: green or yellow
+[PASS] TEST_GuestBmaroon390_exact_wedding_shown wedding Sat 26 Dec · 7 pm TEST_Palace Lawn maroon390, 9 Fort Road, TEST Amer dress: festive, no white
+[PASS] host_event_counts Mehendi: 1 coming | Wedding: 3 coming
+[PASS] host_side_counts bride's side: 2 · groom's side: 1
+[PASS] host_rows_side_events TEST_GuestAmaroon390 +1 I'm in bride's side wedding “TEST so happy for you” || TEST_GuestBmaroon390 I'm in groom's side mehendi, wedding “TEST so happy for you”
+[PASS] fix3_gap_counts_to_group_title gap=24px
+[PASS] csv_side_events {"TEST_GuestAmaroon390": ["bride", "Mehendi: no, Wedding: yes"], "TEST_GuestBmaroon390": ["groom", "Mehendi: yes, Wedding: yes"]}
