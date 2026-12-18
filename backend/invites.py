@@ -524,6 +524,8 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             body.fields.events = []
         elif not body.fields.events:
             raise HTTPException(400, "Switch on at least one event")
+        else:
+            body.fields.bring = []  # Indian weddings have no "what to bring"
         song = None
         if body.song_url and body.song_url.strip():
             song = await checked_song(body.song_url)

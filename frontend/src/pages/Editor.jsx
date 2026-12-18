@@ -18,7 +18,7 @@ import { MakerTop } from "@/components/maker/MakerTop";
 import { Field } from "@/components/maker/Field";
 import { BringList } from "@/components/maker/BringList";
 import { BirthdayFields, birthdayHeading } from "@/components/maker/BirthdayFields";
-import { FamiliesField, WeddingEvents, WeddingNames, eventsReady, splitNames } from "@/components/maker/WeddingFields";
+import { FamiliesField, WeddingEvents, WeddingNames, eventsReady, resolveEvents, splitNames } from "@/components/maker/WeddingFields";
 import { WEDDINGS, weddingExtras } from "@/lib/wedding";
 import { PlusLimit } from "@/components/maker/PlusLimit";
 import { ToneWriter } from "@/components/maker/ToneWriter";
@@ -36,8 +36,10 @@ const LINK = /^https:\/\/\S+$/;
 const linkOk = (v) => !v || LINK.test(v.trim());
 // a wedding's main date and place (for the card and the share image) come from the wedding itself, else the first event
 const withMainEvent = (f) => {
-  const main = f.events.find((e) => e.key === "wedding") || f.events[0];
-  return main ? { ...f, when: main.when, where: main.where, area: main.area, place: main.place } : f;
+  if (!f.events.length) return f;
+  const events = resolveEvents(f.events, f).map(({ src, auto, ...e }) => e);
+  const main = events.find((e) => e.key === "wedding") || events[0];
+  return { ...f, events, when: main.when, where: main.where, area: main.area, place: main.place };
 };
 
 const TextInput = ({ id, value, onChange, testId, ...rest }) => (
@@ -123,10 +125,10 @@ export default function EditorPage() {
   const usWedding = occasion === "us_wedding";
   const nameLabel = birthday ? "whose birthday" : wedding || usWedding ? "the bride's and groom's names" : "party name";
   const named = wedding || usWedding ? splitNames(fields.title).every((n) => n.trim()) : !!fields.title.trim();
-  const basicsDone = wedding ? named && eventsReady(fields.events) : named && fields.when && fields.where.trim();
+  const basicsDone = wedding ? named && eventsReady(fields.events, fields) : named && fields.when && fields.where.trim();
   const linksOk = linkOk(fields.registry_url) && linkOk(fields.hotel_url);
   const ready = basicsDone && songOk !== false && linksOk;
-  const hint = !linksOk ? "links need to start with https://" : !basicsDone ? (wedding ? "the bride's and groom's names and, for each event switched on, when and where are needed" : `${nameLabel}, when and where are needed`)
+  const hint = !linksOk ? "links need to start with https://" : !basicsDone ? (wedding ? "the bride's and groom's names, the main venue and, for each event switched on, when and where are needed" : `${nameLabel}, when and where are needed`)
     : songOk === false ? "the song link doesn't work. fix it or clear the field to continue" : null;
   function create() {
     if (!isSignedIn) {
@@ -185,7 +187,7 @@ export default function EditorPage() {
           </Field>
           {wedding && <FamiliesField fields={fields} set={set} />}
           {birthday && <BirthdayFields fields={fields} set={set} />}
-          {wedding ? <WeddingEvents events={fields.events} update={(fn) => setFields((f) => ({ ...f, events: fn(f.events) }))} /> : <>
+          {wedding ? <WeddingEvents events={fields.events} update={(fn) => setFields((f) => ({ ...f, events: fn(f.events) }))} main={fields} setMain={setFields} /> : <>
             <Field label="when">
               <WhenPicker value={fields.when} onChange={set("when")} />
             </Field>
@@ -196,7 +198,7 @@ export default function EditorPage() {
               <TextInput id="f-dress" value={fields.dress_code} onChange={set("dress_code")} maxLength={80} placeholder="all black, one sparkle" testId={MAKER.dress} />
             </Field>
           </>}
-          {!usWedding && <BringList items={fields.bring} onChange={set("bring")} />}
+          {!usWedding && !wedding && <BringList items={fields.bring} onChange={set("bring")} />}
           {usWedding && <>
             <Field label="registry link (optional)" htmlFor="f-registry">
               <TextInput id="f-registry" value={fields.registry_url} onChange={set("registry_url")} maxLength={300} placeholder="https://…" testId={MAKER.registry} />

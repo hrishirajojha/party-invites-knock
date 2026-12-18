@@ -16,8 +16,8 @@
   "info": ""
  },
  "youtube_card_text": {
-  "pass": false,
-  "info": "Never Gonna Give You Up | Rick Astley (host edit)"
+  "pass": true,
+  "info": "Never Gonna Give You Up | Rick Astley (host edit)"
  },
  "youtube_play": {
   "pass": true,
@@ -57,7 +57,7 @@
  },
  "spotify_card_text": {
   "pass": true,
-  "info": "Never Gonna Give You Up | Rick Astley (host edit) · 1987"
+  "info": "Never Gonna Give You Up | Rick Astley (host edit) · 1987"
  },
  "spotify_play": {
   "pass": true,
@@ -93,7 +93,7 @@
  },
  "apple_card_text": {
   "pass": true,
-  "info": "Never Gonna Give You Up | Rick Astley (host edit) · 1987"
+  "info": "Never Gonna Give You Up | Rick Astley (host edit) · 1987"
  },
  "apple_play": {
   "pass": true,
@@ -124,8 +124,8 @@
   "info": "phase ready panel closed True card h 108"
  },
  "long_details": {
-  "pass": false,
-  "info": "Never Gonna Give You Up | Rick Astley | https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg | icon 0"
+  "pass": true,
+  "info": "Never Gonna Give You Up | Rick Astley | https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg | icon 1"
  },
  "long_no_autoplay": {
   "pass": true,
@@ -133,7 +133,7 @@
  },
  "long_card_text": {
   "pass": true,
-  "info": "Kabira (Encore) - Yeh Jawaani Hai Deewani | Pritam, Arijit Singh, Harshdeep Kaur · 2013"
+  "info": "Kabira (Encore) - Yeh Jawaani Hai Deewani | Pritam, Arijit Singh, Harshdeep Kaur · 2013"
  },
  "long_play": {
   "pass": true,

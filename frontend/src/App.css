@@ -634,8 +634,8 @@ body.pearl .pill.is-disabled { opacity: 1; color: #5E584E; }  /* 6.5:1 on ivory;
 .g-sheet :is(.sig-note, .sig-name, .g-credit a) { color: var(--ink); }  /* --ink is the pair of whatever surface they sit on */
 .g-sheet .g-footer a { color: var(--g-ink); border: 1.5px solid var(--g-ink); background: transparent; }
 .g-sheet .g-footer a:hover { background: var(--g-ink); color: var(--g-bg); }
-.g-lock { display: inline-flex; align-items: center; gap: 0.4rem; }
-.g-lock svg { flex-shrink: 0; }
+.g-lock { display: block; }
+.g-lock svg { display: inline-block; vertical-align: -2px; margin-right: 0.3rem; }
 body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #67635B; opacity: 1; }
 .g-place { display: grid; gap: 0.15rem; flex-basis: 100%; }
 .g-place .g-place-address { font: var(--f-body); margin-top: 0; opacity: 1; }
@@ -942,3 +942,12 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
   .howto-start { width: auto; padding: 0 2.25rem; }
 }
 @media (prefers-reduced-motion: reduce) { .howto-sheet, .howto-overlay { animation: none; } }
+
+/* Indian wedding: each event's place as one line, from the main venue unless changed */
+.ev-place { display: grid; gap: 0.5rem; }
+.ev-place-line { font: var(--f-body); margin: 0; overflow-wrap: anywhere; }
+.ev-place-line .link-btn { font: var(--f-label); }
+.ev-place-offer { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ev-add { justify-self: start; font: var(--f-label); }
+.ev-place-offer .seg-btn { border: var(--line); background-color: var(--card); }
+.ev-place-offer .seg-btn.is-on { background: var(--gold); box-shadow: none; }

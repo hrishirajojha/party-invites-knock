@@ -268,3 +268,12 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Heading "Make your own invitations and RSVPs" (Display) + DM Mono body line; occasion cards unchanged.
 - HowToUse.jsx: Radix dialog; bottom sheet on phones, centred panel ≥768px; 4 numbered steps with pictures from the app (/public/how-to/step-1..4.jpg, made by tests/e2e/howto_shots.py); "start making" closes and scrolls to .oc-grid.
 - Test: tests/e2e/iter40_home_howto.py (20/20). Screenshots /review/home-header/.
+
+## 2026-12 Indian wedding venues + approvals
+- Indian wedding details: "main venue" (WhereField on fields.where/area/place, required) above "the events". Each event has src: "main" | "own" | <key of event above>; resolveEvents() in WeddingFields.jsx fills where/area/place before preview/submit (withMainEvent in Editor). Row "📍 place, area · change"; "change" opens WhereField for that event only. Next event switched on below an event with its own place defaults to "same as X" with a "main venue" option.
+- Dates: first event's chosen date cascades (auto events = previous + 1 day); default times Haldi 10:00, Mehendi 16:00, Sangeet 19:00, Wedding 10:00, Reception 19:00. Host edits mark the event auto=false.
+- Dress note collapsed under "+ dress note". "what to bring" removed from Indian wedding (frontend + backend clears bring).
+- DateStrip now centres the chosen day inside the strip on every value change (no page jump). Guest .g-lock row is block (no dangling "·").
+- Approved (pinned in approved_looks.json): Birthday 5, Christmas 6, NYE 6, house 5, outdoor 5, Indian wedding 5, US wedding 7 + one opening per occasion + gold background. xm-pine-tag-2 added to templates_seed (it was pinned but not seeded, would have been lost on a fresh build). Snowy window trimmed 36px left.
+- Older unapproved birthday looks: Confetti pop, Midnight glam, Pastel frosting (sheet /review/older-birthday-looks.jpg).
+- Tests: iter41_wedding_venues.py (390, 18/18), iter39_card_polish.py 390 + 1280 (39/39 each). Sheet tool: tests/tools/look_sheet.py.

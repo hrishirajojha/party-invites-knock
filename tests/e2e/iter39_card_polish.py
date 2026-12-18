@@ -72,7 +72,7 @@ async def main():
                 await found.wait_for(timeout=20000)
                 t = await pg.input_value("[data-testid=song-title-input]"); by = await pg.input_value("[data-testid=song-by-input]")
                 cover = await pg.get_attribute("[data-testid=song-cover]", "src") if await pg.locator("[data-testid=song-cover]").count() else None
-                icon = await pg.locator(f"[data-testid=service-icon-{prov}]").count()
+                icon = await pg.locator(f"[data-testid=service-icon-{'youtube' if prov == 'long' else prov}]").count()
                 step(f"{prov}_details", t and by and cover and icon, f"{t} | {by} | {(cover or '')[:50]} | icon {icon}")
                 if prov == "long":
                     await pg.click("[data-testid=clip-length-15]")
@@ -99,7 +99,7 @@ async def main():
                 await gp.wait_for_timeout(3000)
                 card = gp.locator("[data-testid=guest-now-playing]")
                 step(f"{prov}_no_autoplay", await card.get_attribute("data-phase") in ("loading", "ready") and (await gp.locator("[data-testid=guest-song-panel]").bounding_box())["height"] < 2)
-                byline = await gp.inner_text("[data-testid=guest-song-by]")
+                byline = (await gp.inner_text("[data-testid=guest-song-by]")).replace("\u00a0", " ")
                 step(f"{prov}_card_text", ("(host edit)" if prov != "long" else "2013") in byline, f"{await gp.inner_text('[data-testid=guest-song-player]')} | {byline}")
                 await card.scroll_into_view_if_needed()
                 for _ in range(40):

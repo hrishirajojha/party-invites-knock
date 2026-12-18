@@ -42,7 +42,7 @@ const useFitTitle = (text) => {
     if (!el || size >= 2) return;
     const line = parseFloat(getComputedStyle(el).lineHeight) || 26;
     if (el.scrollHeight > line * 2 + 2) setSize(size + 1);
-  });
+  }, [size, text]);
   return [ref, size];
 };
 

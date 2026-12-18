@@ -59,12 +59,16 @@ export const DateStrip = ({ value, onChange }) => {
   const strip = useRef(null);
   const drag = useRef(null);
   const [grid, setGrid] = useState(false);
+  // centres the chosen day inside the strip only, so the page itself never jumps
   const glide = (iso, smooth = true) => {
-    const el = strip.current?.querySelector(`[data-day="${iso}"]`);
-    el?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "center", block: "nearest" });
+    const box = strip.current, el = box?.querySelector(`[data-day="${iso}"]`);
+    if (!el) return;
+    const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+    box.scrollTo({ left: box.scrollLeft + r.left - b.left - (b.width - r.width) / 2, behavior: smooth ? "smooth" : "auto" });
   };
-  useEffect(() => { if (value) glide(value, false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const pick = (iso) => { onChange(iso); navigator.vibrate?.(6); requestAnimationFrame(() => glide(iso)); };
+  const seen = useRef(false);
+  useEffect(() => { if (value) requestAnimationFrame(() => glide(value, seen.current)); seen.current = true; }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pick = (iso) => { onChange(iso); navigator.vibrate?.(6); };
   const onKey = (e) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!step) return;

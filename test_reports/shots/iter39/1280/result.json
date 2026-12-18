@@ -1,0 +1,158 @@
+{
+ "one_box_label": {
+  "pass": true,
+  "info": "paste a song link"
+ },
+ "youtube_details": {
+  "pass": true,
+  "info": "Never Gonna Give You Up | Rick Astley | https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg | icon 1"
+ },
+ "youtube_clip_picker": {
+  "pass": true,
+  "info": ""
+ },
+ "youtube_no_autoplay": {
+  "pass": true,
+  "info": ""
+ },
+ "youtube_card_text": {
+  "pass": true,
+  "info": "Never Gonna Give You Up | Rick Astley (host edit)"
+ },
+ "youtube_play": {
+  "pass": true,
+  "info": "phase playing player [220, 220] visible True"
+ },
+ "youtube_player_inside_card": {
+  "pass": true,
+  "info": "{'left': 95, 'right': 95, 'bottom': 17, 'inside': True, 'titleLines': 1, 'byLines': 1, 'byOverflow': False, 'titleFont': '\"Instrument Serif\"', 'titleSize': '20px', 'labelFont': '\"DM Mono\"', 'byFont': '\"DM Mono\"', 'labelSize': '16px', 'label"
+ },
+ "youtube_text": {
+  "pass": true,
+  "info": "{'left': 95, 'right': 95, 'bottom': 17, 'inside': True, 'titleLines': 1, 'byLines': 1, 'byOverflow': False, 'titleFont': '\"Instrument Serif\"', 'titleSize': '20px', 'labelFont': '\"DM Mono\"', 'byFont': '\"DM Mono\"', 'labelSize': '16px', 'label"
+ },
+ "youtube_square_200": {
+  "pass": true,
+  "info": ""
+ },
+ "youtube_open_in_link": {
+  "pass": true,
+  "info": "open in YouTube -> https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+ },
+ "youtube_pause_slides_back": {
+  "pass": true,
+  "info": "phase paused panel closed True card h 110"
+ },
+ "spotify_details": {
+  "pass": true,
+  "info": "Never Gonna Give You Up | Rick Astley | https://image-cdn-fa.spotifycdn.com/image/ab67616d | icon 1"
+ },
+ "spotify_start_slider": {
+  "pass": true,
+  "info": ""
+ },
+ "spotify_no_autoplay": {
+  "pass": true,
+  "info": ""
+ },
+ "spotify_card_text": {
+  "pass": true,
+  "info": "Never Gonna Give You Up | Rick Astley (host edit) · 1987"
+ },
+ "spotify_play": {
+  "pass": true,
+  "info": "phase playing player [376, 80] visible True"
+ },
+ "spotify_player_inside_card": {
+  "pass": true,
+  "info": "{'left': 17, 'right': 17, 'bottom': 17, 'inside': True, 'titleLines': 1, 'byLines': 1, 'byOverflow': False, 'titleFont': '\"Instrument Serif\"', 'titleSize': '20px', 'labelFont': '\"DM Mono\"', 'byFont': '\"DM Mono\"', 'labelSize': '16px', 'label"
+ },
+ "spotify_text": {
+  "pass": true,
+  "info": "{'left': 17, 'right': 17, 'bottom': 17, 'inside': True, 'titleLines': 1, 'byLines': 1, 'byOverflow': False, 'titleFont': '\"Instrument Serif\"', 'titleSize': '20px', 'labelFont': '\"DM Mono\"', 'byFont': '\"DM Mono\"', 'labelSize': '16px', 'label"
+ },
+ "spotify_open_in_link": {
+  "pass": true,
+  "info": "open in Spotify -> https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8"
+ },
+ "spotify_pause_slides_back": {
+  "pass": true,
+  "info": "phase paused panel closed True card h 110"
+ },
+ "apple_details": {
+  "pass": true,
+  "info": "Never Gonna Give You Up | Rick Astley | https://is1-ssl.mzstatic.com/image/thumb/Music221/ | icon 1"
+ },
+ "apple_preview_line": {
+  "pass": true,
+  "info": ""
+ },
+ "apple_no_autoplay": {
+  "pass": true,
+  "info": ""
+ },
+ "apple_card_text": {
+  "pass": true,
+  "info": "Never Gonna Give You Up | Rick Astley (host edit) · 1987"
+ },
+ "apple_play": {
+  "pass": true,
+  "info": "phase open player [376, 175] visible True"
+ },
+ "apple_player_inside_card": {
+  "pass": true,
+  "info": "{'left': 17, 'right': 17, 'bottom': 17, 'inside': True, 'titleLines': 1, 'byLines': 1, 'byOverflow': False, 'titleFont': '\"Instrument Serif\"', 'titleSize': '20px', 'labelFont': '\"DM Mono\"', 'byFont': '\"DM Mono\"', 'labelSize': '16px', 'label"
+ },
+ "apple_text": {
+  "pass": true,
+  "info": "{'left': 17, 'right': 17, 'bottom': 17, 'inside': True, 'titleLines': 1, 'byLines': 1, 'byOverflow': False, 'titleFont': '\"Instrument Serif\"', 'titleSize': '20px', 'labelFont': '\"DM Mono\"', 'byFont': '\"DM Mono\"', 'labelSize': '16px', 'label"
+ },
+ "apple_note": {
+  "pass": true,
+  "info": "['press play on the player']"
+ },
+ "apple_player_play_pressed": {
+  "pass": true,
+  "info": ""
+ },
+ "apple_open_in_link": {
+  "pass": true,
+  "info": "open in Apple Music -> https://music.apple.com/us/song/1773293184"
+ },
+ "apple_pause_slides_back": {
+  "pass": true,
+  "info": "phase ready panel closed True card h 110"
+ },
+ "long_details": {
+  "pass": true,
+  "info": "Never Gonna Give You Up | Rick Astley | https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg | icon 1"
+ },
+ "long_no_autoplay": {
+  "pass": true,
+  "info": ""
+ },
+ "long_card_text": {
+  "pass": true,
+  "info": "Kabira (Encore) - Yeh Jawaani Hai Deewani | Pritam, Arijit Singh, Harshdeep Kaur · 2013"
+ },
+ "long_play": {
+  "pass": true,
+  "info": "phase playing player [220, 220] visible True"
+ },
+ "long_player_inside_card": {
+  "pass": true,
+  "info": "{'left': 95, 'right': 95, 'bottom': 17, 'inside': True, 'titleLines': 2, 'byLines': 2, 'byOverflow': False, 'titleFont': '\"Instrument Serif\"', 'titleSize': '20px', 'labelFont': '\"DM Mono\"', 'byFont': '\"DM Mono\"', 'labelSize': '16px', 'label"
+ },
+ "long_text": {
+  "pass": true,
+  "info": "{'left': 95, 'right': 95, 'bottom': 17, 'inside': True, 'titleLines': 2, 'byLines': 2, 'byOverflow': False, 'titleFont': '\"Instrument Serif\"', 'titleSize': '20px', 'labelFont': '\"DM Mono\"', 'byFont': '\"DM Mono\"', 'labelSize': '16px', 'label"
+ },
+ "long_open_in_link": {
+  "pass": true,
+  "info": "open in YouTube -> https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+ },
+ "long_pause_slides_back": {
+  "pass": true,
+  "info": "phase paused panel closed True card h 134"
+ }
+}
