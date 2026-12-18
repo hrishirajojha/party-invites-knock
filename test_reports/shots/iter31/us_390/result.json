@@ -1,0 +1,76 @@
+{
+ "kind": "us",
+ "width": 390,
+ "host": "ravi",
+ "steps": {
+  "not_owner_mode": {
+   "pass": true,
+   "info": ""
+  },
+  "three_added": {
+   "pass": true,
+   "info": ""
+  },
+  "analyze_ok_no_422": {
+   "pass": true,
+   "info": "status=200  in 4.3s"
+  },
+  "one_session_created": {
+   "pass": true,
+   "info": "21->22"
+  },
+  "brief_has_people_true": {
+   "pass": true,
+   "info": "True"
+  },
+  "people_note_shown": {
+   "pass": true,
+   "info": "Those pictures have people in them, so we kept the setting and left them out."
+  },
+  "chips_no_people_words": {
+   "pass": true,
+   "info": "chips=['white flowers', 'green foliage', 'stone path', 'soft sky', 'trees', 'white roses', 'eucalyptus leaves', 'warm string lights', 'flower bouquets', 'petals', 'floral arch', 'wooden barn', 'chapel with bell tower', 'pink peonies', 'wooden chairs', 'stage with speakers'] bad=[]"
+  },
+  "style_note_no_people": {
+   "pass": false,
+   "info": "soft watercolor illustration with fine ink outlines on textured paper. portrait scene with a main focal point in the middle, framed by flowers, foliage and beams, with the sky or ceiling at the top and a path or floor leading in at."
+  },
+  "exception": {
+   "pass": false,
+   "info": "TimeoutError('Page.wait_for_function: Timeout 400000ms exceeded.')"
+  }
+ },
+ "brief": {
+  "keep": [
+   "white flowers",
+   "green foliage",
+   "stone path",
+   "soft sky",
+   "trees"
+  ],
+  "decorations": [
+   "white roses",
+   "eucalyptus leaves",
+   "warm string lights",
+   "flower bouquets",
+   "petals"
+  ],
+  "drop": [
+   "floral arch",
+   "wooden barn",
+   "chapel with bell tower",
+   "pink peonies",
+   "wooden chairs",
+   "stage with speakers"
+  ],
+  "medium": "soft watercolor illustration with fine ink outlines on textured paper",
+  "composition": "portrait scene with a main focal point in the middle, framed by flowers, foliage and beams, with the sky or ceiling at the top and a path or floor leading in at",
+  "mood": "romantic, warm, gentle, joyful",
+  "has_people": true
+ },
+ "keep_used": [
+  "stone path",
+  "soft sky"
+ ],
+ "retries": 1
+}

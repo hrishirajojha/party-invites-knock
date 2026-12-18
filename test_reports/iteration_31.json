@@ -1,0 +1,62 @@
+{
+  "summary": "I tested 'use my inspiration' for the Indian and US wedding using the 3 reference images with people, signed in as a normal host (Clerk test hosts Ravi and Asha; owner mode was never used). Five browser runs: Indian at 390 (default chips, plus the failure path), US at 1280 (default chips), Indian at 1280, US at 390 and a second US at 1280. The last three were probes with only the singular chips left on. FIXED: the brief no longer gets a 422 (it returns 200 in 4 to 10 s); has_people is true; the people note shows; no brief chip contains a people word; the failure path shows the calm text with all 3 images kept and no session added; a round where nothing comes out is given back (rounds go back to 0 and the account count stays the same). Every artwork made, including the ones that failed the check, had no people or faces in it. NOT FIXED, BLOCKER: with the brief's default chips, both Indian 390 and US 1280 ended with 0 options after 3 rounds (12 of 12 paintings turned down for each). The app's own quality check rejects them because natural plurals such as 'marigold garlands', 'flowers', 'green foliage', 'trees' and 'white flowers' count as 'shown twice'. The main agent's own Indian session failed the same way. So the customer still can't get a look from these pictures. Only when I switched off the plural chips did I get options: Indian 1280 gave 1 of 2, and the second US 1280 run gave 2 of 2. The US 390 probe hit a new crash (IndexError in space_text) after a look passed its check, and that session is stuck at 'checking it' forever. Maker from a custom look: Indian (two names, 6 Indian pairings, Wedding row with when/where/area/dress, invite Pb3jgdX made) and US (Emma & James, 6 US pairings, registry/hotel/meal fields, invite 1AbXsMD made) both PASS. Nothing was published, approved or deleted. No app code was changed.",
+  "results_per_run": {
+    "indian_390_ravi_default_chips_with_fail_path": "Fail path PASS: a 502 with the server's detail and a 500 with no detail both show 'Something went wrong on our side. Your pictures are saved, try again in a minute.' with 3 images still listed, and the analyses count stays at 17. Analyze 200 in 4.8 s, has_people true, note shown, chips clean. Generate: 0 of 2 options after the first round plus 2 'try again' rounds (session 69f61a90...). Every attempt was turned down for 'shows marigold garlands, flowers twice' or 'title band too small'. NO option files saved. Round given back: rounds=0, not counted for the account.",
+    "us_1280_asha_default_chips": "Analyze 200 in 4.3 s, has_people true, note shown, chips clean. 0 of 2 options after 3 rounds: 'shows white flowers, green foliage, trees twice', plus one QA JSON parse error ('Expecting , delimiter'). NO option files saved.",
+    "indian_1280_asha_probe_keep_only_arch": "1 of 2 ready (the other kept failing with 'title band too small for the name'). Saved /app/test_reports/inspo/indian-1280-option-A.jpg ('Orange watercolour teal'), with no people. Maker: 'Asha & Ravi' shown on two lines, pairings [Folk, Flowing script, Classic, Royal, Regal serif, Modern] = the Indian set PASS, 5 event switches, Wedding row filled (when, where, area, dress), make my invite 200 -> invite Pb3jgdX with template_id = the custom look cx-2839b31f...",
+    "us_390_ravi_probe_keep_stone_path_soft_sky": "CRASH: look cx-4d4ab0ce... passed its check at 05:16:43, then save_look -> space_text -> textstyle.bg_extremes raised IndexError (empty crop). run_round died, so the session b299e489... stays generating=True and the look stays at status generating / stage checking. The UI shows 'checking it' forever, with no retry and no error. NO option files saved.",
+    "us_1280_asha_probe_keep_stone_path_soft_sky": "2 of 2 ready after 1 retry. Saved /app/test_reports/inspo/us-1280-option-A.jpg ('Blush rose garden') and us-1280-option-B.jpg ('Pink watercolour florals'), both with no people. Maker: 'Emma & James', pairings [Calligraphy, Timeless, Romantic, Editorial, Modern serif, Coastal] = the US set PASS, registry, hotel and meal fields present (chicken, fish, vegetarian chips), make my invite 200 -> invite 1AbXsMD."
+  },
+  "saved_option_files": {
+    "indian-390": "none (0 options came out)",
+    "us-1280 (default chips)": "none (0 options came out)",
+    "indian-1280": ["/app/test_reports/inspo/indian-1280-option-A.jpg (B failed)"],
+    "us-390": "none (stuck after the crash)",
+    "us-1280 (probe)": ["/app/test_reports/inspo/us-1280-option-A.jpg", "/app/test_reports/inspo/us-1280-option-B.jpg"],
+    "extra": ["/app/test_reports/inspo/_failed_attempts_iter31.jpg (last turned-down attempts of the default-chip runs: good arch/garland/rug and garden-path art with no people, rejected only for 'repeated')", "/app/test_reports/inspo/_options_sheet.jpg", "/app/test_reports/inspo/_refs_strip.jpg"]
+  },
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/inspo/{sid}/generate (check_art 'repeated')", "issue": "Wedding briefs keep plural or mass setting nouns ('marigold garlands', 'flowers', 'green foliage', 'trees', 'white flowers'). gen_prompt asks for 'exactly ONE of each' ('one marigold garlands'), and check_art marks them repeated: from the 'repeated' list, and from 'counts' > 1 matched against keep. Every attempt is turned down, so with the default chips the result is 0 options, 12 of 12 attempts failed per session, reproduced 3 times (2 by me, 1 by the main agent at 05:08). The customer's flow still ends with no look.", "priority": "CRITICAL"},
+      {"endpoint": "run_round/save_look -> space_text -> textstyle.bg_extremes", "issue": "IndexError 'index 0 is out of bounds for axis 0 with size 0' when a text area's core crop is empty (a box past 100% or of zero size). save_look is not wrapped by safe(), so the exception kills run_round. generating:false is never set, and the look stays 'generating'/'checking' for good. The UI spins on 'checking it' with no retry, and generate or retry answers 409. Session b299e489bfaf4968a449995455e936e4 (Ravi) is stuck like this now.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "check_art", "issue": "parse_json fails on bad QA JSON ('Expecting , delimiter') and fails the attempt. Retry the parse or treat it as a re-check, not a failed look."},
+      {"endpoint": "write_brief", "issue": "The composition text can still describe people. Indian: '...with a rug or dancing scene along the bottom'. It is shown in inspo-style-note and fed into take_text, so the PEOPLE filter should also clean medium/composition."},
+      {"endpoint": "check_art", "issue": "There is no explicit people/faces check in QA. It didn't matter in these runs (every image was people-free), but nothing guards it if the model adds people."},
+      {"endpoint": "GET /api/maps/config", "issue": "503 on every maker load (console error). Seen before, not new."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "InspoResults OptionTile / polling", "issue": "When run_round dies, the tile shows 'checking it' forever with no timeout or failure state.", "selector": "[data-testid=inspo-making]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/make/indian_wedding and /make/us_wedding, inspiration 'while you wait' (EarlyFields)", "issues": ["Shows house-party fields 'party name' (placeholder 'Rooftop Riot') and 'tagline' ('bring your loudest laugh') on a wedding; should be the two names"]},
+      {"screen": "Maker style step for a wedding custom look", "issues": ["The pairing pills preview the house-party sample 'Come hungry, stay late' under 'Asha & Ravi' instead of a wedding line", "US 'dress code' placeholder 'all black, one sparkle' is party wording"]}
+    ]
+  },
+  "test_report_links": ["/app/tests/e2e/iter31_inspo_people.py", "/app/tests/e2e/inspo_counts.py", "/app/test_reports/shots/iter31/"],
+  "action_items": [
+    "CRITICAL: make the wedding inspiration produce options with the default chips. For example, treat plural or mass keep items (garlands, flowers, foliage, trees, petals) as allowed to repeat: skip them in 'repeated'/'counts' and in gen_prompt's 'exactly ONE of each'. Or have write_brief return singular countable items. Then re-run with /app/tests/refs/iw*.jpg and us*.jpg without switching chips off.",
+    "HIGH: guard bg_extremes/_crop against empty crops (clamp the boxes to 0-100 and fall back to the whole area or the image), and wrap save_look in one() with try/except so the look is marked failed and generating is always reset (try/finally in run_round).",
+    "Apply the PEOPLE filter to brief medium/composition too (Indian composition mentioned a 'dancing scene').",
+    "Wedding copy for EarlyFields and the pairing-pill sample line (no 'Rooftop Riot' / 'Come hungry, stay late' on weddings).",
+    "Optional: make the QA JSON parse error a re-check instead of a failed attempt; add a people check to check_art."
+  ],
+  "critical_code_review_comments": [
+    "inspo.py run_round: save_look runs outside safe(), so any exception there leaves the session generating=True for good (it is only recovered by resume_interrupted on a backend restart).",
+    "inspo.py gen_prompt 'Main elements, exactly ONE of each' + check_art repeated/counts gives a near-certain rejection for plural keep nouns, which the brief prompt itself encourages ('short nouns').",
+    "InspirationPanel retry(): the catch uses errorText(e), not calm(e), so a failed 'try again' can still show the bare 'That didn't work. Try again.'",
+    "inspo.py is 1033 lines; consider splitting (brief/QA/routes)."
+  ],
+  "updated_files": ["/app/tests/e2e/iter31_inspo_people.py (new)", "/app/tests/e2e/inspo_counts.py (new)"],
+  "success_rate": {"backend": "Analyze/people/fail-path/refund 100%; generation with default chips 0% (0/4 options in 2 runs); probe runs 3/6 options", "frontend": "Fail path, people note, chips and maker for both weddings 100%; end-to-end with default chips 0/2 runs"},
+  "test_credentials": "Clerk test hosts asha+clerk_test@example.com and ravi+clerk_test@example.com from /app/memory/test_credentials.md; sign-in by ticket.",
+  "seed_data_creation": "Inspo sessions for Ravi: 69f61a90... (0 looks ready), b299e489... (stuck generating, crash). For Asha: two US sessions and one Indian session. Invites Pb3jgdX (Indian, TEST_Palace Lawn) and 1AbXsMD (US, TEST_Rosewood Hall); not published. Nothing deleted.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run: cd /app/backend && set -a && . ./.env && set +a && python3 /app/tests/e2e/iter31_inspo_people.py <indian|us> <390|1280> <host email> [--fail] [--singular]. --singular switches off plural keep chips (probe only); a retest after the fix must be run WITHOUT it. Asha has ~5/5 fresh generations in the 24h window (her two successful sessions count). Ravi has a stuck session b299e489. Turned-down attempt images are in /tmp/knock_inspo_failed/<look>-<n>.jpg. My PEOPLE check on the style note gives false positives on 'portrait' (the US runs); only the Indian 'dancing scene' is real.",
+  "rca of the issue": "Customer case: the 422 on occasion=indian_wedding is fixed (the analyze occasion Literal now includes the weddings). But reading the pictures was only the first step. Wedding references with people give setting-only briefs, which are dominated by plural nouns (garlands, flowers, foliage, trees). The generator is asked for 'exactly ONE' of each, and check_art turns down every painting because these items appear more than once (as they naturally do). After 2 attempts x 2 options x 3 rounds there are 0 options, so the host still can't use their inspiration. Repro: /make/indian_wedding as a signed-in host -> upload iw1-3 -> use my inspiration -> make my look: '2 looks didn't come out' every time. Separately, once a look passes its check, space_text can crash on an empty crop, which leaves the session stuck."
+}

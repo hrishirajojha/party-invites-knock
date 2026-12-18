@@ -202,6 +202,20 @@ PEOPLE = re.compile(r"\b(people|person|persons|guests?|dancers?|dancing|bride\w*
                     r"child\w*|kids?|faces?|figures?|hands?|musicians?|players?|crowd|family|portraits?)\b", re.I)
 
 
+MASS = re.compile(r"\b(foliage|greenery|confetti|bunting|garland|lace|ivy|moss|grass|smoke|mist|glitter|stars?)\b", re.I)
+
+
+def is_many(item: str) -> bool:
+    """Plural or mass elements (marigold garlands, white flowers, foliage) may appear many times; one-offs (a chandelier) may not."""
+    last = item.strip().split()[-1].lower() if item.strip() else ""
+    return bool(MASS.search(item)) or (last.endswith("s") and not last.endswith(("ss", "us", "is")))
+
+
+def no_people(text: str) -> str:
+    """People never come through into the description of the artwork either."""
+    return re.sub(r"\s{2,}", " ", PEOPLE.sub("", text)).strip(" ,")
+
+
 def no_lettering(items: list[str]) -> list[str]:
     """Lettering is never an element of the artwork; the invite's own text goes on top."""
     return [i for i in items if not LETTERING.search(i) and not PEOPLE.search(i)]
@@ -234,7 +248,7 @@ async def write_brief(refs: list[bytes]) -> dict:
     if not keep:
         raise ValueError("empty brief")
     return {"keep": keep, "decorations": no_lettering(_items(data.get("decorations"), 5)), "drop": no_lettering(_items(data.get("drop"), 6)),
-            "medium": str(data.get("medium", ""))[:140], "composition": str(data.get("composition", ""))[:160],
+            "medium": no_people(str(data.get("medium", "")))[:140], "composition": no_people(str(data.get("composition", "")))[:160],
             "mood": str(data.get("mood", ""))[:60], "has_people": bool(data.get("has_people")),
             "palette": [c.lower() for c in data.get("palette", []) if re.fullmatch(r"#[0-9a-fA-F]{6}", str(c))][:5]}
 
@@ -403,7 +417,10 @@ def gen_prompt(brief: dict, keep: list[str], decorations: list[str], palette: li
         "Create ONE new original artwork: the background of a party invitation, tall portrait 9:16.\n"
         "The attached images are style references only. Match their palette and feeling so the new image clearly belongs with them, "
         "but compose a new image. Do not copy or trace any single reference.\n"
-        f"Main elements, exactly ONE of each, never two of the same: {', '.join('one ' + k for k in keep)}.\n{deco}"
+        + (f"Main elements, exactly ONE of each, never two of the same: {', '.join('one ' + k for k in keep if not is_many(k))}.\n"
+           if any(not is_many(k) for k in keep) else "")
+        + (f"Main elements that may repeat naturally: {', '.join(k for k in keep if is_many(k))}.\n" if any(is_many(k) for k in keep) else "")
+        + f"{deco}"
         "Use only the listed elements. Nothing else: no other objects, people, characters, animals, furniture, borders, frames, "
         "light effects or patterns that are not listed.\n"
         + (f"Do not include: {', '.join(brief['drop'])}.\n" if brief.get("drop") else "")
@@ -466,10 +483,11 @@ async def check_art(art: bytes, keep: list[str], decorations: list[str], palette
     data = parse_json(await vision_chat().send_message(
         UserMessage(text=prompt, file_contents=[ImageContent(image_base64=b64(art))])))
     missing, extras = _items(data.get("keep_missing"), 5), _items(data.get("extras"), 5)
-    repeated = [x for x in _items(data.get("repeated"), 5) if any(x.lower() in k.lower() or k.lower() in x.lower() for k in keep)]
+    single = [k for k in keep if not is_many(k)]  # only one-off elements count as repeated
+    repeated = [x for x in _items(data.get("repeated"), 5) if any(x.lower() in k.lower() or k.lower() in x.lower() for k in single)]
     counts = data.get("counts") if isinstance(data.get("counts"), dict) else {}
     repeated += [k for k, c in counts.items() if isinstance(c, (int, float)) and c > 1 and k not in repeated
-                 and any(k.lower() in x.lower() or x.lower() in k.lower() for x in keep)]
+                 and any(k.lower() in x.lower() or x.lower() in k.lower() for x in single)]
     panel = panel_area(data.get("panel"))
     spaces, space_note = text_spaces(data.get("spaces"), clean_area(data.get("empty_area"), None))
     ok = (not missing and not extras and not repeated and not data.get("warped") and not data.get("letters") and bool(spaces))
@@ -915,7 +933,12 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
             while name.lower() in names:
                 name, n = f"{base} {n}", n + 1
             names.append(name.lower())
-            await save_look(s, lid, art, qa, prompt, name, {"keep": items[0], "decorations": items[1]})
+            try:
+                await save_look(s, lid, art, qa, prompt, name, {"keep": items[0], "decorations": items[1]})
+            except Exception as exc:  # a look that can't be laid out is marked failed; the round still finishes
+                logger.error("inspo %s save failed: %s", lid, str(exc)[:200])
+                await db.templates.update_one({"id": lid}, {"$set": {"status": "failed", "stage": None, "error": str(exc)[:200]}})
+                return False
             logger.info("inspo timing %s on screen after %.1fs", lid, time.monotonic() - t_round)
             return True
 

@@ -176,3 +176,11 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Approved (user): us-oxblood-seal, us-stained-glass, us-coastal-navy, us-night-sky (restored to torn-paper version eadf11..), us-rococo-romance (area 22,32,56,36), us-lace-lilies (area 20,28,56,38). Golden sun redrawn ivory/gold + parchment, unapproved. US card needsLooks 4 (now live, 6 approved).
 - iteration_29: US wedding full flow passes (contrast 11.7-12.5:1). Fixed after: seal initials per name with Unicode letters, US lock note "you're attending", registry/hotel links https only (front + back).
 - Open: host count cards/groups/CSV use party wording for US (maybe 0), gap above group title under count cards, wedding sample copy/placeholders in maker, meals testids reuse carry ids, "" links 422 for API clients, Indian RSVP side not required server-side.
+
+## 2026-12-18 Inspiration for weddings (user-reported failure)
+- Root cause: POST /api/inspo/analyze occasion Literal lacked birthday/indian_wedding/us_wedding -> 422 -> generic "That didn't work". Fixed.
+- People: brief prompt ignores people; PEOPLE regex filters keep/decorations/drop and medium/composition (no_people); brief.has_people -> note "Those pictures have people in them, so we kept the setting and left them out." Painter gets prompt only (refs go to vision only).
+- Calm errors: InspirationPanel calm() -> "Something went wrong on our side. Your pictures are saved, try again in a minute."; backend 502 same text. Failed analyze creates no session (doesn't count); empty rounds refunded.
+- Custom looks use the occasion's pairings (space_text/default_text occasion).
+- iteration_31 found QA rejecting plural items as "repeated": is_many() lets plural/mass items repeat (prompt + check). save_look errors mark the look failed instead of crashing the round.
+- After fixes (API, owner token): Indian refs -> 2/2 options, US refs -> 2/2 options, no people. Sheet /review/wedding-inspiration-options.jpg. UI re-run at 390/1280 after the fix not yet done.

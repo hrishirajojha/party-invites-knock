@@ -1,0 +1,147 @@
+{
+ "kind": "us",
+ "width": 1280,
+ "host": "asha",
+ "steps": {
+  "not_owner_mode": {
+   "pass": true,
+   "info": ""
+  },
+  "three_added": {
+   "pass": true,
+   "info": ""
+  },
+  "analyze_ok_no_422": {
+   "pass": true,
+   "info": "status=200  in 4.3s"
+  },
+  "one_session_created": {
+   "pass": true,
+   "info": "22->23"
+  },
+  "brief_has_people_true": {
+   "pass": true,
+   "info": "True"
+  },
+  "people_note_shown": {
+   "pass": true,
+   "info": "Those pictures have people in them, so we kept the setting and left them out."
+  },
+  "chips_no_people_words": {
+   "pass": true,
+   "info": "chips=['white flowers', 'green foliage', 'stone path', 'soft sky', 'trees', 'roses', 'eucalyptus leaves', 'string lights', 'flower bouquet', 'petals', 'wooden barn interior', 'church with bell tower', 'pink peonies', 'flower arch', 'wooden chairs', 'candle lanterns'] bad=[]"
+  },
+  "style_note_no_people": {
+   "pass": false,
+   "info": "soft watercolor illustration with fine ink outlines on textured paper. tall portrait scene with a main setting in the middle, framed by flowers and leaves, open sky or light at the top, and a path or floor leading in from the botto."
+  },
+  "both_options_ready": {
+   "pass": true,
+   "info": "2 ready after 43s retries=1"
+  },
+  "option_A_saved": {
+   "pass": true,
+   "info": "/app/test_reports/inspo/us-1280-option-A.jpg image/jpeg 476506B Blush rose garden"
+  },
+  "option_B_saved": {
+   "pass": true,
+   "info": "/app/test_reports/inspo/us-1280-option-B.jpg image/jpeg 355323B Pink watercolour florals"
+  },
+  "maker_opened_from_option": {
+   "pass": true,
+   "info": "https://party-invites-knock--8az0eb0z.preview.emergentagent.com/make/us_wedding/cx-dc5bea134c2c4621a262a60fddd1a108"
+  },
+  "us_pairings": {
+   "pass": true,
+   "info": "['Calligraphy', 'Timeless', 'Romantic', 'Editorial', 'Modern serif', 'Coastal']"
+  },
+  "preview_two_names": {
+   "pass": true,
+   "info": "Emma & James"
+  },
+  "registry_hotel_meal_fields": {
+   "pass": true,
+   "info": "{'field-registry': 1, 'field-hotel': 1, 'field-carry-input': 1}"
+  },
+  "create_enabled": {
+   "pass": true,
+   "info": ""
+  },
+  "make_my_invite_ok": {
+   "pass": true,
+   "info": "invite=1AbXsMD status=200"
+  },
+  "invite_uses_custom_look": {
+   "pass": true,
+   "info": "None"
+  }
+ },
+ "brief": {
+  "keep": [
+   "white flowers",
+   "green foliage",
+   "stone path",
+   "soft sky",
+   "trees"
+  ],
+  "decorations": [
+   "roses",
+   "eucalyptus leaves",
+   "string lights",
+   "flower bouquet",
+   "petals"
+  ],
+  "drop": [
+   "wooden barn interior",
+   "church with bell tower",
+   "pink peonies",
+   "flower arch",
+   "wooden chairs",
+   "candle lanterns"
+  ],
+  "medium": "soft watercolor illustration with fine ink outlines on textured paper",
+  "composition": "tall portrait scene with a main setting in the middle, framed by flowers and leaves, open sky or light at the top, and a path or floor leading in from the botto",
+  "mood": "romantic, gentle, joyful, fresh",
+  "has_people": true
+ },
+ "keep_used": [
+  "stone path",
+  "soft sky"
+ ],
+ "retries": 1,
+ "looks": [
+  {
+   "letter": "A",
+   "id": "cx-dc5bea134c2c4621a262a60fddd1a108",
+   "name": "Blush rose garden",
+   "path": "/app/test_reports/inspo/us-1280-option-A.jpg",
+   "bytes": 476506,
+   "ctype": "image/jpeg"
+  },
+  {
+   "letter": "B",
+   "id": "cx-42c99ac0890d4d50a24715c0174b53cb",
+   "name": "Pink watercolour florals",
+   "path": "/app/test_reports/inspo/us-1280-option-B.jpg",
+   "bytes": 355323,
+   "ctype": "image/jpeg"
+  }
+ ],
+ "all_looks_status": [
+  "ready",
+  "ready"
+ ],
+ "invite_id": "1AbXsMD",
+ "invite_public": {
+  "title": "Emma & James",
+  "template_id": null,
+  "events": [],
+  "registry_url": "https://example.com/TEST_registry",
+  "hotel_url": "https://example.com/TEST_hotel",
+  "meals": [
+   "chicken",
+   "fish",
+   "vegetarian"
+  ]
+ }
+}
