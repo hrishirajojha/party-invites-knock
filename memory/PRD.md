@@ -370,3 +370,4 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Patterns v2: made by scripts/make_patterns.py. Tiles are 340px (300px on phones) with 7 motifs of 36–56px, stroke 1.5px (non-scaling), in a shade 18% darker than the card (18% lighter on pine and red).
   - The pattern covers the whole card. Only the text has a calm patch: .oc-text::before in card colour + grain, feathered at the edges; .oc-text hugs its content.
   - US wedding: lace.svg and lace-bottom.svg scallops run along the top and bottom edges.
+- Seasonal card liner switches with the season kind: christmas.svg (bells, holly) until 26 Dec, then new_year.svg (coupes, stars). Same date rule as the seasonal opening (useHomeOpenings).

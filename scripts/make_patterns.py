@@ -45,7 +45,9 @@ dove = ('<path d="M-14 2 C-8 -2 -2 2 2 0 C4 -6 9 -8 12 -6 L16 -7 L13 -4 C13 4 4 
 SPOTS = [(56, 60, -12, 1.55), (196, 46, 8, 1.25), (292, 150, 14, 1.45), (140, 170, -6, 1.8), (46, 262, 10, 1.3), (222, 270, -14, 1.65), (300, 318, 6, 1.2)]
 P = {  # 18% darker than the card (18% lighter on the dark cards)
     "birthday": ("#C6AFAB", [balloon, dots, candle, hat, dots, balloon, candle]),
-    "seasonal_party": ("#47675A", [bell, star, coupe, holly, coupe, bell, star]),
+    # the seasonal card shows one season at a time: Christmas until 26 December, then New Year's Eve
+    "christmas": ("#47675A", [bell, holly, bell, holly, holly, bell, holly]),
+    "new_year": ("#47675A", [coupe, star, coupe, star, coupe, coupe, star]),
     "house_party": ("#A0504A", [disco, key, note, doorbell, note, disco, key]),
     "outdoor_party": ("#A6B29F", [daisy, sun, basket, gingham, sun, daisy, gingham]),
     "indian_wedding": ("#C2903D", [rosette, paisley, marigold, diya, marigold, paisley, diya]),
