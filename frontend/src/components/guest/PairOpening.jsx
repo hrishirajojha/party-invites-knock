@@ -1,3 +1,4 @@
+import { dockSongBy } from "@/lib/songPlayer";
 import { useEffect, useRef, useState } from "react";
 import { artUrl } from "@/lib/api";
 import { GUEST } from "@/constants/testIds";
@@ -89,6 +90,7 @@ export const PairOpening = ({ opening: o, children, onOpened, onTap, title }) =>
     const [move, opened, enter, end] = rm ? [0, 0, 300, 800] : TIMES[o.effect];
     setCalm(rm);
     setStage("tap");
+    dockSongBy(enter);
     setTimeout(() => setStage("go"), move);
     setTimeout(() => setStage("open"), opened);
     setTimeout(() => setStage("enter"), enter);

@@ -1,3 +1,4 @@
+import { dockSongBy } from "@/lib/songPlayer";
 import { useEffect, useRef, useState } from "react";
 import { artUrl } from "@/lib/api";
 import { GUEST } from "@/constants/testIds";
@@ -39,6 +40,7 @@ export const CakeOpening = ({ opening, children, onOpened, onTap }) => {
     const quick = reduced();
     const gone = quick ? 0 : OUT_SPAN + 120;
     setStage("blowing");
+    dockSongBy(gone + (quick ? 300 : SMOKE_MS + BRIGHT_MS));
     setTimeout(() => setStage("out"), gone + (quick ? 0 : SMOKE_MS));
     setTimeout(() => setStage("enter"), gone + (quick ? 300 : SMOKE_MS + BRIGHT_MS));
     setTimeout(() => { if (!done.current) { done.current = true; onOpened(); } }, gone + (quick ? 700 : SMOKE_MS + BRIGHT_MS + ENTER_MS));

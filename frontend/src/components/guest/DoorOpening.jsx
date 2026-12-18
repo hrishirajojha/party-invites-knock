@@ -1,3 +1,4 @@
+import { dockSongBy } from "@/lib/songPlayer";
 import { useEffect, useRef, useState } from "react";
 import { artUrl } from "@/lib/api";
 import { GUEST } from "@/constants/testIds";
@@ -51,7 +52,8 @@ export const DoorOpening = ({ opening, children, onOpened, onTap }) => {
     try { navigator.vibrate?.(30); } catch { /* not every phone can */ }
     setStage("ring");
     const open = own ? 200 : DONG_MS + chimeDelay();
-    if (reduced()) { setTimeout(() => setStage("fade"), open); setTimeout(finish, open + 500); return; }
+    if (reduced()) { dockSongBy(open); setTimeout(() => setStage("fade"), open); setTimeout(finish, open + 500); return; }
+    dockSongBy(open + ENTER_AFTER);
     setTimeout(() => setStage("open"), open);
     setTimeout(() => setStage("enter"), open + ENTER_AFTER);
     setTimeout(finish, own ? open + DONE_AFTER : Math.max(open + DONE_AFTER, CHIME_MS));
@@ -88,7 +90,7 @@ export const DoorOpening = ({ opening, children, onOpened, onTap }) => {
 export const PlainOpening = ({ children, onOpened, onTap }) => (
   <div className="door-wrap">
     <div className="door-stage">{children}</div>
-    <button type="button" className="pill pill-ink door-plain" onClick={() => { onTap?.(); onOpened(); }} data-testid={GUEST.openPlain}>open the invite</button>
+    <button type="button" className="pill pill-ink door-plain" onClick={() => { onTap?.(); dockSongBy(0); onOpened(); }} data-testid={GUEST.openPlain}>open the invite</button>
   </div>
 );
 
@@ -100,6 +102,7 @@ export const ClosedCard = ({ title, theme, onOpened, onTap }) => {
     onTap?.();
     setGoing(true);
     const quick = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    dockSongBy(quick ? 0 : 450);
     setTimeout(onOpened, quick ? 0 : 450);
   };
   return (

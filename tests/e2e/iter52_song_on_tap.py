@@ -122,4 +122,5 @@ async def main():
     json.dump({"times_ms": times, "results": RES, "fails": fails}, open(OUT / "result.json", "w"), indent=1)
     print("times", times, "fails", fails)
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

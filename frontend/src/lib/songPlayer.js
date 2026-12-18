@@ -13,6 +13,10 @@ const endOf = (song) => song.end ?? song.start + 30;
 const place = () => {
   if (!S.box) return;
   const b = S.box.style;
+  if (S.mode === "dock") {  // just below the screen, where the record card will be: out of the scene before the invite grows in
+    Object.assign(b, { top: `${window.scrollY + window.innerHeight + 24}px`, opacity: "1", pointerEvents: "none", zIndex: "60" });
+    return;
+  }
   if (S.mode === "slot" && S.slot) {
     const r = S.slot.getBoundingClientRect();
     const shown = S.slot.closest(".record-card")?.classList.contains("is-open") && r.height > 40;
@@ -54,6 +58,7 @@ export const prepareSong = (song) => {
           if (e.target.isMuted?.() && !isMuted()) { e.target.pauseVideo(); set("needtap"); return; }  // the browser started it silent: let the guest start it
           S.frame.dataset.at = e.target.getCurrentTime().toFixed(1);
           set("playing");
+          if (S.mode === "corner" && S.dockBy) dock(S.dockBy - performance.now());  // started: leave the scene now
         } else if (e.data === 3) S.buffering = true;  // on its way: a slow connection is not a refusal
         else if (e.data === 2 && S.phase === "playing") set("paused");
         else if (e.data === 0) set("ended");
@@ -91,6 +96,25 @@ export const songFromTap = () => {
   else S.wanted = true;  // not ready yet: start as soon as it is (allowed in browsers that remember the tap)
 };
 
+// moves the player out of the opening scene in time: its slide ends before the invite starts to grow in
+const dock = (left) => {
+  clearTimeout(S.dockTimer);
+  if (!S.box || S.mode !== "corner") return;
+  const ms = Math.max(120, Math.min(700, left - 60));
+  S.box.style.transitionDuration = `${ms}ms`;
+  S.mode = "dock";
+  place();
+  setTimeout(() => { if (S.box) S.box.style.transitionDuration = ""; }, ms + 50);
+};
+
+// each opening says how soon its invite grows in, right after the tap
+export const dockSongBy = (ms) => {
+  if (!S.box || S.mode !== "corner") return;
+  S.dockBy = performance.now() + ms;
+  clearTimeout(S.dockTimer);
+  S.dockTimer = setTimeout(() => dock(S.dockBy - performance.now()), Math.max(0, ms - 760));
+};
+
 // the record card's own button
 export const pressSong = () => {
   const p = S.player;
@@ -101,13 +125,13 @@ export const pressSong = () => {
   tryPlay();
 };
 
-export const attachSlot = (el) => { S.slot = el; S.mode = el ? "slot" : "corner"; place(); };
+export const attachSlot = (el) => { clearTimeout(S.dockTimer); S.slot = el; S.mode = el ? "slot" : "dock"; place(); };
 
 export const releaseSong = () => {
-  clearInterval(S.watch); clearTimeout(S.check);
+  clearInterval(S.watch); clearTimeout(S.check); clearTimeout(S.dockTimer);
   try { S.player?.destroy(); } catch { /* gone */ }
   S.box?.remove();
-  Object.assign(S, { song: null, box: null, frame: null, player: null, slot: null, mode: "corner", wanted: false });
+  Object.assign(S, { song: null, box: null, frame: null, player: null, slot: null, mode: "corner", wanted: false, dockBy: null });
 };
 
 // the opening's speaker button quiets the song too

@@ -401,3 +401,6 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Test: tests/e2e/iter52_song_on_tap.py [chromium|webkit|iphone]. playVideo is called 4–15 ms after the tap with the tap still active (65–71 ms on the first two iPhone-emulation runs, still active).
   - YouTube refuses playback from this test server for every video (error 150, its bot check), so real start times can't be measured here.
   - Keep test screenshots out of frontend/public while tests run: writing there reloads the page.
+- Player never over the invite: each opening calls dockSongBy(ms until its invite grows in) right after the tap.
+  - The player slides just below the screen (mode "dock") as soon as it starts playing, or at the latest so the slide (120–700 ms) ends before the enter/fade stage. After onOpened, attachSlot moves it into the record card (still below the fold).
+  - Test: tests/e2e/iter53_player_never_over_invite.py, 28/28 (7 openings × normal and reduced motion).
