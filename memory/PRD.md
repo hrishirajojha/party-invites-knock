@@ -295,3 +295,10 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - New generated Christmas looks awaiting approval: xm-lace-and-stripes (retro → Yesteryear, #7A1E22 on cream, p5 8.8), xm-ornament-garland (retro, #FFF6EA cream; centre darkened 20% in post so title passes 7:1, p5 8.8). CURATED_COLOURS entries added.
 - US wedding approved: Stained glass, Golden sun, Rococo romance, Lace and lilies.
 - Test: iter44_christmas_looks.py (390; heading check fixed for line breaks after run).
+
+## 2026-12 New Year's Eve + birthday approvals
+- Retired/deleted (no invites): NYE Midnight sparklers, Disco countdown, Confetti morning, Midnight watch, Gold fringe; birthday Confetti pop, Midnight glam, Pastel frosting (RETIRED_LOOKS + dropped from seed).
+- New NYE looks awaiting approval: ny-disco-dancer and ny-gold-gown (uploaded: True, from custom art of invites uGxj2eg / iJKs69z; spaces + title_band; gown face redrawn generic via Gemini edit composited on the head only; orange paper / gold tape lightened slightly so dark text passes), ny-deco-champagne (generated, seed, spaces + title_band).
+- textstyle._space_extremes: the "as designed" name colour check follows the space's tilt.
+- Birthday approved (pinned): Balloon bunch, Ruby disco, Birthday collage (banknotes → red/gold ribbon curls), Martini toast, Gold foil.
+- Test: iter45_newyear_looks.py (390, 30/30).

@@ -119,24 +119,12 @@ OUTDOOR = [
 
 
 NEW_YEAR = [
-    _look("ny-midnight-sparklers", "Midnight sparklers", "elegant", "#F6EBCF", "#E2C06A",
-          "Deep navy night sky with fine film grain. Two hands hold lit sparklers at the lower left and lower right corners, a few gold sparks drifting upward. Text space: the dark, plain centre of the sky, large enough for a big party name, a tagline and three lines of details, for light text.",
-          [_area(12, 16, 76, 36)]),
+    _look("ny-deco-champagne", "Deco champagne", "bold", "#E2BE6E", "#1B1712",
+          "Vintage printed Art Deco poster on thick cream card stock with visible paper grain, flat front-on view, filling the whole frame edge to edge. A thick matte gold foil Art Deco border runs around the card a little in from the edges, with stepped corners. In the middle, a tall arched window, about two thirds of the card width and half of its height, showing a grainy black and white-toned vintage photograph of a champagne coupe tower being poured, amber champagne, on a black background. Directly above the arch, one wide black fan-shaped Art Deco banner with gold foil edging, spanning most of the card width, completely plain and empty. Directly below the arch, one cream rounded plaque with a thin gold outline, about two thirds of the card width, completely plain and empty. Small gold Art Deco stars in the cream corners. Text spaces: the black banner and the cream plaque.",
+          [_area(24, 11.5, 52, 6), _area(25, 81.5, 50, 6)], spaces=True, title_band=True),
     _look("ny-champagne-tower", "Champagne tower", "classic", "#1B1712", "#8A6A2A",
           "Warm ivory paper with ink and wash illustration: a tower of champagne coupes along the bottom third, small gold confetti dots near the top edge only. Text space: the plain upper half of the page, empty ivory paper, large enough for a big party name, a tagline and three lines of details.",
           [_area(10, 10, 80, 40)]),
-    _look("ny-disco-countdown", "Disco countdown", "bold", "#15130F", "#15130F",
-          "Matte black ground with paper grain. A large silver mirror ball cropped by the top edge, soft flecks of reflected light on the black. A torn gold paper band runs straight across the middle of the page, plain, for the party name. Below it a calm, plain dark area for the details.",
-          [_area(6, 47, 88, 11), _area(12, 64, 76, 24)]),
-    _look("ny-confetti-morning", "Confetti morning", "retro", "#15130F", "#B3261E",
-          "Cream paper with real paper confetti and curled streamers in red, cobalt and pink, scattered only around the edges. Text space: one plain ivory card lying flat in the centre, large enough for a big party name, a tagline and three lines of details.",
-          [_area(20, 28, 60, 48)], plate="#FBF6EA"),
-    _look("ny-midnight-watch", "Midnight watch", "elegant", "#F3E6C8", "#D9B66A",
-          "Photograph with film grain: deep black velvet fabric with soft nap fills the frame. In the lower right corner only, an antique gold pocket watch lying closed: its engraved hinged lid is shut, so no face, dial or hands are visible, only the engraved gold lid. Its fine gold chain curls in a loose curve across the velvet toward the lower left. Text space: the plain dark velvet of the upper two thirds, for light text, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
-          [_area(10, 8, 80, 50)]),
-    _look("ny-gold-fringe", "Gold fringe", "bold", "#F3E6C8", "#D9B66A",
-          "Photograph with film grain: a gold foil fringe curtain fills the whole frame, matte, softly catching light, no glow. In front of it, hanging from a thin black thread at the top centre, one large matte black paper card with visible paper fibre, about two thirds of the image width and two fifths of its height. Text space: the black paper card, for light text, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
-          [_area(21, 31, 58, 30)]),
 ]
 CHRISTMAS = [
     _look("xm-lace-and-stripes", "Lace and stripes", "retro", "#7A1E22", "#8E2428",
@@ -156,15 +144,6 @@ BIRTHDAY = [
     _look("bd-balloon-bunch", "Balloon bunch", "handmade", "#1E1A16", "#B3261E",
           "Cream watercolour paper with painted balloons clustered at the top right, their strings trailing down the right side. Text space: the plain lower left and centre, large enough for a big party name, a tagline and three lines of details.",
           [_area(8, 40, 62, 48)], align="left"),
-    _look("bd-kids-pop", "Confetti pop", "bold", "#15130F", "#B3261E",
-          "Bold, bright screen-print on thick cream paper for a kid's party: big flat shapes in tomato red, sunny yellow, cobalt and grass green; chunky balloons, a cake with three candles and paper stars, placed only along the top and bottom edges. Text space: a plain cream band across the middle, large enough for a big name, a tagline and three lines of details.",
-          [_area(10, 34, 80, 34)]),
-    _look("bd-evening-glam", "Midnight glam", "elegant", "#F3E6C8", "#D9B66A",
-          "Dark and glamorous evening photograph with film grain: a near-black velvet ground, a tall crystal coupe and a few loose gold ribbons curling in from the lower right corner, a faint warm glow. Text space: the plain dark upper two thirds, large enough for a big name, a tagline and three lines of details, for light text.",
-          [_area(10, 10, 80, 46)]),
-    _look("bd-soft-pastel", "Pastel frosting", "storybook", "#3A2A33", "#B5577A",
-          "Soft pastel watercolour on cotton paper: pale pink, butter yellow and powder blue swirls of frosting and a few sugar sprinkles only around the edges, lots of soft air. Text space: the plain pale centre, large enough for a big name, a tagline and three lines of details.",
-          [_area(16, 28, 68, 42)]),
 ]
 
 HOUSE_PARTY = [

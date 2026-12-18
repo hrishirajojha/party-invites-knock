@@ -131,6 +131,19 @@ def _crop(arr: np.ndarray, a: dict) -> np.ndarray:
     return arr[int(a["y"] / 100 * h):int((a["y"] + a["h"]) / 100 * h), int(a["x"] / 100 * w):int((a["x"] + a["w"]) / 100 * w)]
 
 
+def _space_extremes(rgb: np.ndarray, a: dict, qs) -> list[str]:
+    """bg_extremes for one designed space, following its tilt (a tilted tape's box would also catch what's around it)."""
+    h, w = rgb.shape[:2]
+    cx, cy = (a["x"] + a["w"] / 2) / 100 * w, (a["y"] + a["h"] / 2) / 100 * h
+    u, v = np.meshgrid(np.linspace(-0.5, 0.5, 80) * a["w"] / 100 * w, np.linspace(-0.5, 0.5, 24) * a["h"] / 100 * h)
+    t = np.radians(a.get("tilt") or 0)
+    xs = np.clip((cx + u * np.cos(t) - v * np.sin(t)).astype(int), 0, w - 1)
+    ys = np.clip((cy + u * np.sin(t) + v * np.cos(t)).astype(int), 0, h - 1)
+    px = rgb[ys, xs].reshape(-1, 3)
+    order = np.argsort(px @ np.array([0.2126, 0.7152, 0.0722]))
+    return [_hex(px[order[int(len(order) * q)]]) for q in qs]
+
+
 def busyness(gray: np.ndarray, a: dict) -> float:
     g = _crop(gray, a)
     return float(np.abs(np.diff(g, axis=0)).mean() + np.abs(np.diff(g, axis=1)).mean())
@@ -388,7 +401,7 @@ def compute_style_meta(art: bytes, template: dict) -> dict:
     positions = [p if p["key"] == "saved" else with_panel(p, rgb, palette, minimum) for p in positions]
     if template.get("spaces"):  # each space keeps the colour chosen for it, if the name still reaches 7:1 there
         v = template["variants"][0]
-        ok = worst_contrast(v["color"], bg_extremes(rgb, template["text_areas"][:1], (0.05, 0.5, 0.95))) >= TITLE_CONTRAST
+        ok = worst_contrast(v["color"], _space_extremes(rgb, template["text_areas"][0], (0.05, 0.5, 0.95))) >= TITLE_CONTRAST
         for p in positions:
             if p["key"] == "saved":
                 p["colours"] = [{"hex": v["color"], "contrast": None}] if ok else []
@@ -502,6 +515,9 @@ import colorsys
 
 # hand-picked from the artwork; every other look gets its colours picked from its own palette (guest_colours)
 CURATED_COLOURS = {
+    "ny-deco-champagne": {"paper": "#efe6d2", "ink": "#1b1712", "accent": "#8a6a2a"},
+    "ny-disco-dancer": {"paper": "#141a3a", "ink": "#f3e9d2", "accent": "#e2b43a"},
+    "ny-gold-gown": {"paper": "#111a44", "ink": "#f3e9d2", "accent": "#d9a441"},
     "xm-lace-and-stripes": {"paper": "#efe4cc", "ink": "#4a1418", "accent": "#7a1e22"},
     "xm-ornament-garland": {"paper": "#5a1418", "ink": "#f6eadb", "accent": "#f0b9c0"},
     "iw-maroon-durbar": {"paper": "#5c1a24", "ink": "#f6ead3", "accent": "#e3a73c"},

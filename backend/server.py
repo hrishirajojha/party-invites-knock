@@ -882,7 +882,9 @@ RETIRED_LOOKS = ["hp-sticker-party", "hp-desi-pop", "hp-carpet-velvet", "open-ho
                  "bd-sprinkle-sheet", "xm-pine-tag-1", "xm-pine-and-paper",
                  "bd-candle-glow", "bd-party-hat-collage", "bd-cake-top", "bd-instant-photo",
                  "xm-red-velvet-bow", "xm-snowy-window", "xm-pine-tag-2", "xm-retro-ornaments",
-                 "us-oxblood-seal", "us-coastal-navy", "us-night-sky"]
+                 "us-oxblood-seal", "us-coastal-navy", "us-night-sky",
+                 "ny-midnight-sparklers", "ny-disco-countdown", "ny-confetti-morning", "ny-midnight-watch", "ny-gold-fringe",
+                 "bd-kids-pop", "bd-evening-glam", "bd-soft-pastel"]
 
 
 async def retire_looks() -> None:
