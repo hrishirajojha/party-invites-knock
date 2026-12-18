@@ -360,3 +360,10 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - The opening photo sits in front (60% of a 40%-wide art column on laptops, 42% on phones), with two approved looks of the occasion fanned behind at -8°/+6° (Home.jsx Fan).
 - components/home/OpeningPeek.jsx: a 1 s silent peek built from the opening's own image pair and text_areas crops (door swing, cake crossfade, gift lid/bow, blanket corner, doors part with marigold tint, envelope flap, cork). It plays on hover where the device can hover, or once in view on phones, and not at all with reduce motion.
 - Review: /review/home-cards/ (first-screen-390/1280, all-cards, peeks-hover-1280.webm, peeks-scroll-390.webm, peeks-mid-frames.jpg).
+
+## Dec 2026 — Card liner patterns and page background
+- public/patterns/<occasion>.svg: 260px tiles of 1.5px line motifs in the card colour about 10% darker (lighter on pine and red), with varied size and angle, outlines only.
+  - Home.jsx sets --pat inline; CSS url() in App.css can't take /public paths in CRA.
+  - .oc-card::before shows the tile, masked transparent from the left edge up to --fade (54% on phones, 48% on laptops) and full by +14%, so the text sits on plain colour.
+- Background: body.pearl::before is fixed with height 100lvh, so the page has no edge anywhere.
+- Review: /review/home-patterns/ (first-screen-390/1280, bottom-of-page-390/1280/1920).

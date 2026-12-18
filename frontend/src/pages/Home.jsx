@@ -32,7 +32,7 @@ const CardBody = ({ o, opening, kind, card }) => (
 const OccasionCard = ({ o, i, opening, kind }) => {
   const card = useRef(null);
   const props = { ref: card, className: `oc-card oc-${o.id} ${o.live ? "is-live" : "is-soon"} ${opening?.image_url ? "" : "no-thumb"} rise`,
-    style: { animationDelay: `${i * 70}ms` }, "data-testid": MAKER.occasionCard(o.id) };
+    style: { animationDelay: `${i * 70}ms`, "--pat": `url(/patterns/${o.id}.svg)` }, "data-testid": MAKER.occasionCard(o.id) };
   const body = <CardBody o={o} opening={opening} kind={kind} card={card} />;
   return o.live ? <Link to={`/make/${o.id}`} {...props}>{body}</Link> : <div {...props} aria-disabled="true">{body}</div>;
 };

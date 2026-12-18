@@ -555,6 +555,12 @@ body { font: var(--f-body); background: var(--paper); color: var(--ink); }
 .home .oc-card { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-image: var(--grain); background-color: var(--oc-bg, var(--card)); color: var(--oc-ink, var(--ink)); }
 .home .oc-card .mono-label, .home .oc-card .oc-opens { color: var(--oc-ink, var(--ink)); }
+/* a quiet printed-liner pattern in a slightly deeper shade of the card, fading out behind the text */
+.home .oc-card::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; background: var(--pat) 0 0 / 260px 260px repeat;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, transparent var(--fade), #000 calc(var(--fade) + 14%));
+  mask-image: linear-gradient(to right, transparent 0, transparent var(--fade), #000 calc(var(--fade) + 14%)); }
+.home .oc-card { --fade: 54%; }
+.home .oc-text, .home .oc-art { position: relative; z-index: 1; }
 .home .oc-birthday { --oc-bg: #F2D5D1; }
 .home .oc-seasonal_party { --oc-bg: #1F4636; --oc-ink: #F4EFE4; }
 .home .oc-house_party { --oc-bg: #8B2A22; --oc-ink: #F4EFE4; }
@@ -600,6 +606,7 @@ body { font: var(--f-body); background: var(--paper); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .pk.is-peek .pk-piece, .pk.is-peek .pk-under { animation: none; } }
 @media (min-width: 768px) {
   .home { --art: 40%; --pad: 1.5rem; }
+  .home .oc-card { --fade: 48%; }
   .home .headline { margin-top: 0.25rem; }
   .home .oc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 2rem; }
   .home .oc-card { border-radius: 20px; }
@@ -666,7 +673,8 @@ body { font: var(--f-body); background: var(--paper); color: var(--ink); }
 body.pearl { --paper: #FBF6EA; --card: #FBF6EA; --bronze: #7A4A14; background: #E9DCC6; }
 body.pearl { --gold: #B8821C; }  /* selected state on maker screens: deep gold, ink text 5.5:1, 3.1:1 against unselected ivory */
 body.pearl .pill:disabled { opacity: 1; background: var(--card); color: #5E584E; border: 1.5px dashed var(--ink); box-shadow: none; }  /* 6.5:1 */
-body.pearl::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+/* the page background: pinned to the screen, a full tall-screen high (100lvh), so no edge shows when phones hide their address bar */
+body.pearl::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none;
   background: linear-gradient(rgba(251, 246, 234, 0.3), rgba(251, 246, 234, 0.3)), linear-gradient(180deg, #F3EADB 0%, #E9DCC6 55%, #DFCDB0 100%); }
 body.pearl.pearl-art::before { background: linear-gradient(rgba(251, 246, 234, 0.3), rgba(251, 246, 234, 0.3)), var(--bg-t780) center / cover no-repeat; }
 @media (orientation: portrait) and (min-width: 481px) { body.pearl.pearl-art::before { background-image: linear-gradient(rgba(251, 246, 234, 0.3), rgba(251, 246, 234, 0.3)), var(--bg-t1080); } }
