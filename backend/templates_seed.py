@@ -55,7 +55,7 @@ def _iw(id_, name, mood, color, accent, prompt, areas, align="center", plate=Non
 INDIAN = [
     _iw("iw-maroon-durbar", "Maroon durbar", "elegant", "#F3E3BE", "#D9B25E",
         "A deep maroon ground with faint tone-on-tone floral motifs. Draped maroon and gold curtains with gold tassels at the top corners only. At the bottom, a small domed white palace beside a calm river with marigolds and pink lotus flowers along the water. Text space: the plain maroon centre.",
-        [_area(16, 20, 68, 34)]),
+        [_area(16, 17, 68, 33)]),
     _iw("iw-palace-scroll", "Palace scroll", "classic", "#5A1E2A", "#B5577A",
         "On a soft pink ground, two hands at the top and bottom edges hold open a cream paper scroll that fills most of the page. Inside the scroll, a scalloped arch outline hung with small lotus garlands. Text space: the plain cream inside the arch.",
         [_area(24, 30, 52, 44)]),
@@ -120,7 +120,7 @@ OUTDOOR = [
          [_area(22, 5, 56, 27)]),
     _out("op-brunch-plate", "Brunch plate", "retro", "#1E2A52", "#B3261E",
          "Watercolour seen from directly above: a yellow and white striped tablecloth, a large empty blue scalloped plate in the centre, a lemon drink, a croissant and cherries around it near the edges. Text space: on the plate.",
-         [_area(24, 36, 52, 30)]),
+         [_area(24, 36, 52, 30)], plate="#FFF6E3"),
     _out("op-red-marker-note", "Red marker note", "handmade", "#B3261E", "#15130F",
          "Photograph of a sheet of crumpled white paper with red marker doodles of a bottle and a cocktail glass only around the edges, and a red marker pen resting on the paper at the bottom. Text space: the plain centre of the paper.",
          [_area(20, 26, 58, 40)]),

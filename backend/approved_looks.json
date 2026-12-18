@@ -379,6 +379,76 @@
    }
   ]
  },
+ "iw-folk-sunburst": {
+  "align": "center",
+  "approved": true,
+  "image_path": "knock-knock/art/iw-folk-sunburst/f1c372d52d5d4b9cbb3f0eb90ebdfdd2.jpg",
+  "image_version": "f1c372d52d5d4b9cbb3f0eb90ebdfdd2",
+  "kind": "template",
+  "name": "Folk sunburst",
+  "occasion": "indian_wedding",
+  "order": 4,
+  "prompt": "Tall portrait 9:16. Painted or printed on real paper with visible grain; not glossy, not a 3D render. Rich but uncluttered. No words, letters, numbers, logos or watermarks. No people's faces. No religious symbols or deity imagery. Original artwork, not a copy of any existing invitation. No paper border or margin: the artwork runs to all four edges. The text space is plain and large enough for two names and the details. Cream sunburst rays radiating from the centre, pink lotus flowers in the four corners, and bright folk-pattern borders in green, pink and marigold along the top and bottom edges only. Text space: the plain cream centre.",
+  "text_areas": [
+   {
+    "h": 21.0,
+    "tilt": 0,
+    "w": 40.0,
+    "x": 30.0,
+    "y": 39.0
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Fraunces",
+    "accent_color": "#C2185B",
+    "caps": false,
+    "color": "#3A1E12",
+    "detail": "Josefin Sans",
+    "display": "Yatra One"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#C2185B",
+    "caps": false,
+    "color": "#3A1E12",
+    "detail": "DM Mono",
+    "display": "Gloock"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#C2185B",
+    "caps": false,
+    "color": "#3A1E12",
+    "detail": "Marcellus",
+    "display": "Playfair Display"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#C2185B",
+    "caps": false,
+    "color": "#3A1E12",
+    "detail": "Marcellus SC",
+    "display": "Cinzel Decorative"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#C2185B",
+    "caps": false,
+    "color": "#3A1E12",
+    "detail": "Marcellus SC",
+    "display": "Cormorant Garamond"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#C2185B",
+    "caps": false,
+    "color": "#3A1E12",
+    "detail": "Josefin Sans",
+    "display": "Great Vibes"
+   }
+  ]
+ },
  "iw-lotus-garden": {
   "align": "center",
   "approved": true,
@@ -446,6 +516,76 @@
     "color": "#3A2418",
     "detail": "DM Mono",
     "display": "Gloock"
+   }
+  ]
+ },
+ "iw-maroon-durbar": {
+  "align": "center",
+  "approved": true,
+  "image_path": "knock-knock/art/iw-maroon-durbar/21630df04a2a4e318ff7c17751f32d21.jpg",
+  "image_version": "21630df04a2a4e318ff7c17751f32d21",
+  "kind": "template",
+  "name": "Maroon durbar",
+  "occasion": "indian_wedding",
+  "order": 0,
+  "prompt": "Tall portrait 9:16. Painted or printed on real paper with visible grain; not glossy, not a 3D render. Rich but uncluttered. No words, letters, numbers, logos or watermarks. No people's faces. No religious symbols or deity imagery. Original artwork, not a copy of any existing invitation. No paper border or margin: the artwork runs to all four edges. The text space is plain and large enough for two names and the details. A deep maroon ground with faint tone-on-tone floral motifs. Draped maroon and gold curtains with gold tassels at the top corners only. At the bottom, a small domed white palace beside a calm river with marigolds and pink lotus flowers along the water. Text space: the plain maroon centre.",
+  "text_areas": [
+   {
+    "h": 33.0,
+    "tilt": 0,
+    "w": 68.0,
+    "x": 16.0,
+    "y": 17.0
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#D9B25E",
+    "caps": false,
+    "color": "#F3E3BE",
+    "detail": "Marcellus SC",
+    "display": "Cinzel Decorative"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#D9B25E",
+    "caps": false,
+    "color": "#F3E3BE",
+    "detail": "Josefin Sans",
+    "display": "Great Vibes"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#D9B25E",
+    "caps": false,
+    "color": "#F3E3BE",
+    "detail": "Marcellus SC",
+    "display": "Cormorant Garamond"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#D9B25E",
+    "caps": false,
+    "color": "#F3E3BE",
+    "detail": "Marcellus",
+    "display": "Playfair Display"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#D9B25E",
+    "caps": false,
+    "color": "#F3E3BE",
+    "detail": "DM Mono",
+    "display": "Gloock"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#D9B25E",
+    "caps": false,
+    "color": "#F3E3BE",
+    "detail": "Josefin Sans",
+    "display": "Yatra One"
    }
   ]
  },
@@ -598,6 +738,8 @@
   "name": "Brunch plate",
   "occasion": "outdoor_party",
   "order": 4,
+  "plate": "#FFF6E3",
+  "plate_fit": true,
   "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render. Few elements, nothing extra. No words, letters, numbers, logos or watermarks. No faces. Original artwork. Watercolour seen from directly above: a yellow and white striped tablecloth, a large empty blue scalloped plate in the centre, a lemon drink, a croissant and cherries around it near the edges. Text space: on the plate.",
   "text_areas": [
    {
@@ -1320,6 +1462,75 @@
     "color": "#1E2A4A",
     "detail": "Josefin Sans",
     "display": "Italiana"
+   }
+  ]
+ },
+ "us-golden-sun": {
+  "align": "center",
+  "approved": true,
+  "image_path": "knock-knock/art/us-golden-sun/c362f6c56ba54d9e8cb21be0ea2abd3f.jpg",
+  "image_version": "c362f6c56ba54d9e8cb21be0ea2abd3f",
+  "kind": "template",
+  "name": "Golden sun",
+  "occasion": "us_wedding",
+  "order": 2,
+  "prompt": "Tall portrait 9:16. Printed or painted on real paper with visible grain; not a 3D render. Elegant and uncluttered. No words, letters, numbers, logos or watermarks. No people's faces. Original artwork, not a copy of any existing invitation. No paper border or margin around the whole image: the artwork runs to all four edges. The text space is plain and large enough for two names and the details. A warm ivory and gold background filling the whole frame, with embossed gold foil sun, moon and star motifs around the edges, and a torn-edge aged parchment sheet in the centre. No navy, no dark sky and no night colours anywhere. Text space: the plain parchment sheet.",
+  "text_areas": [
+   {
+    "h": 44,
+    "w": 56,
+    "x": 22,
+    "y": 28
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#9C7A2E",
+    "caps": false,
+    "color": "#3A2A14",
+    "detail": "Marcellus SC",
+    "display": "Great Vibes"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#9C7A2E",
+    "caps": false,
+    "color": "#3A2A14",
+    "detail": "Marcellus SC",
+    "display": "Cormorant Garamond"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#9C7A2E",
+    "caps": false,
+    "color": "#3A2A14",
+    "detail": "Josefin Sans",
+    "display": "Italiana"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#9C7A2E",
+    "caps": false,
+    "color": "#3A2A14",
+    "detail": "Josefin Sans",
+    "display": "Playfair Display"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#9C7A2E",
+    "caps": false,
+    "color": "#3A2A14",
+    "detail": "DM Mono",
+    "display": "Gloock"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#9C7A2E",
+    "caps": false,
+    "color": "#3A2A14",
+    "detail": "Josefin Sans",
+    "display": "Marcellus"
    }
   ]
  },

@@ -9,7 +9,8 @@ import { ShareLinkInput } from "./ShareLinkInput";
 
 const newSession = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
 
-export const WhereField = ({ fields, setFields }) => {
+// label: each wedding event's place box gets its own id and screen-reader name
+export const WhereField = ({ fields, setFields, id = "f-where", label }) => {
   const [on, setOn] = useState(false);
   const [list, setList] = useState([]);
   const [open, setOpen] = useState(false);
@@ -62,7 +63,7 @@ export const WhereField = ({ fields, setFields }) => {
   return (
     <div className="where-field">
       <div className="where-input">
-        <input id="f-where" className="ink-input" value={fields.where} maxLength={200} placeholder="flat 4, 12 lime street"
+        <input id={id} aria-label={label} className="ink-input" value={fields.where} maxLength={200} placeholder="flat 4, 12 lime street"
           autoComplete="off" data-testid={MAKER.where} onFocus={wake} onBlur={() => setTimeout(checkName, 250)}
           onChange={(e) => { typed.current = true; setChoices([]); put({ where: e.target.value, place: fields.place?.link ? fields.place : null }); }} />
         {list.length > 0 && (

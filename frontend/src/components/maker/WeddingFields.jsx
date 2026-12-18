@@ -41,8 +41,8 @@ export const WeddingEvents = ({ events, update }) => {
           {byKey[key] && (
             <div className="wedding-event-fields">
               <Field label={`${label}: when`}><WhenPicker value={byKey[key].when} onChange={(v) => put(key)({ when: v })} /></Field>
-              <Field label={`${label}: where`} hint="the exact place shows to guests coming to this event">
-                <WhereField fields={byKey[key]} setFields={put(key)} />
+              <Field label={`${label}: where`} htmlFor={`f-where-${key}`} hint="the exact place shows to guests coming to this event">
+                <WhereField fields={byKey[key]} setFields={put(key)} id={`f-where-${key}`} label={`${label} place`} />
               </Field>
               <Field label={`${label}: dress (optional)`}>
                 <input className="ink-input" maxLength={80} value={byKey[key].dress} placeholder="yellow, comfortable"

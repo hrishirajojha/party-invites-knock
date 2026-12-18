@@ -554,6 +554,8 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             claim = match
         me = await find_me(invite_id, x_guest_token)
         events = {}
+        if inv.occasion == "indian_wedding" and not body.side:
+            raise HTTPException(400, "Please choose the bride's or the groom's side")
         if inv.occasion == "indian_wedding":  # attending is per event; any yes means "in"
             events = {e.key: bool(body.events.get(e.key)) for e in inv.fields.events}
             body.answer = "in" if any(events.values()) else "out"

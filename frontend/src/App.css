@@ -496,6 +496,8 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
 .party-counts > span { white-space: nowrap; }
 .h-group + .h-group { margin-top: 1.5rem; }
 .h-group-title { display: block; margin: 0 0 0.6rem; }
+.rides + .h-group, .rides + section, .hint-card + section { margin-top: 1.5rem; }
+.rides.hint-card { margin-bottom: 1.5rem; }
 @media (max-width: 560px) {
   .h-counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .h-count:nth-child(3) { border-right: 0; }
