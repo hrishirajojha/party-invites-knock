@@ -1,0 +1,131 @@
+{
+ "times_ms": {
+  "house party": null,
+  "outdoor party": null,
+  "indian wedding": null,
+  "us wedding": null,
+  "christmas": null,
+  "new year's eve": null,
+  "birthday": null
+ },
+ "results": {
+  "chromium_house party_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "chromium_house party_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 8 ms after the tap, tap still active: True"
+  },
+  "chromium_house party_youtube_refused_this_server": {
+   "pass": true,
+   "info": "YouTube answers error 150 to every video from this test server (its bot check), so real playback can't be seen here"
+  },
+  "chromium_house party_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'blocked', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "chromium_outdoor party_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "chromium_outdoor party_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 8 ms after the tap, tap still active: True"
+  },
+  "chromium_outdoor party_started_within_1s": {
+   "pass": false,
+   "info": "None ms after the tap; phases ['loading', 'ready', 'needtap']"
+  },
+  "chromium_outdoor party_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'needtap', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "chromium_indian wedding_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "chromium_indian wedding_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 8 ms after the tap, tap still active: True"
+  },
+  "chromium_indian wedding_started_within_1s": {
+   "pass": false,
+   "info": "None ms after the tap; phases ['loading', 'ready', 'needtap']"
+  },
+  "chromium_indian wedding_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'needtap', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "chromium_us wedding_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "chromium_us wedding_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 8 ms after the tap, tap still active: True"
+  },
+  "chromium_us wedding_youtube_refused_this_server": {
+   "pass": true,
+   "info": "YouTube answers error 150 to every video from this test server (its bot check), so real playback can't be seen here"
+  },
+  "chromium_us wedding_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'blocked', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "chromium_christmas_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "chromium_christmas_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 8 ms after the tap, tap still active: True"
+  },
+  "chromium_christmas_started_within_1s": {
+   "pass": false,
+   "info": "None ms after the tap; phases ['loading', 'ready', 'needtap']"
+  },
+  "chromium_christmas_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'needtap', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "chromium_new year's eve_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "chromium_new year's eve_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 8 ms after the tap, tap still active: True"
+  },
+  "chromium_new year's eve_started_within_1s": {
+   "pass": false,
+   "info": "None ms after the tap; phases ['loading', 'ready', 'needtap']"
+  },
+  "chromium_new year's eve_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'needtap', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "chromium_birthday_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "chromium_birthday_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 4 ms after the tap, tap still active: True"
+  },
+  "chromium_birthday_youtube_refused_this_server": {
+   "pass": true,
+   "info": "YouTube answers error 150 to every video from this test server (its bot check), so real playback can't be seen here"
+  },
+  "chromium_birthday_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'blocked', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  }
+ },
+ "fails": [
+  "chromium_outdoor party_started_within_1s",
+  "chromium_indian wedding_started_within_1s",
+  "chromium_christmas_started_within_1s",
+  "chromium_new year's eve_started_within_1s"
+ ]
+}

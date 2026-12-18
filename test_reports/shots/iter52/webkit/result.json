@@ -1,0 +1,131 @@
+{
+ "times_ms": {
+  "house party": null,
+  "outdoor party": null,
+  "indian wedding": null,
+  "us wedding": null,
+  "christmas": null,
+  "new year's eve": null,
+  "birthday": null
+ },
+ "results": {
+  "webkit_house party_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "webkit_house party_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 12 ms after the tap, tap still active: True"
+  },
+  "webkit_house party_youtube_refused_this_server": {
+   "pass": true,
+   "info": "YouTube answers error 150 to every video from this test server (its bot check), so real playback can't be seen here"
+  },
+  "webkit_house party_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'blocked', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "webkit_outdoor party_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "webkit_outdoor party_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 11 ms after the tap, tap still active: True"
+  },
+  "webkit_outdoor party_youtube_refused_this_server": {
+   "pass": true,
+   "info": "YouTube answers error 150 to every video from this test server (its bot check), so real playback can't be seen here"
+  },
+  "webkit_outdoor party_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'blocked', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "webkit_indian wedding_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "webkit_indian wedding_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 11 ms after the tap, tap still active: True"
+  },
+  "webkit_indian wedding_youtube_refused_this_server": {
+   "pass": true,
+   "info": "YouTube answers error 150 to every video from this test server (its bot check), so real playback can't be seen here"
+  },
+  "webkit_indian wedding_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'blocked', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "webkit_us wedding_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "webkit_us wedding_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 12 ms after the tap, tap still active: True"
+  },
+  "webkit_us wedding_started_within_1s": {
+   "pass": false,
+   "info": "None ms after the tap; phases ['loading', 'ready']"
+  },
+  "webkit_us wedding_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'needtap', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "webkit_christmas_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "webkit_christmas_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 10 ms after the tap, tap still active: True"
+  },
+  "webkit_christmas_started_within_1s": {
+   "pass": false,
+   "info": "None ms after the tap; phases ['loading', 'ready']"
+  },
+  "webkit_christmas_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'needtap', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "webkit_new year's eve_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "webkit_new year's eve_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 11 ms after the tap, tap still active: True"
+  },
+  "webkit_new year's eve_started_within_1s": {
+   "pass": false,
+   "info": "None ms after the tap; phases ['loading', 'ready']"
+  },
+  "webkit_new year's eve_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'needtap', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "webkit_birthday_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "webkit_birthday_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 4 ms after the tap, tap still active: True"
+  },
+  "webkit_birthday_started_within_1s": {
+   "pass": false,
+   "info": "None ms after the tap; phases ['loading', 'ready']"
+  },
+  "webkit_birthday_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'needtap', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  }
+ },
+ "fails": [
+  "webkit_us wedding_started_within_1s",
+  "webkit_christmas_started_within_1s",
+  "webkit_new year's eve_started_within_1s",
+  "webkit_birthday_started_within_1s"
+ ]
+}

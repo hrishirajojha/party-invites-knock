@@ -388,3 +388,16 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
   - Lowest contrast is house party cream on red at 1/3 print: 6.2:1, so no card needs the crisp panel.
 - Outdoor tile v3 (Dec 2026): ditsy wildflower print (daisies, buttercups, cornflowers, clover, ferns, grasses, a few bees and butterflies), two shades of sage, cut on its exact 512px repeat and laid 2x2. Named 'Ditsy wildflowers' and waiting for the host's approval (the gingham tile was never approved and has been replaced). Review: /review/home-patterns/outdoor-wildflowers-390/1280.jpg
 - All six card tiles approved (outdoor 'Ditsy wildflowers' approved by the host, Dec 2026).
+
+## Dec 2026 — YouTube song starts from the opening tap
+- Root cause: since the pinned mini player was removed (commit c4633de), nothing started the song from the opening. The openings already called onTap, but Guest.jsx no longer passed it, and the YouTube player was only made inside the record card after the invite opened.
+- lib/songPlayer.js: a single player, made when the invite loads (prepareSong), in one iframe (.yt-float appended to body; it is never re-parented, which would reload it). On ready it is cued with cueVideoById(start/end).
+  - songFromTap() runs first in every opening tap and calls unMute + setVolume + playVideo synchronously. If the player isn't ready yet, it plays on ready.
+  - If not playing after 1.5 s (6 s while buffering), or if YouTube started it muted, phase = needtap: the record card opens and its play button keeps pulsing with "tap to play our song". Error 100/101/150 → blocked.
+  - Position: 200x200 in the opening scene's bottom-right corner (z 60). Once the invite opens, attachSlot slides it (CSS transition) into the record card's .yt-slot, using document coordinates updated every 200 ms. It is hidden when the card is closed.
+  - The opening sound plays over the song. SoundToggle also mutes and unmutes the song. If the guest has muted, the song doesn't start from the tap.
+- Spotify and Apple: the record card's play button pulses 3 times when the invite appears (.rc-play.is-pulsing).
+- .has-song moves the door hint and cake hint to the left of the corner player.
+- Test: tests/e2e/iter52_song_on_tap.py [chromium|webkit|iphone]. playVideo is called 4–15 ms after the tap with the tap still active (65–71 ms on the first two iPhone-emulation runs, still active).
+  - YouTube refuses playback from this test server for every video (error 150, its bot check), so real start times can't be measured here.
+  - Keep test screenshots out of frontend/public while tests run: writing there reloads the page.

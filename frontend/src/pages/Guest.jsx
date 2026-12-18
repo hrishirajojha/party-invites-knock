@@ -16,6 +16,7 @@ import { InviteDetails, Notes } from "@/components/guest/InviteDetails";
 import { GuestSong, OpenButton, SongHint, isPlayable } from "@/components/guest/PlaySong";
 import { monogram } from "@/lib/wedding";
 import { RsvpBlock } from "@/components/guest/RsvpBlock";
+import { prepareSong, releaseSong, songFromTap } from "@/lib/songPlayer";
 import { EmergentFooter } from "@/components/guest/EmergentCredit";
 
 const useWide = () => {
@@ -53,6 +54,10 @@ export default function GuestPage() {
     queryKey: ["invite", id, token],
     queryFn: async () => (await api.get(`/invites/${id}`, { headers: token ? { "X-Guest-Token": token } : {} })).data,
   });
+  // a YouTube song is loaded and cued as soon as the invite arrives, so the opening tap can start it
+  const ytSong = inv?.song?.provider === "youtube" && inv.song.video_id ? inv.song : null;
+  useEffect(() => { if (ytSong) prepareSong(ytSong); }, [ytSong?.video_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => releaseSong, []);
 
   const saved = ({ guest_token, ...payload }) => {
     localStorage.setItem(tokenKey(id), guest_token);
@@ -92,12 +97,12 @@ export default function GuestPage() {
     </>);
   }
   const onOpened = (fromLeft = null) => { setStartLeft(fromLeft); setOpened(true); window.scrollTo(0, 0); };
-  if (!inv.opening) return <><ClosedCard title={inv.title} theme={inv.theme} onOpened={onOpened} /></>;
+  if (!inv.opening) return <><ClosedCard title={inv.title} theme={inv.theme} onOpened={onOpened} onTap={songFromTap} /></>;
   const Opening = inv.opening.cake ? CakeOpening : inv.opening.corners ? DoorOpening : PairOpening;
   return (<>
-    <div className="guest-bg guest-door" style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep }} data-testid={GUEST.page}>
+    <div className={`guest-bg guest-door ${ytSong ? "has-song" : ""}`} style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep }} data-testid={GUEST.page}>
       <div className="phone">
-        <Opening opening={inv.opening} onOpened={onOpened} title={inv.title}><Card inv={inv} /></Opening>
+        <Opening opening={inv.opening} onOpened={onOpened} onTap={songFromTap} title={inv.title}><Card inv={inv} /></Opening>
         {inv.opening.sound_url && <SoundToggle />}
       </div>
     </div>

@@ -1,0 +1,133 @@
+{
+ "times_ms": {
+  "house party": null,
+  "outdoor party": null,
+  "indian wedding": null,
+  "us wedding": null,
+  "christmas": null,
+  "new year's eve": null,
+  "birthday": null
+ },
+ "results": {
+  "iphone_house party_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "iphone_house party_play_called_inside_tap": {
+   "pass": false,
+   "info": "playVideo 71 ms after the tap, tap still active: True"
+  },
+  "iphone_house party_started_within_1s": {
+   "pass": false,
+   "info": "None ms after the tap; phases ['loading', 'ready']"
+  },
+  "iphone_house party_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'blocked', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "iphone_outdoor party_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "iphone_outdoor party_play_called_inside_tap": {
+   "pass": false,
+   "info": "playVideo 65 ms after the tap, tap still active: True"
+  },
+  "iphone_outdoor party_youtube_refused_this_server": {
+   "pass": true,
+   "info": "YouTube answers error 150 to every video from this test server (its bot check), so real playback can't be seen here"
+  },
+  "iphone_outdoor party_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'blocked', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "iphone_indian wedding_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "iphone_indian wedding_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 15 ms after the tap, tap still active: True"
+  },
+  "iphone_indian wedding_youtube_refused_this_server": {
+   "pass": true,
+   "info": "YouTube answers error 150 to every video from this test server (its bot check), so real playback can't be seen here"
+  },
+  "iphone_indian wedding_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'blocked', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "iphone_us wedding_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "iphone_us wedding_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 13 ms after the tap, tap still active: True"
+  },
+  "iphone_us wedding_started_within_1s": {
+   "pass": false,
+   "info": "None ms after the tap; phases ['loading', 'ready']"
+  },
+  "iphone_us wedding_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'needtap', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "iphone_christmas_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "iphone_christmas_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 14 ms after the tap, tap still active: True"
+  },
+  "iphone_christmas_started_within_1s": {
+   "pass": false,
+   "info": "None ms after the tap; phases ['loading', 'ready']"
+  },
+  "iphone_christmas_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'needtap', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "iphone_new year's eve_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "iphone_new year's eve_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 13 ms after the tap, tap still active: True"
+  },
+  "iphone_new year's eve_youtube_refused_this_server": {
+   "pass": true,
+   "info": "YouTube answers error 150 to every video from this test server (its bot check), so real playback can't be seen here"
+  },
+  "iphone_new year's eve_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'blocked', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  },
+  "iphone_birthday_cued_before_tap": {
+   "pass": true,
+   "info": "ready"
+  },
+  "iphone_birthday_play_called_inside_tap": {
+   "pass": true,
+   "info": "playVideo 4 ms after the tap, tap still active: True"
+  },
+  "iphone_birthday_started_within_1s": {
+   "pass": false,
+   "info": "None ms after the tap; phases ['loading', 'ready']"
+  },
+  "iphone_birthday_in_record_card": {
+   "pass": true,
+   "info": "{'phase': 'needtap', 'dx': 0, 'dy': 0, 'w': 220, 'restarts': 1}"
+  }
+ },
+ "fails": [
+  "iphone_house party_play_called_inside_tap",
+  "iphone_house party_started_within_1s",
+  "iphone_outdoor party_play_called_inside_tap",
+  "iphone_us wedding_started_within_1s",
+  "iphone_christmas_started_within_1s",
+  "iphone_birthday_started_within_1s"
+ ]
+}

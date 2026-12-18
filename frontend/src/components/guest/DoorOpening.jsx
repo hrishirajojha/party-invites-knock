@@ -85,10 +85,10 @@ export const DoorOpening = ({ opening, children, onOpened, onTap }) => {
   );
 };
 
-export const PlainOpening = ({ children, onOpened }) => (
+export const PlainOpening = ({ children, onOpened, onTap }) => (
   <div className="door-wrap">
     <div className="door-stage">{children}</div>
-    <button type="button" className="pill pill-ink door-plain" onClick={onOpened} data-testid={GUEST.openPlain}>open the invite</button>
+    <button type="button" className="pill pill-ink door-plain" onClick={() => { onTap?.(); onOpened(); }} data-testid={GUEST.openPlain}>open the invite</button>
   </div>
 );
 

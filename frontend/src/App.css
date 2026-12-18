@@ -824,6 +824,9 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .is-enter .cake-light { opacity: 0.1; }
 .cake-hint { position: absolute; left: 0; right: 0; bottom: 1.25rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; transition: opacity 0.3s ease; }
 .cake-hint { padding: 0 1rem; }
+/* the song's player sits in the bottom-right corner during the opening, so the hint moves to the left of it */
+.has-song .door-hint { left: 12px; transform: none; max-width: calc(100% - 236px); width: auto; white-space: normal; text-align: left; }
+.has-song .cake-hint { padding-right: 224px; }
 .cake-hint .door-hint { position: static; transform: none; width: auto; max-width: 100%; text-align: center; line-height: 1.35; border-radius: 14px; }
 .cake-hint.is-gone { opacity: 0; pointer-events: none; }
 .cake-mic { font: var(--f-small); min-height: 36px; padding: 0 0.8rem; border: 0; border-radius: 999px; background: rgba(21, 19, 15, 0.55); color: #F4EFE4; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -977,6 +980,16 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .rc-play:hover:not(:disabled) { transform: scale(1.06); box-shadow: 0 0 0 4px color-mix(in srgb, var(--g-accent) 35%, transparent); }
 .rc-play:focus-visible { outline: 2px solid var(--g-ink); outline-offset: 3px; }
 .rc-play:disabled { opacity: 0.6; cursor: default; }
+/* a gentle nudge to press play: three soft rings, then still */
+.rc-play.is-pulsing { animation: rc-pulse 1.6s ease-in-out 3; }
+.rc-play.is-pulsing-on { animation-iteration-count: infinite; }  /* the browser wouldn't start the song: keep asking until the guest taps */
+@keyframes rc-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--g-accent) 45%, transparent); } 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--g-accent) 0%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .rc-play.is-pulsing { animation: none; outline: 2px solid var(--g-accent); outline-offset: 3px; } }
+/* the one YouTube player: in the opening scene's corner, then slid into the record card's slot */
+.yt-float { position: absolute; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 8px 24px rgba(21, 19, 15, 0.3);
+  transition: top 0.7s ease, left 0.7s ease, width 0.7s ease, height 0.7s ease, opacity 0.3s ease; }
+.yt-float iframe { width: 100%; height: 100%; border: 0; display: block; }
+.yt-slot { width: 220px; height: 220px; border-radius: 14px; }
 .rc-video { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s ease; }
 .record-card.is-open .rc-video { grid-template-rows: 1fr; }
 .rc-video-in { min-height: 0; overflow: hidden; display: grid; justify-items: center; gap: 8px; padding: 0 16px; transition: padding 0.4s ease; }
