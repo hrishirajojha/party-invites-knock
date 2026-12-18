@@ -17,9 +17,9 @@ SHADES = {
 }
 N = 1024
 # grids that repeat regularly are cut on their own repeat instead of blended, so no lines double at the joins
-PERIOD = {"house_party": (512, 512), "outdoor_party": (736, 684)}  # (rows, columns): whole repeats of the motif grid
-# the outdoor cloth: the gingham checks print at 40% of the ink (about 10% darker than the sage), daisies and suns at full ink
-SOFT_CHECKS = {"outdoor_party"}
+PERIOD = {"house_party": (512, 512), "outdoor_party": (512, 512)}  # (rows, columns): whole repeats of the motif grid
+# soft two-level prints (light checks under full-ink motifs); none in use since the outdoor card became a ditsy wildflower print
+SOFT_CHECKS: set = set()
 rng = np.random.default_rng(7)
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], dtype=np.float32)
 

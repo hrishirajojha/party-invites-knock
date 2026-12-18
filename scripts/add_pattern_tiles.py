@@ -10,7 +10,7 @@ import server  # noqa: E402
 from storage import APP_NAME, put_object  # noqa: E402
 
 NAMES = {"indian_wedding": "Jaipur block print", "seasonal_party": "Bells and coupes damask", "birthday": "1950s party wallpaper",
-         "house_party": "Deco disco", "outdoor_party": "Picnic daisies", "us_wedding": "Dove and rose toile"}
+         "house_party": "Deco disco", "outdoor_party": "Ditsy wildflowers", "us_wedding": "Dove and rose toile"}
 
 
 async def main(folder: Path, only: list):

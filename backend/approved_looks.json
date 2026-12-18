@@ -2295,13 +2295,13 @@
  "pat-outdoor_party": {
   "align": "center",
   "approved": false,
-  "image_path": "knock-knock/patterns/outdoor_party-9430f467cb67.jpg",
-  "image_version": "9430f467cb67",
+  "image_path": "knock-knock/patterns/outdoor_party-3f8e8b49f6a8.jpg",
+  "image_version": "3f8e8b49f6a8",
   "kind": "pattern",
-  "name": "Picnic daisies",
+  "name": "Ditsy wildflowers",
   "occasion": "outdoor_party",
   "order": 4,
-  "prompt": "printed card tile: Picnic daisies",
+  "prompt": "printed card tile: Ditsy wildflowers",
   "text_areas": [],
   "uploaded": true,
   "variants": []
