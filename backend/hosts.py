@@ -61,7 +61,7 @@ def _reply_email(title: str, n: int, party_url: str, unsub_url: str, where: str 
         + (f'<p style="font-size:14px;margin:0 0 12px">{escape(where)}</p>' if where else "")
         + '<p style="font-size:15px;line-height:1.5;margin:0 0 24px">See who is coming, their plus-ones and who is bringing what.</p>'
         f'<a href="{escape(party_url)}" style="display:inline-block;background:#1F3FD6;color:#F4EFE4;padding:14px 24px;border-radius:999px;text-decoration:none;font-size:15px">see your guest list</a>'
-        '<p style="font-size:12px;color:#5c574c;margin:32px 0 0">You get at most one of these a day per party. Sent by knock knock. '
+        '<p style="font-size:12px;color:#5c574c;margin:32px 0 0">You get at most one of these a day per invite. Sent by knock knock. '
         f'<a href="{escape(unsub_url)}" style="color:#5c574c">Stop these emails</a></p>'
         '</td></tr></table>')
     return subject, html
@@ -126,7 +126,7 @@ def create_host_router(db) -> APIRouter:
         if not doc or not x_manage_token or not secrets.compare_digest(doc["manage_token_hash"], sha(x_manage_token)):
             raise HTTPException(404, "Invite not found")
         if doc.get("owner_id") not in (None, user["user_id"]):
-            raise HTTPException(409, "This party is already on another account")
+            raise HTTPException(409, "This invite is already on another account")
         await ensure_host(db, user["user_id"])
         await db.invites.update_one({"id": invite_id}, {"$set": {"owner_id": user["user_id"]}})
         return {"ok": True}

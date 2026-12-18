@@ -1,0 +1,226 @@
+{
+ "kind": "indian",
+ "width": 390,
+ "host": "asha",
+ "steps": {
+  "not_owner_mode": {
+   "pass": true,
+   "info": ""
+  },
+  "three_added": {
+   "pass": true,
+   "info": ""
+  },
+  "analyze_ok_no_422": {
+   "pass": true,
+   "info": "status=200  in 4.8s"
+  },
+  "one_session_created": {
+   "pass": true,
+   "info": "27->28"
+  },
+  "brief_has_people_true": {
+   "pass": true,
+   "info": "True"
+  },
+  "people_note_shown": {
+   "pass": true,
+   "info": "Those pictures have people in them, so we kept the setting and left them out."
+  },
+  "chips_no_people_words": {
+   "pass": true,
+   "info": "chips=['marigold garlands', 'flowers', 'arch frame', 'rugs', 'lanterns', 'hanging lanterns', 'rose blooms', 'scattered petals', 'patterned rugs', 'paisley patterns', 'crystal chandelier', 'palm tree window', 'peacocks', 'bunting flags', 'wooden chair', 'sheer pink drapes'] bad=[]"
+  },
+  "style_note_no_people": {
+   "pass": true,
+   "info": "-painted Indian folk illustration with ink outlines, gouache and watercolour textures on paper. symmetrical and framed by an arch or canopy of flowers and drapes, with a clear open middle and a busy base."
+  },
+  "name_boxes_while_you_wait": {
+   "pass": true,
+   "info": "bride's name=Asha | groom's name=Ravi"
+  },
+  "early_tagline_example": {
+   "pass": true,
+   "info": "together with their families"
+  },
+  "both_options_ready": {
+   "pass": true,
+   "info": "2 ready after 32s retries=0"
+  },
+  "no_fire_pills": {
+   "pass": true,
+   "info": "['marigold garlands', 'flowers', 'arch frame', 'rugs', 'lanterns', 'hanging lanterns', 'rose blooms', 'scattered petals', 'patterned rugs', 'paisley patterns', 'crystal chandelier', 'palm tree window', 'peacocks', 'bunting flags', 'wooden chair', 'sheer pink drapes']"
+  },
+  "no_party_words_inspiration": {
+   "pass": true,
+   "info": "[]"
+  },
+  "generate_shown_when_none_failed": {
+   "pass": true,
+   "info": ""
+  },
+  "option_A_saved": {
+   "pass": true,
+   "info": "/app/test_reports/inspo/indian-390-option-A.jpg image/jpeg 665576B Marigold arch frame"
+  },
+  "option_B_saved": {
+   "pass": true,
+   "info": "/app/test_reports/inspo/indian-390-option-B.jpg image/jpeg 772776B Haveli marigold arch"
+  },
+  "failed_shows_only_try_again": {
+   "pass": true,
+   "info": "2 looks didn't come out. try again"
+  },
+  "maker_opened_from_option": {
+   "pass": true,
+   "info": "https://party-invites-knock--8az0eb0z.preview.emergentagent.com/make/indian_wedding/cx-0e01ec4b397143d4801d66372d2dafbf"
+  },
+  "name_boxes_style_step": {
+   "pass": true,
+   "info": "bride's name=Asha | groom's name=Ravi"
+  },
+  "early_names_carried_in": {
+   "pass": true,
+   "info": "('Asha', 'Ravi')"
+  },
+  "both_names_required": {
+   "pass": true,
+   "info": ""
+  },
+  "no_party_words_style_step": {
+   "pass": true,
+   "info": "[]"
+  },
+  "indian_pairings": {
+   "pass": true,
+   "info": "['Classic', 'Royal', 'Regal serif', 'Flowing script', 'Modern', 'Folk']"
+  },
+  "preview_two_names": {
+   "pass": true,
+   "info": "Asha & Ravi\nTogether with their families\nTHE DAY · THE TIME"
+  },
+  "name_boxes_details_step": {
+   "pass": true,
+   "info": "bride's name=Asha | groom's name=Ravi"
+  },
+  "details_names_filled": {
+   "pass": true,
+   "info": "('Asha', 'Ravi')"
+  },
+  "details_tagline_example": {
+   "pass": true,
+   "info": "together with their families"
+  },
+  "event_switches_present": {
+   "pass": true,
+   "info": "5"
+  },
+  "wedding_row_filled": {
+   "pass": true,
+   "info": ""
+  },
+  "create_enabled": {
+   "pass": true,
+   "info": ""
+  },
+  "no_party_words_details_step": {
+   "pass": true,
+   "info": "[]"
+  },
+  "make_my_invite_ok": {
+   "pass": true,
+   "info": "invite=gRgJeiT status=200"
+  },
+  "invite_heading": {
+   "pass": true,
+   "info": "Asha & Ravi"
+  },
+  "host_page_heading": {
+   "pass": true,
+   "info": "Asha & Ravi guest list"
+  },
+  "no_party_words_host_page": {
+   "pass": true,
+   "info": "[]"
+  },
+  "no_party_words_guest_invite": {
+   "pass": true,
+   "info": "[]"
+  },
+  "invite_uses_custom_look": {
+   "pass": true,
+   "info": "None"
+  }
+ },
+ "brief": {
+  "keep": [
+   "marigold garlands",
+   "flowers",
+   "arch frame",
+   "rugs",
+   "lanterns"
+  ],
+  "decorations": [
+   "hanging lanterns",
+   "rose blooms",
+   "scattered petals",
+   "patterned rugs",
+   "paisley patterns"
+  ],
+  "drop": [
+   "crystal chandelier",
+   "palm tree window",
+   "peacocks",
+   "bunting flags",
+   "wooden chair",
+   "sheer pink drapes"
+  ],
+  "medium": "-painted Indian folk illustration with ink outlines, gouache and watercolour textures on paper",
+  "composition": "symmetrical and framed by an arch or canopy of flowers and drapes, with a clear open middle and a busy base",
+  "mood": "joyful, festive, warm, romantic",
+  "setting": "an Indian wedding celebration with a flower-decked arch or canopy, rugs and warm lights",
+  "has_people": true
+ },
+ "looks": [
+  {
+   "letter": "A",
+   "id": "cx-0e01ec4b397143d4801d66372d2dafbf",
+   "name": "Marigold arch frame",
+   "path": "/app/test_reports/inspo/indian-390-option-A.jpg",
+   "bytes": 665576,
+   "ctype": "image/jpeg"
+  },
+  {
+   "letter": "B",
+   "id": "cx-151424baddda41d68865bee246c301d7",
+   "name": "Haveli marigold arch",
+   "path": "/app/test_reports/inspo/indian-390-option-B.jpg",
+   "bytes": 772776,
+   "ctype": "image/jpeg"
+  }
+ ],
+ "all_looks_status": [
+  "ready",
+  "ready"
+ ],
+ "invite_id": "gRgJeiT",
+ "invite_public": {
+  "title": "Asha & Ravi",
+  "template_id": null,
+  "events": [
+   {
+    "key": "wedding",
+    "label": "Wedding",
+    "when": "2026-12-26T19:00",
+    "when_label": "Sat 26 Dec · 7 pm",
+    "dress": "festive",
+    "area": "TEST Amer, Jaipur",
+    "where": null,
+    "place": null
+   }
+  ],
+  "registry_url": null,
+  "hotel_url": null,
+  "meals": []
+ }
+}

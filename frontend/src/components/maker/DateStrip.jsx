@@ -93,7 +93,7 @@ export const DateStrip = ({ value, onChange }) => {
             data-testid={MAKER.quickDay(label.replace(/ /g, "-"))}>{label}</button>
         ))}
       </div>
-      <div ref={strip} className="day-strip" role="radiogroup" aria-label="party date" onKeyDown={onKey}
+      <div ref={strip} className="day-strip" role="radiogroup" aria-label="date" onKeyDown={onKey}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} data-testid={MAKER.dayStrip}>
         {days.map((d) => {
           const iso = isoDay(d);

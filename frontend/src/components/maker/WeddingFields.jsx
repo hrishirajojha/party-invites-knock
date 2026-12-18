@@ -8,19 +8,23 @@ const blank = (key) => ({ key, when: "", where: "", area: "", place: null, dress
 
 // two names in English or Hindi; the heading reads "Asha & Ravi"
 export const splitNames = (title = "") => { const [a = "", ...b] = title.split(" & "); return [a, b.join(" & ")]; };
-export const WeddingNames = ({ title, onChange }) => {
+export const WeddingNames = ({ title, onChange, ids = { a: "f-name-a", b: "f-name-b" }, testIds = { a: MAKER.nameA, b: MAKER.nameB } }) => {
   const [a, b] = splitNames(title);
   const put = (x, y) => onChange(y ? `${x} & ${y}` : x);
   return (
-    <Field label="the two names" htmlFor="f-name-a" hint="type them in English or Hindi">
-      <div className="s-row wedding-names">
-        <input id="f-name-a" className="ink-input" maxLength={20} value={a} placeholder="Asha" lang="hi-Latn"
-          onChange={(e) => put(e.target.value.replace(/&/g, ""), b)} data-testid={MAKER.nameA} />
-        <span className="mono-label" aria-hidden="true">&amp;</span>
-        <input className="ink-input" maxLength={20} value={b} placeholder="Ravi" aria-label="second name"
-          onChange={(e) => put(a, e.target.value.replace(/&/g, ""))} data-testid={MAKER.nameB} />
+    <div className="wedding-names" data-testid="wedding-name-boxes">
+      <div className="field">
+        <label className="mono-label" htmlFor={ids.a}>bride's name</label>
+        <input id={ids.a} className="ink-input" maxLength={20} value={a} placeholder="Asha" required aria-required="true"
+          onChange={(e) => put(e.target.value.replace(/&/g, ""), b)} data-testid={testIds.a} />
       </div>
-    </Field>
+      <div className="field">
+        <label className="mono-label" htmlFor={ids.b}>groom's name</label>
+        <input id={ids.b} className="ink-input" maxLength={20} value={b} placeholder="Ravi" required aria-required="true"
+          onChange={(e) => put(a, e.target.value.replace(/&/g, ""))} data-testid={testIds.b} />
+      </div>
+      <p className="field-hint wedding-names-hint">type each name in English or Hindi</p>
+    </div>
   );
 };
 

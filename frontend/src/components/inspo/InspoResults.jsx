@@ -81,7 +81,7 @@ export const InspoResults = ({ s, onGenerate, onRetry, busy, capMessage }) => {
       <div className="gen-row">
         {s.generating ? (
           <p className="making-line" data-testid={INSPO.making}><Loader2 size={16} className="spin" /> <span data-testid={INSPO.stage}>{stageLine(s.looks)}</span></p>
-        ) : s.rounds_left > 0 && !capMessage ? (
+        ) : s.rounds_left > 0 && !capMessage && !failed ? (
           <button type="button" className="pill pill-ink pill-big" onClick={() => onGenerate(keep, deco, back)} disabled={busy || !keep.length} data-testid={INSPO.generate}>
             <Sparkles size={15} /> {s.rounds_used === 0 ? "make my look" : s.rounds_left > 1 ? "make 2 more" : "make 2 more (last round)"}
           </button>

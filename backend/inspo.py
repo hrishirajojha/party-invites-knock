@@ -213,7 +213,7 @@ def _items(v, limit=8) -> list[str]:
 LETTERING = re.compile(r"\b(letter\w*|text\w*|typograph\w*|headline\w*|words?|fonts?|logos?|slogans?|titles?|captions?)\b", re.I)
 # people in the references never become part of the artwork: the setting, flowers and style do
 PEOPLE = re.compile(r"\b(people|person|persons|guests?|dancers?|dancing|bride\w*|groom\w*|couple|man|men|woman|women|girls?|boys?|"
-                    r"child\w*|kids?|faces?|figures?|hands?|musicians?|players?|crowd|family|portraits?)\b", re.I)
+                    r"child\w*|kids?|faces?|figures?|hands?|musicians?|players?|crowd|family|portraits?|suits?|tuxedos?|gowns?|veils?|saris?|sarees?|lehengas?|sherwanis?|outfits?)\b", re.I)
 
 
 MASS = re.compile(r"\b(foliage|greenery|confetti|bunting|garland|lace|ivy|moss|grass|smoke|mist|glitter|stars?)\b", re.I)
@@ -230,9 +230,17 @@ def no_people(text: str) -> str:
     return re.sub(r"\s{2,}", " ", PEOPLE.sub("", text)).strip(" ,")
 
 
+FIRE = re.compile(r"\b(sacred fire|havan|agni|bonfire|fire pit|fire|flames?|burning)\b", re.I)
+
+
+def no_fire(item: str) -> str:
+    """A wedding canopy with fire becomes a wedding canopy with flowers; fire is never offered as a pill."""
+    return re.sub(r"\bflowers( and flowers)+\b", "flowers", FIRE.sub("flowers", item))
+
+
 def no_lettering(items: list[str]) -> list[str]:
     """Lettering is never an element of the artwork; the invite's own text goes on top."""
-    return [i for i in items if not LETTERING.search(i) and not PEOPLE.search(i)]
+    return list(dict.fromkeys(no_fire(i) for i in items if not LETTERING.search(i) and not PEOPLE.search(i)))
 
 
 async def write_brief(refs: list[bytes]) -> dict:
@@ -541,7 +549,7 @@ def wedding_prompt(brief: dict, keep: list[str], decorations: list[str], palette
         "stretch of the picture itself: plain paper, pale sky, the plain inside of an arch or frame, or a plain wall, with only "
         "the soft texture of the medium.\n"
         "Never paint any box, bar, band, strip, banner, ribbon scroll, label, card, plaque, panel or blank rectangle for text.\n"
-        "No people at all: no figures, faces, hands or silhouettes, no bride, groom or guests.\n"
+        "No people at all: no figures, faces, hands or silhouettes, no bride, groom or guests. No fire or flames.\n"
         + (f"Do not include: {', '.join(brief['drop'])}.\n" if brief.get("drop") else "")
         + "No letters, words or numbers anywhere, not even partly.\n"
         f"Palette: {', '.join(palette)}. Mood: {brief['mood']}.\n"
@@ -757,6 +765,9 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         s = await db.inspo_sessions.find_one({"id": sid}, {"_id": 0})
         if not s or not token or s["token_hash"] != sha(token):
             raise HTTPException(404, "Inspiration not found")
+        for k in ("keep", "decorations", "drop"):  # sessions read before fire was turned into flowers
+            if k in s.get("brief", {}):
+                s["brief"][k] = no_lettering(s["brief"][k])
         return s
 
     async def session_payload(s: dict, owner: bool = False) -> dict:

@@ -7,14 +7,15 @@ import { MAKER } from "@/constants/testIds";
 
 const TONES = ["sweet", "funny", "dramatic"];
 
-export const ToneWriter = ({ fields, onPick }) => {
+export const ToneWriter = ({ fields, onPick, occasion }) => {
+  const wedding = ["indian_wedding", "us_wedding"].includes(occasion);
   const [options, setOptions] = useState(null);
   const [busy, setBusy] = useState(false);
   const write = async () => {
-    if (!fields.title.trim()) { toast.error("Add a party name first"); return; }
+    if (!fields.title.trim()) { toast.error(wedding ? "Add the bride's and groom's names first" : "Add a party name first"); return; }
     setBusy(true);
     try {
-      const { data } = await api.post("/write-line", { title: fields.title, when: fields.when, dress_code: fields.dress_code });
+      const { data } = await api.post("/write-line", { title: fields.title, when: fields.when, dress_code: fields.dress_code, occasion });
       setOptions(data);
     } catch (e) { failToast(e, write); } finally { setBusy(false); }
   };

@@ -50,14 +50,15 @@ const Counted = ({ value, max, testId, ...rest }) => (
   </div>
 );
 
-const previewContent = (raw) => { const fields = withMainEvent(raw); return ({
-  title: fields.title ? birthdayHeading(fields) : "Your party name", line: fields.line,
+const WEDDINGS = ["indian_wedding", "us_wedding"];
+const previewContent = (raw, occasion) => { const fields = withMainEvent(raw); return ({
+  title: fields.title ? birthdayHeading(fields) : WEDDINGS.includes(occasion) ? "Bride & Groom" : "Your party name", line: fields.line,
   when: formatWhen(fields.when) || "the day · the time", where: fields.where ? HIDDEN_WHERE : "",
 }); };
 
-const PreviewArt = ({ template, variant, fields, layout, local }) => (
+const PreviewArt = ({ template, variant, fields, layout, local, occasion }) => (
   <ArtFrame template={template}>
-    {(layout || local) && <InviteText template={template} variantIndex={variant} content={previewContent(fields)} layout={layout} />}
+    {(layout || local) && <InviteText template={template} variantIndex={variant} content={previewContent(fields, occasion)} layout={layout} />}
   </ArtFrame>
 );
 
@@ -95,7 +96,7 @@ export default function EditorPage() {
   const { root, move } = useTextMove(meta, pick, setPick);
   const base = lookMissing ? null : look;
   // one reading per slider position, worked out here: the preview draws the same thing while dragging and after
-  const spot = base && meta?.reading ? readSpot(base, meta, pick, previewContent(fields)) : null;
+  const spot = base && meta?.reading ? readSpot(base, meta, pick, previewContent(fields, occasion)) : null;
   const shown = spot ? effective(pick, spot) : null;
   const ready_ = !!shown?.colour;
   const [song, setSong] = useState(draft?.song || "");
@@ -108,7 +109,7 @@ export default function EditorPage() {
   useEffect(() => {
     if (draft && isLoaded && isSignedIn && ready_ && !resumed.current) { resumed.current = true; create(); }
   }); // eslint-disable-line react-hooks/exhaustive-deps
-  const serverLayout = useServerLayout(ready_ && step !== "style" ? { template_id: templateId, style: stylePayload(pick, spot), ...previewContent(fields) } : null);
+  const serverLayout = useServerLayout(ready_ && step !== "style" ? { template_id: templateId, style: stylePayload(pick, spot), ...previewContent(fields, occasion) } : null);
 
   if (isLoading) return <main className="maker"><MakerTop /><p className="mono-label">loading…</p></main>;
   if (!base) return <Navigate to={`/make/${occasion}`} replace />;
@@ -118,12 +119,12 @@ export default function EditorPage() {
   const birthday = occasion === "birthday";
   const wedding = occasion === "indian_wedding";
   const usWedding = occasion === "us_wedding";
-  const nameLabel = birthday ? "whose birthday" : wedding || usWedding ? "the two names" : "party name";
+  const nameLabel = birthday ? "whose birthday" : wedding || usWedding ? "the bride's and groom's names" : "party name";
   const named = wedding || usWedding ? splitNames(fields.title).every((n) => n.trim()) : !!fields.title.trim();
   const basicsDone = wedding ? named && eventsReady(fields.events) : named && fields.when && fields.where.trim();
   const linksOk = linkOk(fields.registry_url) && linkOk(fields.hotel_url);
   const ready = basicsDone && songOk !== false && linksOk;
-  const hint = !linksOk ? "links need to start with https://" : !basicsDone ? (wedding ? "the two names and, for each event switched on, when and where are needed" : `${nameLabel}, when and where are needed`)
+  const hint = !linksOk ? "links need to start with https://" : !basicsDone ? (wedding ? "the bride's and groom's names and, for each event switched on, when and where are needed" : `${nameLabel}, when and where are needed`)
     : songOk === false ? "the song link doesn't work. fix it or clear the field to continue" : null;
   function create() {
     if (!isSignedIn) {
@@ -151,7 +152,7 @@ export default function EditorPage() {
       <h1 className="headline">{step === "style" ? <>Style your <em>text</em></> : <>Make it <em>yours</em></>}</h1>
       <div className="editor" ref={root}>
         <div className="editor-left">
-          <Preview template={template} variant={0} fields={fields} layout={layout} local={step === "style" && !!spot} />
+          <Preview template={template} variant={0} fields={fields} layout={layout} local={step === "style" && !!spot} occasion={occasion} />
           <div className="editor-side">
             {step === "details" && (
               <button type="button" className="pill" onClick={() => setStep("style")} data-testid={MAKER.editStyle}>change text style</button>
@@ -167,17 +168,18 @@ export default function EditorPage() {
                 <Counted id="f-title" value={fields.title} onChange={set("title")} max={40} placeholder={birthday ? "Riya" : "Rooftop Riot"} testId={MAKER.title} />
               </Field>
             )}
-            {meta && ready_ && move ? <StyleControls meta={meta} pick={shown} setPick={setPick} spot={spot} name={previewContent(fields).title} move={move} occasion={occasion} />
+            {meta && ready_ && move ? <StyleControls meta={meta} pick={shown} setPick={setPick} spot={spot} name={previewContent(fields, occasion).title} move={move} occasion={occasion} />
               : <p className="mono-label">reading the artwork…</p>}
             <button type="button" className="pill pill-ink pill-big" disabled={!named || !ready_}
               onClick={() => { setStep("details"); window.scrollTo({ top: 0 }); }} data-testid={MAKER.styleNext}>next: the details</button>
-            {!named && <p className="field-hint" data-testid={MAKER.styleNameHint}>add {birthday ? "whose birthday it is" : wedding || usWedding ? "the two names" : "a party name"} to continue</p>}
+            {!named && <p className="field-hint" data-testid={MAKER.styleNameHint}>add {birthday ? "whose birthday it is" : wedding || usWedding ? "the bride's and groom's names" : "a party name"} to continue</p>}
           </div>
         ) : (
         <div className="editor-fields">
+          {(wedding || usWedding) && <WeddingNames title={fields.title} onChange={set("title")} ids={{ a: "d-name-a", b: "d-name-b" }} testIds={{ a: "details-name-a", b: "details-name-b" }} />}
           <Field label="one line" htmlFor="f-line">
-            <Counted id="f-line" value={fields.line} onChange={set("line")} max={90} placeholder={birthday ? "come hungry, leave with cake" : "bring your loudest laugh"} testId={MAKER.line} />
-            <ToneWriter fields={fields} onPick={set("line")} />
+            <Counted id="f-line" value={fields.line} onChange={set("line")} max={90} placeholder={birthday ? "come hungry, leave with cake" : wedding || usWedding ? "together with their families" : "bring your loudest laugh"} testId={MAKER.line} />
+            <ToneWriter fields={fields} onPick={set("line")} occasion={occasion} />
           </Field>
           {birthday && <BirthdayFields fields={fields} set={set} />}
           {wedding ? <WeddingEvents events={fields.events} update={(fn) => setFields((f) => ({ ...f, events: fn(f.events) }))} /> : <>

@@ -65,7 +65,7 @@ export const TimeRuler = ({ value, onChange }) => {
         ))}
       </div>
       <p className="time-big" aria-hidden="true" data-testid={MAKER.timeShown}>{p.clock}<em>{p.half}</em></p>
-      <div ref={root} className="time-ruler" role="slider" tabIndex={0} aria-label="party start time" aria-valuemin={0} aria-valuemax={COUNT}
+      <div ref={root} className="time-ruler" role="slider" tabIndex={0} aria-label="start time" aria-valuemin={0} aria-valuemax={COUNT}
         aria-valuenow={Math.round((value - START) / STEP)} onKeyDown={onKey} onPointerDown={down} onPointerMove={move}
         onPointerUp={up} onPointerCancel={up} data-testid={MAKER.timeRuler}>
         <div ref={band} className="time-band">

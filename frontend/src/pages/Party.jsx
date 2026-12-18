@@ -27,7 +27,7 @@ export default function PartyPage() {
   if (isLoading) return <HostShell><p className="mono-label">loading…</p></HostShell>;
   return (
     <HostShell testId={HOSTAUTH.partyPage}>
-      <Link to="/parties" className="back-link" data-testid={HOSTAUTH.backToParties}>← my parties</Link>
+      <Link to="/parties" className="back-link" data-testid={HOSTAUTH.backToParties}>← my invites</Link>
       <h1 className="headline">{data.invite.fields.title} <em>guest list</em></h1>
       <p className="mono-label keep-case h-when">{data.when_label} · {placeLine(data.invite.fields.where, data.invite.fields.area)}</p>
       <Counts counts={data.counts} occasion={data.invite.occasion} />

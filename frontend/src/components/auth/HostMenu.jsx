@@ -10,7 +10,7 @@ const Signed = () => {
   const initial = (user?.firstName || user?.primaryEmailAddress?.emailAddress || "?")[0].toUpperCase();
   return (
     <nav className="host-menu" data-testid={HOSTAUTH.menu}>
-      <Link to="/parties" className="host-menu-link" data-testid={HOSTAUTH.myParties}>my parties</Link>
+      <Link to="/parties" className="host-menu-link" data-testid={HOSTAUTH.myParties}>my invites</Link>
       <DropdownMenu>
         <DropdownMenuTrigger className="host-initial" aria-label={`account menu for ${user?.fullName || "you"}`} data-testid={HOSTAUTH.initial}>
           {initial}

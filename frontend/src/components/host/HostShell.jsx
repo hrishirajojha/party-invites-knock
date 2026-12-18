@@ -18,7 +18,7 @@ export const HostShell = ({ children, testId }) => (
 
 export const Refused = ({ error }) => (
   <HostShell testId={HOSTAUTH.refused}>
-    <h1 className="headline">Not <em>your party</em></h1>
-    <p className="form-error" data-testid={HOSTAUTH.refusedText}>{error?.response?.status === 404 ? "This party isn't on your account." : "Couldn't open this party. Try again."}</p>
+    <h1 className="headline">Not <em>your invite</em></h1>
+    <p className="form-error" data-testid={HOSTAUTH.refusedText}>{error?.response?.status === 404 ? "This invite isn't on your account." : "Couldn't open this invite. Try again."}</p>
   </HostShell>
 );

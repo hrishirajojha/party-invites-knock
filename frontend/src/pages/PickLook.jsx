@@ -17,9 +17,11 @@ const Tabs = ({ tab, setTab }) => (
   </div>
 );
 
+const WEDDINGS = ["indian_wedding", "us_wedding"];
+// on a wedding page only the two weddings are offered, so no party wording shows in the wedding flow
 const OccasionPills = ({ current, occasions }) => (
   <div className="occ-pills">
-    {occasions.map((o) => o.live ? (
+    {occasions.filter((o) => !WEDDINGS.includes(current) || WEDDINGS.includes(o.id)).map((o) => o.live ? (
       <Link key={o.id} to={`/make/${o.id}`} className={`pill ${o.id === current ? "pill-lime" : ""}`}
         data-testid={MAKER.occasionPill(o.id)}>{o.label.toLowerCase()}</Link>
     ) : (

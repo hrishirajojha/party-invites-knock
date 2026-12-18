@@ -195,3 +195,10 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - US wedding host page, parties list and CSV say attending / not attending (no maybe).
 - Browser tests (iter31_inspo_people.py) passed for Indian+US at 390 and 1280; sheet at /review/wedding-inspiration-v2.jpg.
 - Tried and removed: failing looks that show "left-out" items (it conflicted with the setting and failed every US option).
+
+## 2026-12-18 Wedding names + wording
+- Weddings: "bride's name" then "groom's name" boxes (WeddingNames in WeddingFields.jsx) in while-you-wait, style step and details step; heading "Asha & Ravi"; both required.
+- Wedding tagline example "together with their families"; no party wording in the wedding flow (occasion pills show only the two weddings; "my invites" nav; write-line is wedding-aware).
+- Pills: fire becomes flowers (no_fire), clothing words filtered out like people. Failed looks show only "try again" (generate hidden).
+- "4 looks didn't come out" root cause: session created 05:08 under old code; its attempts failed on the old band/panel check (05:09, 06:23) and during a 4-min window (06:35-06:39) with a too-strict "left-out items" check, since removed.
+- Browser test /app/tests/e2e/iter32_wedding_names.py: Indian+US at 390/1280 all pass. Sheet /review/wedding-names-and-options.jpg.

@@ -13,7 +13,7 @@ export const SAMPLE = {
   },
   indian_wedding: {
     title: "Asha & Ravi",
-    line: "with the blessings of our families",
+    line: "together with their families",
     when: "Sat 14 Feb · 7 pm",
     where: "address after you RSVP",
   },

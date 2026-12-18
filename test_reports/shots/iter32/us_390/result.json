@@ -1,0 +1,215 @@
+{
+ "kind": "us",
+ "width": 390,
+ "host": "ravi",
+ "steps": {
+  "not_owner_mode": {
+   "pass": true,
+   "info": ""
+  },
+  "three_added": {
+   "pass": true,
+   "info": ""
+  },
+  "analyze_ok_no_422": {
+   "pass": true,
+   "info": "status=200  in 4.8s"
+  },
+  "one_session_created": {
+   "pass": true,
+   "info": "25->26"
+  },
+  "brief_has_people_true": {
+   "pass": true,
+   "info": "True"
+  },
+  "people_note_shown": {
+   "pass": true,
+   "info": "Those pictures have people in them, so we kept the setting and left them out."
+  },
+  "chips_no_people_words": {
+   "pass": true,
+   "info": "chips=['white flowers', 'green foliage', 'soft garden light', 'floral garland', 'wedding setting', 'white roses', 'leafy greenery', 'string lights', 'blue-grey suit tones', 'bouquets', 'small stone chapel with bell tower', 'pink peonies', 'wooden barn rafters', 'flower arch', 'band instruments', 'wooden cross-back chairs'] bad=[]"
+  },
+  "style_note_no_people": {
+   "pass": true,
+   "info": "soft watercolor illustration with fine ink linework and paper texture. layout with a centered focal point, framed by flowers and greenery on the sides and a light open area at the top."
+  },
+  "name_boxes_while_you_wait": {
+   "pass": true,
+   "info": "bride's name=Asha | groom's name=Ravi"
+  },
+  "early_tagline_example": {
+   "pass": true,
+   "info": "together with their families"
+  },
+  "both_options_ready": {
+   "pass": true,
+   "info": "2 ready after 34s retries=0"
+  },
+  "no_fire_pills": {
+   "pass": true,
+   "info": "['white flowers', 'green foliage', 'soft garden light', 'floral garland', 'wedding setting', 'white roses', 'leafy greenery', 'string lights', 'blue-grey suit tones', 'bouquets', 'small stone chapel with bell tower', 'pink peonies', 'wooden barn rafters', 'flower arch', 'band instruments', 'wooden cross-back chairs']"
+  },
+  "no_party_words_inspiration": {
+   "pass": true,
+   "info": "[]"
+  },
+  "generate_shown_when_none_failed": {
+   "pass": true,
+   "info": ""
+  },
+  "option_A_saved": {
+   "pass": true,
+   "info": "/app/test_reports/inspo/us-390-option-A.jpg image/jpeg 571430B Barn chapel arch"
+  },
+  "option_B_saved": {
+   "pass": true,
+   "info": "/app/test_reports/inspo/us-390-option-B.jpg image/jpeg 654818B Barn arch garden"
+  },
+  "failed_shows_only_try_again": {
+   "pass": true,
+   "info": "2 looks didn't come out. try again"
+  },
+  "maker_opened_from_option": {
+   "pass": true,
+   "info": "https://party-invites-knock--8az0eb0z.preview.emergentagent.com/make/us_wedding/cx-bb32ff49b34a4954b3a187f034a2ce20"
+  },
+  "name_boxes_style_step": {
+   "pass": true,
+   "info": "bride's name=Asha | groom's name=Ravi"
+  },
+  "early_names_carried_in": {
+   "pass": true,
+   "info": "('Emma', 'James')"
+  },
+  "both_names_required": {
+   "pass": true,
+   "info": ""
+  },
+  "no_party_words_style_step": {
+   "pass": true,
+   "info": "[]"
+  },
+  "us_pairings": {
+   "pass": true,
+   "info": "['Timeless', 'Calligraphy', 'Romantic', 'Editorial', 'Coastal', 'Modern serif']"
+  },
+  "preview_two_names": {
+   "pass": true,
+   "info": "Emma\n& James\nTogether with their\nfamilies\nTHE DAY · THE TIME"
+  },
+  "name_boxes_details_step": {
+   "pass": true,
+   "info": "bride's name=Asha | groom's name=Ravi"
+  },
+  "details_names_filled": {
+   "pass": true,
+   "info": "('Emma', 'James')"
+  },
+  "details_tagline_example": {
+   "pass": true,
+   "info": "together with their families"
+  },
+  "registry_hotel_meal_fields": {
+   "pass": true,
+   "info": "{'field-registry': 1, 'field-hotel': 1, 'field-carry-input': 1}"
+  },
+  "create_enabled": {
+   "pass": true,
+   "info": ""
+  },
+  "no_party_words_details_step": {
+   "pass": true,
+   "info": "[]"
+  },
+  "make_my_invite_ok": {
+   "pass": true,
+   "info": "invite=DFosPtB status=200"
+  },
+  "invite_heading": {
+   "pass": true,
+   "info": "Emma & James"
+  },
+  "host_page_heading": {
+   "pass": true,
+   "info": "Emma & James guest list"
+  },
+  "no_party_words_host_page": {
+   "pass": true,
+   "info": "[]"
+  },
+  "no_party_words_guest_invite": {
+   "pass": true,
+   "info": "[]"
+  },
+  "invite_uses_custom_look": {
+   "pass": true,
+   "info": "None"
+  }
+ },
+ "brief": {
+  "keep": [
+   "white flowers",
+   "green foliage",
+   "soft garden light",
+   "floral garland",
+   "wedding setting"
+  ],
+  "decorations": [
+   "white roses",
+   "leafy greenery",
+   "string lights",
+   "blue-grey suit tones",
+   "bouquets"
+  ],
+  "drop": [
+   "small stone chapel with bell tower",
+   "pink peonies",
+   "wooden barn rafters",
+   "flower arch",
+   "band instruments",
+   "wooden cross-back chairs"
+  ],
+  "medium": "soft watercolor illustration with fine ink linework and paper texture",
+  "composition": "layout with a centered focal point, framed by flowers and greenery on the sides and a light open area at the top",
+  "mood": "romantic, warm, gentle, joyful",
+  "setting": "an outdoor wedding garden with flowers and greenery, plus a rustic barn and a small country chapel",
+  "has_people": true
+ },
+ "looks": [
+  {
+   "letter": "A",
+   "id": "cx-bb32ff49b34a4954b3a187f034a2ce20",
+   "name": "Barn chapel arch",
+   "path": "/app/test_reports/inspo/us-390-option-A.jpg",
+   "bytes": 571430,
+   "ctype": "image/jpeg"
+  },
+  {
+   "letter": "B",
+   "id": "cx-f5049bdd97074c1a9e2b4d0fb28bba52",
+   "name": "Barn arch garden",
+   "path": "/app/test_reports/inspo/us-390-option-B.jpg",
+   "bytes": 654818,
+   "ctype": "image/jpeg"
+  }
+ ],
+ "all_looks_status": [
+  "ready",
+  "ready"
+ ],
+ "invite_id": "DFosPtB",
+ "invite_public": {
+  "title": "Emma & James",
+  "template_id": null,
+  "events": [],
+  "registry_url": "https://example.com/TEST_registry",
+  "hotel_url": "https://example.com/TEST_hotel",
+  "meals": [
+   "chicken",
+   "fish",
+   "vegetarian"
+  ]
+ }
+}

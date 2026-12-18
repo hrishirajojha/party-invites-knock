@@ -30,7 +30,7 @@ export default function PartiesPage() {
   return (
     <HostShell testId={HOSTAUTH.partiesPage}>
       <Link to="/make/house_party" className="pill pill-ink pill-big parties-new" data-testid={HOSTAUTH.makeAnother}><Plus size={16} /> make another invite</Link>
-      <h1 className="headline">My <em>parties</em></h1>
+      <h1 className="headline">My <em>invites</em></h1>
       {isLoading ? <p className="mono-label">loading…</p> : data?.length ? (
         <ul className="party-list">{data.map((p, i) => <PartyRow key={p.id} p={p} i={i} />)}</ul>
       ) : <p className="field-hint" data-testid={HOSTAUTH.empty}>no parties yet. your invites show up here once you make one.</p>}

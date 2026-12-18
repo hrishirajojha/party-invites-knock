@@ -222,6 +222,7 @@ class LineIn(BaseModel):
     title: str = Field(min_length=1, max_length=60)
     when: str = Field(default="", max_length=40)
     dress_code: str = Field(default="", max_length=80)
+    occasion: str = Field(default="house_party", max_length=30)
 
 
 class SongIn(BaseModel):
@@ -281,7 +282,7 @@ def plus_limit(f: "PartyFields") -> int:
 
 
 def plus_error(n: int) -> str:
-    return "this party doesn't allow plus-ones" if n == 0 else f"this party allows up to {n} plus-one{'' if n == 1 else 's'}"
+    return "this invite doesn't allow plus-ones" if n == 0 else f"this invite allows up to {n} plus-one{'' if n == 1 else 's'}"
 
 
 def first_name(name: str) -> str:
@@ -316,7 +317,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         owner = bool(doc and user and doc.get("owner_id") == user["user_id"])
         linked = bool(doc and token and hmac.compare_digest(doc["manage_token_hash"], sha(token)))
         if not (owner or linked):
-            raise HTTPException(404, "This party isn't on your account")
+            raise HTTPException(404, "This invite isn't on your account")
         return doc
 
     async def studio_owner(token: Optional[str]) -> bool:
@@ -428,13 +429,16 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
     async def write_line(body: LineIn, request: Request):
         if not allow_line_call(client_ip(request)):
             raise HTTPException(429, "That's a lot of lines. Take a breather and try again in a few minutes.")
-        prompt = (f"Party name: {clean(body.title)}\nWhen: {format_when(body.when) or 'not set'}\n"
+        wedding = body.occasion in ("indian_wedding", "us_wedding")
+        kind = "wedding" if wedding else "party"
+        prompt = (f"{'The couple (bride & groom)' if wedding else 'Party name'}: {clean(body.title)}\nWhen: {format_when(body.when) or 'not set'}\n"
                   f"Dress code: {clean(body.dress_code) or 'none'}\n\n"
                   'Write the one-line invite tagline in three tones. Reply with JSON only: '
                   '{"sweet": "...", "funny": "...", "dramatic": "..."}. Each line 4 to 10 words, lowercase, '
-                  'no hashtags, no emoji, no quotation marks, do not repeat the party name.')
+                  f'no hashtags, no emoji, no quotation marks, do not repeat the {"names" if wedding else "party name"}.'
+                  + (' Warm and graceful wedding lines, never party slang.' if wedding else ''))
         chat = LlmChat(api_key=os.environ["EMERGENT_LLM_KEY"], session_id=str(uuid.uuid4()),
-                       system_message="You write short, witty party invitation lines. You answer with JSON only."
+                       system_message=f"You write short, warm {kind} invitation lines. You answer with JSON only."
                        ).with_model("anthropic", "claude-sonnet-5-5")
         try:
             text = await chat.send_message(UserMessage(text=prompt))
