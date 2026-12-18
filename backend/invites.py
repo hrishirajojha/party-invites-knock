@@ -96,6 +96,7 @@ class PartyFields(BaseModel):
     place: Optional[PlaceIn] = None
     dress_code: str = Field(default="", max_length=80)
     bring: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default=[], max_length=15)
+    bring_none: bool = False  # "nothing, just yourselves": no list, no claiming
     carry: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default=[], max_length=12)  # outdoor: what guests should carry
     plus_ones_max: Optional[int] = Field(default=None, ge=0, le=5)  # None means the default of 5
     # birthday: title is whose birthday; the age can join it in the heading ("Riya turns 25")
@@ -110,6 +111,12 @@ class PartyFields(BaseModel):
     # Indian wedding: optional "with the blessings of" both families
     bride_family: str = Field(default="", max_length=40)
     groom_family: str = Field(default="", max_length=40)
+
+    @model_validator(mode="after")
+    def _none_clears(self):
+        if self.bring_none:
+            self.bring = []
+        return self
 
     @field_validator("events")
     @classmethod
@@ -582,7 +589,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             "opening": Template.from_mongo(opening).public() if opening else None,
             "title": heading(f), "name": f.title, "turning": f.turning, "gifts": f.gifts, "line": f.line, "when": f.when, "when_label": format_when(f.when),
             "dress_code": f.dress_code, "song": inv.song, "plus_ones_max": plus_limit(f),
-            "bring": [{"item": i, "claimed_by": claimed.get(i)} for i in f.bring], "carry": f.carry,
+            "bring": [{"item": i, "claimed_by": claimed.get(i)} for i in f.bring], "bring_none": f.bring_none, "carry": f.carry,
             "registry_url": f.registry_url, "hotel_url": f.hotel_url, "meals": f.meals, "blessing": blessing(f) if inv.occasion == "indian_wedding" else "",
             # each event's exact place shows once the guest says they're coming to it
             "events": [{"key": e.key, "label": EVENT_LABELS[e.key], "when": e.when, "when_label": format_when(e.when), "dress": e.dress,

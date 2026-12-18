@@ -52,6 +52,7 @@ export const InviteDetails = ({ inv }) => (
         <ul className="g-bring">{inv.carry.map((c) => <li key={c}>{c}</li>)}</ul>
       </Row>
     )}
+    {inv.bring_none && inv.bring.length === 0 && <Row label="what to bring" testId="guest-bring-none">just bring yourselves</Row>}
     {inv.bring.length > 0 && (
       <Row label="what to bring">
         <ul className="g-bring">

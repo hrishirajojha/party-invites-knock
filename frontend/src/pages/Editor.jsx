@@ -16,7 +16,7 @@ import { HIDDEN_WHERE } from "@/config/occasions";
 import { MAKER } from "@/constants/testIds";
 import { MakerTop } from "@/components/maker/MakerTop";
 import { Field } from "@/components/maker/Field";
-import { BringList } from "@/components/maker/BringList";
+import { BringList, BRING_MAX, mergeItems } from "@/components/maker/BringList";
 import { BirthdayFields, birthdayHeading } from "@/components/maker/BirthdayFields";
 import { FamiliesField, WeddingEvents, WeddingNames, eventsReady, resolveEvents, splitNames } from "@/components/maker/WeddingFields";
 import { WEDDINGS, weddingExtras } from "@/lib/wedding";
@@ -30,7 +30,7 @@ import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText, useFontsTick } from "@/components/invite/InviteText";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-const EMPTY = { title: "", line: "", when: "", where: "", area: "", place: null, dress_code: "", bring: [], carry: [], plus_ones_max: null,
+const EMPTY = { title: "", line: "", when: "", where: "", area: "", place: null, dress_code: "", bring: [], bring_none: false, carry: [], plus_ones_max: null,
   turning: null, show_age: true, gifts: "", events: [], registry_url: "", hotel_url: "", meals: [], bride_family: "", groom_family: "" };
 const LINK = /^https:\/\/\S+$/;
 const linkOk = (v) => !v || LINK.test(v.trim());
@@ -109,6 +109,16 @@ export default function EditorPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (k) => (v) => setFields((f) => ({ ...f, [k]: v }));
+  const drafts = useRef({});
+  // text typed into a list box but never added still counts when the host moves on
+  const withDrafts = (f) => {
+    const out = { ...f };
+    for (const [kind, text] of Object.entries(drafts.current)) {
+      if (text?.trim()) { out[kind] = mergeItems(out[kind] || [], text, BRING_MAX[kind]); if (kind === "bring") out.bring_none = false; }
+    }
+    drafts.current = {};
+    return out;
+  };
   const resumed = useRef(false);
   useEffect(() => {
     if (draft && isLoaded && isSignedIn && ready_ && !resumed.current) { resumed.current = true; create(); }
@@ -130,15 +140,18 @@ export default function EditorPage() {
   const ready = basicsDone && songOk !== false && linksOk;
   const hint = !linksOk ? "links need to start with https://" : !basicsDone ? (wedding ? "the bride's and groom's names, the main venue and, for each event switched on, when and where are needed" : `${nameLabel}, when and where are needed`)
     : songOk === false ? "the song link doesn't work. fix it or clear the field to continue" : null;
+  const fieldsNow = fields;
   function create() {
+    const fields = withDrafts(fieldsNow);
+    setFields(fields);
     if (!isSignedIn) {
       draftStore.save(templateId, { fields, pick, song, clip, songMeta });
       navigate(`/sign-in?next=${encodeURIComponent(`/make/${occasion}/${templateId}?resume=1`)}`);
       return;
     }
-    send();
+    send(fields);
   }
-  async function send() {
+  async function send(fields = fieldsNow) {
     setBusy(true); setError("");
     try {
       const inspoToken = custom ? inspoStore.getSession()?.token : null;
@@ -159,7 +172,7 @@ export default function EditorPage() {
           <Preview template={template} variant={0} fields={fields} layout={layout} local={step === "style" && !!spot} occasion={occasion} />
           <div className="editor-side">
             {step === "details" && (
-              <button type="button" className="pill" onClick={() => setStep("style")} data-testid={MAKER.editStyle}>change text style</button>
+              <button type="button" className="pill" onClick={() => { setFields(withDrafts(fields)); setStep("style"); }} data-testid={MAKER.editStyle}>change text style</button>
             )}
             <p className="field-hint preview-hint">tap the preview to see it full size</p>
           </div>
@@ -198,7 +211,7 @@ export default function EditorPage() {
               <TextInput id="f-dress" value={fields.dress_code} onChange={set("dress_code")} maxLength={80} placeholder="all black, one sparkle" testId={MAKER.dress} />
             </Field>
           </>}
-          {!usWedding && !wedding && <BringList items={fields.bring} onChange={set("bring")} />}
+          {!usWedding && !wedding && <BringList items={fields.bring} onChange={set("bring")} drafts={drafts} none={fields.bring_none} onNone={set("bring_none")} />}
           {usWedding && <>
             <Field label="registry link (optional)" htmlFor="f-registry">
               <TextInput id="f-registry" value={fields.registry_url} onChange={set("registry_url")} maxLength={300} placeholder="https://…" testId={MAKER.registry} />
@@ -206,12 +219,12 @@ export default function EditorPage() {
             <Field label="hotel block link (optional)" htmlFor="f-hotel">
               <TextInput id="f-hotel" value={fields.hotel_url} onChange={set("hotel_url")} maxLength={300} placeholder="https://…" testId={MAKER.hotel} />
             </Field>
-            <BringList kind="meals" items={fields.meals} onChange={set("meals")} />
+            <BringList kind="meals" items={fields.meals} onChange={set("meals")} drafts={drafts} />
           </>}
-          {occasion === "outdoor_party" && <BringList kind="carry" items={fields.carry || []} onChange={set("carry")} />}
+          {occasion === "outdoor_party" && <BringList kind="carry" items={fields.carry || []} onChange={set("carry")} drafts={drafts} />}
           <PlusLimit value={fields.plus_ones_max ?? null} onChange={set("plus_ones_max")} />
           <SongField value={song} onChange={setSong} onStatus={setSongOk} clip={clip} onClip={setClip} meta={songMeta} onMeta={setSongMeta} />
-          {error && <FailNote text={error} onRetry={send} testId={MAKER.formError} />}
+          {error && <FailNote text={error} onRetry={() => send()} testId={MAKER.formError} />}
           <button type="button" className="pill pill-ink pill-big" disabled={!ready || busy} onClick={create} data-testid={MAKER.create}>
             {busy && <Loader2 size={16} className="spin" />} make my invite
           </button>
