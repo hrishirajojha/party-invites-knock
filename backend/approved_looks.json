@@ -870,53 +870,288 @@
    }
   ]
  },
- "open-house-door-red-1": {
+ "open-birthday-cake": {
+  "align": "center",
+  "approved": true,
+  "cake": true,
+  "effect": "cake",
+  "flames": [
+   {
+    "x": 26.3,
+    "y": 41.4
+   },
+   {
+    "x": 34.7,
+    "y": 39.9
+   },
+   {
+    "x": 45.2,
+    "y": 40.4
+   },
+   {
+    "x": 57.5,
+    "y": 39.6
+   },
+   {
+    "x": 66.4,
+    "y": 40.1
+   },
+   {
+    "x": 73.9,
+    "y": 41.2
+   }
+  ],
+  "image_path": "knock-knock/art/open-birthday-cake/a223d0de6d.jpg",
+  "image_version": "a223d0de6d",
+  "kind": "opening",
+  "name": "Birthday cake (your pair)",
+  "occasion": "birthday",
+  "order": 6,
+  "out_path": "knock-knock/art/open-birthday-cake/out-2339e1411a.jpg",
+  "out_version": "2339e1411a",
+  "photo": true,
+  "prompt": "The host's own opening photos, used as they are.",
+  "text_areas": [
+   {
+    "h": 100,
+    "w": 100,
+    "x": 0,
+    "y": 0
+   },
+   {
+    "h": 40,
+    "w": 60,
+    "x": 20,
+    "y": 40
+   }
+  ],
+  "uploaded": true,
+  "variants": []
+ },
+ "open-christmas-gift": {
+  "align": "center",
+  "approved": true,
+  "cake": false,
+  "effect": "gift",
+  "group": "christmas",
+  "image_path": "knock-knock/art/open-christmas-gift/8974547b95.jpg",
+  "image_version": "8974547b95",
+  "kind": "opening",
+  "name": "Gift box",
+  "occasion": "seasonal_party",
+  "order": 4,
+  "out_path": "knock-knock/art/open-christmas-gift/out-fa7ff3f1ab.jpg",
+  "out_version": "fa7ff3f1ab",
+  "photo": true,
+  "prompt": "The host's own opening photos, used as they are.",
+  "text_areas": [
+   {
+    "h": 15,
+    "w": 79,
+    "x": 10,
+    "y": 36
+   },
+   {
+    "h": 25,
+    "w": 64,
+    "x": 18,
+    "y": 26
+   }
+  ],
+  "uploaded": true,
+  "variants": []
+ },
+ "open-house-party-photo": {
   "align": "center",
   "approved": true,
   "bell": {
-   "d": 6,
+   "d": 5,
    "x": 93.5,
    "y": 46
   },
+  "cake": false,
   "corners": [
    {
-    "x": 17,
+    "x": 18,
     "y": 7
    },
    {
-    "x": 84,
+    "x": 82,
     "y": 7
    },
    {
-    "x": 84,
-    "y": 86
+    "x": 82,
+    "y": 89
    },
    {
-    "x": 17,
-    "y": 86
+    "x": 18,
+    "y": 89
    }
   ],
+  "effect": "door",
   "hinge": "left",
-  "image_path": "knock-knock/art/open-house-door-red-1/963fcaaf40.jpg",
-  "image_version": "963fcaaf40",
+  "image_path": "knock-knock/art/open-house-party-photo/222deb7264.jpg",
+  "image_version": "222deb7264",
   "kind": "opening",
-  "name": "Red door (your photo)",
+  "name": "Red door (your pair)",
   "occasion": "house_party",
-  "order": 3,
+  "order": 0,
+  "out_path": "knock-knock/art/open-house-party-photo/out-b9b81b5572.jpg",
+  "out_version": "b9b81b5572",
   "photo": true,
-  "prompt": "The host's red door photo, used as it is.",
+  "prompt": "The host's own opening photos, used as they are.",
+  "sound_path": "knock-knock/sound/open-house-party-photo/ed70bc3269.mp3",
+  "sound_version": "ed70bc3269",
   "text_areas": [
    {
-    "h": 79,
-    "w": 67,
-    "x": 17,
+    "h": 82,
+    "w": 64,
+    "x": 18,
     "y": 7
    },
    {
-    "h": 4,
-    "w": 6,
-    "x": 90.5,
-    "y": 44
+    "h": 4.0,
+    "w": 5,
+    "x": 91.0,
+    "y": 43.5
+   }
+  ],
+  "uploaded": true,
+  "variants": []
+ },
+ "open-indian-doors": {
+  "align": "center",
+  "approved": true,
+  "cake": false,
+  "effect": "doors",
+  "image_path": "knock-knock/art/open-indian-doors/4652ae5df7.jpg",
+  "image_version": "4652ae5df7",
+  "kind": "opening",
+  "line": 50,
+  "name": "Carved doors",
+  "occasion": "indian_wedding",
+  "order": 2,
+  "out_path": "knock-knock/art/open-indian-doors/out-90a82eee6b.jpg",
+  "out_version": "90a82eee6b",
+  "photo": true,
+  "prompt": "The host's own opening photos, used as they are.",
+  "text_areas": [
+   {
+    "h": 84,
+    "w": 80,
+    "x": 10,
+    "y": 12
+   },
+   {
+    "h": 18,
+    "w": 10,
+    "x": 45,
+    "y": 52
+   }
+  ],
+  "uploaded": true,
+  "variants": []
+ },
+ "open-nye-bottle": {
+  "align": "center",
+  "approved": true,
+  "cake": false,
+  "effect": "cork",
+  "group": "new_year",
+  "image_path": "knock-knock/art/open-nye-bottle/e31bcc2ddf.jpg",
+  "image_version": "e31bcc2ddf",
+  "kind": "opening",
+  "name": "Champagne bottle",
+  "occasion": "seasonal_party",
+  "order": 5,
+  "out_path": "knock-knock/art/open-nye-bottle/out-fcf283d3cb.jpg",
+  "out_version": "fcf283d3cb",
+  "photo": true,
+  "prompt": "The host's own opening photos, used as they are.",
+  "text_areas": [
+   {
+    "h": 7,
+    "w": 12,
+    "x": 44,
+    "y": 20
+   },
+   {
+    "h": 12,
+    "w": 16,
+    "x": 42,
+    "y": 17
+   }
+  ],
+  "uploaded": true,
+  "variants": []
+ },
+ "open-outdoor-blanket": {
+  "align": "center",
+  "approved": true,
+  "cake": false,
+  "effect": "blanket",
+  "image_path": "knock-knock/art/open-outdoor-blanket/cf724858b4.jpg",
+  "image_version": "cf724858b4",
+  "kind": "opening",
+  "line": 50,
+  "name": "Picnic blanket",
+  "occasion": "outdoor_party",
+  "open_area": {
+   "h": 71,
+   "w": 94,
+   "x": 2,
+   "y": 15
+  },
+  "order": 1,
+  "out_path": "knock-knock/art/open-outdoor-blanket/out-557f63cb01.jpg",
+  "out_version": "557f63cb01",
+  "photo": true,
+  "prompt": "The host's own opening photos, used as they are.",
+  "text_areas": [
+   {
+    "h": 34,
+    "w": 60,
+    "x": 20,
+    "y": 33
+   },
+   {
+    "h": 20,
+    "w": 40,
+    "x": 30,
+    "y": 40
+   }
+  ],
+  "uploaded": true,
+  "variants": []
+ },
+ "open-us-envelope": {
+  "align": "center",
+  "approved": true,
+  "cake": false,
+  "effect": "envelope",
+  "image_path": "knock-knock/art/open-us-envelope/6a6b3746e1.jpg",
+  "image_version": "6a6b3746e1",
+  "kind": "opening",
+  "line": 34,
+  "name": "Wax seal envelope",
+  "occasion": "us_wedding",
+  "order": 3,
+  "out_path": "knock-knock/art/open-us-envelope/out-6a6b3746e1.jpg",
+  "out_version": "6a6b3746e1",
+  "photo": true,
+  "prompt": "The host's own opening photos, used as they are.",
+  "text_areas": [
+   {
+    "h": 19,
+    "w": 92,
+    "x": 4,
+    "y": 15
+   },
+   {
+    "h": 10,
+    "w": 22,
+    "x": 39,
+    "y": 49
    }
   ],
   "uploaded": true,

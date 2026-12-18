@@ -4,6 +4,7 @@ import { DoorOpen, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { failToast } from "@/lib/failToast";
 import { STUDIO } from "@/constants/testIds";
+import { FileSwap } from "@/components/studio/PairCard";
 import { ArtFrame } from "@/components/invite/ArtFrame";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DoorOpening } from "@/components/guest/DoorOpening";
@@ -74,6 +75,7 @@ export const OpeningCard = ({ t, token, onChanged }) => {
       <p className="mono-label s-readout" data-testid={STUDIO.cornerReadout(t.id)}>
         door {corners.map((c) => `${c.x}·${c.y}`).join("  ")}
       </p>
+      {t.effect && <FileSwap t={t} token={token} onChanged={onChanged} />}
       <div className="s-row"><BellSize templateId={t.id} bell={bell} onChange={setBell} /></div>
       <div className="s-row">
         <HingePick id={t.id} hinge={hinge} setHinge={setHinge} />

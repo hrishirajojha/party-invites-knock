@@ -740,3 +740,93 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .s-cake-art img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .s-cake-dot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 2px solid var(--lime); background: rgba(21, 19, 15, 0.45); cursor: pointer; }
 .s-cake-upload { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
+
+/* openings from the host's photo pairs */
+.pair-open, .pair-closed { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background-size: 100% 100%; pointer-events: none; }
+.pair-3d { position: absolute; inset: 0; perspective: 1400px; transform-style: preserve-3d; pointer-events: none; }
+.pair-3d > div, .gift-bow, .cork, .blanket-reveal { position: absolute; background-repeat: no-repeat; }
+.pair-tap { position: absolute; z-index: 5; background: transparent; border: 0; border-radius: 50%; cursor: pointer; min-width: 44px; min-height: 44px; }
+.pair-stage:not(.is-closed) .pair-tap { pointer-events: none; }
+.door-invite { z-index: 4; }
+/* the double doors swing inward from the centre */
+.pair-leaf { transition: transform 0.9s cubic-bezier(0.45, 0, 0.25, 1), filter 0.9s ease; backface-visibility: hidden; }
+.leaf-l { transform-origin: 0 50%; } .leaf-r { transform-origin: 100% 50%; }
+.fx-doors.is-go .leaf-l, .fx-doors.is-open .leaf-l, .fx-doors.is-enter .leaf-l { transform: rotateY(78deg); filter: brightness(0.7); }
+.fx-doors.is-go .leaf-r, .fx-doors.is-open .leaf-r, .fx-doors.is-enter .leaf-r { transform: rotateY(-78deg); filter: brightness(0.7); }
+/* the blanket unfolds in two folds while the grass cross-fades */
+.blanket-grass { position: absolute; inset: 0; background-size: 100% 100%; opacity: 0; transition: opacity 1s ease; pointer-events: none; }
+.fx-blanket:not(.is-closed) .blanket-grass { opacity: 1; }
+.blanket-reveal { clip-path: inset(var(--y0) var(--x1) var(--y1) var(--x0)); opacity: 0; }
+.fx-blanket.is-go .blanket-reveal { opacity: 1; animation: unfold 1s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
+.fx-blanket.is-open .blanket-reveal, .fx-blanket.is-enter .blanket-reveal { opacity: 1; clip-path: inset(0 0 0 0); }
+@keyframes unfold {
+  0% { clip-path: inset(var(--y0) var(--x1) var(--y1) var(--x0)); }
+  50% { clip-path: inset(var(--y0) 0 var(--y1) 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+.blanket-flap { backface-visibility: hidden; transform-origin: 100% 50%; }
+.fx-blanket.is-go .blanket-flap { animation: flap 1s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
+.fx-blanket.is-open .blanket-flap, .fx-blanket.is-enter .blanket-flap { opacity: 0; }
+@keyframes flap {
+  0% { transform: rotateY(0); opacity: 1; filter: brightness(1); }
+  45% { transform: rotateY(-90deg); opacity: 1; filter: brightness(0.75); }
+  50% { transform: rotateY(-90deg); opacity: 0; transform-origin: 50% 100%; }
+  100% { transform: rotateX(90deg); opacity: 0; }
+}
+/* the envelope: its flap starts folded down over the envelope and folds back up */
+.env-sheet { position: absolute; left: 0; right: 0; top: 0; background-size: 100% 400%; background-position: 50% 100%; transform: scaleY(-1);
+  transition: opacity 0.5s ease 0.15s; pointer-events: none; }
+.env-flap { transform: rotateX(180deg); transition: transform 0.62s cubic-bezier(0.45, 0, 0.25, 1); filter: brightness(1.04) drop-shadow(0 -3px 4px rgba(0, 0, 0, 0.18));
+  clip-path: polygon(0 100%, 50% 0, 100% 88%, 100% 100%); }
+.fx-envelope:not(.is-closed):not(.is-tap) .env-flap { transform: rotateX(0); }
+.fx-envelope:not(.is-closed):not(.is-tap) .env-sheet { opacity: 0; }
+.env-initials { position: absolute; z-index: 3; transform: translate(-50%, -50%); font: 400 clamp(1.3rem, 6.5vw, 2.1rem)/1 "Pinyon Script", "Great Vibes", cursive;
+  color: #E9C9A0; text-shadow: 0 1px 1px rgba(60, 10, 10, 0.6); pointer-events: none; display: grid; }
+.env-initials b { grid-area: 1 / 1; font-weight: 400; transition: transform 0.4s ease, opacity 0.4s ease; }
+.env-initials b:first-child { clip-path: inset(0 0 50% 0); } .env-initials b:last-child { clip-path: inset(50% 0 0 0); }
+.fx-envelope:not(.is-closed) .env-initials b:first-child { transform: translate(-6%, -40%) rotate(-8deg); opacity: 0; }
+.fx-envelope:not(.is-closed) .env-initials b:last-child { transform: translate(4%, 12%) rotate(5deg); }
+.env-crack { position: absolute; z-index: 3; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; }
+.env-crack path { fill: none; stroke: #2A0A0A; stroke-width: 1.6; }
+.fx-envelope.is-tap .env-crack, .fx-envelope.is-go .env-crack { opacity: 1; transition: opacity 0.12s ease; }
+/* the gift: the bow loosens, the lid lifts, golden light floods out and settles on the open box */
+.gift-lid { transform-origin: 50% 100%; transition: transform 0.5s cubic-bezier(0.45, 0, 0.25, 1); }
+.gift-bow { transition: transform 0.45s ease, opacity 0.3s ease; transform-origin: 50% 60%; }
+.fx-gift.is-go .gift-lid { transform: translateY(-5%) rotateX(14deg); }
+.fx-gift.is-go .gift-bow, .fx-gift.is-tap .gift-bow { transform: translateY(-6%) scale(1.07, 0.94) rotate(-3deg); }
+.gift-light { position: absolute; inset: 0; opacity: 0; pointer-events: none; z-index: 2;
+  background: radial-gradient(circle at var(--gx) var(--gy), #FFF3C9 0%, #FFD772 30%, rgba(255, 196, 80, 0.85) 60%, rgba(255, 180, 60, 0.6) 100%); }
+.fx-gift.is-go .gift-light { opacity: 1; transition: opacity 0.3s ease-in 0.2s; }
+.fx-gift.is-open .gift-light { opacity: 0.35; transition: opacity 0.4s ease; }
+.fx-gift.is-enter .gift-light { opacity: 0; transition: opacity 0.5s ease; }
+.fx-gift.is-open .pair-closed, .fx-gift.is-enter .pair-closed, .fx-gift.is-open .gift-lid, .fx-gift.is-enter .gift-lid,
+.fx-gift.is-open .gift-bow, .fx-gift.is-enter .gift-bow { opacity: 0; transition: none; }
+/* the bottle: the cork pops out of frame, foam and gold confetti burst */
+.cork { transition: transform 0.45s cubic-bezier(0.55, 0, 0.8, 0.4); }
+.fx-cork:not(.is-closed) .cork { transform: translateY(-160vh) rotate(38deg); }
+.fx-cork .pair-closed { transition: opacity 0.18s ease 0.08s; }
+.fx-cork:not(.is-closed) .pair-closed { opacity: 0; }
+.fx-cork:not(.is-closed) .cork { opacity: 1; }
+.cork-burst { position: absolute; width: 0; height: 0; z-index: 3; pointer-events: none; }
+.foam { position: absolute; left: -3rem; top: -4rem; width: 6rem; height: 6rem; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgba(255, 252, 240, 0.95), rgba(255, 245, 220, 0) 70%); filter: blur(4px); }
+.fx-cork:not(.is-closed) .foam { animation: foam 0.7s ease-out forwards; }
+@keyframes foam { 0% { opacity: 0; transform: scale(0.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-3rem) scale(2.2); } }
+.pop-confetti i { position: absolute; width: 7px; height: 12px; border-radius: 2px; opacity: 0; background: linear-gradient(135deg, #FFE7A3, #D9A441);
+  transform: scale(var(--s)); }
+.fx-cork:not(.is-closed) .pop-confetti i { animation: confetti 1.4s cubic-bezier(0.2, 0.7, 0.4, 1) var(--t) forwards; }
+@keyframes confetti {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(var(--s)); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(540deg) scale(var(--s)); }
+}
+/* reduced motion: a simple fade from the closed photo to the open one */
+.pair-stage.rm:not(.is-closed) > .door-inner > *:not(.pair-open):not(.door-invite):not(.pair-tap),
+.pair-stage.rm:not(.is-closed) .pair-3d > div { opacity: 0 !important; transform: none !important; animation: none !important; transition: opacity 0.3s ease !important; }
+.pair-stage.rm .door-invite { transform: none; transition: opacity 0.4s ease; }
+.fx-doors.is-closed .pair-open, .fx-doors.is-tap .pair-open { filter: none; }
+.s-line { position: absolute; pointer-events: none; background: var(--lime); box-shadow: 0 0 0 1px rgba(21, 19, 15, 0.5); }
+.s-line-doors { top: 0; bottom: 0; width: 2px; margin-left: -1px; }
+.s-line-envelope { left: 0; right: 0; height: 2px; margin-top: -1px; }
+.s-swap { flex-wrap: wrap; }
+.s-audio { height: 36px; max-width: 100%; }

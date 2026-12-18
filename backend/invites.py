@@ -451,8 +451,9 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
     # ----- guest -----
     async def guest_payload(inv: Invite, me: Optional[Rsvp]) -> dict:
         t = await get_template(inv.template_id)
+        oq = {"group": t.get("group")} if inv.occasion == "seasonal_party" else {}
         opening = await db.templates.find_one({"occasion": inv.occasion, "kind": "opening", "approved": True,
-                                               "image_version": {"$ne": None}}, {"_id": 0})
+                                               "image_version": {"$ne": None}, **oq}, {"_id": 0})
         rsvps = await rsvps_for(inv.id)
         claimed = {x.claim: first_name(x.name) for x in rsvps if x.claim}
         f = inv.fields

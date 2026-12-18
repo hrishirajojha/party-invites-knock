@@ -4,6 +4,7 @@ import { Cake, Upload } from "lucide-react";
 import { api, artUrl } from "@/lib/api";
 import { failToast } from "@/lib/failToast";
 import { STUDIO } from "@/constants/testIds";
+import { FileSwap } from "@/components/studio/PairCard";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { CakeOpening } from "@/components/guest/CakeOpening";
 
@@ -77,6 +78,7 @@ export const CakeCard = ({ t, token, onChanged }) => {
             onClick={(e) => { e.stopPropagation(); setFlames(flames.filter((_, j) => j !== i)); }} data-testid={STUDIO.cakeDot(t.id, i)} />
         ))}
       </div>
+      <FileSwap t={t} token={token} onChanged={onChanged} />
       <p className="mono-label">{flames.length} flame{flames.length === 1 ? "" : "s"} · tap the photo to add one, a dot to remove it</p>
       <div className="s-row">
         <button type="button" className="pill" onClick={() => setTrying(true)} disabled={dirty || !t.out_url}

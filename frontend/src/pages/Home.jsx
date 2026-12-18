@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { MAKER } from "@/constants/testIds";
 import { MakerTop } from "@/components/maker/MakerTop";
-import { useLiveOccasions, useOpening } from "@/lib/queries";
+import { useLiveOccasions, useOpeningThumbs } from "@/lib/queries";
 import { artUrl } from "@/lib/api";
 import { Img } from "@/components/common/Img";
 
@@ -17,9 +17,7 @@ const CardBody = ({ o, thumb }) => (
 );
 
 export default function HomePage() {
-  const { data: door } = useOpening("house_party");
-  const { data: cake } = useOpening("birthday");
-  const thumbs = { house_party: door?.thumb_url, birthday: cake?.thumb_url };
+  const thumbs = useOpeningThumbs();
   const { occasions } = useLiveOccasions();
   return (
     <main className="maker maker-looks home fade-in">
@@ -34,7 +32,7 @@ export default function HomePage() {
         ) : (
           <div key={o.id} className="oc-card is-soon rise" style={{ animationDelay: `${i * 70}ms` }}
             aria-disabled="true" data-testid={MAKER.occasionCard(o.id)}>
-            <CardBody o={o} />
+            <CardBody o={o} thumb={thumbs[o.id] && artUrl(thumbs[o.id])} />
           </div>
         ))}
       </div>

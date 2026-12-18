@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { artUrl } from "@/lib/api";
 import { GUEST } from "@/constants/testIds";
-import { CHIME_MS, DONG_MS, chimeDelay, loadChime, playChime } from "@/lib/doorSound";
+import { CHIME_MS, DONG_MS, chimeDelay, loadChime, loadSound, playChime, playSound } from "@/lib/doorSound";
 
 // the door starts to swing on the chime's second note; the whole opening is over in under 2 seconds
 const SWING_MS = 900, ENTER_AFTER = 900, DONE_AFTER = 1500;
@@ -36,21 +36,24 @@ export const DoorOpening = ({ opening, children, onOpened }) => {
   const done = useRef(false);
   const [door, box] = opening.text_areas.length > 1 ? opening.text_areas : [{ x: 0, y: 0, w: 100, h: 100 }, opening.text_areas[0]];
   const bell = opening.bell || { x: box.x + box.w / 2, y: box.y + box.h / 2, d: box.w };
-  useEffect(() => { loadChime(); }, []);
+  // a door from the host's photo pair plays its own doorbell (or nothing) and opens onto the open photo
+  const own = !!opening.out_url;
+  const sound = opening.sound_url && artUrl(opening.sound_url);
+  useEffect(() => { if (!own) loadChime(); else if (sound) loadSound(sound); }, [own, sound]);
   const src = artUrl(opening.image_url);
   const inner = useRef(null);
   // hand the invite's last position to the full-screen invite, so it slides into place instead of jumping
   const finish = () => { if (!done.current) { done.current = true; onOpened(inner.current?.getBoundingClientRect().left ?? null); } };
   const ring = () => {
     if (stage !== "closed") return;
-    playChime();
+    if (!own) playChime(); else if (sound) playSound(sound, 0.7);
     try { navigator.vibrate?.(30); } catch { /* not every phone can */ }
     setStage("ring");
-    const open = DONG_MS + chimeDelay();
+    const open = own ? 200 : DONG_MS + chimeDelay();
     if (reduced()) { setTimeout(() => setStage("fade"), open); setTimeout(finish, open + 500); return; }
     setTimeout(() => setStage("open"), open);
     setTimeout(() => setStage("enter"), open + ENTER_AFTER);
-    setTimeout(finish, Math.max(open + DONE_AFTER, CHIME_MS));
+    setTimeout(finish, own ? open + DONE_AFTER : Math.max(open + DONE_AFTER, CHIME_MS));
   };
   // the invite starts as a small card in the doorway and comes forward to fill the screen
   const s = door.h / 100;
@@ -63,11 +66,13 @@ export const DoorOpening = ({ opening, children, onOpened }) => {
     <div className="door-wrap">
       <div className={`door-stage is-${stage}`} data-testid={GUEST.door} data-stage={stage}>
         <div className="door-inner" ref={inner} style={{ "--fx": fx }}>
-          <img className="door-wall" src={src} alt="A closed front door" draggable={false} />
-          <div className={`doorway hinge-${opening.hinge || "left"}`} style={{ ...rect(door), clipPath: clip }}><div className="doorway-glow" /><div className="doorway-shadow" /></div>
+          <img className={`door-wall ${own ? "door-closed-photo" : ""}`} src={src} alt="A closed front door" draggable={false} />
+          {own ? <img className="door-wall" src={artUrl(opening.out_url)} alt="" draggable={false}
+              style={{ clipPath: `polygon(${(opening.corners || []).map((c) => `${c.x}% ${c.y}%`).join(", ")})` }} data-testid={GUEST.doorOpenPhoto} />
+            : <div className={`doorway hinge-${opening.hinge || "left"}`} style={{ ...rect(door), clipPath: clip }}><div className="doorway-glow" /><div className="doorway-shadow" /></div>}
           <div className="door-3d"><Leaf opening={opening} src={src} door={door} /></div>
           {opening.front_url && <img className="door-front" src={artUrl(opening.front_url)} alt="" draggable={false} data-testid={GUEST.doorFront} />}
-          <div className="door-spill" style={{ left: pct(door.x - door.w * 0.12), top: pct(door.y + door.h - 1), width: pct(door.w * 1.24) }} />
+          {!own && <div className="door-spill" style={{ left: pct(door.x - door.w * 0.12), top: pct(door.y + door.h - 1), width: pct(door.w * 1.24) }} />}
           <div className="door-invite" style={{ "--from": from }}>{children}</div>
           <span className="bell-glow" style={{ ...at, width: pct(bell.d * 1.7) }} data-testid={GUEST.bellGlow} />
           <button type="button" className="door-bell" aria-label="ring the doorbell" onClick={ring}

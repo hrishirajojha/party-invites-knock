@@ -11,7 +11,8 @@ import { STUDIO } from "@/constants/testIds";
 import { PasscodeGate } from "@/components/studio/PasscodeGate";
 import { StudioCard } from "@/components/studio/StudioCard";
 import { OpeningCard } from "@/components/studio/OpeningCard";
-import { CakeCard, CakeUpload } from "@/components/studio/CakeCard";
+import { CakeCard } from "@/components/studio/CakeCard";
+import { PairCard } from "@/components/studio/PairCard";
 import { Upload } from "lucide-react";
 
 const TOKEN_KEY = "kk_studio_token";
@@ -100,19 +101,11 @@ const Group = ({ occasion, items, token, refresh }) => (
     <h2 className="s-group-title">{occasion.label} <span className="mono-label">{items.length} {{ opening: "opening", background: "background" }[items[0].kind] || "template"}{items.length === 1 ? "" : "s"} · {items.filter((t) => t.approved).length} approved</span></h2>
     {items[0].kind === "opening" && <DoorUpload token={token} refresh={refresh} />}
     <div className="s-grid">
-      {items.map((t) => (t.corners
-        ? <OpeningCard key={t.id} t={t} token={token} onChanged={refresh} />
+      {items.map((t) => (t.corners ? <OpeningCard key={t.id} t={t} token={token} onChanged={refresh} />
+        : t.cake ? <CakeCard key={t.id} t={t} token={token} onChanged={refresh} />
+        : t.effect ? <PairCard key={t.id} t={t} token={token} onChanged={refresh} />
         : <StudioCard key={t.id} t={t} token={token} onChanged={refresh} />))}
     </div>
-  </section>
-);
-
-// the birthday opening: hosts see Birthday only once one cake is approved
-const CakeGroup = ({ items, token, refresh }) => (
-  <section className="s-group">
-    <h2 className="s-group-title">Birthday opening <span className="mono-label">{items.length} cake{items.length === 1 ? "" : "s"} · {items.filter((t) => t.approved).length} approved</span></h2>
-    <CakeUpload token={token} refresh={refresh} />
-    <div className="s-grid">{items.map((t) => <CakeCard key={t.id} t={t} token={token} onChanged={refresh} />)}</div>
   </section>
 );
 
@@ -153,10 +146,9 @@ export default function StudioPage() {
         const items = data.filter((t) => t.kind === "template" && sec.match(t));
         return items.length ? <Group key={sec.label} occasion={sec} items={items} token={token} refresh={refresh} /> : null;
       })}
-      {data?.some((t) => t.kind === "opening" && !t.cake) && (
-        <Group occasion={{ label: "Openings" }} items={data.filter((t) => t.kind === "opening" && !t.cake)} token={token} refresh={refresh} />
+      {data?.some((t) => t.kind === "opening") && (
+        <Group occasion={{ label: "Openings" }} items={[...data.filter((t) => t.kind === "opening")].sort((a, b) => (b.effect ? 1 : 0) - (a.effect ? 1 : 0) || a.order - b.order)} token={token} refresh={refresh} />
       )}
-      {data && <CakeGroup items={data.filter((t) => t.cake)} token={token} refresh={refresh} />}
       {data?.some((t) => t.kind === "background") && (
         <Group occasion={{ label: "Backgrounds" }} items={data.filter((t) => t.kind === "background")} token={token} refresh={refresh} />
       )}

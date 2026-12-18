@@ -148,6 +148,10 @@ class Template(BaseModel):
     spaces: bool = False  # text_areas are blank spaces the artwork made for the text
     title_band: bool = False  # the first space is a title band for the party name alone
     cake: bool = False  # birthday opening: the lit cake (image) and the same cake blown out
+    effect: Optional[str] = None  # opening from the host's closed + open photos: door, blanket, doors, envelope, gift, cork, cake
+    line: Optional[float] = None  # the hinge or fold line, % (doors: the centre split across; envelope: the fold down)
+    sound_version: Optional[str] = None
+    open_area: Optional[TextArea] = None  # blanket: where the spread blanket lies in the open photo
     out_version: Optional[str] = None
     flames: list[Point] = []  # each candle flame, % of the image, found from the two photos
     approved: bool = False
@@ -169,8 +173,9 @@ class Template(BaseModel):
         if self.layers_version:
             d["leaf_url"] = f"/api/door-layer/{self.id}/leaf.png?v={self.layers_version}"
             d["front_url"] = f"/api/door-layer/{self.id}/front.png?v={self.layers_version}"
-        if self.cake:
-            d["out_url"] = f"/api/art/{self.id}/out?v={self.out_version}" if self.out_version else None
+        if self.out_version:
+            d["out_url"] = f"/api/art/{self.id}/out?v={self.out_version}"
+        d["sound_url"] = f"/api/sound/{self.id}?v={self.sound_version}" if self.sound_version else None
         if self.kind == "background":
             d["wide_url"] = f"/api/bg/{self.id}/wide/1280.jpg?v={self.wide_version}" if self.wide_version else None
         return d
@@ -193,6 +198,7 @@ class TemplatePatch(BaseModel):
     corners: Optional[list[Point]] = Field(default=None, min_length=4, max_length=4)
     hinge: Optional[Literal["left", "right"]] = None
     flames: Optional[list[Point]] = Field(default=None, max_length=40)
+    line: Optional[float] = Field(default=None, ge=0, le=100)
 
 
 class RegenIn(BaseModel):
@@ -429,7 +435,7 @@ async def measure_door(template_id: str, jpeg: bytes) -> None:
 PINS_FILE = ROOT_DIR / "approved_looks.json"
 PIN_FIELDS = ("approved", "image_path", "image_version", "wide_path", "wide_version", "text_areas", "prompt", "variants",
               "corners", "bell", "hinge", "plate", "spaces", "title_band", "plate_fit", "text_w", "object_bounds",
-              "cake", "out_path", "out_version", "flames", "photo", "uploaded", "name", "occasion", "kind", "order", "align")
+              "cake", "out_path", "out_version", "flames", "effect", "line", "group", "open_area", "sound_path", "sound_version", "bell", "hinge", "photo", "uploaded", "name", "occasion", "kind", "order", "align")
 
 
 async def pin_approvals() -> None:
@@ -476,10 +482,10 @@ async def studio_update(template_id: str, body: TemplatePatch):
         if not doc.get("wide_version"):
             raise HTTPException(400, "This background has no wide version yet")
         await db.templates.update_many({"kind": "background", "id": {"$ne": template_id}}, {"$set": {"approved": False}})
-    if fields.get("approved") and doc.get("kind") == "opening":  # one door per occasion
+    if fields.get("approved") and doc.get("kind") == "opening":  # one opening per occasion (and seasonal kind)
         if not doc.get("layers_version") and doc.get("corners"):
             raise HTTPException(400, "This door's layers aren't ready yet")
-        await db.templates.update_many({"kind": "opening", "occasion": doc["occasion"], "id": {"$ne": template_id}}, {"$set": {"approved": False}})
+        await db.templates.update_many({"kind": "opening", "occasion": doc["occasion"], "group": doc.get("group"), "id": {"$ne": template_id}}, {"$set": {"approved": False}})
     if "text_areas" in fields and len(fields["text_areas"]) != len(doc["text_areas"]):
         raise HTTPException(400, "Text area count must stay the same")
     if doc.get("corners") and ("corners" in fields or "bell" in fields):
@@ -700,9 +706,51 @@ def _area_all() -> dict:
     return {"x": 0, "y": 0, "w": 100, "h": 100}
 
 
+@api.get("/sound/{template_id}")
+async def opening_sound(template_id: str):
+    doc = await db.templates.find_one({"id": template_id, "kind": "opening"}, {"sound_path": 1, "sound_version": 1})
+    if not doc or not doc.get("sound_path"):
+        raise HTTPException(404, "No sound")
+    cached = ART_CACHE / f"{doc['sound_version']}.mp3"
+    if not cached.exists():
+        data, _ = await run_in_threadpool(get_object, doc["sound_path"])
+        cached.write_bytes(data)
+    return Response(content=cached.read_bytes(), media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
+@api.post("/studio/openings/{template_id}/file", dependencies=[Depends(require_studio)])
+async def replace_opening_file(template_id: str, which: Literal["closed", "open", "sound"], file: UploadFile = File(...)):
+    """Replace an opening's closed photo, open photo or sound with the host's own file, used as it is."""
+    doc = await db.templates.find_one({"id": template_id, "kind": "opening"}, {"_id": 0})
+    if not doc:
+        raise HTTPException(404, "Opening not found")
+    if which == "sound":
+        data = await file.read(MAX_DOOR_BYTES + 1)
+        if len(data) > MAX_DOOR_BYTES or not data:
+            raise HTTPException(400, "Use an mp3 under 15 MB")
+        version = hashlib.sha1(data).hexdigest()[:10]
+        path = f"{APP_NAME}/sound/{template_id}/{version}.mp3"
+        await run_in_threadpool(put_object, path, data, "audio/mpeg")
+        fields = {"sound_path": path, "sound_version": version}
+    else:
+        jpeg = await read_tall(file)
+        path, version = await store_jpeg(template_id, jpeg, "" if which == "closed" else "out-")
+        fields = {"image_path": path, "image_version": version} if which == "closed" else {"out_path": path, "out_version": version}
+    doc.update(fields)
+    if which != "sound" and doc.get("cake") and doc.get("out_path"):
+        fields["flames"] = await run_in_threadpool(find_flames, await load_art(doc),
+                                                   await load_art({"image_path": doc["out_path"], "image_version": doc["out_version"]}))
+    if which == "closed" and doc.get("corners"):
+        fields.update(await make_layers(doc, doc["corners"]))
+    fields["updated_at"] = now_iso()
+    await db.templates.update_one({"id": template_id}, {"$set": fields})
+    await pin_approvals()
+    return Template.from_mongo(await db.templates.find_one({"id": template_id}, {"_id": 0})).studio()
+
+
 @api.get("/art/{template_id}/out")
 async def cake_out(template_id: str):
-    doc = await db.templates.find_one({"id": template_id, "cake": True}, {"out_path": 1, "out_version": 1})
+    doc = await db.templates.find_one({"id": template_id, "kind": "opening"}, {"out_path": 1, "out_version": 1})
     if not doc or not doc.get("out_path"):
         raise HTTPException(404, "Artwork pending")
     try:
@@ -788,8 +836,9 @@ async def bg_image(template_id: str, shape: Literal["tall", "wide"], width: int)
 
 
 @api.get("/openings")
-async def public_openings(occasion: str):
-    docs = await db.templates.find({"occasion": occasion, "approved": True, "kind": "opening"}, {"_id": 0}).to_list(10)
+async def public_openings(occasion: str, group: Optional[str] = None):
+    q = {"occasion": occasion, "approved": True, "kind": "opening", **({"group": group} if group else {})}
+    docs = await db.templates.find(q, {"_id": 0}).to_list(10)
     return [Template.from_mongo(d).public() for d in docs]
 
 

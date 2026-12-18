@@ -13,6 +13,7 @@ import EditorPage from "@/pages/Editor";
 import ManagePage from "@/pages/Manage";
 import GuestPage from "@/pages/Guest";
 import StudioPage from "@/pages/Studio";
+import TryOpeningPage from "@/pages/TryOpening";
 import { PearlLayout } from "@/components/PearlLayout";
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
         {/* guests and the studio never load sign-in */}
         <Route path="/i/:id" element={<GuestPage />} />
         <Route path="/studio" element={<StudioPage />} />
+        <Route path="/try-opening/:occasion" element={<TryOpeningPage />} />
         <Route element={<ClerkAuthProvider><PearlLayout /></ClerkAuthProvider>}>
           <Route path="/" element={<HomePage />} />
           <Route path="/make/:occasion" element={<PickLookPage />} />

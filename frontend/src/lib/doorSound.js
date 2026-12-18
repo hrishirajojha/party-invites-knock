@@ -29,3 +29,26 @@ export const playChime = async () => {
     src.start();
   } catch { /* the door opens anyway */ }
 };
+
+// any opening's own recording (from the studio), decoded ahead of the tap; silent when there is none
+const sounds = {};
+export const loadSound = (url) => {
+  if (sounds[url]) return sounds[url];
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch { return Promise.resolve(null); }
+  sounds[url] = fetch(url).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).catch(() => null);
+  return sounds[url];
+};
+export const playSound = async (url, volume = 1) => {
+  try {
+    if (!ctx) return;
+    if (ctx.state !== "running") ctx.resume();
+    const buf = await loadSound(url);
+    if (!buf) return;
+    const src = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    gain.gain.value = volume;
+    src.buffer = buf;
+    src.connect(gain).connect(ctx.destination);
+    src.start();
+  } catch { /* the opening plays on without sound */ }
+};

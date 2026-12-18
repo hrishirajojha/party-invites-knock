@@ -30,11 +30,20 @@ export const useLookStyle = (id) =>
     queryFn: async () => (await api.get(`/looks/${id}/style`)).data,
   });
 
-export const useOpening = (occasion) =>
+export const useOpening = (occasion, group) =>
   useQuery({
-    queryKey: ["opening", occasion],
-    queryFn: async () => (await api.get("/openings", { params: { occasion } })).data[0] || null,
+    queryKey: ["opening", occasion, group || ""],
+    queryFn: async () => (await api.get("/openings", { params: { occasion, group } })).data[0] || null,
   });
+
+// each occasion card's thumbnail: its opening's closed photo (seasonal: the kind that is in season now)
+export const useOpeningThumbs = () => {
+  const { data: seasons } = useSeasons();
+  const ids = ["birthday", "house_party", "outdoor_party", "indian_wedding", "us_wedding"];
+  const per = ids.map((id) => useOpening(id).data); // eslint-disable-line react-hooks/rules-of-hooks
+  const seasonal = useOpening("seasonal_party", seasons?.[0]?.id).data;
+  return Object.fromEntries([...ids.map((id, i) => [id, per[i]?.thumb_url]), ["seasonal_party", seasons?.length ? seasonal?.thumb_url : null]]);
+};
 
 // an occasion that needs its opening shows as "coming soon" until that opening is approved
 export const useLiveOccasions = () => {

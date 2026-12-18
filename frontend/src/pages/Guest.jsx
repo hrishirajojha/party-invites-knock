@@ -10,6 +10,7 @@ import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText } from "@/components/invite/InviteText";
 import { ClosedCard, DoorOpening } from "@/components/guest/DoorOpening";
 import { CakeOpening } from "@/components/guest/CakeOpening";
+import { PairOpening } from "@/components/guest/PairOpening";
 import { InviteDetails, Notes } from "@/components/guest/InviteDetails";
 import { PlaySong } from "@/components/guest/PlaySong";
 import { RsvpBlock } from "@/components/guest/RsvpBlock";
@@ -82,11 +83,11 @@ export default function GuestPage() {
   }
   const onOpened = (fromLeft = null) => { setStartLeft(fromLeft); setOpened(true); window.scrollTo(0, 0); };
   if (!inv.opening) return <ClosedCard title={inv.title} theme={inv.theme} onOpened={onOpened} />;
-  const Opening = inv.opening.cake ? CakeOpening : DoorOpening;
+  const Opening = inv.opening.cake ? CakeOpening : inv.opening.corners ? DoorOpening : PairOpening;
   return (
     <div className="guest-bg guest-door" style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep }} data-testid={GUEST.page}>
       <div className="phone">
-        <Opening opening={inv.opening} onOpened={onOpened}><Card inv={inv} /></Opening>
+        <Opening opening={inv.opening} onOpened={onOpened} title={inv.title}><Card inv={inv} /></Opening>
       </div>
     </div>
   );
