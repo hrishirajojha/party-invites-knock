@@ -1,0 +1,52 @@
+{
+ "steps": {
+  "style_preview_monogram": {
+   "pass": true,
+   "info": "['आ · र']"
+  },
+  "style_preview_heading": {
+   "pass": true,
+   "info": "आशा & रवि"
+  },
+  "hindi_font_in_stack": {
+   "pass": true,
+   "info": "\"Great Vibes\", \"Tiro Devanagari Hindi\", serif"
+  },
+  "no_families_field_on_us": {
+   "pass": true,
+   "info": ""
+  },
+  "no_blessing_on_us": {
+   "pass": true,
+   "info": ""
+  },
+  "details_preview_monogram": {
+   "pass": true,
+   "info": "['आ · र']"
+  },
+  "invite_made": {
+   "pass": true,
+   "info": "g5oY4Sd"
+  },
+  "host_heading": {
+   "pass": true,
+   "info": "आशा & रवि guest list"
+  },
+  "guest_monogram": {
+   "pass": true,
+   "info": "['आ · र']"
+  },
+  "guest_heading": {
+   "pass": true,
+   "info": "आशा & रवि"
+  },
+  "guest_blessing": {
+   "pass": true,
+   "info": ""
+  },
+  "download_image": {
+   "pass": true,
+   "info": "553791B"
+  }
+ }
+}

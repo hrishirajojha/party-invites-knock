@@ -1,0 +1,48 @@
+{
+ "steps": {
+  "style_preview_monogram": {
+   "pass": true,
+   "info": "['E · J']"
+  },
+  "style_preview_heading": {
+   "pass": true,
+   "info": "Emma & James"
+  },
+  "no_families_field_on_us": {
+   "pass": true,
+   "info": ""
+  },
+  "no_blessing_on_us": {
+   "pass": true,
+   "info": ""
+  },
+  "details_preview_monogram": {
+   "pass": true,
+   "info": "['E · J']"
+  },
+  "invite_made": {
+   "pass": true,
+   "info": "ld1VHE0"
+  },
+  "host_heading": {
+   "pass": true,
+   "info": "Emma & James guest list"
+  },
+  "guest_monogram": {
+   "pass": true,
+   "info": "['E · J']"
+  },
+  "guest_heading": {
+   "pass": true,
+   "info": "Emma & James"
+  },
+  "guest_blessing": {
+   "pass": true,
+   "info": ""
+  },
+  "download_image": {
+   "pass": true,
+   "info": "557201B"
+  }
+ }
+}

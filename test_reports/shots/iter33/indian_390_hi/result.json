@@ -1,0 +1,52 @@
+{
+ "steps": {
+  "style_preview_monogram": {
+   "pass": true,
+   "info": "['आ · र']"
+  },
+  "style_preview_heading": {
+   "pass": true,
+   "info": "आशा & रवि"
+  },
+  "hindi_font_in_stack": {
+   "pass": true,
+   "info": "\"Cormorant Garamond\", \"Tiro Devanagari Hindi\", serif"
+  },
+  "families_field_shown": {
+   "pass": true,
+   "info": ""
+  },
+  "details_preview_blessing": {
+   "pass": true,
+   "info": "with the blessings of the Sharma family & the Verma family"
+  },
+  "details_preview_monogram": {
+   "pass": true,
+   "info": "['आ · र']"
+  },
+  "invite_made": {
+   "pass": true,
+   "info": "JXfwHqQ"
+  },
+  "host_heading": {
+   "pass": true,
+   "info": "आशा & रवि guest list"
+  },
+  "guest_monogram": {
+   "pass": true,
+   "info": "['आ · र']"
+  },
+  "guest_heading": {
+   "pass": true,
+   "info": "आशा & रवि"
+  },
+  "guest_blessing": {
+   "pass": true,
+   "info": "with the blessings of the Sharma family & the Verma family"
+  },
+  "download_image": {
+   "pass": true,
+   "info": "424107B"
+  }
+ }
+}

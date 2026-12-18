@@ -18,7 +18,8 @@ import { MakerTop } from "@/components/maker/MakerTop";
 import { Field } from "@/components/maker/Field";
 import { BringList } from "@/components/maker/BringList";
 import { BirthdayFields, birthdayHeading } from "@/components/maker/BirthdayFields";
-import { WeddingEvents, WeddingNames, eventsReady, splitNames } from "@/components/maker/WeddingFields";
+import { FamiliesField, WeddingEvents, WeddingNames, eventsReady, splitNames } from "@/components/maker/WeddingFields";
+import { WEDDINGS, weddingExtras } from "@/lib/wedding";
 import { PlusLimit } from "@/components/maker/PlusLimit";
 import { ToneWriter } from "@/components/maker/ToneWriter";
 import { SongField } from "@/components/maker/SongField";
@@ -30,7 +31,7 @@ import { InviteText, useFontsTick } from "@/components/invite/InviteText";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 const EMPTY = { title: "", line: "", when: "", where: "", area: "", place: null, dress_code: "", bring: [], carry: [], plus_ones_max: null,
-  turning: null, show_age: true, gifts: "", events: [], registry_url: "", hotel_url: "", meals: [] };
+  turning: null, show_age: true, gifts: "", events: [], registry_url: "", hotel_url: "", meals: [], bride_family: "", groom_family: "" };
 const LINK = /^https:\/\/\S+$/;
 const linkOk = (v) => !v || LINK.test(v.trim());
 // a wedding's main date and place (for the card and the share image) come from the wedding itself, else the first event
@@ -50,8 +51,8 @@ const Counted = ({ value, max, testId, ...rest }) => (
   </div>
 );
 
-const WEDDINGS = ["indian_wedding", "us_wedding"];
 const previewContent = (raw, occasion) => { const fields = withMainEvent(raw); return ({
+  ...weddingExtras(occasion, fields),
   title: fields.title ? birthdayHeading(fields) : WEDDINGS.includes(occasion) ? "Bride & Groom" : "Your party name", line: fields.line,
   when: formatWhen(fields.when) || "the day · the time", where: fields.where ? HIDDEN_WHERE : "",
 }); };
@@ -181,6 +182,7 @@ export default function EditorPage() {
             <Counted id="f-line" value={fields.line} onChange={set("line")} max={90} placeholder={birthday ? "come hungry, leave with cake" : wedding || usWedding ? "together with their families" : "bring your loudest laugh"} testId={MAKER.line} />
             <ToneWriter fields={fields} onPick={set("line")} occasion={occasion} />
           </Field>
+          {wedding && <FamiliesField fields={fields} set={set} />}
           {birthday && <BirthdayFields fields={fields} set={set} />}
           {wedding ? <WeddingEvents events={fields.events} update={(fn) => setFields((f) => ({ ...f, events: fn(f.events) }))} /> : <>
             <Field label="when">

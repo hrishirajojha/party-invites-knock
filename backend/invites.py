@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import csv
+import unicodedata
 import hashlib
 import hmac
 import io
@@ -106,6 +107,9 @@ class PartyFields(BaseModel):
     registry_url: Optional[str] = Field(default=None, max_length=300, pattern=r"^https://\S+$")
     hotel_url: Optional[str] = Field(default=None, max_length=300, pattern=r"^https://\S+$")
     meals: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default=[], max_length=6)
+    # Indian wedding: optional "with the blessings of" both families
+    bride_family: str = Field(default="", max_length=40)
+    groom_family: str = Field(default="", max_length=40)
 
     @field_validator("events")
     @classmethod
@@ -114,7 +118,7 @@ class PartyFields(BaseModel):
             raise ValueError("Each event can be added once")
         return sorted(v, key=lambda e: EVENT_KEYS.index(e.key))
 
-    @field_validator("title", "line", "where", "area", "dress_code", "when", "gifts")
+    @field_validator("title", "line", "where", "area", "dress_code", "when", "gifts", "bride_family", "groom_family")
     @classmethod
     def _clean(cls, v):
         return clean(v)
@@ -131,6 +135,40 @@ class PartyFields(BaseModel):
 
 def heading(f: "PartyFields") -> str:
     return f"{f.title} turns {f.turning}" if f.turning and f.show_age else f.title
+
+
+WEDDINGS = ("indian_wedding", "us_wedding")
+
+
+def initial(name: str) -> str:
+    """First letter with its marks (Hindi vowel signs); a half letter loses its virama. Same rule as the page."""
+    name = name.strip()
+    if not name:
+        return ""
+    out = name[0]
+    for ch in name[1:]:
+        if not unicodedata.category(ch).startswith("M"):
+            break
+        out += ch
+    return out.rstrip("\u094d").upper()
+
+
+def monogram(title: str) -> str:
+    """The couple's initials above the names: "A · R"."""
+    parts = [initial(p) for p in title.split(" & ", 1)]
+    return " · ".join(parts) if len(parts) == 2 and all(parts) else ""
+
+
+def blessing(f: "PartyFields") -> str:
+    fams = [x for x in (f.bride_family.strip(), f.groom_family.strip()) if x]
+    return f"with the blessings of {' & '.join(fams)}" if fams else ""
+
+
+def extras(occasion: str, f: "PartyFields") -> dict:
+    """Weddings: the monogram; Indian weddings: the optional families line."""
+    if occasion not in WEDDINGS:
+        return {}
+    return {"mono": monogram(f.title), "blessing": blessing(f) if occasion == "indian_wedding" else ""}
 
 
 class StyleIn(BaseModel):
@@ -394,6 +432,8 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         line: str = Field(default="", max_length=90)
         when: str = Field(default="", max_length=60)
         where: str = Field(default="", max_length=60)
+        mono: str = Field(default="", max_length=12)
+        blessing: str = Field(default="", max_length=110)
 
     @r.post("/layout")
     async def layout(body: LayoutIn):
@@ -404,7 +444,8 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         style = await resolve(t, body.style) if body.style else None
         if body.style and not style:
             raise HTTPException(400, "That text style isn't available for this look")
-        content = {"title": clean(body.title), "line": clean(body.line), "when": body.when, "where": body.where}
+        content = {"title": clean(body.title), "line": clean(body.line), "when": body.when, "where": body.where,
+                   "mono": clean(body.mono), "blessing": clean(body.blessing)}
         return await run_in_threadpool(layout_json, apply_style(t, style), 0, content)
 
     # ----- maker -----
@@ -508,7 +549,8 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         f = inv.fields
         where = place_line(f.where, f.area) if me and me.answer == "in" else None
         st, var = styled(t, inv)
-        layout = layout_json(st, var, {"title": heading(f), "line": f.line, "when": format_when(f.when), "where": where or HIDDEN_WHERE})
+        layout = layout_json(st, var, {"title": heading(f), "line": f.line, "when": format_when(f.when), "where": where or HIDDEN_WHERE,
+                                       **extras(inv.occasion, f)})
         return {
             "id": inv.id, "occasion": inv.occasion, "variant": 0 if inv.style else inv.variant,
             "template": apply_style(Template.from_mongo(t).public(), inv.style), "bg": await template_bg(t), "layout": layout,
@@ -517,7 +559,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             "title": heading(f), "name": f.title, "turning": f.turning, "gifts": f.gifts, "line": f.line, "when": f.when, "when_label": format_when(f.when),
             "dress_code": f.dress_code, "song": inv.song, "plus_ones_max": plus_limit(f),
             "bring": [{"item": i, "claimed_by": claimed.get(i)} for i in f.bring], "carry": f.carry,
-            "registry_url": f.registry_url, "hotel_url": f.hotel_url, "meals": f.meals,
+            "registry_url": f.registry_url, "hotel_url": f.hotel_url, "meals": f.meals, "blessing": blessing(f) if inv.occasion == "indian_wedding" else "",
             # each event's exact place shows once the guest says they're coming to it
             "events": [{"key": e.key, "label": EVENT_LABELS[e.key], "when": e.when, "when_label": format_when(e.when), "dress": e.dress,
                         "area": e.area, "where": place_line(e.where, e.area) if me and me.events.get(e.key) else None,
@@ -631,7 +673,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         return f"og2-{inv.id}-{t['image_version']}.jpg"
 
     def tall_key(inv: Invite, t: dict, qr: int) -> str:
-        return f"tall4-{inv.id}-{t['image_version']}-qr{1 if qr else 0}.jpg"
+        return f"tall5-{inv.id}-{t['image_version']}-qr{1 if qr else 0}.jpg"
 
     async def og_bytes(inv: Invite, t: dict) -> bytes:
         async def make():
@@ -642,7 +684,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
 
     async def tall_bytes(inv: Invite, t: dict, base: str, qr: int) -> bytes:
         content = {"title": heading(inv.fields), "line": inv.fields.line,
-                   "when": format_when(inv.fields.when), "where": HIDDEN_WHERE, "song": bool(inv.song)}
+                   "when": format_when(inv.fields.when), "where": HIDDEN_WHERE, "song": bool(inv.song), **extras(inv.occasion, inv.fields)}
 
         async def make():
             art = await load_art(t)

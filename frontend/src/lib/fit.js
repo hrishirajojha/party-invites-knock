@@ -63,13 +63,22 @@ const metas = (v, content, base, low, heavy, after) => {
   return out;
 };
 
+// the couple's initials, small and wide spaced above the names; the families line under the tagline
+const MONO_TRACK = 0.2;
+const mono = (v, content, base, low, heavy) => (content.mono ? [{ text: content.mono, family: v.display, italic: false, base, low, color: v.color,
+  lh: lineHeight("meta", v.display, content.mono), kind: "mono", heavy, track: DEVANAGARI.test(content.mono) ? 0 : MONO_TRACK }] : []);
+const blessingBlock = (v, content, base, low) => (content.blessing ? [{ text: content.blessing, family: v.accent, italic: true, base, low,
+  color: v.accent_color, lh: lineHeight("line", v.accent, content.blessing), kind: "blessing" }] : []);
+
 const blocks = (v, content, i, n, aw, W) => {
   const out = [];
   const k = isScript(v.display) ? 0.18 : v.caps ? 0.14 : 0.16;
   if (i === 0) {
     const title = v.caps ? (content.title || "").toUpperCase() : content.title || "";
+    out.push(...mono(v, content, 0.38 * k * aw, MIN_META * W, false));
     out.push({ text: title, family: v.display, italic: false, base: k * aw, low: MIN_TITLE * W, color: v.color, lh: lineHeight("title", v.display, title), kind: "title", heavy: HEAVY_TITLE.has(v.display) });
     if (content.line) out.push({ text: lineText(v, content), family: v.accent, italic: true, base: 0.52 * k * aw, low: MIN_LINE * W, color: v.accent_color, lh: lineHeight("line", v.accent, content.line), kind: "line" });
+    out.push(...blessingBlock(v, content, 0.4 * k * aw, MIN_META * W));
   }
   // the one line is about half the height of the party name; house party details are clearly smaller again
   if (n === 1 || i === 1) out.push(...metas(v, content, (house(v) ? 0.29 : 0.52) * k * aw, MIN_META * W, false, out.length > 0));
@@ -98,8 +107,10 @@ const boldBlocks = (v, content, i, n, iw, W) => {
       while (size > floor * W && !fits(size, k)) size *= 0.95;
       if (fits(size, k) && size >= floor * W) break;
     }
+    out.push(...mono(v, content, 0.38 * size, BOLD_MIN_META * W, true));
     out.push({ text: title, family: v.display, italic: false, base: size, low: BOLD_MIN_TITLE * W, color: v.color, lh: lineHeight("title", v.display, title), kind: "title", heavy: true });
     if (content.line) out.push({ text: lineText(v, content), family: v.accent, italic: true, base: 0.5 * size, low: BOLD_MIN_LINE * W, color: v.accent_color, lh: lineHeight("line", v.accent, content.line), kind: "line", heavy: !house(v) });
+    out.push(...blessingBlock(v, content, 0.36 * size, BOLD_MIN_META * W));
   }
   if (n === 1 || i === 1) {
     if (house(v)) out.push(...metas(v, content, Math.min(Math.max(MIN_META * W, 0.28 * size), 0.036 * W), MIN_META * W, false, out.length > 0));
@@ -127,9 +138,11 @@ const spaceBlocks = (v, content, space, iw, ih, W) => {
     return [{ text: title, family: v.display, italic: false, base: size, color: v.color, lh: lineHeight("title", v.display, title), kind: "title", heavy: true }];
   }
   const size = BOLD_MAX * W, out = [];
+  if (space === "panel" && title) out.push(...mono(v, content, 0.38 * size, 0, true));
   if (space === "panel" && title) out.push({ text: title, family: v.display, italic: false, base: size, color: v.color, lh: lineHeight("title", v.display, title), kind: "title", heavy: true });
   const lineSize = space === "panel" ? 0.5 * size : 1.4 * BOLD_META * W;
   if (content.line) out.push({ text: lineText(v, content), family: v.accent, italic: true, base: lineSize, color: v.accent_color, lh: lineHeight("line", v.accent, content.line), kind: "line", heavy: !house(v) });
+  out.push(...blessingBlock(v, content, 0.75 * lineSize, 0));
   const meta = house(v) ? 0.56 * lineSize : space === "panel" ? Math.max(BOLD_META * W, 0.52 * size) : BOLD_META * W * 1.1;
   out.push(...metas(v, content, meta, 0, true, out.length > 0));
   return out;

@@ -202,3 +202,8 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Pills: fire becomes flowers (no_fire), clothing words filtered out like people. Failed looks show only "try again" (generate hidden).
 - "4 looks didn't come out" root cause: session created 05:08 under old code; its attempts failed on the old band/panel check (05:09, 06:23) and during a 4-min window (06:35-06:39) with a too-strict "left-out items" check, since removed.
 - Browser test /app/tests/e2e/iter32_wedding_names.py: Indian+US at 390/1280 all pass. Sheet /review/wedding-names-and-options.jpg.
+
+## 2026-12-18 Monogram, families line, Hindi names
+- Weddings: monogram of the couple's initials ("A · R", Hindi "आ · र") above the names; same rule in backend/invites.py (monogram/initial) and frontend/src/lib/wedding.js; drawn as a "mono" block in render.py and fit.js (all three layouts).
+- Indian wedding: optional bride_family / groom_family fields (FamiliesField) -> "with the blessings of X & Y" under the tagline ("blessing" block); on preview, guest invite and download (tall5 cache key).
+- Test /app/tests/e2e/iter33_monogram.py: Indian 390 (Hindi names), Indian 1280 (Hindi names + families), US 390 (Hindi), US 1280 (English) all pass. Sheet /review/wedding-monogram-hindi.jpg.

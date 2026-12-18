@@ -183,6 +183,22 @@ def _metas(v: dict, content: dict, base: float, low: float, heavy: bool, after: 
     return out
 
 
+MONO_TRACK = 0.2  # the couple's initials, small and wide spaced above the names
+
+
+def _mono(v: dict, content: dict, base: float, low: float, heavy: bool) -> list:
+    m = content.get("mono")
+    if not m:
+        return []
+    return [(m, v["display"], False, base, low, v["color"], _lh("meta", v["display"], m), "mono", heavy,
+             0.0 if DEVANAGARI.search(m) else MONO_TRACK, False)]
+
+
+def _blessing(v: dict, content: dict, base: float, low: float) -> list:
+    b = content.get("blessing")
+    return [(b, v["accent"], True, base, low, v["accent_color"], _lh("line", v["accent"], b), "blessing", False, 0.0, False)] if b else []
+
+
 def _blocks(v: dict, content: dict, area_index: int, n_areas: int, aw: float, W: float):
     """(text, family, italic, base size, minimum size, colour, line height, kind, heavy, tracking, extra space above)"""
     blocks = []
@@ -190,11 +206,13 @@ def _blocks(v: dict, content: dict, area_index: int, n_areas: int, aw: float, W:
     if area_index == 0:
         title = content.get("title") or ""
         title = title.upper() if v["caps"] else title
+        blocks += _mono(v, content, 0.38 * k * aw, MIN_META * W, False)
         blocks.append((title, v["display"], False, k * aw, MIN_TITLE * W, v["color"], _lh("title", v["display"], title), "title",
                        v["display"] in HEAVY_TITLE, 0.0, False))
         if content.get("line"):
             blocks.append((_line(v, content), v["accent"], True, 0.52 * k * aw, MIN_LINE * W, v["accent_color"],
                            _lh("line", v["accent"], content["line"]), "line", False, 0.0, False))
+        blocks += _blessing(v, content, 0.4 * k * aw, MIN_META * W)
     if n_areas == 1 or area_index == 1:
         # the one line is about half the height of the party name; house party details are clearly smaller again
         blocks += _metas(v, content, (0.29 if _house(v) else 0.52) * k * aw, MIN_META * W, False, bool(blocks))
@@ -230,11 +248,13 @@ def _space_blocks(measure, v: dict, content: dict, space: str, iw: float, ih: fl
         return [(title, v["display"], False, size, size, v["color"], _lh("title", v["display"], title), "title", True, 0.0, False)]
     size = BOLD_MAX * W
     if space == "panel" and title:
+        blocks += _mono(v, content, 0.38 * size, 0.0, True)
         blocks.append((title, v["display"], False, size, 0.0, v["color"], _lh("title", v["display"], title), "title", True, 0.0, False))
     line_size = 0.5 * size if space == "panel" else 1.4 * BOLD_META * W
     if content.get("line"):
         blocks.append((_line(v, content), v["accent"], True, line_size, 0.0, v["accent_color"], _lh("line", v["accent"], content["line"]), "line",
                        not _house(v), 0.0, False))
+    blocks += _blessing(v, content, 0.75 * line_size, 0.0)
     meta = 0.56 * line_size if _house(v) else max(BOLD_META * W, 0.52 * size) if space == "panel" else BOLD_META * W * 1.1
     return blocks + _metas(v, content, meta, 0.0, True, bool(blocks))
 
@@ -256,10 +276,12 @@ def _bold_blocks(measure, v: dict, content: dict, area_index: int, n_areas: int,
                 size *= 0.95
             if fits(size, k) and size >= floor * W:
                 break
+        blocks += _mono(v, content, 0.38 * size, BOLD_MIN_META * W, True)
         blocks.append((title, v["display"], False, size, BOLD_MIN_TITLE * W, v["color"], _lh("title", v["display"], title), "title", True, 0.0, False))
         if content.get("line"):
             blocks.append((_line(v, content), v["accent"], True, 0.5 * size, BOLD_MIN_LINE * W, v["accent_color"],
                            _lh("line", v["accent"], content["line"]), "line", not _house(v), 0.0, False))
+        blocks += _blessing(v, content, 0.36 * size, BOLD_MIN_META * W)
     if n_areas == 1 or area_index == 1:
         if _house(v):
             blocks += _metas(v, content, min(max(MIN_META * W, 0.28 * size), 0.036 * W), MIN_META * W, False, bool(blocks))

@@ -6,6 +6,26 @@ import { MAKER } from "@/constants/testIds";
 export const EVENTS = [["haldi", "Haldi"], ["mehendi", "Mehendi"], ["sangeet", "Sangeet"], ["wedding", "Wedding"], ["reception", "Reception"]];
 const blank = (key) => ({ key, when: "", where: "", area: "", place: null, dress: "" });
 
+// Indian wedding, optional: "with the blessings of the Sharma family & the Verma family" under the tagline
+export const FamiliesField = ({ fields, set }) => (
+  <div className="field" data-testid="families-field">
+    <span className="mono-label">with the blessings of (optional)</span>
+    <div className="wedding-names">
+      <div className="field">
+        <label className="mono-label" htmlFor="f-bride-family">bride's family</label>
+        <input id="f-bride-family" className="ink-input" maxLength={40} value={fields.bride_family || ""} placeholder="the Sharma family"
+          onChange={(e) => set("bride_family")(e.target.value)} data-testid="field-bride-family" />
+      </div>
+      <div className="field">
+        <label className="mono-label" htmlFor="f-groom-family">groom's family</label>
+        <input id="f-groom-family" className="ink-input" maxLength={40} value={fields.groom_family || ""} placeholder="the Verma family"
+          onChange={(e) => set("groom_family")(e.target.value)} data-testid="field-groom-family" />
+      </div>
+      <p className="field-hint wedding-names-hint">shows under the tagline; type in English or Hindi</p>
+    </div>
+  </div>
+);
+
 // two names in English or Hindi; the heading reads "Asha & Ravi"
 export const splitNames = (title = "") => { const [a = "", ...b] = title.split(" & "); return [a, b.join(" & ")]; };
 export const WeddingNames = ({ title, onChange, ids = { a: "f-name-a", b: "f-name-b" }, testIds = { a: MAKER.nameA, b: MAKER.nameB } }) => {
