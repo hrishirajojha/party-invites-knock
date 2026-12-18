@@ -19,13 +19,15 @@ from pathlib import Path
 from typing import Annotated, Literal, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pymongo.errors import DuplicateKeyError
 from starlette.concurrency import run_in_threadpool
 
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 from clerk_auth import require_user
+from emailer import app_url
+from storage import APP_NAME, get_object, put_object
 from hosts import ensure_host, notify_host, optional_user
 from maps import is_share_link, maps_link, place_line, street_line
 from render import dominant_color, format_when, layout_json, render_og, render_tall
@@ -36,6 +38,13 @@ RENDER_CACHE = Path("/tmp/knock_render_cache")
 RENDER_CACHE.mkdir(exist_ok=True)
 ALPHABET = string.ascii_letters + string.digits
 HIDDEN_WHERE = "address unlocks when you RSVP"
+# link-preview fetchers (WhatsApp, Facebook, iMessage, X, Slack, Telegram, LinkedIn, Discord, search engines); people never see the tag page
+PREVIEW_BOT = re.compile(r"facebookexternalhit|facebot|whatsapp|twitterbot|slackbot|telegrambot|linkedinbot|discordbot|skypeuripreview|"
+                         r"pinterest|redditbot|embedly|vkshare|applebot|googlebot|bingbot|duckduckbot|iframely|bot\b|crawler|spider|preview", re.I)
+
+
+def ordinal(n: int) -> str:
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
 def now_iso() -> str:
@@ -693,19 +702,43 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         host = request.headers.get("x-forwarded-host") or request.headers.get("host")
         return f"{proto}://{host}"
 
-    @r.get("/s/{invite_id}", response_class=HTMLResponse)
+    def og_title(inv: Invite) -> str:
+        f = inv.fields
+        if inv.occasion in WEDDINGS:
+            return f"{f.title} are getting married"
+        if inv.occasion == "birthday":
+            return f"You're invited to {f.title}'s {ordinal(f.turning)} birthday" if f.turning and f.show_age else f"You're invited to {f.title}'s birthday"
+        return f"You're invited to {f.title}"
+
+    def og_description(inv: Invite) -> str:
+        # the date and the area only: the exact place stays private
+        f = inv.fields
+        return " · ".join(x for x in [format_when(f.when), (f.area or "").split(",")[0].strip()] if x)
+
+    def og_hash(inv: Invite, t: dict) -> str:
+        f = inv.fields
+        return sha(json.dumps([t.get("image_version"), inv.style, inv.variant, heading(f), f.line, f.when], sort_keys=True, default=str))[:12]
+
+    @r.api_route("/s/{invite_id}", methods=["GET", "HEAD"], response_class=HTMLResponse)
     async def share_page(invite_id: str, request: Request):
         inv = await get_invite(invite_id)
-        base = base_url(request)
-        title, line = escape(heading(inv.fields)), escape(inv.fields.line or "You're invited. Tap to open.")
         target = f"/i/{inv.id}"
+        if not PREVIEW_BOT.search(request.headers.get("user-agent", "")):
+            return RedirectResponse(target, status_code=302)  # people go straight to the invite
+        base = app_url()
+        t = await get_template(inv.template_id)
+        title, desc = escape(og_title(inv)), escape(og_description(inv) or "Tap to open the invite and RSVP.")
+        img = f"{base}/api/s/{inv.id}/preview-{og_hash(inv, t)}.jpg"
         return HTMLResponse(f"""<!doctype html><html><head><meta charset="utf-8">
-<title>{title}</title>
-<meta property="og:type" content="website"><meta property="og:title" content="{title}">
-<meta property="og:description" content="{line}"><meta property="og:url" content="{base}/api/s/{inv.id}">
-<meta property="og:image" content="{base}/api/s/{inv.id}/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{base}/api/s/{inv.id}/preview.jpg">
-<meta http-equiv="refresh" content="0;url={target}"><script>location.replace("{target}")</script>
+<title>{title}</title><meta name="description" content="{desc}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="knock knock">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
+<meta property="og:url" content="{base}/api/s/{inv.id}">
+<meta property="og:image" content="{img}"><meta property="og:image:secure_url" content="{img}"><meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{title}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{img}">
+<meta http-equiv="refresh" content="0;url={target}">
 </head><body><a href="{target}">open the invite</a></body></html>""")
 
     async def cached_render(key: str, make) -> bytes:
@@ -716,18 +749,31 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         path.write_bytes(data)
         return data
 
-    def og_key(inv: Invite, t: dict) -> str:
-        return f"og2-{inv.id}-{t['image_version']}.jpg"
-
     def tall_key(inv: Invite, t: dict, qr: int) -> str:
         return f"tall5-{inv.id}-{t['image_version']}-qr{1 if qr else 0}.jpg"
 
     async def og_bytes(inv: Invite, t: dict) -> bytes:
-        async def make():
+        """The link-preview picture: made once per version of the invite and kept in storage under its own name."""
+        h = og_hash(inv, t)
+        path = f"{APP_NAME}/og/{inv.id}/{h}.jpg"
+        local = RENDER_CACHE / f"og3-{inv.id}-{h}.jpg"
+        if local.exists():
+            return local.read_bytes()
+        doc = await db.invites.find_one({"id": inv.id}, {"_id": 0, "og_hash": 1})
+        data = None
+        if doc and doc.get("og_hash") == h:
+            try:
+                data, _ = await run_in_threadpool(get_object, path)
+            except Exception as exc:
+                logger.warning("og fetch %s: %s", inv.id, str(exc)[:120])
+        if data is None:
             art = await load_art(t)
             st, var = styled(t, inv)
-            return await run_in_threadpool(render_og, art, st, var, heading(inv.fields), inv.fields.line, await template_bg(t))
-        return await cached_render(og_key(inv, t), make)
+            data = await run_in_threadpool(render_og, art, st, var, heading(inv.fields), inv.fields.line, await template_bg(t), format_when(inv.fields.when))
+            await run_in_threadpool(put_object, path, data, "image/jpeg")
+            await db.invites.update_one({"id": inv.id}, {"$set": {"og_hash": h}})
+        local.write_bytes(data)
+        return data
 
     async def tall_bytes(inv: Invite, t: dict, base: str, qr: int) -> bytes:
         content = {"title": heading(inv.fields), "line": inv.fields.line,
@@ -737,7 +783,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             art = await load_art(t)
             st, var = styled(t, inv)
             meta = await style_meta(t)
-            qr_url = f"{base}/api/s/{inv.id}" if qr else None
+            qr_url = f"{app_url()}/api/s/{inv.id}" if qr else None
             return await run_in_threadpool(render_tall, art, st, var, content, qr_url, meta["palette"])
         return await cached_render(tall_key(inv, t, qr), make)
 
@@ -773,11 +819,14 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             start_prepare(invite_id, base_url(request))  # e.g. the full-size artwork arrived after the invite was made
         return {"ready": ready}
 
-    @r.get("/s/{invite_id}/preview.jpg")
-    async def og_image(invite_id: str):
+    @r.api_route("/s/{invite_id}/preview.jpg", methods=["GET", "HEAD"])
+    @r.api_route("/s/{invite_id}/preview-{version}.jpg", methods=["GET", "HEAD"])
+    async def og_image(invite_id: str, version: str = ""):
         inv = await get_invite(invite_id)
         data = await og_bytes(inv, await get_template(inv.template_id))
-        return Response(data, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=3600"})
+        # a versioned name never changes its picture; the plain name follows the latest
+        cache = "public, max-age=31536000, immutable" if version else "public, max-age=3600"
+        return Response(data, media_type="image/jpeg", headers={"Cache-Control": cache})
 
     @r.get("/invites/{invite_id}/image.jpg")
     async def tall_image(invite_id: str, request: Request, qr: int = 1):

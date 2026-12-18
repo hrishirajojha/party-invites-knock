@@ -334,3 +334,13 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - On create, the invite stores `tz` from its place's coordinates (or the first wedding event's) via timezonefinder. Reminders use inv.tz, else the guest's browser tz (older invites).
 - Brand names keep their capitals inside lowercase labels (keep-case spans): Google Calendar, Apple / Outlook, Google Maps, YouTube/Spotify/Apple Music.
 - Test: tests/e2e/iter49_party_tz.py (Tokyo invite sent after 10am Tokyo, Auckland one held).
+
+## Dec 2026 — Link previews, favicon, birthday sample text
+- GET/HEAD /api/s/{id}: preview bots (PREVIEW_BOT regex: WhatsApp, facebookexternalhit/Facebot, Twitterbot, Telegram, Slack, LinkedIn, Discord, Apple/Google/Bing…) get the tag page. Everyone else gets a 302 to /i/{id}.
+  - og:title: "You're invited to <name>" (birthday "<name>'s 25th birthday", weddings "<A> & <B> are getting married").
+  - og:description: date · area only. og:url and og:image use APP_URL. twitter:card is summary_large_image.
+- The og image is 1200x630 (render_og, with the date added) at /api/s/{id}/preview-{hash}.jpg. The hash covers the art version, style, variant, heading, line and when, so an edited invite gets a new file name. It is stored in object storage at knock-knock/og/{id}/{hash}.jpg (invite.og_hash) plus a local cache. The old /preview.jpg keeps working.
+- The QR in the tall image uses APP_URL. Share/copy/WhatsApp already use shareUrl (/api/s/).
+- Home: index.html og/twitter tags via %REACT_APP_BACKEND_URL% and /og-home.jpg (Ruby disco, Palace scroll and Deco champagne fanned on gold; script /tmp/home_og.py, screenshots of the look tiles). Favicon: favicon.svg/.ico, apple-touch-icon.png, icon-192/512, manifest.json (gold-ink door on cream).
+- Birthday sample text: SAMPLE.birthday.title is "Riya's 25th"; the empty Editor birthday preview uses "Riya's 25th" / "Sat 14 Feb · 8 pm".
+- Note: the running backend has APP_URL injected by the platform (differs from .env). Check production og:url after publishing.

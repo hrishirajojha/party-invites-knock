@@ -24,7 +24,7 @@ export const SAMPLE = {
     where: "address after you RSVP",
   },
   birthday: {
-    title: "Riya turns 25",
+    title: "Riya's 25th",
     line: "come hungry, leave with cake",
     when: "Sat 14 Feb · 8 pm",
     where: "address after you RSVP",

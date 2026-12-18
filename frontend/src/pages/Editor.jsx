@@ -12,7 +12,7 @@ import { WhereField } from "@/components/maps/WhereField";
 import { WhenPicker } from "@/components/maker/WhenPicker";
 import { inspoStore } from "@/lib/inspoStore";
 import { RefStrip } from "@/components/inspo/RefStrip";
-import { HIDDEN_WHERE } from "@/config/occasions";
+import { HIDDEN_WHERE, SAMPLE } from "@/config/occasions";
 import { MAKER } from "@/constants/testIds";
 import { MakerTop } from "@/components/maker/MakerTop";
 import { Field } from "@/components/maker/Field";
@@ -55,8 +55,8 @@ const Counted = ({ value, max, testId, ...rest }) => (
 
 const previewContent = (raw, occasion) => { const fields = withMainEvent(raw); return ({
   ...weddingExtras(occasion, fields),
-  title: fields.title ? birthdayHeading(fields) : WEDDINGS.includes(occasion) ? "Bride & Groom" : "Your party name", line: fields.line,
-  when: formatWhen(fields.when) || "the day · the time", where: fields.where ? HIDDEN_WHERE : "",
+  title: fields.title ? birthdayHeading(fields) : WEDDINGS.includes(occasion) ? "Bride & Groom" : occasion === "birthday" ? SAMPLE.birthday.title : "Your party name", line: fields.line,
+  when: formatWhen(fields.when) || (occasion === "birthday" ? SAMPLE.birthday.when : "the day · the time"), where: fields.where ? HIDDEN_WHERE : "",
 }); };
 
 const PreviewArt = ({ template, variant, fields, layout, local, occasion }) => (

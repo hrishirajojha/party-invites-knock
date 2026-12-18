@@ -562,11 +562,11 @@ def _contrast(a: str, b: str) -> float:
     return (la + 0.05) / (lb + 0.05)
 
 
-def render_og(art: bytes, template: dict, variant: int, title: str, line: str, bg: str) -> bytes:
+def render_og(art: bytes, template: dict, variant: int, title: str, line: str, bg: str, when: str = "") -> bytes:
     W, H = 1200, 630
     img = Image.new("RGB", (W, H), _hex(bg))
     # the artwork shows the text where the host placed it, as on the invite
-    styled = render_tall(art, template, variant, {"title": title, "line": line})
+    styled = render_tall(art, template, variant, {"title": title, "line": line, "when": when})
     panel = Image.open(io.BytesIO(styled)).convert("RGB").resize((354, 630))
     img.paste(panel, (0, 0))
     draw = ImageDraw.Draw(img)
