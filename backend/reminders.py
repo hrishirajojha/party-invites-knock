@@ -10,7 +10,7 @@ from typing import Annotated, Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Header, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, EmailStr, Field
 
 from emailer import app_url, send_email
@@ -63,6 +63,60 @@ def _email(title: str, when_label: str, where: str, item: str, invite_url: str, 
     return subject, html
 
 
+def _ics_text(v: str) -> str:
+    return v.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+
+def party_ics(invite_id: str, f: dict, seq: int, claim: Optional[str], exact: bool) -> str:
+    """The same calendar entry the invite page offers: same UID, a higher SEQUENCE after each edit, so calendars update it."""
+    start = datetime.fromisoformat(f["when"])
+    stamp = lambda d: d.strftime("%Y%m%dT%H%M%S")
+    where = place_line(f.get("where") or "", f.get("area") or "") if exact else (f.get("area") or "")
+    details = (f"You're bringing: {claim}\n" if claim else "") + f"{app_url()}/i/{invite_id}"
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//knock knock//invite//EN", "METHOD:PUBLISH", "BEGIN:VEVENT", f"UID:{invite_id}@knockknock",
+             f"SEQUENCE:{seq}", f"DTSTAMP:{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}", f"DTSTART:{stamp(start)}",
+             f"DTEND:{stamp(start + timedelta(hours=3))}", f"SUMMARY:{_ics_text(f['title'])}", f"LOCATION:{_ics_text(where)}",
+             f"DESCRIPTION:{_ics_text(details)}", "BEGIN:VALARM", "ACTION:DISPLAY", f"DESCRIPTION:{_ics_text(details.split(chr(10))[0])}",
+             "TRIGGER:-P1D", "END:VALARM", "END:VEVENT", "END:VCALENDAR"]
+    return "\r\n".join(lines) + "\r\n"
+
+
+def _change_email(title: str, when_label: str, where: str, item: Optional[str], invite_url: str, cal_url: Optional[str], stop_url: str) -> tuple[str, str]:
+    subject = f"{title}: new date or place"
+    html = (
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4EFE4;font-family:Georgia,serif;color:#1d1b17">'
+        '<tr><td style="padding:32px 24px;max-width:520px">'
+        '<p style="font-size:13px;letter-spacing:.04em;margin:0 0 8px">the host changed the plan</p>'
+        f'<h1 style="font-size:26px;margin:0 0 16px">{escape(title)}</h1>'
+        f'<p style="font-size:18px;margin:0 0 6px"><strong>{escape(when_label)}</strong></p>'
+        + (f'<p style="font-size:15px;margin:0 0 12px">{escape(where)}</p>' if where else "")
+        + (f'<p style="font-size:15px;margin:0 0 20px">You\'re still bringing: {escape(item)}</p>' if item else '<p style="margin:0 0 20px"></p>')
+        + f'<a href="{escape(invite_url)}" style="display:inline-block;background:#1F3FD6;color:#F4EFE4;padding:14px 24px;border-radius:999px;text-decoration:none;font-size:15px">open the invite</a>'
+        + (f' <a href="{escape(cal_url)}" style="display:inline-block;color:#1F3FD6;padding:14px 12px;font-size:15px">update my calendar</a>' if cal_url else "")
+        + '<p style="font-size:12px;color:#5c574c;margin:32px 0 0">You gave this email when you replied. Sent by knock knock. '
+        f'<a href="{escape(stop_url)}" style="color:#5c574c">Stop emails about this party</a></p>'
+        '</td></tr></table>')
+    return subject, html
+
+
+async def tell_guests_of_change(db, invite_id: str, seq: int) -> None:
+    """One short email per edit that moves the date, time or place, to guests who said in or maybe and gave an email."""
+    inv = await db.invites.find_one({"id": invite_id}, {"_id": 0, "fields": 1})
+    if not inv:
+        return
+    f, base = inv["fields"], app_url()
+    async for doc in db.rsvps.find({"invite_id": invite_id, "answer": {"$in": ["in", "maybe"]}, "reminder_email": {"$nin": [None, ""]}}, {"_id": 0}):
+        exact = doc["answer"] == "in"
+        try:
+            subject, html = _change_email(f["title"], format_when(f["when"]), place_line(f.get("where") or "", f.get("area") or "") if exact else (f.get("area") or ""),
+                                          doc.get("claim"), f"{base}/i/{invite_id}",
+                                          f"{base}/api/reminders/calendar/{doc['reminder_stop']}.ics" if exact else None,
+                                          f"{base}/api/reminders/stop/{doc['reminder_stop']}")
+            await send_email(to=[doc["reminder_email"]], subject=subject, html=html, idempotency_key=f"moved-{doc['id']}-{seq}")
+        except Exception:
+            logger.exception("change email failed for %s", doc["id"])
+
+
 def create_reminder_router(db) -> APIRouter:
     r = APIRouter(prefix="/api")
 
@@ -97,6 +151,15 @@ def create_reminder_router(db) -> APIRouter:
         await db.rsvps.update_one({"reminder_stop": token}, {"$set": {"reminder_email": None}})
         return HTMLResponse('<!doctype html><meta name="viewport" content="width=device-width"><body style="font-family:Georgia,serif;background:#F4EFE4;padding:40px">'
                             '<h1 style="font-size:24px">Reminder cancelled.</h1><p>You won\'t get an email about this party.</p></body>')
+
+    @r.get("/reminders/calendar/{token}.ics")
+    async def calendar(token: str):
+        doc = await db.rsvps.find_one({"reminder_stop": token}, {"_id": 0})
+        inv = await db.invites.find_one({"id": doc["invite_id"]}, {"_id": 0, "fields": 1, "edit_seq": 1}) if doc else None
+        if not inv:
+            raise HTTPException(404, "Not found")
+        ics = party_ics(doc["invite_id"], inv["fields"], inv.get("edit_seq", 0), doc.get("claim") if doc["answer"] == "in" else None, doc["answer"] == "in")
+        return Response(ics, media_type="text/calendar", headers={"Content-Disposition": 'attachment; filename="party.ics"'})
 
     async def send_due() -> int:
         now = datetime.now(timezone.utc)

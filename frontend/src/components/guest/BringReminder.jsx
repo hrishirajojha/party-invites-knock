@@ -17,8 +17,8 @@ const entry = (inv, item) => {
 
 const googleLink = (e) => `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: "TEMPLATE", text: e.title, dates: `${e.start}/${e.end}`, details: e.details, location: e.where })}`;
 
-const downloadIcs = (e, id) => {
-  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//knock knock//invite//EN", "BEGIN:VEVENT", `UID:${id}@knockknock`,
+const downloadIcs = (e, id, seq) => {
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//knock knock//invite//EN", "BEGIN:VEVENT", `UID:${id}@knockknock`, `SEQUENCE:${seq || 0}`,
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`, `DTSTART:${e.start}`, `DTEND:${e.end}`,
     `SUMMARY:${esc(e.title)}`, `LOCATION:${esc(e.where)}`, `DESCRIPTION:${esc(e.details)}`,
     "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc(e.details.split("\n")[0])}`, "TRIGGER:-P1D", "END:VALARM",
@@ -67,7 +67,7 @@ export const BringReminder = ({ inv, me, token }) => {
     <div className="bring-remind" data-testid="bring-reminder">
       <div className="s-row">
         <a className="pill" href={googleLink(e)} target="_blank" rel="noopener noreferrer" data-testid="calendar-google"><CalendarPlus size={15} /> add to <span className="keep-case">Google Calendar</span></a>
-        <button type="button" className="pill" onClick={() => downloadIcs(e, `${inv.id}-${me.claim}`)} data-testid="calendar-ics"><Download size={15} /> <span className="keep-case">Apple / Outlook</span> (.ics)</button>
+        <button type="button" className="pill" onClick={() => downloadIcs(e, inv.id, inv.edit_seq)} data-testid="calendar-ics"><Download size={15} /> <span className="keep-case">Apple / Outlook</span> (.ics)</button>
       </div>
       <EmailReminder inv={inv} token={token} saved={me.reminder_email} />
     </div>

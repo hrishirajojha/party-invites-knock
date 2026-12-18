@@ -7,6 +7,8 @@ import { errorText } from "@/lib/api";
 import { FailNote } from "@/components/FailNote";
 import { formatWhen } from "@/lib/format";
 import { useLook, useLookStyle, useServerLayout } from "@/lib/queries";
+import { useParty } from "@/lib/useParty";
+import { toast } from "sonner";
 import { useTextMove } from "@/lib/useTextMove";
 import { WhereField } from "@/components/maps/WhereField";
 import { WhenPicker } from "@/components/maker/WhenPicker";
@@ -80,14 +82,43 @@ const Preview = (props) => (
   </Dialog>
 );
 
+// an existing invite, opened again for editing: its fields, song and text style as the host left them
+const EDIT = (id) => `kk_edit_${id}`;
+const fromInvite = (inv, templateId) => {
+  const kept = sessionStorage.getItem(EDIT(inv.id));  // changes made before the host went to pick another look
+  if (kept) return { ...JSON.parse(kept), pick: null };
+  const s = inv.song;
+  const st = inv.style_in;
+  return {
+    fields: { ...EMPTY, ...inv.fields, registry_url: inv.fields.registry_url || "", hotel_url: inv.fields.hotel_url || "" },
+    song: s?.url || "",
+    clip: s?.provider === "youtube" ? { start: s.start || 0, length: Math.max(5, (s.end || 30) - (s.start || 0)), autoplay: false } : { start: s?.start || 0, length: 30, autoplay: false },
+    songMeta: { title: s?.show_title || "", by: s?.show_by || "", year: s?.year || "" },
+    pick: inv.template_id === templateId && st && st.x != null ? { pairing: st.pairing, x: st.x, y: st.y, panel: st.panel, panelByHost: st.panel, colour: st.colour } : null,
+  };
+};
+
 export default function EditorPage() {
+  const { templateId } = useParams();
+  const [params] = useSearchParams();
+  const editId = params.get("edit");
+  const { isSignedIn, isLoaded } = useAuth();
+  const { data, isError } = useParty(editId && isSignedIn ? editId : null);
+  if (!editId) return <EditorForm />;
+  if (isLoaded && !isSignedIn) return <Navigate to={`/sign-in?next=${encodeURIComponent(window.location.pathname + window.location.search)}`} replace />;
+  if (isError) return <Navigate to="/parties" replace />;
+  if (!data) return <main className="maker"><MakerTop /><p className="mono-label">loading your invite…</p></main>;
+  return <EditorForm key={templateId} editId={editId} initial={fromInvite(data.invite, templateId)} />;
+}
+
+function EditorForm({ editId, initial }) {
   const { occasion, templateId } = useParams();
   const navigate = useNavigate();
   const custom = templateId.startsWith("cx-");
   // any look by id: presets of every theme and kind, and the host's own
   const { data: look, isLoading, isError: lookMissing } = useLook(templateId);
   const [params] = useSearchParams();
-  const [draft] = useState(() => (params.get("resume") ? draftStore.load(templateId) : null));
+  const [draft] = useState(() => initial || (params.get("resume") ? draftStore.load(templateId) : null));
   const [fields, setFields] = useState(() => draft?.fields || (custom ? { ...EMPTY, ...earlyFields.get() } : EMPTY));
   const [step, setStep] = useState(draft ? "details" : "style");
   const [pick, setPick] = useState(draft?.pick || null);
@@ -121,7 +152,7 @@ export default function EditorPage() {
   };
   const resumed = useRef(false);
   useEffect(() => {
-    if (draft && isLoaded && isSignedIn && ready_ && !resumed.current) { resumed.current = true; create(); }
+    if (!editId && draft && isLoaded && isSignedIn && ready_ && !resumed.current) { resumed.current = true; create(); }
   }); // eslint-disable-line react-hooks/exhaustive-deps
   const serverLayout = useServerLayout(ready_ && step !== "style" ? { template_id: templateId, style: stylePayload(pick, spot), ...previewContent(fields, occasion) } : null);
 
@@ -154,8 +185,14 @@ export default function EditorPage() {
   async function send(fields = fieldsNow) {
     setBusy(true); setError("");
     try {
-      const inspoToken = custom ? inspoStore.getSession()?.token : null;
-      const { data: inv } = await hostApi("post", "/invites", { data: { template_id: templateId, style: stylePayload(pick, spot), fields: { ...(wedding ? withMainEvent(fields) : fields), registry_url: fields.registry_url?.trim() || null, hotel_url: fields.hotel_url?.trim() || null }, song_url: song.trim() || null, song_clip: song.trim() ? clip : null, song_title: song.trim() ? songMeta.title : null, song_by: song.trim() ? songMeta.by : null, song_year: song.trim() ? (songMeta.year || "") : null, inspo_token: inspoToken } });
+      const inspoToken = custom && !editId ? inspoStore.getSession()?.token : null;
+      const { data: inv } = await hostApi(editId ? "put" : "post", editId ? `/invites/${editId}` : "/invites", { data: { template_id: templateId, style: stylePayload(pick, spot), fields: { ...(wedding ? withMainEvent(fields) : fields), registry_url: fields.registry_url?.trim() || null, hotel_url: fields.hotel_url?.trim() || null }, song_url: song.trim() || null, song_clip: song.trim() ? clip : null, song_title: song.trim() ? songMeta.title : null, song_by: song.trim() ? songMeta.by : null, song_year: song.trim() ? (songMeta.year || "") : null, inspo_token: inspoToken } });
+      if (editId) {
+        sessionStorage.removeItem(EDIT(editId));
+        toast.success(inv.moved ? "saved. guests who gave an email hear about the new date or place" : "changes saved");
+        navigate(`/parties/${editId}`, { replace: true });
+        return;
+      }
       if (custom) inspoStore.clear();
       earlyFields.clear();
       draftStore.clear(templateId);
@@ -165,14 +202,18 @@ export default function EditorPage() {
 
   return (
     <main className="maker maker-wide fade-in">
-      <MakerTop back={`/make/${occasion}`} />
-      <h1 className="headline">{step === "style" ? <>Style your <em>text</em></> : <>Make it <em>yours</em></>}</h1>
+      <MakerTop back={editId ? `/parties/${editId}` : `/make/${occasion}`} />
+      <h1 className="headline">{step === "style" ? <>Style your <em>text</em></> : editId ? <>Edit your <em>invite</em></> : <>Make it <em>yours</em></>}</h1>
       <div className="editor" ref={root}>
         <div className="editor-left">
           <Preview template={template} variant={0} fields={fields} layout={layout} local={step === "style" && !!spot} occasion={occasion} />
           <div className="editor-side">
             {step === "details" && (
               <button type="button" className="pill" onClick={() => { setFields(withDrafts(fields)); setStep("style"); }} data-testid={MAKER.editStyle}>change text style</button>
+            )}
+            {step === "details" && editId && (
+              <button type="button" className="pill" data-testid="edit-change-look"
+                onClick={() => { sessionStorage.setItem(EDIT(editId), JSON.stringify({ fields: withDrafts(fields), song, clip, songMeta })); navigate(`/make/${occasion}?edit=${editId}`); }}>change look</button>
             )}
             <p className="field-hint preview-hint">tap the preview to see it full size</p>
           </div>
@@ -226,7 +267,7 @@ export default function EditorPage() {
           <SongField value={song} onChange={setSong} onStatus={setSongOk} clip={clip} onClip={setClip} meta={songMeta} onMeta={setSongMeta} />
           {error && <FailNote text={error} onRetry={() => send()} testId={MAKER.formError} />}
           <button type="button" className="pill pill-ink pill-big" disabled={!ready || busy} onClick={create} data-testid={MAKER.create}>
-            {busy && <Loader2 size={16} className="spin" />} make my invite
+            {busy && <Loader2 size={16} className="spin" />} {editId ? "save changes" : "make my invite"}
           </button>
           {hint && <p className="field-hint" data-testid={MAKER.createHint}>{hint}</p>}
           {!hint && isLoaded && !isSignedIn && <p className="field-hint" data-testid={MAKER.createSignHint}>sign in to send your invite and keep your guest list</p>}

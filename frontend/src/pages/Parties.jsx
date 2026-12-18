@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { BACKEND_URL } from "@/lib/api";
 import { formatWhen } from "@/lib/format";
 import { useHostApi } from "@/lib/host";
@@ -21,6 +21,7 @@ const PartyRow = ({ p, i }) => (
         </span>
       </span>
     </Link>
+    <Link to={`/make/${p.occasion}/${p.template_id}?edit=${p.id}`} className="pill party-edit" data-testid={`party-edit-${i}`}><Pencil size={14} /> edit</Link>
   </li>
 );
 

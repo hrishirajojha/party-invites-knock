@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { failToast } from "@/lib/failToast";
 import { useHostApi } from "@/lib/host";
 import { PlusLimit } from "@/components/maker/PlusLimit";
-import { FileDown, Share2 } from "lucide-react";
+import { FileDown, Pencil, Share2 } from "lucide-react";
 import { HOST, HOSTAUTH } from "@/constants/testIds";
 import { useCsv, useParty } from "@/lib/useParty";
 import { HostShell, Refused } from "@/components/host/HostShell";
@@ -36,6 +36,7 @@ export default function PartyPage() {
       <Claims bring={data.bring} />
       <div className="s-row">
         <button type="button" className="pill pill-ink" onClick={() => csv(id)} data-testid={HOST.csv}><FileDown size={15} /> download guest list</button>
+        <Link to={`/make/${data.invite.occasion}/${data.invite.template_id}?edit=${id}`} className="pill" data-testid="party-edit"><Pencil size={15} /> edit the invite</Link>
         <Link to={`/parties/${id}/out`} className="pill" data-testid={HOSTAUTH.shareAgain}><Share2 size={15} /> share the invite</Link>
       </div>
     </HostShell>

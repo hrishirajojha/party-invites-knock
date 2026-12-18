@@ -482,6 +482,8 @@ body { font: var(--f-body); background: var(--paper); color: var(--ink); }
 .sign-privacy { font: var(--f-small); max-width: 400px; margin: 1.25rem auto 0; text-align: center; opacity: 0.75; }
 .parties-new { margin-bottom: 1.5rem; display: inline-flex; gap: 0.4rem; align-items: center; text-decoration: none; }
 .party-list { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 0.9rem; }
+.party-list li { display: grid; gap: 0.4rem; }
+.party-edit { justify-self: end; min-height: 38px; padding: 0 0.9rem; }
 .party-row { display: flex; gap: 1rem; align-items: center; padding: 0.75rem; border: 1.5px solid #15130F; border-radius: 14px; background: var(--card); color: #15130F; text-decoration: none; transition: transform 0.15s, box-shadow 0.15s; }
 .party-row:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 #15130F; }
 .party-thumb { width: 112px; height: 59px; object-fit: cover; border-radius: 8px; flex: none; background: #e8e2d4; }

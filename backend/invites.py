@@ -240,6 +240,8 @@ class Invite(BaseModel):
     fields: PartyFields
     song: Optional[dict] = None
     style: Optional[dict] = None
+    style_in: Optional[dict] = None  # the host's own style choice, to reopen the editor where they left it
+    edit_seq: int = 0
     created_at: str
 
     @classmethod
@@ -533,15 +535,12 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         except Exception:
             raise HTTPException(502, "Couldn't write lines right now. Try again.")
 
-    @r.post("/invites")
-    async def create_invite(body: InviteIn, request: Request, user: dict = Depends(require_user)):
-        await ensure_host(db, user["user_id"])
+    async def build(body: InviteIn, keep_look: Optional[str] = None) -> tuple[dict, dict]:
+        """Checks a made or edited invite and returns its look and the stored parts (fields, song, style)."""
         t = await db.templates.find_one({"id": body.template_id, "$or": [
             {"approved": True, "kind": "template", "retired": {"$ne": True}}, {"kind": "custom"}]})
         if not t:
             raise HTTPException(400, "That look isn't available")
-        from inspo import finish_session, verify_custom_look
-        session = await verify_custom_look(db, t, body.inspo_token) if t["kind"] == "custom" else None
         if t["occasion"] not in LIVE_OCCASIONS:
             raise HTTPException(400, "This occasion isn't open yet")
         occasion = t["occasion"]
@@ -578,10 +577,17 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             style = await resolve(t, body.style)
             if not style:
                 raise HTTPException(400, "That text style isn't available for this look. Pick again.")
+        return t, {"tz": place_zone(body.fields), "occasion": occasion, "template_id": t["id"], "variant": min(body.variant, len(t["variants"]) - 1),
+                   "fields": body.fields.model_dump(), "song": song, "style": style, "style_in": body.style.model_dump() if body.style else None}
+
+    @r.post("/invites")
+    async def create_invite(body: InviteIn, request: Request, user: dict = Depends(require_user)):
+        await ensure_host(db, user["user_id"])
+        t, parts = await build(body)
+        from inspo import finish_session, verify_custom_look
+        session = await verify_custom_look(db, t, body.inspo_token) if t["kind"] == "custom" else None
         token = secrets.token_urlsafe(32)
-        doc = {"tz": place_zone(body.fields), "occasion": occasion, "template_id": t["id"], "variant": min(body.variant, len(t["variants"]) - 1),
-               "fields": body.fields.model_dump(), "song": song, "style": style, "created_at": now_iso(),
-               "manage_token_hash": sha(token), "owner_id": user["user_id"]}
+        doc = {**parts, "created_at": now_iso(), "manage_token_hash": sha(token), "owner_id": user["user_id"]}
         for _ in range(5):
             doc["id"] = "".join(secrets.choice(ALPHABET) for _ in range(7))
             try:
@@ -593,6 +599,33 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             await finish_session(db, session, doc["id"])
         start_prepare(doc["id"], base_url(request))
         return {"id": doc["id"], "manage_token": token}
+
+    def when_where(f: dict) -> list:
+        """What guests plan around: the time and place (and each wedding event's)."""
+        return [f.get("when"), f.get("where"), f.get("area"), (f.get("place") or {}).get("place_id"),
+                [[e.get("key"), e.get("when"), e.get("where"), e.get("area")] for e in f.get("events") or []]]
+
+    @r.put("/invites/{invite_id}")
+    async def edit_invite(invite_id: str, body: InviteIn, request: Request, x_manage_token: Annotated[Optional[str], Header()] = None,
+                          user: Optional[dict] = Depends(optional_user)):
+        old = await check_manage(invite_id, x_manage_token, user)
+        t, parts = await build(body)
+        if parts["occasion"] != old["occasion"]:
+            raise HTTPException(400, "Pick a look for the same kind of party")
+        if t["kind"] == "custom" and t["id"] != old["template_id"]:
+            raise HTTPException(400, "That look isn't available")
+        moved = when_where(old["fields"]) != when_where(parts["fields"])
+        seq = old.get("edit_seq", 0) + 1
+        await db.invites.update_one({"id": invite_id}, {"$set": {**parts, "edited_at": now_iso(), "edit_seq": seq}})
+        # a claimed item the host took off the list goes back to the guest as "nothing"
+        await db.rsvps.update_many({"invite_id": invite_id, "claim": {"$nin": [None, *parts["fields"]["bring"]]}}, {"$set": {"claim": None}})
+        start_prepare(invite_id, base_url(request))
+        if moved:
+            from reminders import tell_guests_of_change
+            task = asyncio.create_task(tell_guests_of_change(db, invite_id, seq))
+            _tasks.add(task)
+            task.add_done_callback(_tasks.discard)
+        return {"id": invite_id, "moved": moved}
 
     # ----- guest -----
     async def guest_payload(inv: Invite, me: Optional[Rsvp]) -> dict:
@@ -614,7 +647,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             "opening": Template.from_mongo(opening).public() if opening else None,
             "title": heading(f), "name": f.title, "turning": f.turning, "gifts": f.gifts, "line": f.line, "when": f.when, "when_label": format_when(f.when),
             "dress_code": f.dress_code, "song": inv.song, "plus_ones_max": plus_limit(f),
-            "bring": [{"item": i, "claimed_by": claimed.get(i)} for i in f.bring], "bring_none": f.bring_none, "carry": f.carry,
+            "bring": [{"item": i, "claimed_by": claimed.get(i)} for i in f.bring], "bring_none": f.bring_none, "carry": f.carry, "edit_seq": inv.edit_seq,
             "registry_url": f.registry_url, "hotel_url": f.hotel_url, "meals": f.meals, "blessing": blessing(f) if inv.occasion == "indian_wedding" else "",
             # each event's exact place shows once the guest says they're coming to it
             "events": [{"key": e.key, "label": EVENT_LABELS[e.key], "when": e.when, "when_label": format_when(e.when), "dress": e.dress,
@@ -717,7 +750,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
 
     def og_hash(inv: Invite, t: dict) -> str:
         f = inv.fields
-        return sha(json.dumps([t.get("image_version"), inv.style, inv.variant, heading(f), f.line, f.when], sort_keys=True, default=str))[:12]
+        return sha(json.dumps([t["id"], t.get("image_version"), inv.style, inv.variant, heading(f), f.line, f.when, inv.edit_seq], sort_keys=True, default=str))[:12]
 
     @r.api_route("/s/{invite_id}", methods=["GET", "HEAD"], response_class=HTMLResponse)
     async def share_page(invite_id: str, request: Request):
@@ -750,7 +783,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         return data
 
     def tall_key(inv: Invite, t: dict, qr: int) -> str:
-        return f"tall5-{inv.id}-{t['image_version']}-qr{1 if qr else 0}.jpg"
+        return f"tall6-{inv.id}-{t['id']}-{t['image_version']}-e{inv.edit_seq}-qr{1 if qr else 0}.jpg"
 
     async def og_bytes(inv: Invite, t: dict) -> bytes:
         """The link-preview picture: made once per version of the invite and kept in storage under its own name."""

@@ -7,6 +7,7 @@ export const useParty = (id) => {
   const hostApi = useHostApi();
   return useQuery({
     queryKey: ["party", id],
+    enabled: !!id,
     refetchInterval: 15000,
     retry: false,
     queryFn: async () => (await hostApi("get", `/manage/${id}`)).data,

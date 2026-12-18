@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { InspirationPanel } from "@/components/inspo/InspirationPanel";
 import { SAMPLE } from "@/config/occasions";
 import { MAKER } from "@/constants/testIds";
@@ -42,6 +42,7 @@ const PillRow = ({ label, items, value, onPick, testId }) => (
 
 export default function PickLookPage() {
   const { occasion } = useParams();
+  const editId = useSearchParams()[0].get("edit");  // picking another look for an invite already sent
   const { occasions, checking } = useLiveOccasions();
   const live = occasions.find((o) => o.id === occasion && o.live);
   const seasonal = occasion === "seasonal_party";
@@ -55,19 +56,19 @@ export default function PickLookPage() {
   if (!live) return <main className="maker"><MakerTop back="/" /><p className="mono-label">loading…</p></main>;
   return (
     <main className="maker maker-looks fade-in">
-      <MakerTop back="/" />
-      <h1 className="headline">Pick a <em>look</em></h1>
-      <Tabs tab={tab} setTab={setTab} />
-      <OccasionPills current={occasion} occasions={occasions} />
+      <MakerTop back={editId ? `/parties/${editId}` : "/"} />
+      <h1 className="headline">{editId ? <>Pick a new <em>look</em></> : <>Pick a <em>look</em></>}</h1>
+      {!editId && <Tabs tab={tab} setTab={setTab} />}
+      {!editId && <OccasionPills current={occasion} occasions={occasions} />}
       {seasonal && seasons?.length > 0 && <PillRow label="kind of party" items={seasons.map((s) => [s.id, s.label])} value={group}
         onPick={pickKind} testId={MAKER.kindPill} />}
       {seasonal && seasons && !seasons.length && <p className="hint-card">no seasonal parties are open right now</p>}
-      {tab === "inspiration" ? <InspirationPanel occasion={occasion} onPresets={() => setTab("presets")} /> : <>
+      {tab === "inspiration" && !editId ? <InspirationPanel occasion={occasion} onPresets={() => setTab("presets")} /> : <>
       {isLoading && <p className="mono-label">loading looks…</p>}
       {data && !data.length && <p className="mono-label">no looks are ready yet</p>}
       <div className="look-grid">
         {data?.map((t, i) => (
-          <Link key={t.id} to={`/make/${occasion}/${t.id}`} className="look-tile rise" style={{ animationDelay: `${i * 50}ms` }}
+          <Link key={t.id} to={`/make/${occasion}/${t.id}${editId ? `?edit=${editId}` : ""}`} className="look-tile rise" style={{ animationDelay: `${i * 50}ms` }}
             data-testid={MAKER.lookTile(t.id)}>
             <ArtFrame template={t} thumb>
               <InviteText template={t} content={SAMPLE[occasion]} />
