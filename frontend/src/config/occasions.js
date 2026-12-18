@@ -47,7 +47,7 @@ export const OCCASIONS = [
   SEASONAL,
   { id: "house_party", label: "House party", opens: "rings a doorbell, then the door swings open", live: true },
   { id: "outdoor_party", label: "Outdoor party", opens: "unfolds like a picnic blanket", live: true },
-  { id: "indian_wedding", live: true, label: "Indian wedding", opens: "arched doors part when you pull the tassel" },
+  { id: "indian_wedding", needsLooks: 4, label: "Indian wedding", opens: "arched doors part when you pull the tassel" },
   { id: "us_wedding", live: true, label: "US wedding", opens: "break the wax seal to open" },
 ];
 

@@ -379,73 +379,213 @@
    }
   ]
  },
- "op-airmail-postcard": {
+ "iw-lotus-garden": {
   "align": "center",
   "approved": true,
-  "image_path": "knock-knock/art/op-airmail-postcard/b393073b092044059866b3af2c7b5fd2.jpg",
-  "image_version": "b393073b092044059866b3af2c7b5fd2",
+  "image_path": "knock-knock/art/iw-lotus-garden/17752da59c2c468fa26243d8918a2dc9.jpg",
+  "image_version": "17752da59c2c468fa26243d8918a2dc9",
   "kind": "template",
-  "name": "Airmail postcard",
-  "occasion": "outdoor_party",
-  "order": 5,
-  "plate": "#F3EBDA",
-  "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render. Few elements, nothing extra. No words, letters, numbers, logos or watermarks. No faces. Original artwork. Photograph of blue sea water. In front, one blank vintage airmail postcard with a red and blue striped border, slightly tilted, with two postage stamps in its top right corner. Text space: the plain postcard.",
+  "name": "Lotus garden",
+  "occasion": "indian_wedding",
+  "order": 2,
+  "prompt": "Tall portrait 9:16. Painted or printed on real paper with visible grain; not glossy, not a 3D render. Rich but uncluttered. No words, letters, numbers, logos or watermarks. No people's faces. No religious symbols or deity imagery. Original artwork, not a copy of any existing invitation. No paper border or margin: the artwork runs to all four edges. The text space is plain and large enough for two names and the details. A Pichwai-inspired painting on cream textured paper: pink lotus flowers, a few white cows and a small garden pavilion, with banana leaves framing the left and right edges and the bottom. Text space: the plain cream centre.",
   "text_areas": [
    {
-    "h": 24,
-    "w": 60,
-    "x": 14,
-    "y": 38
+    "h": 34.0,
+    "tilt": 0,
+    "w": 50.0,
+    "x": 22.0,
+    "y": 18.0
    }
   ],
   "variants": [
    {
-    "accent": "Covered By Your Grace",
-    "accent_color": "#B3261E",
-    "caps": false,
-    "color": "#1B2440",
-    "detail": "DM Mono",
-    "display": "Playfair Display"
-   },
-   {
-    "accent": "Instrument Serif",
-    "accent_color": "#B3261E",
-    "caps": false,
-    "color": "#1B2440",
-    "detail": "DM Mono",
-    "display": "Special Elite"
-   },
-   {
-    "accent": "Playfair Display",
-    "accent_color": "#B3261E",
-    "caps": false,
-    "color": "#1B2440",
-    "detail": "Josefin Sans",
-    "display": "Yesteryear"
-   },
-   {
-    "accent": "Fraunces",
-    "accent_color": "#B3261E",
-    "caps": false,
-    "color": "#1B2440",
-    "detail": "Josefin Sans",
-    "display": "Titan One"
-   },
-   {
     "accent": "Cormorant Garamond",
-    "accent_color": "#B3261E",
+    "accent_color": "#B5577A",
     "caps": false,
-    "color": "#1B2440",
+    "color": "#3A2418",
     "detail": "Marcellus SC",
     "display": "Cormorant Garamond"
    },
    {
-    "accent": "Instrument Serif",
-    "accent_color": "#B3261E",
+    "accent": "Fraunces",
+    "accent_color": "#B5577A",
     "caps": false,
-    "color": "#1B2440",
+    "color": "#3A2418",
+    "detail": "Josefin Sans",
+    "display": "Yatra One"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#3A2418",
+    "detail": "Marcellus SC",
+    "display": "Cinzel Decorative"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#3A2418",
+    "detail": "Josefin Sans",
+    "display": "Great Vibes"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#3A2418",
+    "detail": "Marcellus",
+    "display": "Playfair Display"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#3A2418",
     "detail": "DM Mono",
-    "display": "Bebas Neue"
+    "display": "Gloock"
+   }
+  ]
+ },
+ "iw-palace-scroll": {
+  "align": "center",
+  "approved": true,
+  "image_path": "knock-knock/art/iw-palace-scroll/2462800320a84dfdade93ea2340e18f6.jpg",
+  "image_version": "2462800320a84dfdade93ea2340e18f6",
+  "kind": "template",
+  "name": "Palace scroll",
+  "occasion": "indian_wedding",
+  "order": 1,
+  "prompt": "Tall portrait 9:16. Painted or printed on real paper with visible grain; not glossy, not a 3D render. Rich but uncluttered. No words, letters, numbers, logos or watermarks. No people's faces. No religious symbols or deity imagery. Original artwork, not a copy of any existing invitation. No paper border or margin: the artwork runs to all four edges. The text space is plain and large enough for two names and the details. On a soft pink ground, two hands at the top and bottom edges hold open a cream paper scroll that fills most of the page. Inside the scroll, a scalloped arch outline hung with small lotus garlands. Text space: the plain cream inside the arch.",
+  "text_areas": [
+   {
+    "h": 44,
+    "w": 52,
+    "x": 24,
+    "y": 30
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#5A1E2A",
+    "detail": "Marcellus SC",
+    "display": "Cormorant Garamond"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#5A1E2A",
+    "detail": "Marcellus SC",
+    "display": "Cinzel Decorative"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#5A1E2A",
+    "detail": "Marcellus",
+    "display": "Playfair Display"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#5A1E2A",
+    "detail": "Josefin Sans",
+    "display": "Great Vibes"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#5A1E2A",
+    "detail": "DM Mono",
+    "display": "Gloock"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#5A1E2A",
+    "detail": "Josefin Sans",
+    "display": "Yatra One"
+   }
+  ]
+ },
+ "iw-theatre-stage": {
+  "align": "center",
+  "approved": true,
+  "image_path": "knock-knock/art/iw-theatre-stage/b16cf61c8ee348068f422d6cc979bfb8.jpg",
+  "image_version": "b16cf61c8ee348068f422d6cc979bfb8",
+  "kind": "template",
+  "name": "Theatre stage",
+  "occasion": "indian_wedding",
+  "order": 6,
+  "plate": "#F4EBD6",
+  "prompt": "Tall portrait 9:16. Painted or printed on real paper with visible grain; not glossy, not a 3D render. Rich but uncluttered. No words, letters, numbers, logos or watermarks. No people's faces. No religious symbols or deity imagery. Original artwork, not a copy of any existing invitation. No paper border or margin: the artwork runs to all four edges. The text space is plain and large enough for two names and the details. Deep red velvet theatre curtains drawn to the sides, a gold chandelier at the top, a black-and-cream checkered floor at the bottom, and one large blank cream card standing centre stage. Text space: the blank cream card.",
+  "text_areas": [
+   {
+    "h": 31.0,
+    "tilt": 0,
+    "w": 44.0,
+    "x": 28.0,
+    "y": 45.0
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#8E1B1B",
+    "caps": false,
+    "color": "#3A1414",
+    "detail": "DM Mono",
+    "display": "Gloock"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#8E1B1B",
+    "caps": false,
+    "color": "#3A1414",
+    "detail": "Marcellus",
+    "display": "Playfair Display"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#8E1B1B",
+    "caps": false,
+    "color": "#3A1414",
+    "detail": "Josefin Sans",
+    "display": "Yatra One"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#8E1B1B",
+    "caps": false,
+    "color": "#3A1414",
+    "detail": "Marcellus SC",
+    "display": "Cinzel Decorative"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#8E1B1B",
+    "caps": false,
+    "color": "#3A1414",
+    "detail": "Marcellus SC",
+    "display": "Cormorant Garamond"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#8E1B1B",
+    "caps": false,
+    "color": "#3A1414",
+    "detail": "Josefin Sans",
+    "display": "Great Vibes"
    }
   ]
  },
@@ -723,81 +863,6 @@
     "color": "#B3261E",
     "detail": "DM Mono",
     "display": "Bebas Neue"
-   }
-  ]
- },
- "op-retro-sunburst": {
-  "align": "center",
-  "approved": true,
-  "image_path": "knock-knock/art/op-retro-sunburst/6f3d68452da246928992a359fe020258.jpg",
-  "image_version": "6f3d68452da246928992a359fe020258",
-  "kind": "template",
-  "name": "Retro sunburst",
-  "occasion": "outdoor_party",
-  "order": 7,
-  "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render. Few elements, nothing extra. No words, letters, numbers, logos or watermarks. No faces. Original artwork. Blue and cream sunburst rays with halftone screen-print texture. An empty rounded cream badge in the upper third and an empty cream ribbon banner straight across the middle. Text spaces: the badge and the banner.",
-  "text_areas": [
-   {
-    "h": 20,
-    "w": 40,
-    "x": 36,
-    "y": 12
-   },
-   {
-    "h": 9,
-    "w": 68,
-    "x": 16,
-    "y": 44
-   }
-  ],
-  "variants": [
-   {
-    "accent": "Instrument Serif",
-    "accent_color": "#1F3A6E",
-    "caps": false,
-    "color": "#1F3A6E",
-    "detail": "DM Mono",
-    "display": "Bebas Neue"
-   },
-   {
-    "accent": "Fraunces",
-    "accent_color": "#1F3A6E",
-    "caps": false,
-    "color": "#1F3A6E",
-    "detail": "Josefin Sans",
-    "display": "Titan One"
-   },
-   {
-    "accent": "Covered By Your Grace",
-    "accent_color": "#1F3A6E",
-    "caps": false,
-    "color": "#1F3A6E",
-    "detail": "DM Mono",
-    "display": "Playfair Display"
-   },
-   {
-    "accent": "Instrument Serif",
-    "accent_color": "#1F3A6E",
-    "caps": false,
-    "color": "#1F3A6E",
-    "detail": "DM Mono",
-    "display": "Special Elite"
-   },
-   {
-    "accent": "Playfair Display",
-    "accent_color": "#1F3A6E",
-    "caps": false,
-    "color": "#1F3A6E",
-    "detail": "Josefin Sans",
-    "display": "Yesteryear"
-   },
-   {
-    "accent": "Cormorant Garamond",
-    "accent_color": "#1F3A6E",
-    "caps": false,
-    "color": "#1F3A6E",
-    "detail": "Marcellus SC",
-    "display": "Cormorant Garamond"
    }
   ]
  },
