@@ -79,8 +79,12 @@ class PartyFields(BaseModel):
     bring: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default=[], max_length=15)
     carry: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default=[], max_length=12)  # outdoor: what guests should carry
     plus_ones_max: Optional[int] = Field(default=None, ge=0, le=5)  # None means the default of 5
+    # birthday: title is whose birthday; the age can join it in the heading ("Riya turns 25")
+    turning: Optional[int] = Field(default=None, ge=1, le=120)
+    show_age: bool = True
+    gifts: str = Field(default="", max_length=80)
 
-    @field_validator("title", "line", "where", "area", "dress_code", "when")
+    @field_validator("title", "line", "where", "area", "dress_code", "when", "gifts")
     @classmethod
     def _clean(cls, v):
         return clean(v)
@@ -93,6 +97,10 @@ class PartyFields(BaseModel):
             if item and item.lower() not in [o.lower() for o in out]:
                 out.append(item)
         return out
+
+
+def heading(f: "PartyFields") -> str:
+    return f"{f.title} turns {f.turning}" if f.turning and f.show_age else f.title
 
 
 class StyleIn(BaseModel):
@@ -199,8 +207,8 @@ def csv_safe(v) -> str:
 
 LINE_LIMIT, LINE_WINDOW = 15, 600
 logger = logging.getLogger("invites")
-LIVE_OCCASIONS = ("house_party", "seasonal_party", "outdoor_party")
-BIRTHDAY_OCCASIONS = ("house_party", "outdoor_party")
+LIVE_OCCASIONS = ("house_party", "seasonal_party", "outdoor_party", "birthday")
+NEEDS_OPENING = ("birthday",)  # hidden from hosts until its opening is approved
 RSVP_LIMIT, RSVP_WINDOW = 5, 3600  # new answers per connection per invite per hour (not in owner mode)
 _line_hits: dict[str, deque] = defaultdict(deque)
 
@@ -343,7 +351,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
     class LayoutIn(BaseModel):
         template_id: str
         style: Optional[StyleIn] = None
-        title: str = Field(default="", max_length=40)
+        title: str = Field(default="", max_length=52)
         line: str = Field(default="", max_length=90)
         when: str = Field(default="", max_length=60)
         where: str = Field(default="", max_length=60)
@@ -408,8 +416,11 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         session = await verify_custom_look(db, t, body.inspo_token) if t["kind"] == "custom" else None
         if t["occasion"] not in LIVE_OCCASIONS:
             raise HTTPException(400, "This occasion isn't open yet")
-        # a birthday look is shared by house and outdoor parties: the invite keeps the occasion the host chose
-        occasion = body.occasion if t.get("theme") == "birthday" and body.occasion in BIRTHDAY_OCCASIONS else t["occasion"]
+        occasion = t["occasion"]
+        if occasion in NEEDS_OPENING and not await db.templates.count_documents({"occasion": occasion, "kind": "opening", "approved": True}):
+            raise HTTPException(400, "This occasion isn't open yet")
+        if occasion != "birthday":
+            body.fields.turning, body.fields.gifts = None, ""
         song = None
         if body.song_url and body.song_url.strip():
             song = await checked_song(body.song_url)
@@ -447,13 +458,13 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         f = inv.fields
         where = place_line(f.where, f.area) if me and me.answer == "in" else None
         st, var = styled(t, inv)
-        layout = layout_json(st, var, {"title": f.title, "line": f.line, "when": format_when(f.when), "where": where or HIDDEN_WHERE})
+        layout = layout_json(st, var, {"title": heading(f), "line": f.line, "when": format_when(f.when), "where": where or HIDDEN_WHERE})
         return {
             "id": inv.id, "occasion": inv.occasion, "variant": 0 if inv.style else inv.variant,
             "template": apply_style(Template.from_mongo(t).public(), inv.style), "bg": await template_bg(t), "layout": layout,
             "theme": guest_theme((await look_pixels(t))[2]),
             "opening": Template.from_mongo(opening).public() if opening else None,
-            "title": f.title, "line": f.line, "when": f.when, "when_label": format_when(f.when),
+            "title": heading(f), "name": f.title, "turning": f.turning, "gifts": f.gifts, "line": f.line, "when": f.when, "when_label": format_when(f.when),
             "dress_code": f.dress_code, "song": inv.song, "plus_ones_max": plus_limit(f),
             "bring": [{"item": i, "claimed_by": claimed.get(i)} for i in f.bring], "carry": f.carry,
             "notes": [{"name": first_name(x.name), "note": x.note} for x in rsvps if x.note],
@@ -529,7 +540,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
     async def share_page(invite_id: str, request: Request):
         inv = await get_invite(invite_id)
         base = base_url(request)
-        title, line = escape(inv.fields.title), escape(inv.fields.line or "You're invited. Tap to open.")
+        title, line = escape(heading(inv.fields)), escape(inv.fields.line or "You're invited. Tap to open.")
         target = f"/i/{inv.id}"
         return HTMLResponse(f"""<!doctype html><html><head><meta charset="utf-8">
 <title>{title}</title>
@@ -558,11 +569,11 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         async def make():
             art = await load_art(t)
             st, var = styled(t, inv)
-            return await run_in_threadpool(render_og, art, st, var, inv.fields.title, inv.fields.line, await template_bg(t))
+            return await run_in_threadpool(render_og, art, st, var, heading(inv.fields), inv.fields.line, await template_bg(t))
         return await cached_render(og_key(inv, t), make)
 
     async def tall_bytes(inv: Invite, t: dict, base: str, qr: int) -> bytes:
-        content = {"title": inv.fields.title, "line": inv.fields.line,
+        content = {"title": heading(inv.fields), "line": inv.fields.line,
                    "when": format_when(inv.fields.when), "where": HIDDEN_WHERE}
 
         async def make():

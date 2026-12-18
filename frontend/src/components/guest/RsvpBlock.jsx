@@ -100,7 +100,7 @@ export const RsvpBlock = ({ inv, token, onSaved, onConflict }) => {
           )}
         </>
       )}
-      <input className="ink-input" placeholder="leave a one-line note (optional)" maxLength={80} value={form.note} onChange={(e) => set("note")(e.target.value)} aria-label="note" data-testid={GUEST.note} />
+      <input className="ink-input" placeholder={inv.occasion === "birthday" ? "leave a birthday wish (optional)" : "leave a one-line note (optional)"} maxLength={80} value={form.note} onChange={(e) => set("note")(e.target.value)} aria-label="note" data-testid={GUEST.note} />
       {error && <FailNote text={error} onRetry={() => submit({ preventDefault() {} })} testId={GUEST.error} />}
       <button type="submit" className="pill pill-ink pill-big" disabled={busy || !form.name.trim() || !form.answer} data-testid={GUEST.submit}>
         {busy && <Loader2 size={16} className="spin" />} send my answer

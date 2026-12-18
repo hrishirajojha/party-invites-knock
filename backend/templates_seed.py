@@ -114,6 +114,15 @@ BIRTHDAY = [
     _look("bd-party-hat-collage", "Party hat collage", "bold", "#15130F", "#1F3FA8",
           "Cut-out paper collage on cobalt blue paper: party hats, a slice of cake and paper streamers, each with a white sticker outline, placed only around the edges. Text space: a plain cream paper panel in the centre.",
           [_area(22, 28, 56, 52)], plate="#F4EBD6"),
+    _look("bd-kids-pop", "Confetti pop", "bold", "#15130F", "#B3261E",
+          "Bold, bright screen-print on thick cream paper for a kid's party: big flat shapes in tomato red, sunny yellow, cobalt and grass green; chunky balloons, a cake with three candles and paper stars, placed only along the top and bottom edges. Text space: a plain cream band across the middle, large enough for a big name, a tagline and three lines of details.",
+          [_area(10, 34, 80, 34)]),
+    _look("bd-evening-glam", "Midnight glam", "elegant", "#F3E6C8", "#D9B66A",
+          "Dark and glamorous evening photograph with film grain: a near-black velvet ground, a tall crystal coupe and a few loose gold ribbons curling in from the lower right corner, a faint warm glow. Text space: the plain dark upper two thirds, large enough for a big name, a tagline and three lines of details, for light text.",
+          [_area(10, 10, 80, 46)]),
+    _look("bd-soft-pastel", "Pastel frosting", "storybook", "#3A2A33", "#B5577A",
+          "Soft pastel watercolour on cotton paper: pale pink, butter yellow and powder blue swirls of frosting and a few sugar sprinkles only around the edges, lots of soft air. Text space: the plain pale centre, large enough for a big name, a tagline and three lines of details.",
+          [_area(16, 28, 68, 42)]),
 ]
 
 HOUSE_PARTY = [
@@ -228,7 +237,7 @@ def seed_templates():
     for order, t in enumerate(OUTDOOR):
         docs.append({**t, "occasion": "outdoor_party", "order": order, "kind": "template"})
     for order, t in enumerate(BIRTHDAY):
-        docs.append({**t, "occasion": "house_party", "theme": "birthday", "order": 50 + order, "kind": "template"})
+        docs.append({**t, "occasion": "birthday", "order": order, "kind": "template"})
     for group, looks in (("christmas", CHRISTMAS), ("new_year", NEW_YEAR)):
         for order, t in enumerate(looks):
             docs.append({**t, "occasion": "seasonal_party", "group": group, "order": order, "kind": "template"})

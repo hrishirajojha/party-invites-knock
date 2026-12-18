@@ -11,6 +11,7 @@ import { STUDIO } from "@/constants/testIds";
 import { PasscodeGate } from "@/components/studio/PasscodeGate";
 import { StudioCard } from "@/components/studio/StudioCard";
 import { OpeningCard } from "@/components/studio/OpeningCard";
+import { CakeCard, CakeUpload } from "@/components/studio/CakeCard";
 import { Upload } from "lucide-react";
 
 const TOKEN_KEY = "kk_studio_token";
@@ -55,10 +56,9 @@ const DoorUpload = ({ token, refresh }) => {
   );
 };
 
-// looks grouped the way hosts meet them: occasions, the birthday theme, and each seasonal kind
+// looks grouped the way hosts meet them: occasions, and each seasonal kind
 const SECTIONS = [
   ...OCCASIONS.filter((o) => o.id !== "seasonal_party").map((o) => ({ label: o.label, match: (t) => t.occasion === o.id && !t.theme })),
-  { label: "Birthday (house and outdoor parties)", match: (t) => t.theme === "birthday" },
   { label: "Seasonal party · Christmas", match: (t) => t.occasion === "seasonal_party" && t.group === "christmas" },
   { label: "Seasonal party · New Year's Eve", match: (t) => t.occasion === "seasonal_party" && t.group === "new_year" },
 ];
@@ -107,6 +107,15 @@ const Group = ({ occasion, items, token, refresh }) => (
   </section>
 );
 
+// the birthday opening: hosts see Birthday only once one cake is approved
+const CakeGroup = ({ items, token, refresh }) => (
+  <section className="s-group">
+    <h2 className="s-group-title">Birthday opening <span className="mono-label">{items.length} cake{items.length === 1 ? "" : "s"} · {items.filter((t) => t.approved).length} approved</span></h2>
+    <CakeUpload token={token} refresh={refresh} />
+    <div className="s-grid">{items.map((t) => <CakeCard key={t.id} t={t} token={token} onChanged={refresh} />)}</div>
+  </section>
+);
+
 export default function StudioPage() {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const qc = useQueryClient();
@@ -144,9 +153,10 @@ export default function StudioPage() {
         const items = data.filter((t) => t.kind === "template" && sec.match(t));
         return items.length ? <Group key={sec.label} occasion={sec} items={items} token={token} refresh={refresh} /> : null;
       })}
-      {data?.some((t) => t.kind === "opening") && (
-        <Group occasion={{ label: "Openings" }} items={data.filter((t) => t.kind === "opening")} token={token} refresh={refresh} />
+      {data?.some((t) => t.kind === "opening" && !t.cake) && (
+        <Group occasion={{ label: "Openings" }} items={data.filter((t) => t.kind === "opening" && !t.cake)} token={token} refresh={refresh} />
       )}
+      {data && <CakeGroup items={data.filter((t) => t.cake)} token={token} refresh={refresh} />}
       {data?.some((t) => t.kind === "background") && (
         <Group occasion={{ label: "Backgrounds" }} items={data.filter((t) => t.kind === "background")} token={token} refresh={refresh} />
       )}

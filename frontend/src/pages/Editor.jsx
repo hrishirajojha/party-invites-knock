@@ -17,6 +17,7 @@ import { MAKER } from "@/constants/testIds";
 import { MakerTop } from "@/components/maker/MakerTop";
 import { Field } from "@/components/maker/Field";
 import { BringList } from "@/components/maker/BringList";
+import { BirthdayFields, birthdayHeading } from "@/components/maker/BirthdayFields";
 import { PlusLimit } from "@/components/maker/PlusLimit";
 import { ToneWriter } from "@/components/maker/ToneWriter";
 import { SongField } from "@/components/maker/SongField";
@@ -27,7 +28,8 @@ import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText, useFontsTick } from "@/components/invite/InviteText";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-const EMPTY = { title: "", line: "", when: "", where: "", area: "", place: null, dress_code: "", bring: [], carry: [], plus_ones_max: null };
+const EMPTY = { title: "", line: "", when: "", where: "", area: "", place: null, dress_code: "", bring: [], carry: [], plus_ones_max: null,
+  turning: null, show_age: true, gifts: "" };
 
 const TextInput = ({ id, value, onChange, testId, ...rest }) => (
   <input id={id} className="ink-input" value={value} onChange={(e) => onChange(e.target.value)} data-testid={testId} {...rest} />
@@ -41,7 +43,7 @@ const Counted = ({ value, max, testId, ...rest }) => (
 );
 
 const previewContent = (fields) => ({
-  title: fields.title || "Your party name", line: fields.line,
+  title: fields.title ? birthdayHeading(fields) : "Your party name", line: fields.line,
   when: formatWhen(fields.when) || "the day · the time", where: fields.where ? HIDDEN_WHERE : "",
 });
 
@@ -105,9 +107,11 @@ export default function EditorPage() {
   const template = applyStyle(base, meta, pick, spot);
   const layout = step === "style" ? null : serverLayout;  // the style step draws its own layout, the same one during a drag
 
+  const birthday = occasion === "birthday";
+  const nameLabel = birthday ? "whose birthday" : "party name";
   const basicsDone = fields.title.trim() && fields.when && fields.where.trim();
   const ready = basicsDone && songOk !== false;
-  const hint = !basicsDone ? "party name, when and where are needed"
+  const hint = !basicsDone ? `${nameLabel}, when and where are needed`
     : songOk === false ? "the song link doesn't work. fix it or clear the field to continue" : null;
   function create() {
     if (!isSignedIn) {
@@ -146,21 +150,22 @@ export default function EditorPage() {
         {step === "style" ? (
           <div className="editor-fields style-step" data-testid={MAKER.styleStep}>
             {custom && <RefStrip label="your inspiration, only you see this" />}
-            <Field label="party name" htmlFor="f-title">
-              <Counted id="f-title" value={fields.title} onChange={set("title")} max={40} placeholder="Rooftop Riot" testId={MAKER.title} />
+            <Field label={nameLabel} htmlFor="f-title">
+              <Counted id="f-title" value={fields.title} onChange={set("title")} max={40} placeholder={birthday ? "Riya" : "Rooftop Riot"} testId={MAKER.title} />
             </Field>
-            {meta && ready_ && move ? <StyleControls meta={meta} pick={shown} setPick={setPick} spot={spot} name={fields.title} move={move} />
+            {meta && ready_ && move ? <StyleControls meta={meta} pick={shown} setPick={setPick} spot={spot} name={previewContent(fields).title} move={move} />
               : <p className="mono-label">reading the artwork…</p>}
             <button type="button" className="pill pill-ink pill-big" disabled={!fields.title.trim() || !ready_}
               onClick={() => { setStep("details"); window.scrollTo({ top: 0 }); }} data-testid={MAKER.styleNext}>next: the details</button>
-            {!fields.title.trim() && <p className="field-hint" data-testid={MAKER.styleNameHint}>add a party name to continue</p>}
+            {!fields.title.trim() && <p className="field-hint" data-testid={MAKER.styleNameHint}>add {birthday ? "whose birthday it is" : "a party name"} to continue</p>}
           </div>
         ) : (
         <div className="editor-fields">
           <Field label="one line" htmlFor="f-line">
-            <Counted id="f-line" value={fields.line} onChange={set("line")} max={90} placeholder="bring your loudest laugh" testId={MAKER.line} />
+            <Counted id="f-line" value={fields.line} onChange={set("line")} max={90} placeholder={birthday ? "come hungry, leave with cake" : "bring your loudest laugh"} testId={MAKER.line} />
             <ToneWriter fields={fields} onPick={set("line")} />
           </Field>
+          {birthday && <BirthdayFields fields={fields} set={set} />}
           <Field label="when">
             <WhenPicker value={fields.when} onChange={set("when")} />
           </Field>

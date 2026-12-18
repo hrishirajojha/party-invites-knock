@@ -66,7 +66,7 @@ OUTDOOR_ORDER = {
 }
 # each occasion's six three-font pairings, best match first for the artwork's mood
 PAIRING_SETS = {"house_party": (HOUSE_PAIRINGS, HOUSE_ORDER), "seasonal_party": (HOUSE_PAIRINGS, HOUSE_ORDER),
-                "outdoor_party": (OUTDOOR_PAIRINGS, OUTDOOR_ORDER)}
+                "birthday": (HOUSE_PAIRINGS, HOUSE_ORDER), "outdoor_party": (OUTDOOR_PAIRINGS, OUTDOOR_ORDER)}
 TITLE_CONTRAST = 7.0
 AFFINITY = {
     "storybook": ["storybook", "classic", "elegant", "handmade", "retro", "bold"],

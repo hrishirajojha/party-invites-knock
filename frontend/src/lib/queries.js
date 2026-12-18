@@ -1,11 +1,12 @@
+import { OCCASIONS } from "@/config/occasions";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
 export const useTemplates = (occasion, filter = {}) =>
   useQuery({
-    queryKey: ["templates", occasion, filter.theme || "", filter.group || ""],
-    queryFn: async () => (await api.get("/templates", { params: { occasion, theme: filter.theme, group: filter.group } })).data,
+    queryKey: ["templates", occasion, filter.group || ""],
+    queryFn: async () => (await api.get("/templates", { params: { occasion, group: filter.group } })).data,
     enabled: filter.enabled !== false,
   });
 
@@ -34,6 +35,12 @@ export const useOpening = (occasion) =>
     queryKey: ["opening", occasion],
     queryFn: async () => (await api.get("/openings", { params: { occasion } })).data[0] || null,
   });
+
+// an occasion that needs its opening shows as "coming soon" until that opening is approved
+export const useLiveOccasions = () => {
+  const { data: cake, isLoading } = useOpening("birthday");
+  return { occasions: OCCASIONS.map((o) => (o.needsOpening ? { ...o, live: !!cake } : o)), checking: isLoading };
+};
 
 export const shareUrl = (id) => `${process.env.REACT_APP_BACKEND_URL}/api/s/${id}`;
 export const manageUrl = (id, key) => `${window.location.origin}/manage/${id}?key=${encodeURIComponent(key)}`;

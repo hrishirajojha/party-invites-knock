@@ -1,4 +1,8 @@
 export const MAKER = {
+  turning: "field-turning",
+  showAge: "field-show-age",
+  gifts: (k) => `field-gifts-${k}`,
+  giftsText: "field-gifts-text",
   panelRow: "style-panel-row",
   panelSwitch: "style-panel-switch",
   panelHint: "style-panel-hint",
@@ -7,7 +11,6 @@ export const MAKER = {
   occasionCard: (id) => `occasion-card-${id}`,
   lookTab: (t) => `look-tab-${t}`,
   kindPill: (k) => `kind-pill-${k}`,
-  themePill: (k) => `theme-pill-${k}`,
   occasionPill: (id) => `occasion-pill-${id}`,
   lookTile: (id) => `look-tile-${id}`,
   preview: "editor-preview",
@@ -86,6 +89,11 @@ export const MAKER = {
 export const GUEST = {
   page: "guest-page",
   door: "guest-door",
+  cake: "guest-cake",
+  cakeFlame: (i) => `guest-cake-flame-${i}`,
+  cakeHint: "guest-cake-hint",
+  cakeMic: "guest-cake-mic",
+  gifts: "guest-gifts",
   bell: "guest-doorbell",
   bellGlow: "guest-doorbell-glow",
   doorLeaf: "guest-door-leaf",

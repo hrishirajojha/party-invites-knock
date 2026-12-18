@@ -30,6 +30,7 @@ export const InviteDetails = ({ inv }) => (
       </Row>
     )}
     {inv.dress_code && <Row label="dress code" testId={GUEST.dress}>{inv.dress_code}</Row>}
+    {inv.gifts && <Row label="gifts" testId={GUEST.gifts}>{inv.gifts}</Row>}
     {inv.carry?.length > 0 && (
       <Row label="what to carry" testId={GUEST.carry}>
         <ul className="g-bring">{inv.carry.map((c) => <li key={c}>{c}</li>)}</ul>
@@ -50,9 +51,9 @@ export const InviteDetails = ({ inv }) => (
 );
 
 
-export const Notes = ({ notes }) => notes.length > 0 && (
+export const Notes = ({ notes, title = "signed by the guests" }) => notes.length > 0 && (
   <section className="g-notes" data-testid={GUEST.notes}>
-    <h3 className="mono-label">signed by the guests</h3>
+    <h3 className="mono-label">{title}</h3>
     <ul>
       {notes.map((n, i) => (
         <li key={i} className="sig" style={{ transform: `rotate(${i % 2 ? 1.2 : -1.4}deg)` }}>

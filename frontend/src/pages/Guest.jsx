@@ -9,6 +9,7 @@ import { GUEST } from "@/constants/testIds";
 import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText } from "@/components/invite/InviteText";
 import { ClosedCard, DoorOpening } from "@/components/guest/DoorOpening";
+import { CakeOpening } from "@/components/guest/CakeOpening";
 import { InviteDetails, Notes } from "@/components/guest/InviteDetails";
 import { PlaySong } from "@/components/guest/PlaySong";
 import { RsvpBlock } from "@/components/guest/RsvpBlock";
@@ -71,7 +72,7 @@ export default function GuestPage() {
               {inv.song && <PlaySong song={inv.song} bg={inv.bg} />}
               <RsvpBlock key={token || "new"} inv={inv} token={token} onSaved={saved}
                 onConflict={() => qc.invalidateQueries({ queryKey: ["invite", id] })} />
-              <Notes notes={inv.notes} />
+              <Notes notes={inv.notes} title={inv.occasion === "birthday" ? "birthday wishes" : undefined} />
             </div>
             <EmergentFooter />
           </div>
@@ -81,10 +82,11 @@ export default function GuestPage() {
   }
   const onOpened = (fromLeft = null) => { setStartLeft(fromLeft); setOpened(true); window.scrollTo(0, 0); };
   if (!inv.opening) return <ClosedCard title={inv.title} theme={inv.theme} onOpened={onOpened} />;
+  const Opening = inv.opening.cake ? CakeOpening : DoorOpening;
   return (
     <div className="guest-bg guest-door" style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep }} data-testid={GUEST.page}>
       <div className="phone">
-        <DoorOpening opening={inv.opening} onOpened={onOpened}><Card inv={inv} /></DoorOpening>
+        <Opening opening={inv.opening} onOpened={onOpened}><Card inv={inv} /></Opening>
       </div>
     </div>
   );

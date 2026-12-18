@@ -31,5 +31,12 @@ export const STUDIO = {
   doorCorner: (id, i) => `studio-door-corner-${id}-${i}`,
   doorBell: (id) => `studio-door-bell-${id}`,
   hinge: (id, side) => `studio-hinge-${id}-${side}`,
+  cakeUpload: "studio-cake-upload",
+  cakeLit: "studio-cake-lit-input",
+  cakeOut: "studio-cake-out-input",
+  cakeSend: "studio-cake-send",
+  cakeTry: (id) => `studio-try-cake-${id}`,
+  cakeFlames: (id) => `studio-cake-flames-${id}`,
+  cakeDot: (id, i) => `studio-cake-dot-${id}-${i}`,
   cornerReadout: (id) => `studio-corner-readout-${id}`,
 };

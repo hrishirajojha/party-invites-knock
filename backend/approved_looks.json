@@ -1,8 +1,13 @@
 {
  "bg-gold-1": {
+  "align": "center",
   "approved": true,
   "image_path": "knock-knock/art/bg-gold-1/cc5df2b524.jpg",
   "image_version": "cc5df2b524",
+  "kind": "background",
+  "name": "Gold silk (your picture)",
+  "occasion": "maker",
+  "order": 3,
   "prompt": "The host's uploaded gold silk picture, used as it is.",
   "text_areas": [
    {
@@ -17,9 +22,14 @@
   "wide_version": "03c53c4277"
  },
  "hp-disco-burgundy": {
+  "align": "center",
   "approved": true,
   "image_path": "knock-knock/art/hp-disco-burgundy/23e492e1376b40bebbe8bc6f7949c176.jpg",
   "image_version": "23e492e1376b40bebbe8bc6f7949c176",
+  "kind": "template",
+  "name": "Disco burgundy",
+  "occasion": "house_party",
+  "order": 7,
   "prompt": "Deep textured burgundy paper ground. Clusters of gold mirror disco balls in the top-left and bottom-left corners, small gold stars, a gold martini glass in the bottom-right corner, printed in matte gold ink. Text area: the plain burgundy centre.",
   "text_areas": [
    {
@@ -81,9 +91,14 @@
   ]
  },
  "hp-megaphone-collage": {
+  "align": "center",
   "approved": true,
   "image_path": "knock-knock/art/hp-megaphone-collage/bcc2f7de3ef44f8c87d2413e4b61eaef.jpg",
   "image_version": "bcc2f7de3ef44f8c87d2413e4b61eaef",
+  "kind": "template",
+  "name": "Megaphone collage",
+  "occasion": "house_party",
+  "order": 0,
   "plate": "#F3EAD7",
   "prompt": "Vintage cut-out collage on coral-red paper printed with coarse halftone dots. Black-and-white photo cut-outs with white sticker outlines placed only around the edges: a megaphone, a silver disco ball, two hands clinking cocktail glasses, a microphone. One yellow and one blue comic starburst shape (blank, no lettering). Text area: the centre of the page, left as plain coral halftone paper.",
   "text_areas": [
@@ -146,15 +161,20 @@
   ]
  },
  "hp-mint-champagne": {
+  "align": "center",
   "approved": true,
   "image_path": "knock-knock/art/hp-mint-champagne/ed3918a86f1c42c18abd739503b43256.jpg",
   "image_version": "ed3918a86f1c42c18abd739503b43256",
+  "kind": "template",
+  "name": "Mint champagne",
   "object_bounds": {
    "h": 42,
    "w": 68,
    "x": 16,
    "y": 30
   },
+  "occasion": "house_party",
+  "order": 8,
   "prompt": "Hand-drawn art-deco illustration on mint green paper: an ornate frame, a chandelier at the top, a champagne tower and trays of coupes at the bottom, small diamond ornaments. Ink line with flat colour, like a vintage lithograph. Text area: the plain mint centre inside the frame.",
   "text_areas": [
    {
@@ -216,9 +236,14 @@
   ]
  },
  "hp-red-line-art": {
+  "align": "center",
   "approved": true,
   "image_path": "knock-knock/art/hp-red-line-art/71403348a92b4a288404799cd698740d.jpg",
   "image_version": "71403348a92b4a288404799cd698740d",
+  "kind": "template",
+  "name": "Red line art",
+  "occasion": "house_party",
+  "order": 6,
   "prompt": "Solid deep red paper ground with a single cream hand-drawn ink line illustration of two hands clinking cocktail glasses in the centre. Two-colour screen-print look with slight ink spread and paper grain. Text areas: the plain red space above and below the drawing.",
   "text_areas": [
    {
@@ -286,9 +311,14 @@
   ]
  },
  "hp-retro-editorial": {
+  "align": "left",
   "approved": true,
   "image_path": "knock-knock/art/hp-retro-editorial/77dbc24fa98b463f94cb3a71301ea261.jpg",
   "image_version": "77dbc24fa98b463f94cb3a71301ea261",
+  "kind": "template",
+  "name": "Retro editorial",
+  "occasion": "house_party",
+  "order": 1,
   "prompt": "Flat 1970s magazine illustration printed on matte paper, with thick black ink outlines and flat solid colour fills, no gradients, on a flat orange and pink ground: hands reaching for a cocktail glass, heart-shaped sunglasses, cherries, small disco balls, all placed in the top two thirds of the page. Text area: the bottom third, left as flat plain orange-pink ground with nothing in it.",
   "text_areas": [
    {
@@ -350,9 +380,14 @@
   ]
  },
  "op-airmail-postcard": {
+  "align": "center",
   "approved": true,
   "image_path": "knock-knock/art/op-airmail-postcard/b393073b092044059866b3af2c7b5fd2.jpg",
   "image_version": "b393073b092044059866b3af2c7b5fd2",
+  "kind": "template",
+  "name": "Airmail postcard",
+  "occasion": "outdoor_party",
+  "order": 5,
   "plate": "#F3EBDA",
   "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render. Few elements, nothing extra. No words, letters, numbers, logos or watermarks. No faces. Original artwork. Photograph of blue sea water. In front, one blank vintage airmail postcard with a red and blue striped border, slightly tilted, with two postage stamps in its top right corner. Text space: the plain postcard.",
   "text_areas": [
@@ -415,9 +450,14 @@
   ]
  },
  "op-brunch-plate": {
+  "align": "center",
   "approved": true,
   "image_path": "knock-knock/art/op-brunch-plate/40b8cea8f657406da072b754b44c3b30.jpg",
   "image_version": "40b8cea8f657406da072b754b44c3b30",
+  "kind": "template",
+  "name": "Brunch plate",
+  "occasion": "outdoor_party",
+  "order": 4,
   "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render. Few elements, nothing extra. No words, letters, numbers, logos or watermarks. No faces. Original artwork. Watercolour seen from directly above: a yellow and white striped tablecloth, a large empty blue scalloped plate in the centre, a lemon drink, a croissant and cherries around it near the edges. Text space: on the plate.",
   "text_areas": [
    {
@@ -479,9 +519,14 @@
   ]
  },
  "op-garden-table": {
+  "align": "center",
   "approved": true,
   "image_path": "knock-knock/art/op-garden-table/85c9a7078c8744d7a35e863037af8d17.jpg",
   "image_version": "85c9a7078c8744d7a35e863037af8d17",
+  "kind": "template",
+  "name": "Garden table",
+  "occasion": "outdoor_party",
+  "order": 1,
   "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render. Few elements, nothing extra. No words, letters, numbers, logos or watermarks. No faces. Original artwork. Loose watercolour on cream speckled paper. The bottom half only: a garden table set with plates and glasses, green wooden chairs, flowers on the left and right. Text space: the empty upper half of the paper.",
   "text_areas": [
    {
@@ -543,9 +588,14 @@
   ]
  },
  "op-poolside-ticket": {
+  "align": "center",
   "approved": true,
   "image_path": "knock-knock/art/op-poolside-ticket/c4833af86a394ea88f0a88223ae202c7.jpg",
   "image_version": "c4833af86a394ea88f0a88223ae202c7",
+  "kind": "template",
+  "name": "Poolside ticket",
+  "occasion": "outdoor_party",
+  "order": 0,
   "plate": "#F4EAD2",
   "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render. Few elements, nothing extra. No words, letters, numbers, logos or watermarks. No faces. Original artwork. Top-down photograph of swimming pool water with light ripples over a blue tile grid, nothing else. Over the water lies one large blank cream paper ticket with a perforated edge, plain, large enough for a big party name, a tagline and three lines of details.",
   "text_areas": [
@@ -608,9 +658,14 @@
   ]
  },
  "op-red-marker-note": {
+  "align": "center",
   "approved": true,
   "image_path": "knock-knock/art/op-red-marker-note/1004375ab8804d49bc4b52439aad580d.jpg",
   "image_version": "1004375ab8804d49bc4b52439aad580d",
+  "kind": "template",
+  "name": "Red marker note",
+  "occasion": "outdoor_party",
+  "order": 6,
   "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render. Few elements, nothing extra. No words, letters, numbers, logos or watermarks. No faces. Original artwork. Photograph of a sheet of crumpled white paper with red marker doodles of a bottle and a cocktail glass only around the edges, and a red marker pen resting on the paper at the bottom. Text space: the plain centre of the paper.",
   "text_areas": [
    {
@@ -672,9 +727,14 @@
   ]
  },
  "op-retro-sunburst": {
+  "align": "center",
   "approved": true,
   "image_path": "knock-knock/art/op-retro-sunburst/6f3d68452da246928992a359fe020258.jpg",
   "image_version": "6f3d68452da246928992a359fe020258",
+  "kind": "template",
+  "name": "Retro sunburst",
+  "occasion": "outdoor_party",
+  "order": 7,
   "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render. Few elements, nothing extra. No words, letters, numbers, logos or watermarks. No faces. Original artwork. Blue and cream sunburst rays with halftone screen-print texture. An empty rounded cream badge in the upper third and an empty cream ribbon banner straight across the middle. Text spaces: the badge and the banner.",
   "text_areas": [
    {
@@ -742,9 +802,14 @@
   ]
  },
  "op-vineyard-lunch": {
+  "align": "center",
   "approved": true,
   "image_path": "knock-knock/art/op-vineyard-lunch/df73a306070a4218a6ff863b91e4da34.jpg",
   "image_version": "df73a306070a4218a6ff863b91e4da34",
+  "kind": "template",
+  "name": "Vineyard lunch",
+  "occasion": "outdoor_party",
+  "order": 2,
   "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render. Few elements, nothing extra. No words, letters, numbers, logos or watermarks. No faces. Original artwork. Watercolour on cream textured paper: a grapevine garland across the top edge only, and a long wooden table set for lunch in a meadow along the bottom. Text space: the empty middle of the paper.",
   "text_areas": [
    {
@@ -806,6 +871,7 @@
   ]
  },
  "open-house-door-red-1": {
+  "align": "center",
   "approved": true,
   "bell": {
    "d": 6,
@@ -833,6 +899,11 @@
   "hinge": "left",
   "image_path": "knock-knock/art/open-house-door-red-1/963fcaaf40.jpg",
   "image_version": "963fcaaf40",
+  "kind": "opening",
+  "name": "Red door (your photo)",
+  "occasion": "house_party",
+  "order": 3,
+  "photo": true,
   "prompt": "The host's red door photo, used as it is.",
   "text_areas": [
    {
@@ -848,6 +919,7 @@
     "y": 44
    }
   ],
+  "uploaded": true,
   "variants": []
  }
 }

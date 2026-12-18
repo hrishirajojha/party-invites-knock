@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { InspirationPanel } from "@/components/inspo/InspirationPanel";
-import { BIRTHDAY_OCCASIONS, OCCASIONS, SAMPLE } from "@/config/occasions";
+import { SAMPLE } from "@/config/occasions";
 import { MAKER } from "@/constants/testIds";
 import { MakerTop } from "@/components/maker/MakerTop";
 import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText } from "@/components/invite/InviteText";
-import { useSeasons, useTemplates } from "@/lib/queries";
+import { useLiveOccasions, useSeasons, useTemplates } from "@/lib/queries";
 
 const Tabs = ({ tab, setTab }) => (
   <div className="pill-tabs" role="tablist">
@@ -17,9 +17,9 @@ const Tabs = ({ tab, setTab }) => (
   </div>
 );
 
-const OccasionPills = ({ current }) => (
+const OccasionPills = ({ current, occasions }) => (
   <div className="occ-pills">
-    {OCCASIONS.map((o) => o.live ? (
+    {occasions.map((o) => o.live ? (
       <Link key={o.id} to={`/make/${o.id}`} className={`pill ${o.id === current ? "pill-lime" : ""}`}
         data-testid={MAKER.occasionPill(o.id)}>{o.label.toLowerCase()}</Link>
     ) : (
@@ -28,7 +28,7 @@ const OccasionPills = ({ current }) => (
   </div>
 );
 
-// small pill rows: a seasonal party's kinds (only those in season), or "any party" / "birthday"
+// small pill row: a seasonal party's kinds (only those in season)
 const PillRow = ({ label, items, value, onPick, testId }) => (
   <div className="occ-pills kind-pills" role="group" aria-label={label}>
     {items.map(([k, text]) => (
@@ -40,29 +40,26 @@ const PillRow = ({ label, items, value, onPick, testId }) => (
 
 export default function PickLookPage() {
   const { occasion } = useParams();
-  const live = OCCASIONS.find((o) => o.id === occasion && o.live);
+  const { occasions, checking } = useLiveOccasions();
+  const live = occasions.find((o) => o.id === occasion && o.live);
   const seasonal = occasion === "seasonal_party";
   const { data: seasons } = useSeasons(seasonal);
   const [kind, setKind] = useState(() => sessionStorage.getItem("kk_kind") || "");
-  const [theme, setTheme] = useState(() => sessionStorage.getItem(`kk_theme_${occasion}`) || "any");
   const group = seasonal ? (seasons?.find((s) => s.id === kind) || seasons?.[0])?.id : undefined;
-  const { data, isLoading } = useTemplates(occasion, seasonal ? { group, enabled: !!group }
-    : { theme: theme === "birthday" ? "birthday" : undefined });
+  const { data, isLoading } = useTemplates(occasion, seasonal ? { group, enabled: !!group } : {});
   const pickKind = (k) => { sessionStorage.setItem("kk_kind", k); setKind(k); };
-  const pickTheme = (k) => { sessionStorage.setItem(`kk_theme_${occasion}`, k); setTheme(k); };
   const [tab, setTab] = useState(() => (sessionStorage.getItem("kk_inspo") ? "inspiration" : "presets"));
-  if (!live) return <Navigate to="/" replace />;
+  if (!live && !checking) return <Navigate to="/" replace />;
+  if (!live) return <main className="maker"><MakerTop back="/" /><p className="mono-label">loading…</p></main>;
   return (
     <main className="maker maker-looks fade-in">
       <MakerTop back="/" />
       <h1 className="headline">Pick a <em>look</em></h1>
       <Tabs tab={tab} setTab={setTab} />
-      <OccasionPills current={occasion} />
+      <OccasionPills current={occasion} occasions={occasions} />
       {seasonal && seasons?.length > 0 && <PillRow label="kind of party" items={seasons.map((s) => [s.id, s.label])} value={group}
         onPick={pickKind} testId={MAKER.kindPill} />}
       {seasonal && seasons && !seasons.length && <p className="hint-card">no seasonal parties are open right now</p>}
-      {BIRTHDAY_OCCASIONS.includes(occasion) && tab === "presets" && <PillRow label="theme" items={[["any", "any party"], ["birthday", "birthday"]]}
-        value={theme} onPick={pickTheme} testId={MAKER.themePill} />}
       {tab === "inspiration" ? <InspirationPanel occasion={occasion} onPresets={() => setTab("presets")} /> : <>
       {isLoading && <p className="mono-label">loading looks…</p>}
       {data && !data.length && <p className="mono-label">no looks are ready yet</p>}

@@ -133,7 +133,7 @@ class Template(BaseModel):
     text_areas: list[TextArea]
     align: str
     plate: Optional[str] = None
-    theme: Optional[str] = None  # "birthday": a theme inside house and outdoor parties
+    theme: Optional[str] = None  # no longer used: birthday is its own occasion
     group: Optional[str] = None  # a seasonal party's kind: "christmas", "new_year"
     plate_fit: bool = False
     text_w: Optional[float] = None
@@ -147,6 +147,9 @@ class Template(BaseModel):
     edge: Optional[str] = None  # the door's thickness colour
     spaces: bool = False  # text_areas are blank spaces the artwork made for the text
     title_band: bool = False  # the first space is a title band for the party name alone
+    cake: bool = False  # birthday opening: the lit cake (image) and the same cake blown out
+    out_version: Optional[str] = None
+    flames: list[Point] = []  # each candle flame, % of the image, found from the two photos
     approved: bool = False
     status: str = "pending"
     error: Optional[str] = None
@@ -166,6 +169,8 @@ class Template(BaseModel):
         if self.layers_version:
             d["leaf_url"] = f"/api/door-layer/{self.id}/leaf.png?v={self.layers_version}"
             d["front_url"] = f"/api/door-layer/{self.id}/front.png?v={self.layers_version}"
+        if self.cake:
+            d["out_url"] = f"/api/art/{self.id}/out?v={self.out_version}" if self.out_version else None
         if self.kind == "background":
             d["wide_url"] = f"/api/bg/{self.id}/wide/1280.jpg?v={self.wide_version}" if self.wide_version else None
         return d
@@ -187,6 +192,7 @@ class TemplatePatch(BaseModel):
     bell: Optional[Bell] = None
     corners: Optional[list[Point]] = Field(default=None, min_length=4, max_length=4)
     hinge: Optional[Literal["left", "right"]] = None
+    flames: Optional[list[Point]] = Field(default=None, max_length=40)
 
 
 class RegenIn(BaseModel):
@@ -422,7 +428,8 @@ async def measure_door(template_id: str, jpeg: bytes) -> None:
 
 PINS_FILE = ROOT_DIR / "approved_looks.json"
 PIN_FIELDS = ("approved", "image_path", "image_version", "wide_path", "wide_version", "text_areas", "prompt", "variants",
-              "corners", "bell", "hinge", "plate", "spaces", "title_band", "plate_fit", "text_w", "object_bounds")
+              "corners", "bell", "hinge", "plate", "spaces", "title_band", "plate_fit", "text_w", "object_bounds",
+              "cake", "out_path", "out_version", "flames", "photo", "uploaded", "name", "occasion", "kind", "order", "align")
 
 
 async def pin_approvals() -> None:
@@ -435,6 +442,9 @@ async def pin_approvals() -> None:
         PINS_FILE.write_text(json.dumps(pins, indent=1, sort_keys=True))
     except OSError as exc:
         logger.error("pin_approvals: %s", exc)
+
+
+IDENTITY = ("name", "occasion", "kind", "order", "align", "photo", "uploaded")
 
 
 def load_pins() -> dict:
@@ -507,16 +517,9 @@ async def studio_generate_missing(body: RegenIn):
 
 
 # ---------- public routes ----------
-BIRTHDAY_OCCASIONS = ["house_party", "outdoor_party"]
-
-
 @api.get("/templates")
-async def public_templates(occasion: str, theme: Optional[str] = None, group: Optional[str] = None):
-    q = {"approved": True, "kind": "template", "retired": {"$ne": True}}
-    if theme == "birthday":  # shared by house and outdoor parties; each keeps its own opening
-        q.update(theme="birthday", occasion={"$in": BIRTHDAY_OCCASIONS})
-    else:
-        q.update(occasion=occasion, theme=None)
+async def public_templates(occasion: str, group: Optional[str] = None):
+    q = {"approved": True, "kind": "template", "retired": {"$ne": True}, "occasion": occasion}
     if group:
         q["group"] = group
     docs = await db.templates.find(q, {"_id": 0}).sort("order", 1).to_list(100)
@@ -625,6 +628,88 @@ async def upload_door(file: UploadFile = File(...)):
     doc.update(await make_layers(doc, DEFAULT_CORNERS))
     await db.templates.insert_one(doc)
     return Template.from_mongo(doc).studio()
+
+
+def find_flames(lit: bytes, out: bytes) -> list[dict]:
+    """The candle flames: bright spots in the lit photo that are gone in the blown-out one, left to right."""
+    import numpy as np
+    size = (180, 320)
+    a = np.asarray(Image.open(io.BytesIO(lit)).convert("L").resize(size), dtype=np.int16)
+    b = np.asarray(Image.open(io.BytesIO(out)).convert("L").resize(size), dtype=np.int16)
+    mask = (a - b > 70) & (a > 200)
+    seen, spots = np.zeros_like(mask), []
+    for y0, x0 in zip(*np.nonzero(mask)):
+        if seen[y0, x0]:
+            continue
+        stack, pts = [(y0, x0)], []
+        seen[y0, x0] = True
+        while stack:
+            y, x = stack.pop()
+            pts.append((y, x))
+            for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= ny < size[1] and 0 <= nx < size[0] and mask[ny, nx] and not seen[ny, nx]:
+                    seen[ny, nx] = True
+                    stack.append((ny, nx))
+        if len(pts) >= 3:
+            ys, xs = zip(*pts)
+            spots.append({"x": round(sum(xs) / len(xs) / size[0] * 100, 1), "y": round(sum(ys) / len(ys) / size[1] * 100, 1), "n": len(pts)})
+    merged = []  # one flame can show as a few bright pieces
+    for p in sorted(spots, key=lambda p: -p["n"]):
+        if all(abs(p["x"] - m["x"]) > 3 or abs(p["y"] - m["y"]) > 6 for m in merged):
+            merged.append(p)
+    return sorted(({"x": float(p["x"]), "y": float(p["y"])} for p in merged), key=lambda p: p["x"])[:40]
+
+
+async def store_jpeg(tid: str, jpeg: bytes, prefix: str = "") -> tuple[str, str]:
+    version = hashlib.sha1(jpeg).hexdigest()[:10]
+    path = f"{APP_NAME}/art/{tid}/{prefix}{version}.jpg"
+    await run_in_threadpool(put_object, path, jpeg, "image/jpeg")
+    (ART_CACHE / f"{version}.jpg").write_bytes(jpeg)
+    return path, version
+
+
+async def read_tall(file: UploadFile) -> bytes:
+    data = await file.read(MAX_DOOR_BYTES + 1)
+    if len(data) > MAX_DOOR_BYTES:
+        raise HTTPException(413, "That image is over 15 MB")
+    try:
+        return await run_in_threadpool(to_portrait_jpeg, data)
+    except Exception:
+        raise HTTPException(400, "That file isn't an image we can read")
+
+
+@api.post("/studio/cakes", dependencies=[Depends(require_studio)])
+async def upload_cake(lit: UploadFile = File(...), out: UploadFile = File(...)):
+    """The birthday opening from two photos of the same cake: candles lit, then blown out. Both are cropped to 9:16."""
+    lit_jpeg, out_jpeg = await read_tall(lit), await read_tall(out)
+    count = await db.templates.count_documents({"kind": "opening", "occasion": "birthday"})
+    tid = f"open-birthday-cake-{uuid.uuid4().hex[:8]}"
+    path, version = await store_jpeg(tid, lit_jpeg)
+    out_path, out_version = await store_jpeg(tid, out_jpeg, "out-")
+    flames = await run_in_threadpool(find_flames, lit_jpeg, out_jpeg)
+    doc = {"id": tid, "name": f"Birthday cake {count + 1}", "occasion": "birthday", "order": count, "kind": "opening",
+           "prompt": "The host's two cake photos, used as they are.", "photo": True, "uploaded": True, "cake": True,
+           "text_areas": [_area_all()], "align": "center", "variants": [], "approved": False, "status": "ready", "error": None,
+           "image_path": path, "image_version": version, "out_path": out_path, "out_version": out_version,
+           "flames": flames, "history": [], "updated_at": now_iso()}
+    await db.templates.insert_one(doc)
+    return Template.from_mongo(doc).studio()
+
+
+def _area_all() -> dict:
+    return {"x": 0, "y": 0, "w": 100, "h": 100}
+
+
+@api.get("/art/{template_id}/out")
+async def cake_out(template_id: str):
+    doc = await db.templates.find_one({"id": template_id, "cake": True}, {"out_path": 1, "out_version": 1})
+    if not doc or not doc.get("out_path"):
+        raise HTTPException(404, "Artwork pending")
+    try:
+        data = await load_art({"image_path": doc["out_path"], "image_version": doc["out_version"]})
+    except Exception:
+        raise HTTPException(502, "Artwork temporarily unavailable")
+    return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 @api.get("/art/{template_id}")
@@ -809,8 +894,14 @@ async def seed() -> None:
     for se in SEASONS:
         await db.seasons.update_one({"id": se["id"]}, {"$setOnInsert": se}, upsert=True)
     pins = load_pins()
-    for t in seed_templates():
-        pin = pins.get(t["id"], {})
+    seeded = seed_templates()
+    ids = {t["id"] for t in seeded}
+    for tid, pin in pins.items():  # looks uploaded in the studio come back with their approval too
+        if tid not in ids and pin.get("uploaded"):
+            await db.templates.update_one({"id": tid}, {"$setOnInsert": {
+                "id": tid, "status": "ready", "error": None, "history": [], "variants": [], "updated_at": now_iso(), **pin}}, upsert=True)
+    for t in seeded:
+        pin = {k: v for k, v in pins.get(t["id"], {}).items() if k not in IDENTITY}
         await db.templates.update_one({"id": t["id"]}, {"$setOnInsert": {
             "status": "pending", "image_path": None, "image_version": None, **t, "approved": False, "error": None,
             "model": None, "history": [], "updated_at": now_iso(), **pin, **({"status": "ready"} if pin else {})}}, upsert=True)
@@ -827,6 +918,10 @@ async def seed() -> None:
 
 @app.on_event("startup")
 async def startup():
+    await db.templates.update_many({"theme": "birthday"}, {"$set": {"occasion": "birthday"}, "$unset": {"theme": ""}})
+    for t in seed_templates():  # the birthday looks keep the order they have in their own occasion
+        if t["occasion"] == "birthday":
+            await db.templates.update_one({"id": t["id"]}, {"$set": {"order": t["order"]}})
     await seed()
     await pin_approvals()
     await db.templates.update_many({"id": {"$in": ON_OBJECT}}, {"$set": {"on_object": True}})
