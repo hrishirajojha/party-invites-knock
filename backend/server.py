@@ -3,6 +3,7 @@ import base64
 import hashlib
 import hmac
 import io
+import json
 import logging
 import os
 import secrets
@@ -330,6 +331,8 @@ async def generate_art(template_id: str, model_key: str, refs: Optional[list[byt
                          "image_version": version, "model": IMAGE_MODELS[model_key], "updated_at": now_iso()},
                 "$push": {"history": {"path": result["path"], "at": now_iso()}}})
             logger.info("art ready for %s", template_id)
+            if doc.get("approved"):
+                await pin_approvals()
             if doc.get("photo"):
                 await measure_door(template_id, jpeg)
             if doc.get("kind") == "background":
@@ -417,6 +420,27 @@ async def measure_door(template_id: str, jpeg: bytes) -> None:
         logger.error("door measure failed for %s: %s", template_id, str(exc)[:200])
 
 
+PINS_FILE = ROOT_DIR / "approved_looks.json"
+PIN_FIELDS = ("approved", "image_path", "image_version", "wide_path", "wide_version", "text_areas", "prompt", "variants",
+              "corners", "bell", "hinge", "plate", "spaces", "title_band", "plate_fit", "text_w", "object_bounds")
+
+
+async def pin_approvals() -> None:
+    """Writes every approved look and its artwork to a file in the code, so a fresh database (a new build) starts approved."""
+    pins = {}
+    async for d in db.templates.find({"approved": True, "kind": {"$in": ["template", "opening", "background"]},
+                                      "image_version": {"$ne": None}}, {"_id": 0}).sort("id", 1):
+        pins[d["id"]] = {k: d[k] for k in PIN_FIELDS if d.get(k) is not None}
+    try:
+        PINS_FILE.write_text(json.dumps(pins, indent=1, sort_keys=True))
+    except OSError as exc:
+        logger.error("pin_approvals: %s", exc)
+
+
+def load_pins() -> dict:
+    return json.loads(PINS_FILE.read_text()) if PINS_FILE.exists() else {}
+
+
 def queue_generation(template_id: str, model_key: str, edit: Optional[str] = None) -> None:
     asyncio.create_task(generate_art(template_id, model_key, edit=edit))
 
@@ -455,6 +479,7 @@ async def studio_update(template_id: str, body: TemplatePatch):
             fields.update(await make_layers(doc, corners))
     fields["updated_at"] = now_iso()
     await db.templates.update_one({"id": template_id}, {"$set": fields})
+    await pin_approvals()
     return Template.from_mongo(await db.templates.find_one({"id": template_id}, {"_id": 0})).studio()
 
 
@@ -783,10 +808,12 @@ async def house_fonts() -> None:
 async def seed() -> None:
     for se in SEASONS:
         await db.seasons.update_one({"id": se["id"]}, {"$setOnInsert": se}, upsert=True)
+    pins = load_pins()
     for t in seed_templates():
+        pin = pins.get(t["id"], {})
         await db.templates.update_one({"id": t["id"]}, {"$setOnInsert": {
             "status": "pending", "image_path": None, "image_version": None, **t, "approved": False, "error": None,
-            "model": None, "history": [], "updated_at": now_iso()}}, upsert=True)
+            "model": None, "history": [], "updated_at": now_iso(), **pin, **({"status": "ready"} if pin else {})}}, upsert=True)
     # the pearl candidates are dropped (kept, hidden) in favour of the host's gold picture
     # the host asked for the pearl images to be deleted: drop every link to them so no route can serve them
     await db.templates.update_many({"id": {"$regex": "^bg-pearl-"}}, {"$set": {"retired": True, "approved": False},
@@ -801,6 +828,7 @@ async def seed() -> None:
 @app.on_event("startup")
 async def startup():
     await seed()
+    await pin_approvals()
     await db.templates.update_many({"id": {"$in": ON_OBJECT}}, {"$set": {"on_object": True}})
     # the mint frame's open centre, between the chandelier and the champagne tower
     await db.templates.update_one({"id": "hp-mint-champagne"}, {"$set": {"object_bounds": {"x": 16, "y": 30, "w": 68, "h": 42}}})

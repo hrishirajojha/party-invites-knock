@@ -44,15 +44,25 @@ export const OpeningCard = ({ t, token, onChanged }) => {
   const [busy, setBusy] = useState(false);
   const [trying, setTrying] = useState(false);
   useEffect(() => { setApproved(t.approved); }, [t.approved]);
-  const dirty = !same(corners, t.corners) || !same(bell, t.bell) || hinge !== t.hinge || approved !== t.approved;
+  const dirty = !same(corners, t.corners) || !same(bell, t.bell) || hinge !== t.hinge;
 
   const save = async () => {
     setBusy(true);
     try {
-      await api.patch(`/studio/templates/${t.id}`, { corners, bell, hinge, approved }, { headers: { "X-Studio-Token": token } });
+      await api.patch(`/studio/templates/${t.id}`, { corners, bell, hinge }, { headers: { "X-Studio-Token": token } });
       toast.success(`${t.name} saved`);
       onChanged();
     } catch (e) { failToast(e); setApproved(t.approved); } finally { setBusy(false); }
+  };
+
+  const toggleApproved = async () => {
+    const next = !approved;
+    setApproved(next);
+    try {
+      await api.patch(`/studio/templates/${t.id}`, { approved: next }, { headers: { "X-Studio-Token": token } });
+      toast.success(`${t.name} ${next ? "approved" : "unapproved"}`);
+      onChanged();
+    } catch (e) { failToast(e); setApproved(t.approved); }
   };
 
   return (
@@ -72,7 +82,7 @@ export const OpeningCard = ({ t, token, onChanged }) => {
       </div>
       <div className="s-row">
         <button type="button" role="switch" aria-checked={approved} className={`toggle ${approved ? "is-on" : ""}`}
-          onClick={() => setApproved(!approved)} data-testid={STUDIO.approved(t.id)}><span className="toggle-dot" /> approved</button>
+          onClick={toggleApproved} disabled={dirty} title={dirty ? "save first" : undefined} data-testid={STUDIO.approved(t.id)}><span className="toggle-dot" /> approved</button>
       </div>
       <button type="button" className="pill pill-ink s-save" onClick={save} disabled={busy || !dirty} data-testid={STUDIO.save(t.id)}>
         {busy ? <Loader2 className="spin" size={15} /> : null} {busy ? "cutting the door…" : "save"}

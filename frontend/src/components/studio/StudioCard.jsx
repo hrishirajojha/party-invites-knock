@@ -37,7 +37,7 @@ export const StudioCard = ({ t, token, onChanged }) => {
   const [model, setModel] = useState("detailed");
   const [busy, setBusy] = useState(false);
   const headers = { "X-Studio-Token": token };
-  const dirty = prompt !== t.prompt || !same(areas, t.text_areas) || approved !== t.approved || !same(bell, t.bell);
+  const dirty = prompt !== t.prompt || !same(areas, t.text_areas) || !same(bell, t.bell);
   const generating = t.status === "generating";
   const isOpening = t.kind === "opening";
 
@@ -47,10 +47,21 @@ export const StudioCard = ({ t, token, onChanged }) => {
   const save = async () => {
     setBusy(true);
     try {
-      await api.patch(`/studio/templates/${t.id}`, { prompt, text_areas: areas, approved, ...(isOpening && bell ? { bell } : {}) }, { headers });
+      await api.patch(`/studio/templates/${t.id}`, { prompt, text_areas: areas, ...(isOpening && bell ? { bell } : {}) }, { headers });
       toast.success(`${t.name} saved`);
       onChanged();
     } catch (e) { failToast(e); setApproved(t.approved); } finally { setBusy(false); }
+  };
+
+  // approving saves at once, so it can't be lost by leaving the page
+  const toggleApproved = async () => {
+    const next = !approved;
+    setApproved(next);
+    try {
+      await api.patch(`/studio/templates/${t.id}`, { approved: next }, { headers });
+      toast.success(`${t.name} ${next ? "approved" : "unapproved"}`);
+      onChanged();
+    } catch (e) { failToast(e); setApproved(t.approved); }
   };
 
   const regenerate = async () => {
@@ -107,7 +118,7 @@ export const StudioCard = ({ t, token, onChanged }) => {
         {t.kind !== "background" && <button type="button" className={`pill ${editing ? "pill-lime" : ""}`} onClick={() => setEditing(!editing)}
           data-testid={STUDIO.editArea(t.id)}><Move size={15} /> {editing ? "done adjusting" : isOpening ? "adjust door and bell" : "adjust text area"}</button>}
         <button type="button" role="switch" aria-checked={approved} className={`toggle ${approved ? "is-on" : ""}`}
-          onClick={() => setApproved(!approved)} disabled={!t.image_url} data-testid={STUDIO.approved(t.id)}>
+          onClick={toggleApproved} disabled={!t.image_url} data-testid={STUDIO.approved(t.id)}>
           <span className="toggle-dot" /> approved
         </button>
       </div>

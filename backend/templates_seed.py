@@ -53,7 +53,7 @@ OUTDOOR = [
          [_area(10, 26, 80, 36)]),
     _out("op-dusk-garden", "Dusk garden", "classic", "#2A1E22", "#7A2E3A",
          "Indian miniature painting style on handmade paper: a garden at dusk with a soft pink sky, dense dark-green trees on the left and right, two deer, a lotus pond in front at the bottom. Text space: the calm pink sky and plain lawn in the centre.",
-         [_area(26, 12, 48, 44)]),
+         [_area(22, 5, 56, 27)]),
     _out("op-brunch-plate", "Brunch plate", "retro", "#1E2A52", "#B3261E",
          "Watercolour seen from directly above: a yellow and white striped tablecloth, a large empty blue scalloped plate in the centre, a lemon drink, a croissant and cherries around it near the edges. Text space: on the plate.",
          [_area(24, 36, 52, 30)]),
