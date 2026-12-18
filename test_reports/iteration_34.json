@@ -1,0 +1,40 @@
+{
+  "summary": "Tested host invite editing at 390px (Chrome/Playwright, Host A via Clerk ticket) plus backend regression. Backend iter50_edit_invite.py: 12/12 pass (and iter48 imported: 11/11). UI iter51_edit_invite_ui.py: 33/35 pass. /parties 'edit' pill and party page 'edit the invite' open /make/house_party/<tpl>?edit=<id>; headline 'Edit your invite', all fields prefilled (line, where, bring chips, plus-ones=2, 8:00pm, Sat 10 Apr), 'save changes'. Date-only edit -> toast 'saved. guests who gave an email hear about the new date or place', both replies kept, /api/manage new date, only the date changed, og:image file name changed, og:description 'Mon 12 Apr · 8 pm · Indiranagar', guest page /i/{id} shows new date, guest .ics has UID:<id>@knockknock + SEQUENCE:1 + new DTSTART, backend calendar .ics updated. Second edit (tagline, +cups/-chips, plus-ones 3, change look -> 'Pick a new look' with no tabs/occasion pills -> Retro editorial, typed changes kept, change text style pairing 1) saved with same id, 2 replies, ice claim kept; reopened editor preselects pairing 1. New invite regression passes ('make my invite' -> /parties/<id>/out). FOUND: stale React Query cache after save (HIGH, can revert the date) and stale sessionStorage after abandoned 'change look' (MEDIUM). Change-of-date email could not be confirmed as delivered: all 3 tries got a 429 from the email provider (rate limit after test sends); the code path ran and logged 'change email failed ... 429'.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/invites/{id} -> reminders.tell_guests_of_change", "issue": "If the send fails (429/503), the one change email is only logged and never retried. Guests silently miss the new date. Consider a retry or queue (idempotency_key moved-<rsvp>-<seq> already makes retries safe)."},
+      {"endpoint": "PUT /api/invites/{id}", "issue": "edit_seq is read and then written (old+1) instead of using $inc. Two edits at the same time can get the same seq, which means the same email idempotency key and the same ICS SEQUENCE."},
+      {"endpoint": "tell_guests_of_change", "issue": "'maybe' guests can never get the email, because reminder_email can only be set by an 'in' guest with a claim (set_reminder needs answer=in and a claim). The spec says in or maybe. This only works for a guest who gave an email and then changed to maybe."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Editor.jsx send() (edit mode) / useParty cache", "issue": "After 'save changes' the app goes to /parties/{id}, but the ['party', id] query is never invalidated or updated (global staleTime is 60s). The party page and the reopened editor show the OLD invite: the 'edit the invite' href still points to the old template, and tapping edit right away prefills the old date (test: saved 12 Apr, reopened editor showed 'sat 10 Apr'). If the host then saves another change, the old date is sent back, so the date reverts and guests get a second 'moved' email. A reload fixes it.", "selector": "[data-testid=party-edit]", "priority": "HIGH"},
+      {"component": "Editor.jsx fromInvite / edit-change-look", "issue": "The kk_edit_<id> sessionStorage is written on 'change look' and removed only after a save. If the host taps change look, then backs out to the party page and opens edit again, the editor shows the unsaved, abandoned text ('TEST abandoned edit') instead of the saved invite. It also drops the saved text style (pick:null) even when the same look is picked again. Clear it when the editor opens from Party/Parties (or keep it only for the PickLook -> editor round trip).", "selector": "[data-testid=edit-change-look]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Parties list after edit", "issue": "Most likely the same stale-cache problem for the /parties list query (date and template link stay old until refetch). Not tested separately.", "affected_selectors": ["[data-testid^=party-edit-]"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/e2e/iter50_edit_invite.py", "/app/tests/e2e/iter51_edit_invite_ui.py", "/app/tests/e2e/iter51_new_invite_regress.py"],
+  "action_items": [
+    "HIGH: after a successful edit PUT, call queryClient.invalidateQueries({queryKey:['party', editId]}) (and the parties list query), or setQueryData, before navigate, so the party page and the next edit use fresh data",
+    "MEDIUM: clear sessionStorage kk_edit_<id> when the edit is opened from Party/Parties (e.g. pass ?from=look only from PickLook, and read the kept draft only then)",
+    "Minor: retry the change email on 429/503; use $inc for edit_seq; decide how 'maybe' guests can give an email if they should be told"
+  ],
+  "critical_code_review_comments": [
+    "Editor.jsx send(): no cache invalidation after PUT. This is the root cause of the stale party page and the date revert",
+    "fromInvite(): a kept sessionStorage draft always wins over server data and has no expiry",
+    "invites.py edit_invite: edit_seq is not updated atomically",
+    "reminders.py tell_guests_of_change: fire-and-forget, a failure loses the email for good"
+  ],
+  "updated_files": ["/app/tests/e2e/iter51_edit_invite_ui.py", "/app/tests/e2e/iter51_new_invite_regress.py"],
+  "success_rate": {"backend": "100% (12/12 iter50)", "frontend": "94% (33/35 iter51 UI) + regression 5/5"},
+  "seed_data_creation": "Created TEST_ invites (C1qpknK, 3kp8IXV, M5N7NaN, E6h8URA, plus nuxvIWq/XVdNOV1 from the iter50/iter48 run) with their TEST_ rsvps. All were deleted by id. Emails only to delivered@resend.dev. Nothing was published.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && set -a && . ./.env && set +a && python3 /app/tests/e2e/iter51_edit_invite_ui.py (it creates and cleans its own invite; it fails immediate_reopen_shows_new_date and party_edit_href_after_look_change until the cache fix lands; the last INFO line shows the stale sessionStorage issue). The change-email delivery is still unconfirmed because of 429s; retest when the email quota is free and check backend.err.log for 'change email failed'.",
+  "rca of the issue": "Stale data: index.js sets QueryClient staleTime 60_000 and useParty has key ['party', id]. EditorPage reads the same cached query, and Editor send() navigates to /parties/{id} without invalidating it, so the party page and the next edit come from the cache. Repro: edit the date -> save -> tap 'edit the invite' right away -> the old date is selected. Fix: invalidate or set the query data after the PUT."
+}

@@ -9,6 +9,7 @@ import { formatWhen } from "@/lib/format";
 import { useLook, useLookStyle, useServerLayout } from "@/lib/queries";
 import { useParty } from "@/lib/useParty";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTextMove } from "@/lib/useTextMove";
 import { WhereField } from "@/components/maps/WhereField";
 import { WhenPicker } from "@/components/maker/WhenPicker";
@@ -84,17 +85,20 @@ const Preview = (props) => (
 
 // an existing invite, opened again for editing: its fields, song and text style as the host left them
 const EDIT = (id) => `kk_edit_${id}`;
-const fromInvite = (inv, templateId) => {
-  const kept = sessionStorage.getItem(EDIT(inv.id));  // changes made before the host went to pick another look
-  if (kept) return { ...JSON.parse(kept), pick: null };
-  const s = inv.song;
+const fromInvite = (inv, templateId, fromPicker) => {
   const st = inv.style_in;
+  const savedPick = inv.template_id === templateId && st && st.x != null ? { pairing: st.pairing, x: st.x, y: st.y, panel: st.panel, panelByHost: st.panel, colour: st.colour } : null;
+  // changes made before the host went to pick another look, only on the way back from the look picker
+  const kept = fromPicker ? sessionStorage.getItem(EDIT(inv.id)) : null;
+  if (!fromPicker) sessionStorage.removeItem(EDIT(inv.id));
+  if (kept) return { ...JSON.parse(kept), pick: savedPick };
+  const s = inv.song;
   return {
     fields: { ...EMPTY, ...inv.fields, registry_url: inv.fields.registry_url || "", hotel_url: inv.fields.hotel_url || "" },
     song: s?.url || "",
     clip: s?.provider === "youtube" ? { start: s.start || 0, length: Math.max(5, (s.end || 30) - (s.start || 0)), autoplay: false } : { start: s?.start || 0, length: 30, autoplay: false },
     songMeta: { title: s?.show_title || "", by: s?.show_by || "", year: s?.year || "" },
-    pick: inv.template_id === templateId && st && st.x != null ? { pairing: st.pairing, x: st.x, y: st.y, panel: st.panel, panelByHost: st.panel, colour: st.colour } : null,
+    pick: savedPick,
   };
 };
 
@@ -104,11 +108,13 @@ export default function EditorPage() {
   const editId = params.get("edit");
   const { isSignedIn, isLoaded } = useAuth();
   const { data, isError } = useParty(editId && isSignedIn ? editId : null);
+  const [initial] = useState(() => ({}));  // worked out once per opening, so a background refresh never resets the form
   if (!editId) return <EditorForm />;
   if (isLoaded && !isSignedIn) return <Navigate to={`/sign-in?next=${encodeURIComponent(window.location.pathname + window.location.search)}`} replace />;
   if (isError) return <Navigate to="/parties" replace />;
   if (!data) return <main className="maker"><MakerTop /><p className="mono-label">loading your invite…</p></main>;
-  return <EditorForm key={templateId} editId={editId} initial={fromInvite(data.invite, templateId)} />;
+  initial[templateId] ||= fromInvite(data.invite, templateId, params.get("from") === "look");
+  return <EditorForm key={templateId} editId={editId} initial={initial[templateId]} />;
 }
 
 function EditorForm({ editId, initial }) {
@@ -124,6 +130,7 @@ function EditorForm({ editId, initial }) {
   const [pick, setPick] = useState(draft?.pick || null);
   const { isSignedIn, isLoaded } = useAuth();
   const hostApi = useHostApi();
+  const queryClient = useQueryClient();
   const { data: meta } = useLookStyle(templateId);
   useFontsTick();
   useEffect(() => { if (meta && !pick) setPick(defaultPick(meta)); }, [meta, pick]);
@@ -189,6 +196,7 @@ function EditorForm({ editId, initial }) {
       const { data: inv } = await hostApi(editId ? "put" : "post", editId ? `/invites/${editId}` : "/invites", { data: { template_id: templateId, style: stylePayload(pick, spot), fields: { ...(wedding ? withMainEvent(fields) : fields), registry_url: fields.registry_url?.trim() || null, hotel_url: fields.hotel_url?.trim() || null }, song_url: song.trim() || null, song_clip: song.trim() ? clip : null, song_title: song.trim() ? songMeta.title : null, song_by: song.trim() ? songMeta.by : null, song_year: song.trim() ? (songMeta.year || "") : null, inspo_token: inspoToken } });
       if (editId) {
         sessionStorage.removeItem(EDIT(editId));
+        await Promise.all([queryClient.invalidateQueries({ queryKey: ["party", editId] }), queryClient.invalidateQueries({ queryKey: ["parties"] })]);
         toast.success(inv.moved ? "saved. guests who gave an email hear about the new date or place" : "changes saved");
         navigate(`/parties/${editId}`, { replace: true });
         return;

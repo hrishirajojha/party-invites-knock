@@ -99,22 +99,40 @@ def _change_email(title: str, when_label: str, where: str, item: Optional[str], 
     return subject, html
 
 
+async def _tell_one(db, doc: dict, invite_id: str, f: dict, seq: int) -> None:
+    base, exact = app_url(), doc["answer"] == "in"
+    subject, html = _change_email(f["title"], format_when(f["when"]), place_line(f.get("where") or "", f.get("area") or "") if exact else (f.get("area") or ""),
+                                  doc.get("claim"), f"{base}/i/{invite_id}",
+                                  f"{base}/api/reminders/calendar/{doc['reminder_stop']}.ics" if exact else None,
+                                  f"{base}/api/reminders/stop/{doc['reminder_stop']}")
+    await send_email(to=[doc["reminder_email"]], subject=subject, html=html, idempotency_key=f"moved-{doc['id']}-{seq}")
+    await db.rsvps.update_one({"id": doc["id"], "moved_pending": seq}, {"$unset": {"moved_pending": ""}})
+
+
 async def tell_guests_of_change(db, invite_id: str, seq: int) -> None:
-    """One short email per edit that moves the date, time or place, to guests who said in or maybe and gave an email."""
+    """One short email per edit that moves the date, time or place, to guests who said in or maybe and gave an email.
+    Each is marked pending first, so a failed send is tried again by the half-hourly run."""
     inv = await db.invites.find_one({"id": invite_id}, {"_id": 0, "fields": 1})
     if not inv:
         return
-    f, base = inv["fields"], app_url()
-    async for doc in db.rsvps.find({"invite_id": invite_id, "answer": {"$in": ["in", "maybe"]}, "reminder_email": {"$nin": [None, ""]}}, {"_id": 0}):
-        exact = doc["answer"] == "in"
+    q = {"invite_id": invite_id, "answer": {"$in": ["in", "maybe"]}, "reminder_email": {"$nin": [None, ""]}}
+    await db.rsvps.update_many(q, {"$set": {"moved_pending": seq}})
+    async for doc in db.rsvps.find(q, {"_id": 0}):
         try:
-            subject, html = _change_email(f["title"], format_when(f["when"]), place_line(f.get("where") or "", f.get("area") or "") if exact else (f.get("area") or ""),
-                                          doc.get("claim"), f"{base}/i/{invite_id}",
-                                          f"{base}/api/reminders/calendar/{doc['reminder_stop']}.ics" if exact else None,
-                                          f"{base}/api/reminders/stop/{doc['reminder_stop']}")
-            await send_email(to=[doc["reminder_email"]], subject=subject, html=html, idempotency_key=f"moved-{doc['id']}-{seq}")
+            await _tell_one(db, doc, invite_id, inv["fields"], seq)
         except Exception:
-            logger.exception("change email failed for %s", doc["id"])
+            logger.exception("change email failed for %s (will retry)", doc["id"])
+
+
+async def retry_change_emails(db) -> None:
+    async for doc in db.rsvps.find({"moved_pending": {"$type": "int"}, "answer": {"$in": ["in", "maybe"]}, "reminder_email": {"$nin": [None, ""]}}, {"_id": 0}):
+        inv = await db.invites.find_one({"id": doc["invite_id"]}, {"_id": 0, "fields": 1, "edit_seq": 1})
+        if not inv:
+            continue
+        try:
+            await _tell_one(db, doc, doc["invite_id"], inv["fields"], doc["moved_pending"])
+        except Exception:
+            logger.exception("change email retry failed for %s", doc["id"])
 
 
 def create_reminder_router(db) -> APIRouter:
@@ -204,7 +222,10 @@ def create_reminder_router(db) -> APIRouter:
             seen = await db.cron_runs.update_one({"run_id": run_id}, {"$setOnInsert": {"run_id": run_id, "at": datetime.now(timezone.utc).isoformat()}}, upsert=True)
             if not seen.upserted_id:
                 return {"ok": True, "duplicate": True}
-        task = asyncio.create_task(send_due())
+        async def run():
+            await retry_change_emails(db)
+            await send_due()
+        task = asyncio.create_task(run())
         _tasks.add(task)
         task.add_done_callback(_tasks.discard)
         return {"ok": True}

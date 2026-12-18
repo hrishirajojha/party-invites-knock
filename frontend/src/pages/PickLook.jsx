@@ -68,7 +68,7 @@ export default function PickLookPage() {
       {data && !data.length && <p className="mono-label">no looks are ready yet</p>}
       <div className="look-grid">
         {data?.map((t, i) => (
-          <Link key={t.id} to={`/make/${occasion}/${t.id}${editId ? `?edit=${editId}` : ""}`} className="look-tile rise" style={{ animationDelay: `${i * 50}ms` }}
+          <Link key={t.id} to={`/make/${occasion}/${t.id}${editId ? `?edit=${editId}&from=look` : ""}`} className="look-tile rise" style={{ animationDelay: `${i * 50}ms` }}
             data-testid={MAKER.lookTile(t.id)}>
             <ArtFrame template={t} thumb>
               <InviteText template={t} content={SAMPLE[occasion]} />

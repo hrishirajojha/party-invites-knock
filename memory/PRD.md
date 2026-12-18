@@ -344,3 +344,13 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Home: index.html og/twitter tags via %REACT_APP_BACKEND_URL% and /og-home.jpg (Ruby disco, Palace scroll and Deco champagne fanned on gold; script /tmp/home_og.py, screenshots of the look tiles). Favicon: favicon.svg/.ico, apple-touch-icon.png, icon-192/512, manifest.json (gold-ink door on cream).
 - Birthday sample text: SAMPLE.birthday.title is "Riya's 25th"; the empty Editor birthday preview uses "Riya's 25th" / "Sat 14 Feb · 8 pm".
 - Note: the running backend has APP_URL injected by the platform (differs from .env). Check production og:url after publishing.
+
+## Dec 2026 — Host can edit an invite
+- PUT /api/invites/{id} (owner or manage token) uses the same build() checks as create. It keeps the id, the share link and all replies; the occasion must stay the same.
+  - edit_seq goes up by one ($inc). style_in is stored so the editor reopens with the same font and position.
+  - A removed claimed item goes back to the guest as nothing.
+  - og/tall image names include edit_seq, so every edit makes a new preview picture.
+- If the time or place changes (when_where), tell_guests_of_change emails in/maybe guests who have a reminder_email. Each is marked moved_pending first; the half-hourly cron retries failures. Idempotency key: moved-<rsvp>-<seq>. The email has "update my calendar": /api/reminders/calendar/{stop}.ics (UID <id>@knockknock, SEQUENCE edit_seq). The guest .ics uses the same UID and SEQUENCE. Reminders follow the new time (the key includes when).
+- Frontend: /make/:occ/:tpl?edit=<id> (EditorPage wrapper loads /manage/{id}; headline "Edit your invite", button "save changes"). "change look" goes to /make/:occ?edit=<id> (no tabs or occasion pills) and the tiles add &from=look, so the typed changes come back. The party and party-list queries are refreshed after saving. Edit links are on /parties rows (party-edit-N) and the party page (party-edit).
+- Tests: tests/e2e/iter50_edit_invite.py (12/12), iter51_edit_invite_ui.py; report iteration_34.
+- Known: guests who only said "maybe" can't give an email (the email box needs a claim), so they get no change email unless they gave one earlier.

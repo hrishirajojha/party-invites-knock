@@ -21,6 +21,7 @@ from typing import Annotated, Literal, Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 from starlette.concurrency import run_in_threadpool
 
@@ -615,8 +616,9 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         if t["kind"] == "custom" and t["id"] != old["template_id"]:
             raise HTTPException(400, "That look isn't available")
         moved = when_where(old["fields"]) != when_where(parts["fields"])
-        seq = old.get("edit_seq", 0) + 1
-        await db.invites.update_one({"id": invite_id}, {"$set": {**parts, "edited_at": now_iso(), "edit_seq": seq}})
+        done = await db.invites.find_one_and_update({"id": invite_id}, {"$set": {**parts, "edited_at": now_iso()}, "$inc": {"edit_seq": 1}},
+                                                    projection={"edit_seq": 1}, return_document=ReturnDocument.AFTER)
+        seq = done["edit_seq"]
         # a claimed item the host took off the list goes back to the guest as "nothing"
         await db.rsvps.update_many({"invite_id": invite_id, "claim": {"$nin": [None, *parts["fields"]["bring"]]}}, {"$set": {"claim": None}})
         start_prepare(invite_id, base_url(request))
