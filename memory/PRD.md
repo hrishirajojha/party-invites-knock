@@ -120,3 +120,12 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Border audit: frames found on bd-balloon-bunch, hp-retro-editorial, op-dusk-garden, op-red-marker-note, op-retro-sunburst; hp-mint-champagne has a designed inner frame.
 - NOTE: preview DB shows 0 seasonal/birthday looks approved (user said they approved nine) — clarify.
 - Disco countdown details text is unreadable in studio preview (dark on dark) — needs a contrast fix.
+
+## 2026-12-18 Approvals + outdoor full flow
+- Root cause of lost approvals: studio "approved" switch only changed local state; it saved only with the save button. Now saves on tap (StudioCard, OpeningCard).
+- Approvals survive new builds: backend/approved_looks.json is rewritten on every studio change/approved art; seed() inserts pinned artwork + approval on a fresh DB. Restarts never reset approvals (seed is $setOnInsert).
+- Restored 7 outdoor approvals (all except op-dusk-garden). Dusk garden edited to full bleed, text space moved to sky (22,5,56,27), unapproved.
+- Not approved in DB: hp-scrapbook-note; all 11 seasonal/birthday looks (user says 9 were approved — needs re-approval; which 9 unknown).
+- iteration_26: outdoor full flow (Poolside ticket, Garden table, 390+1280) all pass, contrast all >= 9.9:1.
+- Fixed: selected lime pills no longer show hover colour on touch (@media hover).
+- NEXT (requested): Birthday as its own occasion — 6-card first screen (Birthday+Seasonal / House+Outdoor / Indian+US wedding), move 3 bd looks, remove birthday pill, 3 new looks (kids bold, dark glam evening, soft pastel), details (whose birthday, turning, gifts line), "birthday wishes" wall, cake candle opening from user's 2 images (tap/swipe, optional mic on tap only), user-supplied sounds only.

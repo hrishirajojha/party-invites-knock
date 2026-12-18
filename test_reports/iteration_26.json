@@ -1,0 +1,38 @@
+{
+  "summary": "I ran the full outdoor-party flow 4 times: Poolside ticket (op-poolside-ticket) and Garden table (op-garden-table), each at 390x844 and 1280x800. Each run used a new invite and two new signed-out guest contexts. ALL STEPS PASSED in all 4 runs. In each run, Host A signed in with a Clerk ticket, picked occasion-card-outdoor_party, found the look on 'Pick a look', and filled in the name, line, date (next Saturday, 8 pm), place and area. The place was typed by hand; the maps config returned 503, which is expected. The host added 3 what-to-carry items, set the plus-ones limit to 2 and sent the invite; the out page with the share link appeared. GET /api/invites/{id} with no guest token returned where, place and address_line as null and the area only. Guest 1 saw the area plus the lock note, no exact address anywhere on the page, and the carry list. The plus-ones stepper stopped at +2 (the plus button was disabled). Guest 1 picked 'I need a ride' (aria-pressed=true), sent the answer, and then saw the exact place. Guest 2 did the same with 'I can offer a ride'. The host guest list showed the host-rides card above the guest groups ('need a ride: guest1 | can offer a ride: guest2') and a 'needs a ride' / 'can offer a ride' note on each guest row. The guest list CSV download (host-export-csv) had a 'ride' column with the right values. CONTRAST: I measured each text line against the pixels behind it. Maker preview and guest invite: the .inv-text colour was made transparent, the art frame screenshotted, and the text colour compared with every pixel inside the line's text box (5th-percentile ratio = pass value; min and median also recorded). Downloaded 1080x1920 jpeg: the line boxes were scaled from the guest frame, glyph pixels masked by colour and grown by 4 px, and the rest compared (5th percentile). Results (p5 ratio, need title >= 7, tagline/details >= 4.5). Poolside 390: maker title 10.71/10.68, line 10.68, details 10.50-10.65; guest title 10.28/10.30, line 10.25, details 10.09-10.19; download title 10.05/10.05, line 10.05, details 9.93-10.08. Poolside 1280: maker title 10.34/10.28, line 10.26, details 10.15-10.28; guest title 10.35/10.28, line 10.27, details 10.15-10.25; download title 10.05/10.05, line 10.03, details 9.97-10.09. Garden 390: maker title 10.84/10.90, line 10.81, details 10.81; guest title 10.72/10.72, line 10.72, details 10.55-10.70; download title 10.69/10.71, line 10.60, details 10.60-10.62. Garden 1280: maker title 10.72/10.77, line 10.71, details 10.62-10.71; guest title 10.72/10.72, line 10.70, details 10.67-10.71; download title 10.71/10.71, line 10.58, details 10.60-10.62. ALL PASS; every ratio is >= 9.9. Text is dark ink on the cream ticket plate or the cream paper. Studio: GET /api/studio/templates (checked twice, before and after) and the /studio UI switches (aria-checked, read only, nothing tapped) both show op-dusk-garden approved=false and the 7 outdoor looks approved=true. No look was toggled and nothing was published. Code review: StudioCard toggleApproved PATCHes {approved} right away and goes back if the save fails. Backend pytest (5 tests) passes: bad ride value 422, plus-ones over the limit 400, the ride cleared when the answer changes to out (and the place hidden again), the CSV ride column, and CSV without auth 404 (by design).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "RsvpBlock ride pills (applies to all .pill)", "issue": "The '.pill:hover:not(:disabled)' rule (App.css:28) beats '.pill-lime'. While the pointer is still over a just-chosen ride pill, it shows the ink/grey hover colour instead of lime, so it looks unselected. On touch phones sticky hover can keep this state after a tap. Once the pointer moves off, it shows lime (checked: class 'pill pill-lime', bg rgb(215,242,74)). Suggest '.pill-lime:hover' keeps lime, or wrap hover in @media (hover:hover).", "selector": "[data-testid=guest-ride-need], [data-testid=guest-ride-offer]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Host guest list (/parties/{id})", "issues": ["The host-rides hint card sits tight against the next 'i'm in · 2' group label (about 8 px gap at 390). A little more space below .rides would separate the two sections better."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/tests/e2e/test_outdoor_rides_contrast.py",
+    "/app/backend/tests/test_outdoor_rides.py",
+    "/app/test_reports/pytest/iter26_outdoor_rides.xml",
+    "/app/test_reports/shots/iter26/op-poolside-ticket_390/result.json",
+    "/app/test_reports/shots/iter26/op-poolside-ticket_1280/result.json",
+    "/app/test_reports/shots/iter26/op-garden-table_390/result.json",
+    "/app/test_reports/shots/iter26/op-garden-table_1280/result.json"
+  ],
+  "action_items": [
+    "Optional (LOW): keep a selected .pill-lime lime on hover, or use @media (hover:hover) for .pill:hover, so a just-tapped ride/answer pill does not look unselected on touch devices.",
+    "Optional (LOW): add margin-bottom to the .rides card on the host guest list."
+  ],
+  "critical_code_review_comments": [
+    "invites.py:507: ride is saved only for outdoor_party and answers other than 'out'. An 'out' answer clears it (confirmed by API). Correct.",
+    "GuestList Rides leaves out 'out' guests, but a 'maybe' guest with a ride still shows in the need/offer lists, unmarked as maybe. Consider marking or leaving out maybes so the host does not plan a ride around one.",
+    "manage CSV / manage routes return 404 (not 401) without auth. This is deliberate, to hide that the party exists; noted for future test writers.",
+    "The editor console logs a 503 from /api/maps/config (maps key invalid on preview, known). The place was typed by hand and nothing was blocked."
+  ],
+  "updated_files": ["/app/tests/e2e/test_outdoor_rides_contrast.py (new)", "/app/backend/tests/test_outdoor_rides.py (new)"],
+  "success_rate": {"backend": "100% (5/5)", "frontend": "100% (4 look x width runs, every flow step and all 64 contrast lines pass)"},
+  "seed_data_creation": "Invites owned by Host A: jdzj1CV (poolside 390, first try; the script stopped at the plus-ones step, so it has no RSVPs), MtBA89J (poolside 390), Lq7IPoP (poolside 1280), MQn8uiL (garden 390), 09SVu0n (garden 1280). Each has 2 TEST_Guest* RSVPs (need / offer). MtBA89J also has 2 'TEST_Guest3 out' RSVPs from the pytest. Nothing was deleted (per instructions) and nothing was published. No look was approved or unapproved.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run one look/width: cd /app/backend && set -a && . ./.env && set +a && python3 /app/tests/e2e/test_outdoor_rides_contrast.py <look-id> <390|1280> (about 2 min; makes a new invite plus 2 guests; results go to /app/test_reports/shots/iter26/<look>_<w>/result.json). Backend: python3 -m pytest tests/test_outdoor_rides.py -n 0 (pytest.ini adds xdist). Its ride/out test adds a new RSVP to MtBA89J on every run, and MtBA89J is near the limit of 5 replies per IP per hour. Set KK_OUTDOOR_INVITE to a fresh outdoor invite, and the test's carry/area asserts expect the e2e script's values. Testids: occasion-card-outdoor_party, look-tile-<id>, field-carry-input/field-carry-add, plus-limit-<n>, field-where-area, guest-carry, guest-where-locked, guest-where-area, guest-ride-need/offer, guest-place-name, host-rides, host-ride-<rsvpId>, host-export-csv, studio-approved-<id>."
+}

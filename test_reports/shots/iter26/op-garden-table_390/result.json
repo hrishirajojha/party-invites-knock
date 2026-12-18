@@ -1,0 +1,221 @@
+{
+ "look": "op-garden-table",
+ "width": 390,
+ "steps": {
+  "look_in_pick_a_look": {
+   "pass": true,
+   "info": "op-garden-table"
+  },
+  "maker_fields_filled": {
+   "pass": true,
+   "info": "where='TEST_Lakeside Lawn garden390, 12 Lake Road'"
+  },
+  "invite_sent_link_shown": {
+   "pass": true,
+   "info": "MQn8uiL https://party-invites-knock--8az0eb0z.preview.emergentagent.com/api/s/MQn8uiL"
+  },
+  "api_hides_exact_place": {
+   "pass": true,
+   "info": "where=None area=TEST Lakeside, Pune carry=['sunscreen', 'a blanket', 'water bottle']"
+  },
+  "download_image": {
+   "pass": true,
+   "info": "image/jpeg 520177B"
+  },
+  "TEST_Guestgarden3901_area_shown_exact_hidden": {
+   "pass": true,
+   "info": "area='TEST Lakeside, Pune' exact_in_body=False"
+  },
+  "TEST_Guestgarden3901_carry_list": {
+   "pass": true,
+   "info": "['sunscreen', 'a blanket', 'water bottle']"
+  },
+  "TEST_Guestgarden3901_plus_ones_capped": {
+   "pass": true,
+   "info": "label='plus-ones \u00b7 up to 2' count=+2 plus_disabled=True"
+  },
+  "TEST_Guestgarden3901_ride_need_selected": {
+   "pass": true,
+   "info": "aria-pressed=true"
+  },
+  "TEST_Guestgarden3901_exact_place_after_in": {
+   "pass": true,
+   "info": "place='TEST_Lakeside Lawn garden390, 12 Lake Road'"
+  },
+  "TEST_Guestgarden3902_area_shown_exact_hidden": {
+   "pass": true,
+   "info": "area='TEST Lakeside, Pune' exact_in_body=False"
+  },
+  "TEST_Guestgarden3902_carry_list": {
+   "pass": true,
+   "info": "['sunscreen', 'a blanket', 'water bottle']"
+  },
+  "TEST_Guestgarden3902_plus_ones_capped": {
+   "pass": true,
+   "info": "label='plus-ones \u00b7 up to 2' count=+2 plus_disabled=True"
+  },
+  "TEST_Guestgarden3902_ride_offer_selected": {
+   "pass": true,
+   "info": "aria-pressed=true"
+  },
+  "TEST_Guestgarden3902_exact_place_after_in": {
+   "pass": true,
+   "info": "place='TEST_Lakeside Lawn garden390, 12 Lake Road'"
+  },
+  "host_ride_lists": {
+   "pass": true,
+   "info": "need a ride: TEST_Guestgarden3901 |  | can offer a ride: TEST_Guestgarden3902"
+  },
+  "host_ride_note_per_row": {
+   "pass": true,
+   "info": "['needs a ride', 'can offer a ride']"
+  },
+  "ride_lists_above_guest_rows": {
+   "pass": true,
+   "info": "[540.0625, 610.78125]"
+  },
+  "csv_ride_column": {
+   "pass": true,
+   "info": "{'TEST_Guestgarden3901': 'needs a ride', 'TEST_Guestgarden3902': 'can offer a ride'}"
+  }
+ },
+ "contrast": {
+  "maker_preview": [
+   {
+    "kind": "title",
+    "text": "TEST_Sun Day",
+    "color": "rgb(43, 58, 38)",
+    "p5": 10.84,
+    "min": 8.21,
+    "median": 11.01,
+    "pass": true
+   },
+   {
+    "kind": "title",
+    "text": "garden390",
+    "color": "rgb(43, 58, 38)",
+    "p5": 10.9,
+    "min": 10.63,
+    "median": 11.01,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "Bring your sunniest smile",
+    "color": "rgb(43, 58, 38)",
+    "p5": 10.81,
+    "min": 10.01,
+    "median": 11.0,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC \u00b7 8 PM",
+    "color": "rgb(43, 58, 38)",
+    "p5": 10.81,
+    "min": 9.19,
+    "median": 11.0,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN YOU RSVP",
+    "color": "rgb(43, 58, 38)",
+    "p5": 10.81,
+    "min": 9.43,
+    "median": 11.01,
+    "pass": true
+   }
+  ],
+  "guest_invite": [
+   {
+    "kind": "title",
+    "text": "TEST_Sun Day",
+    "color": "rgb(43, 58, 38)",
+    "p5": 10.72,
+    "min": 5.31,
+    "median": 11.1,
+    "pass": true
+   },
+   {
+    "kind": "title",
+    "text": "garden390",
+    "color": "rgb(43, 58, 38)",
+    "p5": 10.72,
+    "min": 6.91,
+    "median": 11.1,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "Bring your sunniest smile",
+    "color": "rgb(43, 58, 38)",
+    "p5": 10.72,
+    "min": 7.74,
+    "median": 11.09,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC \u00b7 8 PM",
+    "color": "rgb(43, 58, 38)",
+    "p5": 10.7,
+    "min": 7.32,
+    "median": 11.06,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN YOU RSVP",
+    "color": "rgb(43, 58, 38)",
+    "p5": 10.55,
+    "min": 6.47,
+    "median": 11.06,
+    "pass": true
+   }
+  ],
+  "download": [
+   {
+    "kind": "title",
+    "text": "TEST_Sun Day",
+    "p5": 10.69,
+    "median": 11.2,
+    "text_frac": 0.3,
+    "pass": true
+   },
+   {
+    "kind": "title",
+    "text": "garden390",
+    "p5": 10.71,
+    "median": 11.2,
+    "text_frac": 0.34,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "Bring your sunniest smile",
+    "p5": 10.6,
+    "median": 11.14,
+    "text_frac": 0.42,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC \u00b7 8 PM",
+    "p5": 10.6,
+    "median": 11.12,
+    "text_frac": 0.44,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN YOU RSVP",
+    "p5": 10.62,
+    "median": 11.17,
+    "text_frac": 0.52,
+    "pass": true
+   }
+  ]
+ },
+ "invite_id": "MQn8uiL"
+}

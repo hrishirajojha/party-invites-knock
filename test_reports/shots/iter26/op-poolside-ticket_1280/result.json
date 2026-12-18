@@ -1,0 +1,247 @@
+{
+ "look": "op-poolside-ticket",
+ "width": 1280,
+ "steps": {
+  "look_in_pick_a_look": {
+   "pass": true,
+   "info": "op-poolside-ticket"
+  },
+  "maker_fields_filled": {
+   "pass": true,
+   "info": "where='TEST_Lakeside Lawn poolside1280, 12 Lake Road'"
+  },
+  "invite_sent_link_shown": {
+   "pass": true,
+   "info": "Lq7IPoP https://party-invites-knock--8az0eb0z.preview.emergentagent.com/api/s/Lq7IPoP"
+  },
+  "api_hides_exact_place": {
+   "pass": true,
+   "info": "where=None area=TEST Lakeside, Pune carry=['sunscreen', 'a blanket', 'water bottle']"
+  },
+  "download_image": {
+   "pass": true,
+   "info": "image/jpeg 410589B"
+  },
+  "TEST_Guestpoolside12801_area_shown_exact_hidden": {
+   "pass": true,
+   "info": "area='TEST Lakeside, Pune' exact_in_body=False"
+  },
+  "TEST_Guestpoolside12801_carry_list": {
+   "pass": true,
+   "info": "['sunscreen', 'a blanket', 'water bottle']"
+  },
+  "TEST_Guestpoolside12801_plus_ones_capped": {
+   "pass": true,
+   "info": "label='plus-ones \u00b7 up to 2' count=+2 plus_disabled=True"
+  },
+  "TEST_Guestpoolside12801_ride_need_selected": {
+   "pass": true,
+   "info": "aria-pressed=true"
+  },
+  "TEST_Guestpoolside12801_exact_place_after_in": {
+   "pass": true,
+   "info": "place='TEST_Lakeside Lawn poolside1280, 12 Lake Road'"
+  },
+  "TEST_Guestpoolside12802_area_shown_exact_hidden": {
+   "pass": true,
+   "info": "area='TEST Lakeside, Pune' exact_in_body=False"
+  },
+  "TEST_Guestpoolside12802_carry_list": {
+   "pass": true,
+   "info": "['sunscreen', 'a blanket', 'water bottle']"
+  },
+  "TEST_Guestpoolside12802_plus_ones_capped": {
+   "pass": true,
+   "info": "label='plus-ones \u00b7 up to 2' count=+2 plus_disabled=True"
+  },
+  "TEST_Guestpoolside12802_ride_offer_selected": {
+   "pass": true,
+   "info": "aria-pressed=true"
+  },
+  "TEST_Guestpoolside12802_exact_place_after_in": {
+   "pass": true,
+   "info": "place='TEST_Lakeside Lawn poolside1280, 12 Lake Road'"
+  },
+  "host_ride_lists": {
+   "pass": true,
+   "info": "need a ride: TEST_Guestpoolside12801 |  | can offer a ride: TEST_Guestpoolside12802"
+  },
+  "host_ride_note_per_row": {
+   "pass": true,
+   "info": "['needs a ride', 'can offer a ride']"
+  },
+  "ride_lists_above_guest_rows": {
+   "pass": true,
+   "info": "[585.09375, 655.8125]"
+  },
+  "csv_ride_column": {
+   "pass": true,
+   "info": "{'TEST_Guestpoolside12801': 'needs a ride', 'TEST_Guestpoolside12802': 'can offer a ride'}"
+  }
+ },
+ "contrast": {
+  "maker_preview": [
+   {
+    "kind": "title",
+    "text": "TEST_Sun Day",
+    "color": "rgb(27, 42, 51)",
+    "p5": 10.34,
+    "min": 9.25,
+    "median": 11.21,
+    "pass": true
+   },
+   {
+    "kind": "title",
+    "text": "poolside1280",
+    "color": "rgb(27, 42, 51)",
+    "p5": 10.28,
+    "min": 6.82,
+    "median": 11.13,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "Bring your sunniest smile",
+    "color": "rgb(27, 42, 51)",
+    "p5": 10.26,
+    "min": 7.99,
+    "median": 11.1,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC \u00b7 8 PM",
+    "color": "rgb(27, 42, 51)",
+    "p5": 10.15,
+    "min": 9.35,
+    "median": 11.05,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN",
+    "color": "rgb(27, 42, 51)",
+    "p5": 10.28,
+    "min": 8.69,
+    "median": 11.12,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "YOU RSVP",
+    "color": "rgb(27, 42, 51)",
+    "p5": 10.15,
+    "min": 9.32,
+    "median": 11.06,
+    "pass": true
+   }
+  ],
+  "guest_invite": [
+   {
+    "kind": "title",
+    "text": "TEST_Sun Day",
+    "color": "rgb(27, 42, 51)",
+    "p5": 10.35,
+    "min": 9.01,
+    "median": 11.21,
+    "pass": true
+   },
+   {
+    "kind": "title",
+    "text": "poolside1280",
+    "color": "rgb(27, 42, 51)",
+    "p5": 10.28,
+    "min": 7.18,
+    "median": 11.11,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "Bring your sunniest smile",
+    "color": "rgb(27, 42, 51)",
+    "p5": 10.27,
+    "min": 4.47,
+    "median": 11.1,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC \u00b7 8 PM",
+    "color": "rgb(27, 42, 51)",
+    "p5": 10.17,
+    "min": 9.24,
+    "median": 11.06,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN",
+    "color": "rgb(27, 42, 51)",
+    "p5": 10.25,
+    "min": 9.09,
+    "median": 11.11,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "YOU RSVP",
+    "color": "rgb(27, 42, 51)",
+    "p5": 10.15,
+    "min": 9.28,
+    "median": 11.05,
+    "pass": true
+   }
+  ],
+  "download": [
+   {
+    "kind": "title",
+    "text": "TEST_Sun Day",
+    "p5": 10.05,
+    "median": 11.26,
+    "text_frac": 0.45,
+    "pass": true
+   },
+   {
+    "kind": "title",
+    "text": "poolside1280",
+    "p5": 10.05,
+    "median": 11.22,
+    "text_frac": 0.42,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "Bring your sunniest smile",
+    "p5": 10.03,
+    "median": 11.21,
+    "text_frac": 0.54,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC \u00b7 8 PM",
+    "p5": 9.97,
+    "median": 11.13,
+    "text_frac": 0.62,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN",
+    "p5": 10.09,
+    "median": 11.24,
+    "text_frac": 0.73,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "YOU RSVP",
+    "p5": 10.01,
+    "median": 11.19,
+    "text_frac": 0.74,
+    "pass": true
+   }
+  ]
+ },
+ "invite_id": "Lq7IPoP"
+}

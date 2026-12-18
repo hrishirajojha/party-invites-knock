@@ -25,7 +25,7 @@ body { background: var(--paper); color: var(--ink); font-family: "Archivo", "Muk
   font: 500 0.85rem/1 "DM Mono", monospace; text-transform: lowercase; cursor: pointer;
   transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
-.pill:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+@media (hover: hover) { .pill:not(.pill-lime, .pill-ink):hover:not(:disabled) { background: var(--ink); color: var(--paper); } }
 .pill:active:not(:disabled) { transform: translateY(1px); }
 .pill:disabled { opacity: 0.45; cursor: not-allowed; }
 .pill-ink { background: var(--ink); color: var(--paper); }
