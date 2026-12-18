@@ -1,0 +1,286 @@
+{
+ "look": "iw-palace-scroll",
+ "width": 1280,
+ "lang": "hi",
+ "steps": {
+  "maker_direct_url_no_redirect": {
+   "pass": true,
+   "info": "https://party-invites-knock--8az0eb0z.preview.emergentagent.com/make/indian_wedding/iw-palace-scroll"
+  },
+  "six_indian_pairings": {
+   "pass": true,
+   "info": "['Classic', 'Royal', 'Regal serif', 'Flowing script', 'Modern', 'Folk']"
+  },
+  "preview_heading_A_and_B": {
+   "pass": true,
+   "info": "['आशा & रवि', '\"Cormorant Garamond\", \"Tiro Devanagari Hindi\", serif']"
+  },
+  "hindi_devanagari_font": {
+   "pass": true,
+   "info": "['आशा & रवि', '\"Cormorant Garamond\", \"Tiro Devanagari Hindi\", serif']"
+  },
+  "five_event_switches": {
+   "pass": true,
+   "info": "['haldi:false', 'mehendi:true', 'sangeet:false', 'wedding:true', 'reception:false']"
+  },
+  "create_gate": {
+   "pass": true,
+   "info": "no-events=True switched-empty=True mehendi-only-filled=True all-filled=False"
+  },
+  "invite_created": {
+   "pass": true,
+   "info": "PX7em6k"
+  },
+  "api_events_hide_exact": {
+   "pass": true,
+   "info": "{\"mehendi\": {\"where\": null, \"area\": \"TEST Civil Lines, Jaipur\", \"dress\": \"green or yellow\", \"when_label\": \"Sat 19 Dec · 8 pm\"}, \"wedding\": {\"where\": null, \"area\": \"TEST Amer, Jaipur\", \"dress\": \"festive, no white\", \"when_label\": \"Sat 26 Dec · 7 pm\"}}"
+  },
+  "download_image": {
+   "pass": true,
+   "info": "image/jpeg 428741B"
+  },
+  "TEST_GuestApalace1280_opening_doors": {
+   "pass": true,
+   "info": "door-stage pair-stage fx-doors is-closed "
+  },
+  "TEST_GuestApalace1280_event_row_mehendi": {
+   "pass": true,
+   "info": "mehendi Sat 19 Dec · 8 pm TEST Civil Lines, Jaipur · place unlocks when you say you're coming dress: green or yellow"
+  },
+  "TEST_GuestApalace1280_event_row_wedding": {
+   "pass": true,
+   "info": "wedding Sat 26 Dec · 7 pm TEST Amer, Jaipur · place unlocks when you say you're coming dress: festive, no white"
+  },
+  "TEST_GuestApalace1280_note_placeholder": {
+   "pass": true,
+   "info": "a note to the couple (optional)"
+  },
+  "TEST_GuestApalace1280_side_required": {
+   "pass": true,
+   "info": "submit disabled before side=True"
+  },
+  "TEST_GuestApalace1280_plus_capped_at_2": {
+   "pass": true,
+   "info": "count=+2 disabled=True"
+  },
+  "TEST_GuestApalace1280_exact_mehendi_hidden": {
+   "pass": true,
+   "info": "mehendi Sat 19 Dec · 8 pm TEST Civil Lines, Jaipur · place unlocks when you say you're coming dress: green or yellow"
+  },
+  "TEST_GuestApalace1280_exact_wedding_shown": {
+   "pass": true,
+   "info": "wedding Sat 26 Dec · 7 pm TEST_Palace Lawn palace1280, 9 Fort Road, TEST Amer dress: festive, no white"
+  },
+  "TEST_GuestBpalace1280_opening_doors": {
+   "pass": true,
+   "info": "door-stage pair-stage fx-doors is-closed "
+  },
+  "TEST_GuestBpalace1280_event_row_mehendi": {
+   "pass": true,
+   "info": "mehendi Sat 19 Dec · 8 pm TEST Civil Lines, Jaipur · place unlocks when you say you're coming dress: green or yellow"
+  },
+  "TEST_GuestBpalace1280_event_row_wedding": {
+   "pass": true,
+   "info": "wedding Sat 26 Dec · 7 pm TEST Amer, Jaipur · place unlocks when you say you're coming dress: festive, no white"
+  },
+  "TEST_GuestBpalace1280_note_placeholder": {
+   "pass": true,
+   "info": "a note to the couple (optional)"
+  },
+  "TEST_GuestBpalace1280_side_required": {
+   "pass": true,
+   "info": "submit disabled before side=True"
+  },
+  "TEST_GuestBpalace1280_exact_mehendi_shown": {
+   "pass": true,
+   "info": "mehendi Sat 19 Dec · 8 pm TEST_Rose Courtyard palace1280, 4 Mall Road, TEST Civil Lines dress: green or yellow"
+  },
+  "TEST_GuestBpalace1280_exact_wedding_shown": {
+   "pass": true,
+   "info": "wedding Sat 26 Dec · 7 pm TEST_Palace Lawn palace1280, 9 Fort Road, TEST Amer dress: festive, no white"
+  },
+  "host_event_counts": {
+   "pass": true,
+   "info": "Mehendi: 1 coming | Wedding: 3 coming"
+  },
+  "host_side_counts": {
+   "pass": true,
+   "info": "bride's side: 2 · groom's side: 1"
+  },
+  "host_rows_side_events": {
+   "pass": true,
+   "info": "TEST_GuestApalace1280 +1 I'm in bride's side wedding “TEST so happy for you” || TEST_GuestBpalace1280 I'm in groom's side mehendi, wedding “TEST so happy for you”"
+  },
+  "csv_side_events": {
+   "pass": true,
+   "info": "{\"TEST_GuestApalace1280\": [\"bride\", \"Mehendi: no, Wedding: yes\"], \"TEST_GuestBpalace1280\": [\"groom\", \"Mehendi: yes, Wedding: yes\"]}"
+  }
+ },
+ "contrast": {
+  "maker_preview": [
+   {
+    "kind": "title",
+    "text": "आशा & रवि",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 11.78,
+    "min": 10.98,
+    "median": 12.07,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "With the blessings of our",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 11.7,
+    "min": 11.31,
+    "median": 12.06,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "families",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 11.73,
+    "min": 11.48,
+    "median": 12.01,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC · 7 PM",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 11.72,
+    "min": 11.41,
+    "median": 12.0,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN YOU",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 11.73,
+    "min": 11.22,
+    "median": 12.0,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "RSVP",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 11.85,
+    "min": 11.68,
+    "median": 12.1,
+    "pass": true
+   }
+  ],
+  "guest_invite": [
+   {
+    "kind": "title",
+    "text": "आशा & रवि",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 11.78,
+    "min": 11.21,
+    "median": 12.07,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "With the blessings of our",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 11.69,
+    "min": 11.21,
+    "median": 12.06,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "families",
+    "font": "\"Cormorant Garamond\", \"Tiro Devanagari H",
+    "p5": 11.75,
+    "min": 11.42,
+    "median": 12.01,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC · 7 PM",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 11.75,
+    "min": 11.41,
+    "median": 12.0,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN YOU",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 11.73,
+    "min": 11.26,
+    "median": 12.0,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "RSVP",
+    "font": "\"Marcellus SC\", \"Tiro Devanagari Hindi\",",
+    "p5": 11.88,
+    "min": 11.58,
+    "median": 12.1,
+    "pass": true
+   }
+  ],
+  "download": [
+   {
+    "kind": "title",
+    "text": "आशा & रवि",
+    "p5": 11.73,
+    "median": 12.16,
+    "text_frac": 0.41,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "With the blessings of our",
+    "p5": 11.68,
+    "median": 12.15,
+    "text_frac": 0.46,
+    "pass": true
+   },
+   {
+    "kind": "line",
+    "text": "families",
+    "p5": 11.68,
+    "median": 12.15,
+    "text_frac": 0.53,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "SAT 26 DEC · 7 PM",
+    "p5": 11.68,
+    "median": 12.1,
+    "text_frac": 0.57,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "ADDRESS UNLOCKS WHEN YOU",
+    "p5": 11.67,
+    "median": 12.13,
+    "text_frac": 0.67,
+    "pass": true
+   },
+   {
+    "kind": "meta",
+    "text": "RSVP",
+    "p5": 11.67,
+    "median": 12.16,
+    "text_frac": 0.69,
+    "pass": true
+   }
+  ]
+ },
+ "one_name_next_enabled": true,
+ "workaround_applied": true,
+ "invite_id": "PX7em6k"
+}

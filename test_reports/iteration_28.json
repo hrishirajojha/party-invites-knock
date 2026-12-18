@@ -1,0 +1,58 @@
+{
+  "summary": "Ran the full Indian wedding test: Palace scroll (Hindi names आशा & रवि) and Lotus garden (Asha & Ravi), each at 390 and 1280. Each run covered the maker, invite creation, two signed-out guests, the host list, the CSV and the contrast checks. Also checked the first-screen Indian wedding card rule, the outdoor grid and the studio removals, and added backend pytest checks. Found 1 BLOCKER: the maker cannot create any Indian wedding invite, because POST /api/invites returns 422 (the wedding branch sends registry_url and hotel_url as \"\"). To test everything after that step, the Playwright script rewrites \"\" to null in the request (route interception). No app code was changed. With that workaround, all four look x width runs pass every step, and all contrast ratios pass by a wide margin (about 11.6 to 12.5:1). Nothing was published, no look was approved or unapproved, and nothing was deleted.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/invites/{id}/rsvp", "issue": "An Indian wedding RSVP with no 'side' is accepted (200). Only the UI requires the side pill. A direct API call stores side=null."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Editor.jsx send() (indian_wedding branch)", "issue": "BLOCKER: 'make my invite' always fails with the generic 'That didn't work. Try again.' The backend answers 422 string_pattern_mismatch on fields.registry_url and fields.hotel_url, both sent as \"\". Only the us_wedding branch turns empty links into null. The wedding branch sends withMainEvent(fields) unchanged, and the draft fields include registry_url:\"\" and hotel_url:\"\". Fix: for weddings, send registry_url/hotel_url as null when empty (or apply the same .trim()||null for every occasion), or have the backend treat \"\" as None.", "selector": "[data-testid=create-invite-button]", "priority": "CRITICAL"},
+      {"component": "WeddingFields.jsx WeddingEvents put()", "issue": "Stale closure loses event data. put(key) builds onChange(events.map(...)) from the render-time 'events' instead of a functional update. The time ruler keeps calling onChange during its animation after a time pill is tapped. If the host types the place within about 1 second of picking a time, the place is wiped (reproduced: field-where value becomes ''), and 'make my invite' stays disabled. Fix: make set('events') functional, e.g. setFields(f => ({...f, events: f.events.map(...)})), and pass an updater down instead of the array.", "selector": "[data-testid=field-event-<key>] [data-testid=field-where]", "priority": "HIGH"},
+      {"component": "Wedding names gating (Editor.jsx basicsDone / styleNext)", "issue": "With only the first name filled ('Asha'), 'next: the details' and 'make my invite' are both enabled, and the heading shows just 'Asha'. The spec says the button stays disabled until the names (both) are filled. Gate on both halves of splitNames(title).", "selector": "[data-testid=field-name-b]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Wedding maker -> create", "issue": "Same root cause as the BLOCKER: the 422 detail is hidden behind a generic error, so the host cannot recover.", "affected_selectors": ["[data-testid=create-invite-button]", "[data-testid=maker-form-error]"]}
+    ],
+    "design_issues": [
+      {"screen": "Host manage page (Indian wedding)", "issues": ["The 'i'm in · 2' group title sits right under the wedding-counts card with almost no gap."]},
+      {"screen": "Duplicate ids", "issues": ["Every WhereField renders id='f-where'. A wedding with 2 or more events has duplicate DOM ids, and the label htmlFor points at the first one only."]}
+    ]
+  },
+  "per_item_results": {
+    "first_screen": "PASS at 390 and 1280: indian_wedding='coming soon' (3 approved: iw-palace-scroll, iw-lotus-garden, iw-theatre-stage), us_wedding='start here'. The direct /make/indian_wedding/<look> URLs do not redirect (PASS for both looks).",
+    "style_step": "PASS: 'A & B' heading in the preview. The Hindi names render in Devanagari with a 'Tiro Devanagari Hindi' fallback (the hint 'these fonts have no Hindi letters, so the Hindi words use a matching Hindi font' is shown). Six pairings: Royal, Classic, Flowing script, Regal serif, Folk, Modern. FAIL (minor): 'next' is enabled with only one name.",
+    "details_step": "Five event switches (haldi, mehendi, sangeet, wedding, reception). Mehendi and Wedding each have their own date strip, time ruler, place, area and dress. The gate works (disabled with no events, with events switched on but empty, and with only Mehendi filled; enabled once all are filled). Plus-ones limit set to 2. Create FAILS with 422 (BLOCKER) unless the test workaround is applied.",
+    "guest_390_1280": "PASS for all 4 runs: carved doors opening (fx-doors) with a tassel tap. One row per event with date/time, area only and lock note, and dress. Note placeholder 'a note to the couple (optional)'. Submit stays disabled until a side is picked. The plus-ones stepper stops at +2. Guest1 (Wedding, bride, +1): only the Wedding exact place shows. Guest2 (Mehendi+Wedding, groom): both show. GET /api/invites/<id> never leaks the exact places.",
+    "host_list_csv": "PASS for all 4: 'Mehendi: 1 coming', 'Wedding: 3 coming' (includes +1), 'bride's side: 2 · groom's side: 1'. Rows show side and events. The CSV has side and events columns ('Mehendi: no, Wedding: yes').",
+    "outdoor": "PASS at 390 and 1280: exactly 5 tiles (op-poolside-ticket, op-garden-table, op-vineyard-lunch, op-brunch-plate, op-red-marker-note). Studio (52 cards) has none of op-airmail-postcard, op-retro-sunburst, iw-sealed-envelope, iw-card-deck. Note: studio still lists op-dusk-garden (not approved, so not in the grid)."
+  },
+  "contrast_ratios_p5": {
+    "rule": "5th percentile of contrast between the text colour and the pixels behind each line. Live views: text hidden and re-shot. Download: glyph pixels masked out. Names need 7:1, tagline/details need 4.5:1.",
+    "iw-palace-scroll_390_hindi": {"maker_preview": "names 11.88, tagline 11.78/11.81, date 11.78, place 11.78, RSVP 11.89", "guest_invite": "names 11.75, tagline 11.68/11.62, date 11.68, place 11.69, RSVP 11.70", "download": "names 11.73, tagline 11.68/11.68, date 11.68, place 11.66, RSVP 11.62", "result": "PASS"},
+    "iw-palace-scroll_1280_hindi": {"maker_preview": "names 11.78, tagline 11.70/11.73, date 11.72, place 11.73, RSVP 11.85", "guest_invite": "names 11.78, tagline 11.69/11.75, date 11.75, place 11.73, RSVP 11.88", "download": "names 11.73, tagline 11.68/11.68, date 11.68, place 11.67, RSVP 11.67", "result": "PASS"},
+    "iw-lotus-garden_390_en": {"maker_preview": "names 12.44, tagline 12.45/12.44, date 12.42, place 12.48, RSVP 12.45", "guest_invite": "names 12.38, tagline 12.43/12.33, date 12.43, place 12.44, RSVP 12.43", "download": "names 12.22, tagline 12.33/12.16, date 12.22, place 12.22, RSVP 12.27", "result": "PASS"},
+    "iw-lotus-garden_1280_en": {"maker_preview": "names 12.33, tagline 12.38/12.22, date 12.33, place 12.42, RSVP 12.33", "guest_invite": "names 12.33, tagline 12.36/12.31, date 12.34, place 12.40, RSVP 12.43", "download": "names 12.23, tagline 12.33/12.21, date 12.22, place 12.22, RSVP 12.24", "result": "PASS"}
+  },
+  "test_report_links": ["/app/tests/e2e/test_indian_wedding_contrast.py", "/app/tests/e2e/test_indian_wedding_backend.py", "/app/tests/e2e/iw_home_outdoor_studio.py", "/app/tests/e2e/iw_gate_checks.py", "/app/test_reports/pytest/iw_backend.xml"],
+  "action_items": [
+    "CRITICAL: Editor.jsx send(): for indian_wedding, send registry_url/hotel_url as null when empty (e.g. normalise them for every occasion). Today no Indian wedding invite can be created from the UI (422).",
+    "HIGH: WeddingEvents.put/toggle: use functional state updates so the time-ruler animation, or any delayed callback, cannot overwrite a place or dress the host just typed.",
+    "MEDIUM: Require both names for weddings before 'next' and 'make my invite' are enabled.",
+    "MINOR: Backend RSVP: require side for indian_wedding (400 if missing).",
+    "MINOR: Use unique ids per WhereField (f-where-<key>). Add a gap above the guest group title on the host page."
+  ],
+  "critical_code_review_comments": [
+    "Editor.jsx line 139: the fields payload is built three different ways. Normalise optional URL fields once for all occasions.",
+    "WeddingFields.jsx put(key) mixes functional patches (fn(e)) with a non-functional events.map over a stale array. That only half-fixes the closure.",
+    "invites.py rsvp: side is optional at the API level, so the UI is the only guard."
+  ],
+  "updated_files": ["/app/tests/e2e/test_indian_wedding_contrast.py", "/app/tests/e2e/test_indian_wedding_backend.py", "/app/tests/e2e/iw_home_outdoor_studio.py", "/app/tests/e2e/iw_gate_checks.py"],
+  "success_rate": {"backend": "71% (5/7; failures: empty-URL 422 blocker, side not required)", "frontend": "about 95% of steps pass with the workaround; 0% end to end without it (create blocked)"},
+  "seed_data_creation": "Not deleted, per the instructions. Test invites owned by Host A (asha+clerk_test): hCN7xuA (partial, no RSVPs), xMtYiEy, PX7em6k, 63GL2GW, loHmUBS, kJ9Fsz8 (API). Each has TEST_ guest RSVPs. None published.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run: cd /app/backend && set -a && . ./.env && set +a && python3 /app/tests/e2e/test_indian_wedding_contrast.py <look> <390|1280> <hi|en> [--no-workaround]. By default it rewrites registry_url/hotel_url \"\" to null in POST /api/invites; pass --no-workaround to confirm the blocker fix (look for R['workaround_applied'] and the '422 BODY' print). Results go to /app/test_reports/shots/iter28/<look>_<w>/result.json. The script waits 1.5 s after the time pill because of the stale-closure bug; remove the wait to confirm that fix. Time quick pills only offer 19-22 h. Guests are limited to 5 replies per invite per IP per hour, so use new invites.",
+  "rca of the issue": "422: Editor.send() sends fields from the draft state, which includes registry_url:'' and hotel_url:''. Only the usWedding branch turns them into null, and PartyFields validates those fields with the pattern ^https?://\\S+$, so '' fails. Repro: maker -> fill everything -> make my invite -> 'That didn't work' (backend log: POST /api/invites 422). Lost place: WeddingEvents.put(key) closes over 'events' from the current render. The TimeRuler animation calls onChange with a closure captured before the place was typed, so it writes back the old events array. Repro: tap a time pill, type the place at once, wait 2 s, and the field is empty."
+}

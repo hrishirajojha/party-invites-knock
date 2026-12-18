@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="7" time="2.210" timestamp="2026-12-18T04:37:37.911360+00:00" hostname="agent-env-ff6adaba-20d2-400e-9e40-d243dacf73d2"><testcase classname="tests.e2e.test_indian_wedding_backend" name="test_create_with_empty_registry_hotel_like_ui" time="0.985"><failure message="AssertionError: 422 {'detail': [{'type': 'string_pattern_mismatch', 'loc': ['body', 'fields', 'registry_url'], 'msg': &quot;String should match pattern '^https?://\\S+$'&quot;, 'input': '', 'ctx': {'pattern': '^https?://\\S+$'}}, {'type': 'string_pattern_mismatch', 'loc': ['body', 'fields', 'hotel_url'], 'msg': &quot;String should ma&#10;assert 422 == 200">auth = {'Authorization': 'Bearer eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18zTllPTE1MbDY1bGRONFRGVXlH...3wykbl-iuHTe1G9NWi69oQkvOCM-Dqgu25448cMolndPd5Hac2d2JZ5-GDTC9KIvnmWr-OgvHkK68kkHpwV4nWbKQM_v2lwKeJvjbcXACIzFhkf1J032c'}
+
+    def test_create_with_empty_registry_hotel_like_ui(auth):
+        s, d = api("POST", "/api/invites", {"template_id": "iw-palace-scroll", "style": STYLE, "fields": fields(registry_url="", hotel_url="")}, auth)
+&gt;       assert s == 200, f"{s} {str(d)[:300]}"
+E       AssertionError: 422 {'detail': [{'type': 'string_pattern_mismatch', 'loc': ['body', 'fields', 'registry_url'], 'msg': "String should match pattern '^https?://\\S+$'", 'input': '', 'ctx': {'pattern': '^https?://\\S+$'}}, {'type': 'string_pattern_mismatch', 'loc': ['body', 'fields', 'hotel_url'], 'msg': "String should ma
+E       assert 422 == 200
+
+../tests/e2e/test_indian_wedding_backend.py:42: AssertionError</failure></testcase><testcase classname="tests.e2e.test_indian_wedding_backend" name="test_create_requires_auth" time="0.143" /><testcase classname="tests.e2e.test_indian_wedding_backend" name="test_public_hides_every_exact_place" time="0.302" /><testcase classname="tests.e2e.test_indian_wedding_backend" name="test_rsvp_without_side_rejected" time="0.162"><failure message="AssertionError: accepted without side: 200 {'guest_token': 'b_INgaJXgFvQGeId3UORCiXw-f2QRgwD', 'id': 'S3pvvdU', 'occasion': 'indian_wedding', 'variant': 0, 'template': {'id': 'iw-palace-scroll', 'name': 'Palace scroll', 'occasion': 'indian_wed&#10;assert 200 in (400, 422)">inv_id = 'S3pvvdU'
+
+    def test_rsvp_without_side_rejected(inv_id):
+        s, d = api("POST", f"/api/invites/{inv_id}/rsvp", {"name": "TEST_NoSide", "answer": "in", "events": {"wedding": True}, "plus_ones": 0})
+&gt;       assert s in (400, 422), f"accepted without side: {s} {str(d)[:200]}"
+E       AssertionError: accepted without side: 200 {'guest_token': 'b_INgaJXgFvQGeId3UORCiXw-f2QRgwD', 'id': 'S3pvvdU', 'occasion': 'indian_wedding', 'variant': 0, 'template': {'id': 'iw-palace-scroll', 'name': 'Palace scroll', 'occasion': 'indian_wed
+E       assert 200 in (400, 422)
+
+../tests/e2e/test_indian_wedding_backend.py:60: AssertionError</failure></testcase><testcase classname="tests.e2e.test_indian_wedding_backend" name="test_rsvp_over_plus_limit_rejected" time="0.146" /><testcase classname="tests.e2e.test_indian_wedding_backend" name="test_rsvp_unlocks_only_yes_events" time="0.151" /><testcase classname="tests.e2e.test_indian_wedding_backend" name="test_host_counts_and_csv" time="0.269" /></testsuite></testsuites>

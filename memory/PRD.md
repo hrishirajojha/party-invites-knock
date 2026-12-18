@@ -164,3 +164,10 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Details: two names (WeddingNames), when/where/dress as house, registry_url + hotel_url (https), meal choices (BringList kind meals); no bring list, no events.
 - RSVP: attending / not attending only (maybe rejected), meal required if host set meals, plus-ones by host limit, song request, note to the couple. Host: MealCounts (answers + meals), per-guest meal/song; CSV meal + song request; counts.meals.
 - us_wedding live:true. Opening: user's envelope (open-us-envelope) already approved; ask whether to still generate 3 candidates.
+
+## 2026-12-18 Removals + wedding fixes
+- Deleted look docs op-airmail-postcard, op-retro-sunburst, iw-sealed-envelope, iw-card-deck (no invites used them; local cache files removed; object-storage files not deletable from here) and removed from seed.
+- Approved (user decision): iw-palace-scroll, iw-lotus-garden, iw-theatre-stage. Maroon durbar edited (generic haveli, area 16,20,68,34), Folk sunburst area (30,39,40,21), Golden sun = parchment (no dark sky), Night sky = indigo only (light text variants) — all unapproved, awaiting user.
+- Indian wedding card: needsLooks 4 (coming soon until 4 approved). Openings: keep user's pairs (no generation).
+- iteration_28: full Indian wedding flow passes (contrast 11.6-12.5:1) after fixes: empty registry/hotel links sent as null for all occasions, WeddingEvents functional updates, both names required.
+- Open: RSVP side not required by API; WhereField duplicate ids in events; gap above host guest group title; Brunch plate sample text low contrast in grid.

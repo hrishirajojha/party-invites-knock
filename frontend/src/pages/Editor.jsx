@@ -18,7 +18,7 @@ import { MakerTop } from "@/components/maker/MakerTop";
 import { Field } from "@/components/maker/Field";
 import { BringList } from "@/components/maker/BringList";
 import { BirthdayFields, birthdayHeading } from "@/components/maker/BirthdayFields";
-import { WeddingEvents, WeddingNames, eventsReady } from "@/components/maker/WeddingFields";
+import { WeddingEvents, WeddingNames, eventsReady, splitNames } from "@/components/maker/WeddingFields";
 import { PlusLimit } from "@/components/maker/PlusLimit";
 import { ToneWriter } from "@/components/maker/ToneWriter";
 import { SongField } from "@/components/maker/SongField";
@@ -119,7 +119,8 @@ export default function EditorPage() {
   const wedding = occasion === "indian_wedding";
   const usWedding = occasion === "us_wedding";
   const nameLabel = birthday ? "whose birthday" : wedding || usWedding ? "the two names" : "party name";
-  const basicsDone = wedding ? fields.title.trim() && eventsReady(fields.events) : fields.title.trim() && fields.when && fields.where.trim();
+  const named = wedding || usWedding ? splitNames(fields.title).every((n) => n.trim()) : !!fields.title.trim();
+  const basicsDone = wedding ? named && eventsReady(fields.events) : named && fields.when && fields.where.trim();
   const linksOk = linkOk(fields.registry_url) && linkOk(fields.hotel_url);
   const ready = basicsDone && songOk !== false && linksOk;
   const hint = !linksOk ? "links need to start with https://" : !basicsDone ? (wedding ? "the two names and, for each event switched on, when and where are needed" : `${nameLabel}, when and where are needed`)
@@ -136,7 +137,7 @@ export default function EditorPage() {
     setBusy(true); setError("");
     try {
       const inspoToken = custom ? inspoStore.getSession()?.token : null;
-      const { data: inv } = await hostApi("post", "/invites", { data: { template_id: templateId, style: stylePayload(pick, spot), fields: wedding ? withMainEvent(fields) : usWedding ? { ...fields, registry_url: fields.registry_url.trim() || null, hotel_url: fields.hotel_url.trim() || null } : fields, song_url: song.trim() || null, song_clip: song.trim() ? clip : null, inspo_token: inspoToken } });
+      const { data: inv } = await hostApi("post", "/invites", { data: { template_id: templateId, style: stylePayload(pick, spot), fields: { ...(wedding ? withMainEvent(fields) : fields), registry_url: fields.registry_url?.trim() || null, hotel_url: fields.hotel_url?.trim() || null }, song_url: song.trim() || null, song_clip: song.trim() ? clip : null, inspo_token: inspoToken } });
       if (custom) inspoStore.clear();
       earlyFields.clear();
       draftStore.clear(templateId);
@@ -168,9 +169,9 @@ export default function EditorPage() {
             )}
             {meta && ready_ && move ? <StyleControls meta={meta} pick={shown} setPick={setPick} spot={spot} name={previewContent(fields).title} move={move} />
               : <p className="mono-label">reading the artwork…</p>}
-            <button type="button" className="pill pill-ink pill-big" disabled={!fields.title.trim() || !ready_}
+            <button type="button" className="pill pill-ink pill-big" disabled={!named || !ready_}
               onClick={() => { setStep("details"); window.scrollTo({ top: 0 }); }} data-testid={MAKER.styleNext}>next: the details</button>
-            {!fields.title.trim() && <p className="field-hint" data-testid={MAKER.styleNameHint}>add {birthday ? "whose birthday it is" : wedding || usWedding ? "the two names" : "a party name"} to continue</p>}
+            {!named && <p className="field-hint" data-testid={MAKER.styleNameHint}>add {birthday ? "whose birthday it is" : wedding || usWedding ? "the two names" : "a party name"} to continue</p>}
           </div>
         ) : (
         <div className="editor-fields">
@@ -179,7 +180,7 @@ export default function EditorPage() {
             <ToneWriter fields={fields} onPick={set("line")} />
           </Field>
           {birthday && <BirthdayFields fields={fields} set={set} />}
-          {wedding ? <WeddingEvents events={fields.events} onChange={set("events")} /> : <>
+          {wedding ? <WeddingEvents events={fields.events} update={(fn) => setFields((f) => ({ ...f, events: fn(f.events) }))} /> : <>
             <Field label="when">
               <WhenPicker value={fields.when} onChange={set("when")} />
             </Field>

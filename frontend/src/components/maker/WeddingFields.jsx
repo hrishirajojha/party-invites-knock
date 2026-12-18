@@ -25,11 +25,12 @@ export const WeddingNames = ({ title, onChange }) => {
 };
 
 // the events the host switches on, each with its own date, time, place and dress note
-export const WeddingEvents = ({ events, onChange }) => {
+// every change applies to the latest events, so a late callback (the time ruler settling) never wipes a typed place
+export const WeddingEvents = ({ events, update }) => {
   const byKey = Object.fromEntries(events.map((e) => [e.key, e]));
-  const toggle = (key) => onChange(byKey[key] ? events.filter((e) => e.key !== key)
-    : EVENTS.map(([k]) => byKey[k] || (k === key ? blank(k) : null)).filter(Boolean));
-  const put = (key) => (fn) => onChange(events.map((e) => (e.key === key ? (typeof fn === "function" ? fn(e) : { ...e, ...fn }) : e)));
+  const toggle = (key) => update((evs) => (evs.some((e) => e.key === key) ? evs.filter((e) => e.key !== key)
+    : EVENTS.map(([k]) => evs.find((e) => e.key === k) || (k === key ? blank(k) : null)).filter(Boolean)));
+  const put = (key) => (fn) => update((evs) => evs.map((e) => (e.key === key ? (typeof fn === "function" ? fn(e) : { ...e, ...fn }) : e)));
   return (
     <div className="wedding-events" data-testid={MAKER.events}>
       <span className="field-label">the events</span>
