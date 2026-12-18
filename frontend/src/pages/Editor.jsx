@@ -31,7 +31,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 
 const EMPTY = { title: "", line: "", when: "", where: "", area: "", place: null, dress_code: "", bring: [], carry: [], plus_ones_max: null,
   turning: null, show_age: true, gifts: "", events: [], registry_url: "", hotel_url: "", meals: [] };
-const LINK = /^https?:\/\/\S+$/;
+const LINK = /^https:\/\/\S+$/;
 const linkOk = (v) => !v || LINK.test(v.trim());
 // a wedding's main date and place (for the card and the share image) come from the wedding itself, else the first event
 const withMainEvent = (f) => {

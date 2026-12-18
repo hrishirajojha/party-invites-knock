@@ -24,7 +24,8 @@ const Confetti = () => (
   </div>
 );
 
-const initialsOf = (title = "") => title.split(/\s+|&|\band\b/i).filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join("&") || "A&R";
+// the first letter of each name ("Mary Ann & James" -> M&J, "Élodie & Jo" -> É&J)
+const initialsOf = (title = "") => title.split(" & ").map((n) => (n.trim().match(/\p{L}/u) || [""])[0].toUpperCase()).filter(Boolean).join("&");
 
 const Parts = ({ o, closed, open, title }) => {
   const [part, tap] = o.text_areas;

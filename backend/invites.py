@@ -103,8 +103,8 @@ class PartyFields(BaseModel):
     gifts: str = Field(default="", max_length=80)
     events: list[WeddingEvent] = Field(default=[], max_length=5)  # Indian wedding: the events the host switched on
     # US wedding: optional links and the meal options guests pick from
-    registry_url: Optional[str] = Field(default=None, max_length=300, pattern=r"^https?://\S+$")
-    hotel_url: Optional[str] = Field(default=None, max_length=300, pattern=r"^https?://\S+$")
+    registry_url: Optional[str] = Field(default=None, max_length=300, pattern=r"^https://\S+$")
+    hotel_url: Optional[str] = Field(default=None, max_length=300, pattern=r"^https://\S+$")
     meals: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default=[], max_length=6)
 
     @field_validator("events")

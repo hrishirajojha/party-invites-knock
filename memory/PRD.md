@@ -171,3 +171,8 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Indian wedding card: needsLooks 4 (coming soon until 4 approved). Openings: keep user's pairs (no generation).
 - iteration_28: full Indian wedding flow passes (contrast 11.6-12.5:1) after fixes: empty registry/hotel links sent as null for all occasions, WeddingEvents functional updates, both names required.
 - Open: RSVP side not required by API; WhereField duplicate ids in events; gap above host guest group title; Brunch plate sample text low contrast in grid.
+
+## 2026-12-18 US wedding approvals + test
+- Approved (user): us-oxblood-seal, us-stained-glass, us-coastal-navy, us-night-sky (restored to torn-paper version eadf11..), us-rococo-romance (area 22,32,56,36), us-lace-lilies (area 20,28,56,38). Golden sun redrawn ivory/gold + parchment, unapproved. US card needsLooks 4 (now live, 6 approved).
+- iteration_29: US wedding full flow passes (contrast 11.7-12.5:1). Fixed after: seal initials per name with Unicode letters, US lock note "you're attending", registry/hotel links https only (front + back).
+- Open: host count cards/groups/CSV use party wording for US (maybe 0), gap above group title under count cards, wedding sample copy/placeholders in maker, meals testids reuse carry ids, "" links 422 for API clients, Indian RSVP side not required server-side.

@@ -1,0 +1,72 @@
+{
+  "summary": "Ran the full US wedding test for Oxblood seal (us-oxblood-seal) and Coastal navy (us-coastal-navy) at 390 and 1280. Each run covered the look grid, the style step, the details step, creating the invite, the public API, the downloaded image, 3 signed-out guests (attending + fish + 1 + 'September'; attending + vegetarian; not attending), the backend RSVP rules, the host list with meal counts, the CSV, and contrast in the maker preview, the guest invite and the downloaded image. All 4 look x width runs pass every functional step (42 steps each). One step failed on the first run (Oxblood 390, heading check), but that was my script: the heading wraps into two .inv-title lines, 'Emma &' and 'James'. After I fixed the script, the other 3 runs pass it. Every contrast ratio passes by a wide margin (about 11.7 to 12.5:1). The Indian wedding regression passes: the invite is created through the real maker with nothing rewritten in the request, and the place is kept when typed 150 ms after picking a time. Nothing was published, no look was approved or unapproved, nothing was deleted, and no app code was changed.",
+  "per_item_results": {
+    "first_screen": "PASS at 390 and 1280: us_wedding='start here', indian_wedding='coming soon'.",
+    "look_grid": "PASS (signed in and signed out, 390 and 1280): exactly 6 tiles: us-oxblood-seal, us-stained-glass, us-rococo-romance, us-coastal-navy, us-night-sky, us-lace-lilies. No Golden sun.",
+    "style_step": "PASS x4: 'next' is disabled when empty and with only 'Emma' (both names are required). Heading is 'Emma & James'. Pairings: Timeless, Coastal, Editorial, Calligraphy, Modern serif, Romantic.",
+    "details_step": "PASS x4: no event switches and no 'what to bring' input. A hotel link 'www.example.com/...' disables 'make my invite' and shows the hint 'links need to start with https://'. Meal chips: chicken, fish, vegetarian. Plus-ones limit 1. The place keeps its text when typed 300 ms after picking a time. Invite created with no 422 (ids Y1tgag9, O5SxWxH, aiLP1jt, TTE9bTT). The public API returns registry_url, hotel_url, meals and plus_ones_max=1, with the exact place hidden.",
+    "guest_390_1280": "PASS x4: the closed envelope (fx-envelope) shows guest-seal-initials 'E&J'. Tapping guest-opening-tap opens the invite (seal cracks, flap lifts, card slides out). guest-registry and guest-hotel link to the right https URLs. Only 2 answers: 'attending' and 'not attending'. 'send' is disabled until a meal is picked. The plus-ones stepper stops at +1. rsvp-song-request is present. Note placeholder is 'a note to the couple (optional)'. Picking 'not attending' hides the meal pills. The exact place unlocks after 'attending'.",
+    "backend_rules": "PASS: answer 'maybe' -> 400 'Please choose attending or not'. Attending with no meal -> 400 'Please choose a meal'. Unknown meal 'steak' -> 400. plus_ones 2 when the limit is 1 -> 400.",
+    "host_list_csv": "PASS x4: host-meal-counts reads 'attending: 2 · not attending: 1 / fish: 1 / vegetarian: 1' (no chicken row). Rows show 'meal: fish' and 'song: september', and 'meal: vegetarian'. CSV has 'meal' and 'song request' columns, e.g. G1 = I'm in, fish, September, 1.",
+    "indian_regression": "PASS (iw-palace-scroll, 390, no request rewrite): invite zwhpHv7 created. The Mehendi and Wedding places are kept when typed 150 ms after the time. Next is disabled with only one name (the iter28 bug is fixed). Guests, host counts and CSV all pass."
+  },
+  "contrast_ratios_p5": {
+    "rule": "5th percentile of contrast between the text colour and the pixels right behind it. Names need >= 7, tagline and details need >= 4.5.",
+    "us-oxblood-seal_390": {"maker_preview": "title 12.11/12.10, line 12.00, meta 12.00/12.00/11.99", "guest_invite": "title 11.89/11.89, line 11.78, meta 11.78/11.79/11.89", "download": "title 11.72/11.67, line 11.67, meta 11.67/11.67/11.67", "result": "PASS"},
+    "us-oxblood-seal_1280": {"maker_preview": "title 11.89/11.85, line 11.79, meta 11.78/11.78/11.80", "guest_invite": "title 11.89/11.79, line 11.79, meta 11.78/11.78/11.88", "download": "title 11.72/11.67, line 11.67, meta 11.66/11.67/11.70", "result": "PASS"},
+    "us-coastal-navy_390": {"maker_preview": "title 12.42/12.41, line 12.48, meta 12.43/12.51/12.49", "guest_invite": "title 12.10/12.10, line 12.04, meta 12.17/12.20/12.21", "download": "title 11.97/12.00, line 12.01, meta 12.01/12.13/12.39", "result": "PASS"},
+    "us-coastal-navy_1280": {"maker_preview": "title 12.10/12.12, line 12.13, meta 12.11/12.25/12.41", "guest_invite": "title 12.08/12.13, line 12.12, meta 12.14/12.24/12.41", "download": "title 11.97/12.02, line 12.02, meta 11.99/12.13/12.19", "result": "PASS"}
+  },
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/invites (registry_url/hotel_url)", "issue": "The pattern ^https?:// accepts http:// links, both in the backend and in the maker's LINK regex. The spec and the hint both say links need to start with https://. Use ^https://\\S+$ in both places."},
+      {"endpoint": "POST /api/invites", "issue": "registry_url/hotel_url = \"\" still returns 422. The maker now sends null, so the UI works, but any other client gets a 422. A field_validator that turns an empty string into None would make it robust."},
+      {"endpoint": "POST /api/invites/{id}/rsvp (indian_wedding)", "issue": "Carried over from iter28: a reply with no 'side' is still accepted (200)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "PairOpening.jsx initialsOf()", "issue": "The seal initials are wrong for common names. 'Mary Ann & James' -> 'M&A' (it splits on spaces and takes the first two words). 'Élodie & James' -> 'J' (/^[A-Za-z]/ drops accented letters). 'Ólafur & Øyvind' -> 'A&R' (falls back to another couple's initials). Take the first letter of each half from splitNames(title), use a Unicode letter test (/\\p{L}/u), and fall back to '&' or nothing, not 'A&R'.", "selector": "[data-testid=guest-seal-initials]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "US wedding guest page", "issues": ["The lock note says 'the exact address unlocks when you say \u201cI'm in\u201d', but the US answers are 'attending' / 'not attending'. Use 'when you say you're attending'."]},
+      {"screen": "US wedding host page", "issues": ["The top count cards still show 'i'm in / maybe / can't', with maybe always 0. Group titles, row badges ('I'm in') and the CSV answers ('I'm in', \"can't\") also use party wording, while the meal card says 'attending / not attending'. Use attending / not attending, and hide 'maybe' for us_wedding.", "The host-meal-counts card sits right on top of the 'i'm in · 2' group title with almost no gap (same as the iter28 note for the wedding counts card)."]},
+      {"screen": "Maker (us_wedding)", "issues": ["The pairing preview cards use party sample text ('Come hungry, stay late', 'SAT 14 FEB · 9 PM'). The one-line placeholder 'bring your loudest laugh' and the dress placeholder 'all black, one sparkle' are also not wedding copy.", "The meals input reuses the testids 'field-carry-input' / 'field-carry-add' (outdoor carry list). Suggest 'field-meal-input' / 'field-meal-add'.", "The where hint says guests who say \u201cI'm in\u201d see the address, which is the wrong wording for a US wedding."]},
+      {"screen": "Envelope opening (closed state)", "issues": ["Before the tap, the seal already looks split. A wax fragment sits on the flap edge just above the main seal, and the card/flap top edge is visible, so the envelope reads as already cracked open. Please check by eye that the two seal halves line up as one whole seal while closed."]},
+      {"screen": "Downloaded image", "issues": ["The QR badge covers the bottom-right corner of the card frame (scalloped edge on Oxblood, double rule on Coastal navy)."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/tests/e2e/test_us_wedding_contrast.py",
+    "/app/tests/e2e/test_us_wedding_backend.py",
+    "/app/tests/e2e/iw_regress_iter29.py",
+    "/app/test_reports/pytest/iter29_us_wedding.xml"
+  ],
+  "action_items": [
+    "Fix initialsOf() in PairOpening.jsx: use splitNames halves and Unicode letters, and drop the 'A&R' fallback.",
+    "Require https:// for registry/hotel links in both the frontend LINK regex and the backend pattern, to match the hint.",
+    "Optional: have the backend treat \"\" as None for registry_url/hotel_url.",
+    "US wedding copy: use 'attending' instead of \"I'm in\" in the guest lock note, the maker where hint, the host count cards (hide maybe), group titles, row badges and the CSV answer labels.",
+    "Add a gap above the host group title below the host-meal-counts card.",
+    "Check by eye the closed-envelope seal (it looks pre-cracked) and where the QR badge sits on the downloaded image."
+  ],
+  "critical_code_review_comments": [
+    "invites.py: meals are not de-duplicated or normalized on the server (['fish','Fish'] is accepted), and if the host edits the meals later, earlier replies keep a meal that is no longer offered.",
+    "GuestList.jsx: the testid host-meal-${m} contains spaces for meals like 'short rib', so it is a fragile selector.",
+    "GuestList.jsx MealCounts returns null when no guest has a meal or song, so the attending / not attending counts are hidden until a meal reply exists.",
+    "/api/manage/{id} with no auth returns 404, not 401. That is acceptable (existence is hidden), but it is not consistent with POST /api/invites, which returns 401."
+  ],
+  "updated_files": [
+    "/app/tests/e2e/test_us_wedding_contrast.py",
+    "/app/tests/e2e/test_us_wedding_backend.py",
+    "/app/tests/e2e/iw_regress_iter29.py"
+  ],
+  "success_rate": {"backend": "82% (9/11; the 2 failures are the http:// link being accepted and \"\" returning 422, both minor)", "frontend": "100% functional across 4 look x width runs plus the Indian regression; design and copy notes are listed separately"},
+  "seed_data_creation": "TEST_ invites created by Host A (asha+clerk_test): UI runs Y1tgag9, O5SxWxH, aiLP1jt, TTE9bTT (US) and zwhpHv7 (Indian), plus about 3 API-created invites from test_us_wedding_backend.py. TEST_ guest replies were added to these invites. Nothing was published or deleted.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run from /app/backend with 'set -a && . ./.env && set +a'. Full UI run: python3 /app/tests/e2e/test_us_wedding_contrast.py <look> <390|1280>; it writes /app/test_reports/shots/iter29/<look>_<w>/result.json. Runs can go in parallel because each makes a fresh invite. Backend: pytest /app/tests/e2e/test_us_wedding_backend.py -o addopts=''. A direct API create needs a colour from the look's palette (Coastal navy #1E2A4A, Palace scroll #5A1E2A), else 400 'text style isn't available'. The 503 on /api/maps/config is expected (invalid Maps key on preview). The one-line heading wraps into two .inv-title elements ('Emma &' / 'James').",
+  "test_credentials": "Host A asha+clerk_test@example.com (Clerk ticket sign-in via the dev secret), studio passcode studio-1012027 (not used for any writes)."
+}

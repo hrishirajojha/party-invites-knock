@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="11" time="3.445" timestamp="2026-12-18T04:49:54.232299+00:00" hostname="agent-env-ff6adaba-20d2-400e-9e40-d243dacf73d2"><testcase classname="tests.e2e.test_us_wedding_backend" name="test_public_payload" time="1.379" /><testcase classname="tests.e2e.test_us_wedding_backend" name="test_bad_link_rejected" time="0.135" /><testcase classname="tests.e2e.test_us_wedding_backend" name="test_http_link_rejected" time="0.139"><failure message="AssertionError: http:// link accepted (200)&#10;assert 200 in (400, 422)">auth = {'Authorization': 'Bearer eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18zTllPTE1MbDY1bGRONFRGVXlH...RXEnKCK8JveSGjXmm4BIYTlAi1iH84Ypg21CAuY2CHhvIiil-WDqqmTnKEFAehZ-x0Mq4xq4ITxqSWILtbmfYE4E3UgJv776KCqaAHYmbwFwjB7h7Zv3Z'}
+
+    def test_http_link_rejected(auth):
+        # spec: links need to start with https://
+        s, _ = api("POST", "/api/invites", {"template_id": LOOK, "style": STYLE, "fields": fields(hotel_url="http://example.com/TEST")}, auth)
+&gt;       assert s in (400, 422), f"http:// link accepted ({s})"
+E       AssertionError: http:// link accepted (200)
+E       assert 200 in (400, 422)
+
+../tests/e2e/test_us_wedding_backend.py:57: AssertionError</failure></testcase><testcase classname="tests.e2e.test_us_wedding_backend" name="test_empty_string_link_like_old_ui" time="0.139"><failure message="AssertionError: 422 {'detail': [{'type': 'string_pattern_mismatch', 'loc': ['body', 'fields', 'registry_url'], 'msg': &quot;String should match pattern '^https?://\\S+$'&quot;, 'input': '', 'ctx': {'pattern': '^https?://\\S+$'}}, &#10;assert 422 == 200">auth = {'Authorization': 'Bearer eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18zTllPTE1MbDY1bGRONFRGVXlH...RXEnKCK8JveSGjXmm4BIYTlAi1iH84Ypg21CAuY2CHhvIiil-WDqqmTnKEFAehZ-x0Mq4xq4ITxqSWILtbmfYE4E3UgJv776KCqaAHYmbwFwjB7h7Zv3Z'}
+
+    def test_empty_string_link_like_old_ui(auth):
+        s, d = api("POST", "/api/invites", {"template_id": LOOK, "style": STYLE, "fields": fields(registry_url="", hotel_url="")}, auth)
+&gt;       assert s == 200, f"{s} {str(d)[:200]}"
+E       AssertionError: 422 {'detail': [{'type': 'string_pattern_mismatch', 'loc': ['body', 'fields', 'registry_url'], 'msg': "String should match pattern '^https?://\\S+$'", 'input': '', 'ctx': {'pattern': '^https?://\\S+$'}}, 
+E       assert 422 == 200
+
+../tests/e2e/test_us_wedding_backend.py:62: AssertionError</failure></testcase><testcase classname="tests.e2e.test_us_wedding_backend" name="test_indian_wedding_drops_us_fields" time="0.278" /><testcase classname="tests.e2e.test_us_wedding_backend" name="test_rsvp_maybe_rejected" time="0.137" /><testcase classname="tests.e2e.test_us_wedding_backend" name="test_rsvp_in_without_meal_rejected" time="0.121" /><testcase classname="tests.e2e.test_us_wedding_backend" name="test_rsvp_unknown_meal_rejected" time="0.133" /><testcase classname="tests.e2e.test_us_wedding_backend" name="test_rsvp_over_plus_rejected" time="0.135" /><testcase classname="tests.e2e.test_us_wedding_backend" name="test_rsvp_ok_and_counts_csv" time="0.652" /><testcase classname="tests.e2e.test_us_wedding_backend" name="test_rsvp_owner_only_manage" time="0.142" /></testsuite></testsuites>
