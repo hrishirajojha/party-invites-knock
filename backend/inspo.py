@@ -94,6 +94,20 @@ def parse_json(text: str) -> dict:
     return json.loads(re.search(r"\{.*\}", text, re.S).group(0))
 
 
+async def ask_json(prompt: str, files: list) -> dict:
+    """A garbled or cut-off reply from the vision model is asked again once instead of failing the attempt."""
+    for i in range(2):
+        reply = await vision_chat().send_message(UserMessage(text=prompt, file_contents=files))
+        try:
+            data = parse_json(reply)
+            if isinstance(data, dict):
+                return data
+        except (AttributeError, ValueError):
+            pass
+        logger.warning("vision reply was not readable JSON (try %d): %s", i + 1, str(reply)[:120])
+    raise ValueError("the artwork check reply could not be read")
+
+
 # ---------- colour ----------
 def _lab(rgb: np.ndarray) -> np.ndarray:
     c = rgb / 255.0
@@ -231,6 +245,7 @@ async def write_brief(refs: list[bytes]) -> dict:
         '"drop": [notable things that appear in only one reference, max 6], '
         '"medium": "medium and finish in a few words, e.g. painterly storybook illustration with crayon texture", '
         '"composition": "the composition they share, e.g. symmetrical, framed by an arch, open sky in the middle", '
+        '"setting": "the place they show, in a few plain words, e.g. a pink haveli room and a flower mandap", '
         '"mood": "three or four words", "has_people": true if any reference shows people, figures, guests, a bride or groom or dancers, else false, '
         '"palette": [5 distinct hex colours that define the look: the main ground colours plus the accent colours that stand out, '
         'such as the warm glow of lights. Not an average. e.g. "#2a1f4e"]}\n'
@@ -243,13 +258,13 @@ async def write_brief(refs: list[bytes]) -> dict:
         "if the references are collages; never call a collage a painting. Use plain everyday words."
     )
     files = [ImageContent(image_base64=b64(r)) for r in refs]
-    data = parse_json(await vision_chat().send_message(UserMessage(text=prompt, file_contents=files)))
+    data = await ask_json(prompt, files)
     keep = no_lettering(_items(data.get("keep"), 5))
     if not keep:
         raise ValueError("empty brief")
     return {"keep": keep, "decorations": no_lettering(_items(data.get("decorations"), 5)), "drop": no_lettering(_items(data.get("drop"), 6)),
             "medium": no_people(str(data.get("medium", "")))[:140], "composition": no_people(str(data.get("composition", "")))[:160],
-            "mood": str(data.get("mood", ""))[:60], "has_people": bool(data.get("has_people")),
+            "mood": str(data.get("mood", ""))[:60], "setting": no_people(str(data.get("setting", "")))[:120], "has_people": bool(data.get("has_people")),
             "palette": [c.lower() for c in data.get("palette", []) if re.fullmatch(r"#[0-9a-fA-F]{6}", str(c))][:5]}
 
 
@@ -442,8 +457,7 @@ async def ref_profile(refs: list[bytes], palette: list[str]) -> dict:
               '"lead_colour": hex of their lead colour: the colour that dominates the items and accents, not counting the background, '
               '"scale": "many small" if many small items are scattered around, "few large" if two or three large items, '
               '"text_area": "centre", "top third" or "bottom third", where their headline usually sits}')
-    data = parse_json(await vision_chat().send_message(UserMessage(
-        text=prompt, file_contents=[ImageContent(image_base64=b64(r, 768)) for r in refs])))
+    data = await ask_json(prompt, [ImageContent(image_base64=b64(r, 768)) for r in refs])
     media = [m for m in _items(data.get("media"), 2) if not LETTERING.search(m)]
     per_ref = [_pick(m, media) if media else "same" for m in (data.get("per_ref") or [])][:len(refs)]
     return {"media": media, "per_ref": per_ref, **norm_profile(data, palette, media)}
@@ -480,8 +494,7 @@ async def check_art(art: bytes, keep: list[str], decorations: list[str], palette
         f'"medium": one of {media_opts(media)}, the technique it leans on, '
         '"note": "one short plain sentence naming what is off, or empty"}'
     )
-    data = parse_json(await vision_chat().send_message(
-        UserMessage(text=prompt, file_contents=[ImageContent(image_base64=b64(art))])))
+    data = await ask_json(prompt, [ImageContent(image_base64=b64(art))])
     missing, extras = _items(data.get("keep_missing"), 5), _items(data.get("extras"), 5)
     single = [k for k in keep if not is_many(k)]  # only one-off elements count as repeated
     repeated = [x for x in _items(data.get("repeated"), 5) if any(x.lower() in k.lower() or k.lower() in x.lower() for k in single)]
@@ -498,6 +511,84 @@ async def check_art(art: bytes, keep: list[str], decorations: list[str], palette
             "font_mood": data.get("font_mood") if data.get("font_mood") in FONT_SETS else "storybook",
             "name": short_name(str(data.get("name") or "")),
             "note": str(data.get("note") or "")[:160]}
+
+
+# ---------- weddings: one framed composition around an open centre, never painted text boxes ----------
+WEDDINGS = {"indian_wedding", "us_wedding"}
+WEDDING_TAKES = {
+    "band": ("a frame: the kept elements form one ornamental frame or border that runs around the page, heavier at the top "
+             "(an arch, a canopy or a garland swag), down both sides and along the base, all joined into one piece"),
+    "panel": ("a scene: the references' own setting seen through its own architecture, an arch, doorway, mandap canopy or window "
+              "framing the page, with the kept elements set into that scene along the edges and the base"),
+}
+
+
+def wedding_prompt(brief: dict, keep: list[str], decorations: list[str], palette: list[str], layout: str) -> str:
+    setting = brief.get("setting") or "the setting shown in the references"
+    return (
+        "Create ONE original wedding invitation artwork, tall portrait 9:16, filling the frame edge to edge.\n"
+        f"The attached images are the host's references. Stay close to them: the same setting ({setting}), the same subjects, "
+        "the same colours and the same art style. This is a fresh take on those same pictures, not a new subject or place. "
+        "Do not copy any single reference exactly. No new settings such as forest paths, garden walks, beaches or skylines "
+        "unless the references show them.\n"
+        f"Style, followed exactly: {brief['medium']}. Every part of the picture is made in that style and finish. "
+        "No flat vector shapes, no cartoon colour fills, no clip-art and no stickers.\n"
+        f"Built from these elements: {', '.join(keep)}."
+        + (f" Small details: {', '.join(decorations)}." if decorations else "") + "\n"
+        f"Composition: {WEDDING_TAKES[layout]}. Compose it like a real printed invitation: everything belongs to one connected "
+        "composition around ONE open centre. Nothing floats loose or is scattered over an empty background.\n"
+        "The open centre: about 60% of the page width and 35 to 45% of its height, in the middle of the page. It is a calm "
+        "stretch of the picture itself: plain paper, pale sky, the plain inside of an arch or frame, or a plain wall, with only "
+        "the soft texture of the medium.\n"
+        "Never paint any box, bar, band, strip, banner, ribbon scroll, label, card, plaque, panel or blank rectangle for text.\n"
+        "No people at all: no figures, faces, hands or silhouettes, no bride, groom or guests.\n"
+        + (f"Do not include: {', '.join(brief['drop'])}.\n" if brief.get("drop") else "")
+        + "No letters, words or numbers anywhere, not even partly.\n"
+        f"Palette: {', '.join(palette)}. Mood: {brief['mood']}.\n"
+        "Not a mockup: no card photographed on a table and no blank white margin. Visible paper grain and brush or ink texture. "
+        "Flat, even lighting, no glossy 3D render."
+    )
+
+
+WEDDING_FAULTS = {"painted_boxes": "has painted boxes or bars", "flat_vector": "flat vector or cartoon colour",
+                  "scattered": "loose stickers scattered over a plain background", "people": "shows people",
+                  "letters": "has lettering", "warped": "something is warped"}
+
+
+async def check_wedding(art: bytes, refs: list[bytes], brief: dict, keep: list[str]) -> dict:
+    """Compared with the host's references and the brief before it is shown."""
+    prompt = (
+        "The first image is a generated wedding invitation artwork. The other images are the host's references.\n"
+        f"Brief: style \"{brief['medium']}\"; setting \"{brief.get('setting', '')}\"; elements: {', '.join(keep)}.\n"
+        "Reply with JSON only: {"
+        '"painted_boxes": true if it has any painted blank box, bar, band, strip, banner, label, card, plaque or plain rectangle '
+        'made to hold text (the plain inside of an arch, a frame, sky, wall or open paper does NOT count), '
+        '"flat_vector": true if it uses flat vector shapes, cartoon colour fills or clip-art, '
+        '"style_match": true if its medium and finish match the style sentence of the brief, '
+        '"scattered": true if the items are loose stickers scattered over a plain background instead of one composition, '
+        '"framed": true if the elements form one frame, border or scene around a single open centre, '
+        '"off_subject": [settings or main subjects that do not appear in the references, e.g. a forest path], '
+        '"people": true if any person, figure, face, hand or silhouette appears, '
+        '"letters": true if ANY letters, words, numbers or letter-like marks appear, '
+        '"warped": true if anything is melted, warped or malformed, '
+        '"open_centre": {"x": left %, "y": top %, "w": width %, "h": height %} of the calm open centre, '
+        f'"font_mood": one of {list(FONT_SETS)} that suits the artwork, '
+        '"name": "two or three plain words naming this take, like Haveli arch or Rose garland frame", '
+        '"note": "one short plain sentence naming what is off, or empty"}'
+    )
+    data = await ask_json(prompt, [ImageContent(image_base64=b64(art))] + [ImageContent(image_base64=b64(r, 512)) for r in refs])
+    faults = [v for k, v in WEDDING_FAULTS.items() if data.get(k)]
+    if data.get("style_match") is False:
+        faults.append(f"not {brief['medium']}")
+    if data.get("framed") is False:
+        faults.append("not framed around one open centre")
+    off = no_people(", ".join(_items(data.get("off_subject"), 3)))
+    if off:
+        faults.append(f"new subject not in your pictures: {off}")
+    return {"pass": not faults, "missing": [], "extras": [], "repeated": [], "letters": bool(data.get("letters")), "panel": None,
+            "profile": norm_profile({}, [PAPER], []), "area": clean_area(data.get("open_centre")),
+            "spaces": None, "space_note": "", "font_mood": data.get("font_mood") if data.get("font_mood") in FONT_SETS else "elegant",
+            "name": short_name(str(data.get("name") or "")), "note": "; ".join(faults) or str(data.get("note") or "")[:160]}
 
 
 def panel_area(p) -> Optional[dict]:
@@ -826,9 +917,11 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
     async def make_art(s: dict, look_id: str, keep: list[str], decorations: list[str], refs: list[bytes],
                        target: Optional[dict], layout: str = "band", too_close=None) -> tuple[bytes, dict, str]:
         brief = s["brief"]
+        wedding = s.get("occasion") in WEDDINGS
         if target and target["scale"] == "few large":  # two or three big items: decorations only as tiny marks
             decorations = [d for d in decorations if TINY.search(d)]
-        prompt = gen_prompt(brief, keep, decorations, s["palette"], take_text(target, brief, s["palette"], keep, layout))
+        prompt = (wedding_prompt(brief, keep, decorations, s["palette"], layout) if wedding
+                  else gen_prompt(brief, keep, decorations, s["palette"], take_text(target, brief, s["palette"], keep, layout)))
         label = "true" if target is None else "take"
         last = "no image"
         # a take that leans on one technique only sees the references made that way
@@ -842,7 +935,8 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
                 art = await render_once(prompt, lean or refs)
                 t1 = time.monotonic()
                 await set_stage(look_id, "checking")
-                qa = await check_art(art, keep, decorations, s["palette"], brief["ref"]["media"])  # one pass: lettering, objects, spaces, five points, name
+                qa = (await check_wedding(art, refs, brief, keep) if wedding else
+                      await check_art(art, keep, decorations, s["palette"], brief["ref"]["media"]))  # one pass: lettering, objects, spaces, five points, name
                 t2 = time.monotonic()
             except Exception as exc:
                 last = str(exc)[:160]
@@ -916,8 +1010,10 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
         async def one(d: dict, target: Optional[dict]) -> bool:
             lid = d["id"]
             idx = (d["order"] // 10 - 1) * 2 + d["order"] % 10
-            items = pick_items(keep, decorations, idx)
+            wedding = s.get("occasion") in WEDDINGS
+            items = (list(keep), list(decorations)) if wedding else pick_items(keep, decorations, idx)
             layout = "band" if idx % 2 == 0 else "panel"
+            target = None if wedding else target
             close = None if target is None else (lambda pr: max([matches(pr, o) for o in finished] or [0]) > 1)
             res = await safe(make_art(s, lid, *items, refs, target, layout, close))
             if isinstance(res, Exception):

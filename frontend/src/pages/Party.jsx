@@ -30,8 +30,8 @@ export default function PartyPage() {
       <Link to="/parties" className="back-link" data-testid={HOSTAUTH.backToParties}>← my parties</Link>
       <h1 className="headline">{data.invite.fields.title} <em>guest list</em></h1>
       <p className="mono-label keep-case h-when">{data.when_label} · {placeLine(data.invite.fields.where, data.invite.fields.area)}</p>
-      <Counts counts={data.counts} />
-      <GuestList guests={data.guests} limit={data.invite.fields.plus_ones_max ?? 5} />
+      <Counts counts={data.counts} occasion={data.invite.occasion} />
+      <GuestList guests={data.guests} limit={data.invite.fields.plus_ones_max ?? 5} occasion={data.invite.occasion} />
       <PlusLimit value={data.invite.fields.plus_ones_max ?? null} onChange={setLimit} disabled={saving} />
       <Claims bring={data.bring} />
       <div className="s-row">

@@ -71,7 +71,7 @@ export const InspoResults = ({ s, onGenerate, onRetry, busy, capMessage }) => {
         </div>
       </div>
       {s.looks.some((l) => l.status !== "failed") && <div className="look-grid">{s.looks.map((l) => <OptionTile key={l.id} look={l} />)}</div>}
-      {(s.generating || s.looks.length > 0) && <EarlyFields />}
+      {(s.generating || s.looks.length > 0) && <EarlyFields occasion={s.occasion} />}
       {failed > 0 && !s.generating && (
         <p className="field-hint inspo-failed" data-testid={INSPO.failedLine}>
           {failed === 1 ? "one look didn't come out." : `${failed} looks didn't come out.`}{" "}

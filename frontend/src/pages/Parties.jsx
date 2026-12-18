@@ -16,7 +16,8 @@ const PartyRow = ({ p, i }) => (
         <span className="party-name" data-testid={HOSTAUTH.partyName(i)}>{p.title}</span>
         <span className="mono-label keep-case">{formatWhen(p.when)}</span>
         <span className="party-counts" data-testid={HOSTAUTH.partyCounts(i)}>
-          <span><b>{p.counts.in}</b> I'm in</span><span><b>{p.counts.maybe}</b> maybe</span><span><b>{p.counts.out}</b> can't</span>
+          {p.occasion === "us_wedding" ? <><span><b>{p.counts.in}</b> attending</span><span><b>{p.counts.out}</b> not attending</span></>
+            : <><span><b>{p.counts.in}</b> I'm in</span><span><b>{p.counts.maybe}</b> maybe</span><span><b>{p.counts.out}</b> can't</span></>}
         </span>
       </span>
     </Link>

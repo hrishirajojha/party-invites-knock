@@ -17,7 +17,7 @@
   },
   "one_session_created": {
    "pass": true,
-   "info": "21->22"
+   "info": "19->20"
   },
   "brief_has_people_true": {
    "pass": true,
@@ -29,48 +29,115 @@
   },
   "chips_no_people_words": {
    "pass": true,
-   "info": "chips=['white flowers', 'green foliage', 'stone path', 'soft sky', 'trees', 'white roses', 'eucalyptus leaves', 'warm string lights', 'flower bouquets', 'petals', 'floral arch', 'wooden barn', 'chapel with bell tower', 'pink peonies', 'wooden chairs', 'stage with speakers'] bad=[]"
+   "info": "chips=['white flowers', 'green foliage', 'floral garland', 'soft sky', 'wooden details', 'white roses', 'eucalyptus leaves', 'string lights', 'stone path', 'wooden chairs', 'flower arch', 'barn beams', 'band stage', 'white chapel', 'pink peonies', 'candle lanterns'] bad=[]"
   },
   "style_note_no_people": {
-   "pass": false,
-   "info": "soft watercolor illustration with fine ink outlines on textured paper. portrait scene with a main focal point in the middle, framed by flowers, foliage and beams, with the sky or ceiling at the top and a path or floor leading in at."
+   "pass": true,
+   "info": "soft watercolor illustration with loose ink line work on textured paper. scene with a central focal point, framed by flowers and trees at the sides, open space above."
   },
-  "exception": {
-   "pass": false,
-   "info": "TimeoutError('Page.wait_for_function: Timeout 400000ms exceeded.')"
+  "both_options_ready": {
+   "pass": true,
+   "info": "2 ready after 30s retries=0"
+  },
+  "option_A_saved": {
+   "pass": true,
+   "info": "/app/test_reports/inspo/us-390-option-A.jpg image/jpeg 566246B Floral arch garden"
+  },
+  "option_B_saved": {
+   "pass": true,
+   "info": "/app/test_reports/inspo/us-390-option-B.jpg image/jpeg 639424B Stone arch garden"
+  },
+  "maker_opened_from_option": {
+   "pass": true,
+   "info": "https://party-invites-knock--8az0eb0z.preview.emergentagent.com/make/us_wedding/cx-2787bc5bb22344ecb2fb33bed857f3c0"
+  },
+  "us_pairings": {
+   "pass": true,
+   "info": "['Calligraphy', 'Timeless', 'Romantic', 'Editorial', 'Modern serif', 'Coastal']"
+  },
+  "preview_two_names": {
+   "pass": true,
+   "info": "Emma & James"
+  },
+  "registry_hotel_meal_fields": {
+   "pass": true,
+   "info": "{'field-registry': 1, 'field-hotel': 1, 'field-carry-input': 1}"
+  },
+  "create_enabled": {
+   "pass": true,
+   "info": ""
+  },
+  "make_my_invite_ok": {
+   "pass": true,
+   "info": "invite=2COohs7 status=200"
+  },
+  "invite_uses_custom_look": {
+   "pass": true,
+   "info": "None"
   }
  },
  "brief": {
   "keep": [
    "white flowers",
    "green foliage",
-   "stone path",
+   "floral garland",
    "soft sky",
-   "trees"
+   "wooden details"
   ],
   "decorations": [
    "white roses",
    "eucalyptus leaves",
-   "warm string lights",
-   "flower bouquets",
-   "petals"
+   "string lights",
+   "stone path",
+   "wooden chairs"
   ],
   "drop": [
-   "floral arch",
-   "wooden barn",
-   "chapel with bell tower",
+   "flower arch",
+   "barn beams",
+   "band stage",
+   "white chapel",
    "pink peonies",
-   "wooden chairs",
-   "stage with speakers"
+   "candle lanterns"
   ],
-  "medium": "soft watercolor illustration with fine ink outlines on textured paper",
-  "composition": "portrait scene with a main focal point in the middle, framed by flowers, foliage and beams, with the sky or ceiling at the top and a path or floor leading in at",
-  "mood": "romantic, warm, gentle, joyful",
+  "medium": "soft watercolor illustration with loose ink line work on textured paper",
+  "composition": "scene with a central focal point, framed by flowers and trees at the sides, open space above",
+  "mood": "romantic, soft, warm, joyful",
+  "setting": "a romantic outdoor wedding garden with a flower arch, a rustic barn hall and a small country chapel",
   "has_people": true
  },
- "keep_used": [
-  "stone path",
-  "soft sky"
+ "looks": [
+  {
+   "letter": "A",
+   "id": "cx-2787bc5bb22344ecb2fb33bed857f3c0",
+   "name": "Floral arch garden",
+   "path": "/app/test_reports/inspo/us-390-option-A.jpg",
+   "bytes": 566246,
+   "ctype": "image/jpeg"
+  },
+  {
+   "letter": "B",
+   "id": "cx-b3d9c53d5ba3459a85d87723ea5ce581",
+   "name": "Stone arch garden",
+   "path": "/app/test_reports/inspo/us-390-option-B.jpg",
+   "bytes": 639424,
+   "ctype": "image/jpeg"
+  }
  ],
- "retries": 1
+ "all_looks_status": [
+  "ready",
+  "ready"
+ ],
+ "invite_id": "2COohs7",
+ "invite_public": {
+  "title": "Emma & James",
+  "template_id": null,
+  "events": [],
+  "registry_url": "https://example.com/TEST_registry",
+  "hotel_url": "https://example.com/TEST_hotel",
+  "meals": [
+   "chicken",
+   "fish",
+   "vegetarian"
+  ]
+ }
 }

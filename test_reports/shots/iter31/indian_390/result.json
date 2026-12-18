@@ -1,7 +1,7 @@
 {
  "kind": "indian",
  "width": 390,
- "host": "ravi",
+ "host": "asha",
  "steps": {
   "not_owner_mode": {
    "pass": true,
@@ -11,41 +11,13 @@
    "pass": true,
    "info": ""
   },
-  "fail_502_calm_text": {
-   "pass": true,
-   "info": "Something went wrong on our side. Your pictures are saved, try again in a minute.  try again"
-  },
-  "fail_502_three_images_kept": {
-   "pass": true,
-   "info": "3"
-  },
-  "fail_502_analyze_still_enabled": {
-   "pass": true,
-   "info": ""
-  },
-  "fail_500_calm_text": {
-   "pass": true,
-   "info": "Something went wrong on our side. Your pictures are saved, try again in a minute.  try again"
-  },
-  "fail_500_three_images_kept": {
-   "pass": true,
-   "info": "3"
-  },
-  "fail_500_analyze_still_enabled": {
-   "pass": true,
-   "info": ""
-  },
-  "fail_no_session_created": {
-   "pass": true,
-   "info": "before=17 after=17"
-  },
   "analyze_ok_no_422": {
    "pass": true,
-   "info": "status=200  in 4.8s"
+   "info": "status=200  in 6.3s"
   },
   "one_session_created": {
    "pass": true,
-   "info": "17->18"
+   "info": "18->19"
   },
   "brief_has_people_true": {
    "pass": true,
@@ -57,53 +29,126 @@
   },
   "chips_no_people_words": {
    "pass": true,
-   "info": "chips=['marigold garlands', 'flowers', 'arched frame', 'patterned rugs', 'warm lanterns', 'rose blooms', 'hanging lamps', 'scattered petals', 'paisley patterns', 'potted plants', 'crystal chandelier', 'peacocks', 'palm tree window', 'draped pink curtains', 'wooden bench', 'bunting flags'] bad=[]"
+   "info": "chips=['marigold garlands', 'flowers', 'arch frame', 'rich Indian patterns', 'warm lights', 'hanging lanterns', 'rose blooms', 'patterned rugs', 'scattered petals', 'paisley motifs', 'chandelier', 'palm tree window', 'peacocks', 'bunting flags', 'wooden mandap with draped curtains', 'blank cream panel'] bad=[]"
   },
   "style_note_no_people": {
-   "pass": false,
-   "info": "hand-painted storybook illustration with ink line detail, gouache and watercolor texture on paper. symmetrical and framed by an arch or canopy of flowers, with a clear open space in the middle and a rug or dancing scene along the bottom."
+   "pass": true,
+   "info": "-painted storybook illustration with ink line and watercolor texture on paper. symmetrical and framed by an arch or flower canopy, with a clear open middle and a busy border of flowers and garlands."
   },
   "both_options_ready": {
-   "pass": false,
-   "info": "0 ready after 82s retries=2"
+   "pass": true,
+   "info": "2 ready after 32s retries=0"
   },
-  "exception": {
-   "pass": false,
-   "info": "TimeoutError('Locator.get_attribute: Timeout 30000ms exceeded.\\nCall log:\\n  - waiting for locator(\"a.look-tile[data-testid^=\\\\\"inspo-look-\\\\\"]\").first\\n')"
+  "option_A_saved": {
+   "pass": true,
+   "info": "/app/test_reports/inspo/indian-390-option-A.jpg image/jpeg 693057B Marigold lantern arch"
+  },
+  "option_B_saved": {
+   "pass": true,
+   "info": "/app/test_reports/inspo/indian-390-option-B.jpg image/jpeg 728742B Haveli marigold arch"
+  },
+  "maker_opened_from_option": {
+   "pass": true,
+   "info": "https://party-invites-knock--8az0eb0z.preview.emergentagent.com/make/indian_wedding/cx-b49307d5d5af4ac4b42f6bf22684f1f8"
+  },
+  "indian_pairings": {
+   "pass": true,
+   "info": "['Classic', 'Folk', 'Royal', 'Flowing script', 'Regal serif', 'Modern']"
+  },
+  "preview_two_names": {
+   "pass": true,
+   "info": "Asha & Ravi"
+  },
+  "event_switches_present": {
+   "pass": true,
+   "info": "5"
+  },
+  "wedding_row_filled": {
+   "pass": true,
+   "info": ""
+  },
+  "create_enabled": {
+   "pass": true,
+   "info": ""
+  },
+  "make_my_invite_ok": {
+   "pass": true,
+   "info": "invite=CMIMFSn status=200"
+  },
+  "invite_uses_custom_look": {
+   "pass": true,
+   "info": "None"
   }
  },
  "brief": {
   "keep": [
    "marigold garlands",
    "flowers",
-   "arched frame",
-   "patterned rugs",
-   "warm lanterns"
+   "arch frame",
+   "rich Indian patterns",
+   "warm lights"
   ],
   "decorations": [
+   "hanging lanterns",
    "rose blooms",
-   "hanging lamps",
+   "patterned rugs",
    "scattered petals",
-   "paisley patterns",
-   "potted plants"
+   "paisley motifs"
   ],
   "drop": [
-   "crystal chandelier",
-   "peacocks",
+   "chandelier",
    "palm tree window",
-   "draped pink curtains",
-   "wooden bench",
-   "bunting flags"
+   "peacocks",
+   "bunting flags",
+   "wooden mandap with draped curtains",
+   "blank cream panel"
   ],
-  "medium": "hand-painted storybook illustration with ink line detail, gouache and watercolor texture on paper",
-  "composition": "symmetrical and framed by an arch or canopy of flowers, with a clear open space in the middle and a rug or dancing scene along the bottom",
+  "medium": "-painted storybook illustration with ink line and watercolor texture on paper",
+  "composition": "symmetrical and framed by an arch or flower canopy, with a clear open middle and a busy border of flowers and garlands",
   "mood": "joyful, warm, festive, romantic",
+  "setting": "an Indian wedding celebration space with flower garlands, arches and festive decor",
   "has_people": true
  },
- "retries": 2,
- "looks": [],
+ "looks": [
+  {
+   "letter": "A",
+   "id": "cx-b49307d5d5af4ac4b42f6bf22684f1f8",
+   "name": "Marigold lantern arch",
+   "path": "/app/test_reports/inspo/indian-390-option-A.jpg",
+   "bytes": 693057,
+   "ctype": "image/jpeg"
+  },
+  {
+   "letter": "B",
+   "id": "cx-355827b7ecca49ab966a1238776ed8bf",
+   "name": "Haveli marigold arch",
+   "path": "/app/test_reports/inspo/indian-390-option-B.jpg",
+   "bytes": 728742,
+   "ctype": "image/jpeg"
+  }
+ ],
  "all_looks_status": [
-  "failed",
-  "failed"
- ]
+  "ready",
+  "ready"
+ ],
+ "invite_id": "CMIMFSn",
+ "invite_public": {
+  "title": "Asha & Ravi",
+  "template_id": null,
+  "events": [
+   {
+    "key": "wedding",
+    "label": "Wedding",
+    "when": "2026-12-26T19:00",
+    "when_label": "Sat 26 Dec · 7 pm",
+    "dress": "festive",
+    "area": "TEST Amer, Jaipur",
+    "where": null,
+    "place": null
+   }
+  ],
+  "registry_url": null,
+  "hotel_url": null,
+  "meals": []
+ }
 }

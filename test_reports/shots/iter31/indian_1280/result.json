@@ -13,7 +13,7 @@
   },
   "analyze_ok_no_422": {
    "pass": true,
-   "info": "status=200  in 9.9s"
+   "info": "status=200  in 4.3s"
   },
   "one_session_created": {
    "pass": true,
@@ -29,31 +29,35 @@
   },
   "chips_no_people_words": {
    "pass": true,
-   "info": "chips=['marigold garlands', 'flowers', 'arch', 'patterned rugs', 'warm lanterns', 'rose blooms', 'hanging lamps', 'scattered petals', 'paisley patterns', 'potted plants', 'crystal chandelier', 'peacocks', 'bunting flags', 'wooden canopy with drapes', 'palm tree window', 'drum'] bad=[]"
+   "info": "chips=['marigold garlands', 'flowers', 'arch frame', 'patterned rugs', 'lanterns', 'hanging lanterns', 'rose blooms', 'scattered petals', 'oil lamps', 'paisley patterns', 'crystal chandelier', 'palm tree window', 'peacocks', 'blank cream panel', 'bunting flags', 'sheer pink curtains'] bad=[]"
   },
   "style_note_no_people": {
-   "pass": false,
-   "info": "hand-drawn storybook illustration with ink lines, gouache and watercolor texture on paper. symmetrical and framed by an arch or canopy of flowers, with a calm open centre and details around the edges."
+   "pass": true,
+   "info": "-painted storybook illustration with ink line and watercolor texture on paper. symmetrical and framed by an arch or canopy, with garlands and flowers across the top, a busy base, and a calm open middle."
   },
   "both_options_ready": {
-   "pass": false,
-   "info": "1 ready after 94s retries=2"
+   "pass": true,
+   "info": "2 ready after 32s retries=0"
   },
   "option_A_saved": {
    "pass": true,
-   "info": "/app/test_reports/inspo/indian-1280-option-A.jpg image/jpeg 176627B Orange watercolour teal"
+   "info": "/app/test_reports/inspo/indian-1280-option-A.jpg image/jpeg 689467B Marigold arch frame"
+  },
+  "option_B_saved": {
+   "pass": true,
+   "info": "/app/test_reports/inspo/indian-1280-option-B.jpg image/jpeg 675077B Haveli arch"
   },
   "maker_opened_from_option": {
    "pass": true,
-   "info": "https://party-invites-knock--8az0eb0z.preview.emergentagent.com/make/indian_wedding/cx-2839b31fa0484ac685450efb8bce8386"
+   "info": "https://party-invites-knock--8az0eb0z.preview.emergentagent.com/make/indian_wedding/cx-6ee50206ddf04d1499603eaf0109e0af"
   },
   "indian_pairings": {
    "pass": true,
-   "info": "['Folk', 'Flowing script', 'Classic', 'Royal', 'Regal serif', 'Modern']"
+   "info": "['Classic', 'Folk', 'Royal', 'Flowing script', 'Regal serif', 'Modern']"
   },
   "preview_two_names": {
-   "pass": true,
-   "info": "Asha &"
+   "pass": false,
+   "info": "Asha"
   },
   "event_switches_present": {
    "pass": true,
@@ -69,10 +73,10 @@
   },
   "make_my_invite_ok": {
    "pass": true,
-   "info": "invite=Pb3jgdX status=200"
+   "info": "invite=TA6UjzB status=200"
   },
   "invite_uses_custom_look": {
-   "pass": false,
+   "pass": true,
    "info": "None"
   }
  },
@@ -80,49 +84,54 @@
   "keep": [
    "marigold garlands",
    "flowers",
-   "arch",
+   "arch frame",
    "patterned rugs",
-   "warm lanterns"
+   "lanterns"
   ],
   "decorations": [
+   "hanging lanterns",
    "rose blooms",
-   "hanging lamps",
    "scattered petals",
-   "paisley patterns",
-   "potted plants"
+   "oil lamps",
+   "paisley patterns"
   ],
   "drop": [
    "crystal chandelier",
-   "peacocks",
-   "bunting flags",
-   "wooden canopy with drapes",
    "palm tree window",
-   "drum"
+   "peacocks",
+   "blank cream panel",
+   "bunting flags",
+   "sheer pink curtains"
   ],
-  "medium": "hand-drawn storybook illustration with ink lines, gouache and watercolor texture on paper",
-  "composition": "symmetrical and framed by an arch or canopy of flowers, with a calm open centre and details around the edges",
-  "mood": "joyful, festive, warm, romantic",
+  "medium": "-painted storybook illustration with ink line and watercolor texture on paper",
+  "composition": "symmetrical and framed by an arch or canopy, with garlands and flowers across the top, a busy base, and a calm open middle",
+  "mood": "festive, warm, joyful, romantic",
+  "setting": "an Indian wedding celebration with a flower-decked arch, rugs and warm lanterns",
   "has_people": true
  },
- "keep_used": [
-  "arch"
- ],
- "retries": 2,
  "looks": [
   {
    "letter": "A",
-   "id": "cx-2839b31fa0484ac685450efb8bce8386",
-   "name": "Orange watercolour teal",
+   "id": "cx-6ee50206ddf04d1499603eaf0109e0af",
+   "name": "Marigold arch frame",
    "path": "/app/test_reports/inspo/indian-1280-option-A.jpg",
-   "bytes": 176627,
+   "bytes": 689467,
+   "ctype": "image/jpeg"
+  },
+  {
+   "letter": "B",
+   "id": "cx-6d5a64af75fe4c2fb53ea372efdd463a",
+   "name": "Haveli arch",
+   "path": "/app/test_reports/inspo/indian-1280-option-B.jpg",
+   "bytes": 675077,
    "ctype": "image/jpeg"
   }
  ],
  "all_looks_status": [
-  "failed",
+  "ready",
   "ready"
  ],
- "invite_id": "Pb3jgdX",
+ "invite_id": "TA6UjzB",
  "invite_public": {
   "title": "Asha & Ravi",
   "template_id": null,

@@ -1,10 +1,12 @@
 import { HOST } from "@/constants/testIds";
 
 const LABEL = { in: "I'm in", maybe: "maybe", out: "can't" };
+const US_LABEL = { in: "attending", out: "not attending" };
+const groupsFor = (occasion) => Object.entries(occasion === "us_wedding" ? US_LABEL : LABEL);
 
-export const Counts = ({ counts }) => (
+export const Counts = ({ counts, occasion }) => (
   <div className="h-counts">
-    {[["in", "I'm in"], ["maybe", "maybe"], ["out", "can't"], ["heads", "heads incl. plus-ones"]].map(([k, l]) => (
+    {[...groupsFor(occasion), ["heads", "heads incl. plus-ones"]].map(([k, l]) => (
       <div key={k} className="h-count" data-testid={HOST.count(k)}>
         <span className="h-count-n">{counts[k]}</span>
         <span className="mono-label">{l}</span>
@@ -13,7 +15,6 @@ export const Counts = ({ counts }) => (
   </div>
 );
 
-const GROUPS = [["in", "I'm in"], ["maybe", "maybe"], ["out", "can't"]];
 
 // Listed by answer, so maybes sit apart from the confirmed guests.
 // outdoor parties: who needs a ride and who can offer one, side by side for the host
@@ -58,21 +59,21 @@ const MealCounts = ({ guests }) => {
   );
 };
 
-export const GuestList = ({ guests, limit = 5 }) => (
+export const GuestList = ({ guests, limit = 5, occasion }) => (
   <section>
     <h2 className="h-title">guest <em>list</em></h2>
     {!guests.length && <p className="field-hint">no answers yet. share the link.</p>}
     <Rides guests={guests} />
     <WeddingCounts guests={guests} />
     <MealCounts guests={guests} />
-    {GROUPS.map(([k, label]) => {
+    {groupsFor(occasion).map(([k, label]) => {
       const group = guests.map((g, i) => [g, i]).filter(([g]) => g.answer === k);
-      return group.length > 0 && <GuestGroup key={k} k={k} label={label} group={group} limit={limit} />;
+      return group.length > 0 && <GuestGroup key={k} k={k} label={label} group={group} limit={limit} labels={Object.fromEntries(groupsFor(occasion))} />;
     })}
   </section>
 );
 
-const GuestGroup = ({ k, label, group, limit }) => (
+const GuestGroup = ({ k, label, group, limit, labels }) => (
   <div className="h-group" data-testid={HOST.guestGroup(k)}>
     <h3 className="mono-label h-group-title">{label} · {group.length}</h3>
     <ul className="h-guests">
@@ -81,7 +82,7 @@ const GuestGroup = ({ k, label, group, limit }) => (
           <div className="h-guest-top">
             <span className="h-guest-name">{g.name}{g.plus_ones ? ` +${g.plus_ones}` : ""}</span>
             {g.answer !== "out" && g.plus_ones > limit && <span className="h-over" data-testid={HOST.overLimit(i)}>over the limit of {limit}</span>}
-            <span className={`ans ans-${g.answer}`}>{LABEL[g.answer]}</span>
+            <span className={`ans ans-${g.answer}`}>{labels[g.answer]}</span>
           </div>
           {g.claim && <span className="mono-label keep-case">bringing {g.claim}</span>}
           {g.meal && <span className="mono-label" data-testid={`host-meal-of-${g.id}`}>meal: {g.meal}</span>}

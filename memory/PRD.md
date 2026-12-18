@@ -184,3 +184,14 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Custom looks use the occasion's pairings (space_text/default_text occasion).
 - iteration_31 found QA rejecting plural items as "repeated": is_many() lets plural/mass items repeat (prompt + check). save_look errors mark the look failed instead of crashing the round.
 - After fixes (API, owner token): Indian refs -> 2/2 options, US refs -> 2/2 options, no people. Sheet /review/wedding-inspiration-options.jpg. UI re-run at 390/1280 after the fix not yet done.
+
+## 2026-12-18 Wedding inspiration artwork quality
+- Weddings (indian_wedding, us_wedding) use their own prompt + check in backend/inspo.py (wedding_prompt, check_wedding): one framed composition
+  (option A frame/border, option B scene through the setting's architecture) around one open centre; never painted boxes/bars; style sentence
+  (brief.medium) followed exactly; same setting as references (brief.setting); all kept pills used; checker compares with references and flags
+  painted boxes, flat vector, scattered stickers, framing, off-subject, people, lettering; one redraw. Text goes in the open centre; paper panel only if contrast needs it.
+- ask_json: garbled vision replies are asked again once instead of failing the attempt.
+- Early fields while painting: two names + wedding tagline for weddings; pairing samples use occasion sample lines.
+- US wedding host page, parties list and CSV say attending / not attending (no maybe).
+- Browser tests (iter31_inspo_people.py) passed for Indian+US at 390 and 1280; sheet at /review/wedding-inspiration-v2.jpg.
+- Tried and removed: failing looks that show "left-out" items (it conflicted with the setting and failed every US option).

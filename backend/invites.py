@@ -738,7 +738,8 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
     async def manage_csv(invite_id: str, x_manage_token: Annotated[Optional[str], Header()] = None,
                          user: Optional[dict] = Depends(optional_user)):
         await check_manage(invite_id, x_manage_token, user)
-        labels = {"in": "I'm in", "maybe": "maybe", "out": "can't"}
+        us = (await get_invite(invite_id)).occasion == "us_wedding"
+        labels = {"in": "attending", "maybe": "maybe", "out": "not attending"} if us else {"in": "I'm in", "maybe": "maybe", "out": "can't"}
         buf = io.StringIO()
         w = csv.writer(buf)
         w.writerow(["name", "answer", "plus ones", "bringing", "ride", "side", "events", "meal", "song request", "note", "answered at"])

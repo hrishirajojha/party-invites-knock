@@ -109,7 +109,7 @@ def create_host_router(db) -> APIRouter:
 
     @r.get("/my/parties")
     async def my_parties(user: dict = Depends(require_user)):
-        invs = await db.invites.find({"owner_id": user["user_id"]}, {"_id": 0, "id": 1, "fields.title": 1, "fields.when": 1, "created_at": 1}) \
+        invs = await db.invites.find({"owner_id": user["user_id"]}, {"_id": 0, "id": 1, "occasion": 1, "fields.title": 1, "fields.when": 1, "created_at": 1}) \
             .sort("created_at", -1).to_list(500)
         ids = [i["id"] for i in invs]
         tally = {i: {"in": 0, "maybe": 0, "out": 0} for i in ids}
@@ -117,7 +117,7 @@ def create_host_router(db) -> APIRouter:
                                              {"$group": {"_id": {"i": "$invite_id", "a": "$answer"}, "n": {"$sum": 1}}}]):
             tally[row["_id"]["i"]][row["_id"]["a"]] = row["n"]
         return [{"id": i["id"], "title": i["fields"]["title"], "when": i["fields"]["when"], "created_at": i["created_at"],
-                 "thumb": f"/api/s/{i['id']}/preview.jpg", "counts": tally[i["id"]]} for i in invs]
+                 "thumb": f"/api/s/{i['id']}/preview.jpg", "counts": tally[i["id"]], "occasion": i.get("occasion")} for i in invs]
 
     @r.post("/my/claim/{invite_id}")
     async def claim(invite_id: str, x_manage_token: str = Header(default=""), user: dict = Depends(require_user)):

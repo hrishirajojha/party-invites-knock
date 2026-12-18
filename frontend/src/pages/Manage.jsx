@@ -57,8 +57,8 @@ export default function ManagePage() {
       <p className="mono-label keep-case h-when">{data.when_label} · {placeLine(data.invite.fields.where, data.invite.fields.area)}</p>
       <Link to={`/sign-in?next=${encodeURIComponent(`/manage/${id}`)}`} className="pill pill-ink" data-testid={HOSTAUTH.keepParty}>sign in to keep this party in my parties</Link>
       <SharePanel invite={data.invite} />
-      <Counts counts={data.counts} />
-      <GuestList guests={data.guests} limit={data.invite.fields.plus_ones_max ?? 5} />
+      <Counts counts={data.counts} occasion={data.invite.occasion} />
+      <GuestList guests={data.guests} limit={data.invite.fields.plus_ones_max ?? 5} occasion={data.invite.occasion} />
       <Claims bring={data.bring} />
       <button type="button" className="pill" onClick={() => csv(id, { "X-Manage-Token": key })} data-testid={HOST.csv}><FileDown size={15} /> download guest list</button>
     </main>

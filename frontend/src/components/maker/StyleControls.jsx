@@ -4,6 +4,7 @@ import { PlaceSlider } from "@/components/maker/PlaceSlider";
 import { Switch } from "@/components/ui/switch";
 import { MAKER } from "@/constants/testIds";
 import { Field } from "@/components/maker/Field";
+import { SAMPLE } from "@/config/occasions";
 
 const face = (family, italic) => {
   const it = italic && hasItalic(family);
@@ -11,16 +12,16 @@ const face = (family, italic) => {
 };
 
 // party name, tagline and details, each in its own font, set the way the invite sets them
-const PairingCard = ({ p, i, on, name, onPick }) => (
+const PairingCard = ({ p, i, on, name, onPick, sample }) => (
   <button type="button" role="radio" aria-checked={on} onClick={onPick} data-testid={MAKER.pairing(i)}
     aria-label={`Font pairing: ${p.name || p.display}`} className={`pairing ${on ? "is-on" : ""}`}>
     <span className="pairing-head" style={{ fontFamily: fontStack(p.display), textTransform: p.caps ? "uppercase" : "none",
       fontSize: (name || "").length > 22 ? "1.05rem" : (name || "").length > 14 ? "1.2rem" : undefined }}>{name}</span>
-    <span className="pairing-line" style={face(p.accent, true)}>Come hungry, stay late</span>
+    <span className="pairing-line" style={face(p.accent, true)}>{sample.line}</span>
     {p.detail ? (
-      <span className="pairing-detail is-spaced" style={face(p.detail, false)}>SAT 14 FEB · 9 PM</span>
+      <span className="pairing-detail is-spaced" style={face(p.detail, false)}>{sample.when.toUpperCase()}</span>
     ) : (
-      <span className="pairing-detail" style={face(p.accent, true)}>Sat 14 Feb · 9 pm</span>
+      <span className="pairing-detail" style={face(p.accent, true)}>{sample.when}</span>
     )}
     <span className="mono-label">{p.name || `${p.display} + ${p.accent}`}</span>
   </button>
@@ -28,7 +29,8 @@ const PairingCard = ({ p, i, on, name, onPick }) => (
 
 const HINDI = /[\u0900-\u097F]/;
 
-export const StyleControls = ({ meta, pick, setPick, spot, name, move }) => {
+export const StyleControls = ({ meta, pick, setPick, spot, name, move, occasion }) => {
+  const sample = SAMPLE[occasion] || SAMPLE.house_party;
   const panel = usesPanel(spot, pick);
   const colours = coloursFor(spot, panel);
   const togglePanel = (on) => setPick({ ...pick, panel: on, panelByHost: on, colour: coloursFor(spot, on)[0]?.hex });
@@ -37,7 +39,7 @@ export const StyleControls = ({ meta, pick, setPick, spot, name, move }) => {
       <Field label="font pairing (best matches first)">
         <div className="pairing-grid" role="radiogroup">
           {meta.pairings.map((p, i) => (
-            <PairingCard key={`${p.display}-${p.accent}`} p={p} i={i} on={pick.pairing === i} name={name || "Your party"}
+            <PairingCard key={`${p.display}-${p.accent}`} p={p} i={i} on={pick.pairing === i} name={name || sample.title} sample={sample}
               onPick={() => setPick({ ...pick, pairing: i })} />
           ))}
         </div>

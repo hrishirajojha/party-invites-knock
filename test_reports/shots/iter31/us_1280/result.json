@@ -1,7 +1,7 @@
 {
  "kind": "us",
  "width": 1280,
- "host": "asha",
+ "host": "ravi",
  "steps": {
   "not_owner_mode": {
    "pass": true,
@@ -13,7 +13,7 @@
   },
   "analyze_ok_no_422": {
    "pass": true,
-   "info": "status=200  in 4.3s"
+   "info": "status=200  in 4.9s"
   },
   "one_session_created": {
    "pass": true,
@@ -29,27 +29,27 @@
   },
   "chips_no_people_words": {
    "pass": true,
-   "info": "chips=['white flowers', 'green foliage', 'stone path', 'soft sky', 'trees', 'roses', 'eucalyptus leaves', 'string lights', 'flower bouquet', 'petals', 'wooden barn interior', 'church with bell tower', 'pink peonies', 'flower arch', 'wooden chairs', 'candle lanterns'] bad=[]"
+   "info": "chips=['white roses', 'green foliage', 'soft garden flowers', 'stone path or wooden floor', 'wedding setting', 'string lights', 'flower garlands', 'eucalyptus leaves', 'wooden chairs', 'candles', 'white chapel with bell tower', 'pink peonies', 'timber barn beams', 'stage with band and speaker', 'hanging flower globes', 'stone tower'] bad=[]"
   },
   "style_note_no_people": {
-   "pass": false,
-   "info": "soft watercolor illustration with fine ink outlines on textured paper. tall portrait scene with a main setting in the middle, framed by flowers and leaves, open sky or light at the top, and a path or floor leading in from the botto."
+   "pass": true,
+   "info": "soft watercolor illustration with loose washes, some fine ink linework and paper texture. scene with a central focal point, framed by flowers, trees or beams, with soft open sky or background and lots of floral detail at the edges."
   },
   "both_options_ready": {
    "pass": true,
-   "info": "2 ready after 43s retries=1"
+   "info": "2 ready after 30s retries=0"
   },
   "option_A_saved": {
    "pass": true,
-   "info": "/app/test_reports/inspo/us-1280-option-A.jpg image/jpeg 476506B Blush rose garden"
+   "info": "/app/test_reports/inspo/us-1280-option-A.jpg image/jpeg 599497B Rose garland frame"
   },
   "option_B_saved": {
    "pass": true,
-   "info": "/app/test_reports/inspo/us-1280-option-B.jpg image/jpeg 355323B Pink watercolour florals"
+   "info": "/app/test_reports/inspo/us-1280-option-B.jpg image/jpeg 630019B Rose arch chapel"
   },
   "maker_opened_from_option": {
    "pass": true,
-   "info": "https://party-invites-knock--8az0eb0z.preview.emergentagent.com/make/us_wedding/cx-dc5bea134c2c4621a262a60fddd1a108"
+   "info": "https://party-invites-knock--8az0eb0z.preview.emergentagent.com/make/us_wedding/cx-660547f7b79b4e55a2c694541207c802"
   },
   "us_pairings": {
    "pass": true,
@@ -69,7 +69,7 @@
   },
   "make_my_invite_ok": {
    "pass": true,
-   "info": "invite=1AbXsMD status=200"
+   "info": "invite=jH911GV status=200"
   },
   "invite_uses_custom_look": {
    "pass": true,
@@ -78,52 +78,48 @@
  },
  "brief": {
   "keep": [
-   "white flowers",
+   "white roses",
    "green foliage",
-   "stone path",
-   "soft sky",
-   "trees"
+   "soft garden flowers",
+   "stone path or wooden floor",
+   "wedding setting"
   ],
   "decorations": [
-   "roses",
-   "eucalyptus leaves",
    "string lights",
-   "flower bouquet",
-   "petals"
+   "flower garlands",
+   "eucalyptus leaves",
+   "wooden chairs",
+   "candles"
   ],
   "drop": [
-   "wooden barn interior",
-   "church with bell tower",
+   "white chapel with bell tower",
    "pink peonies",
-   "flower arch",
-   "wooden chairs",
-   "candle lanterns"
+   "timber barn beams",
+   "stage with band and speaker",
+   "hanging flower globes",
+   "stone tower"
   ],
-  "medium": "soft watercolor illustration with fine ink outlines on textured paper",
-  "composition": "tall portrait scene with a main setting in the middle, framed by flowers and leaves, open sky or light at the top, and a path or floor leading in from the botto",
-  "mood": "romantic, gentle, joyful, fresh",
+  "medium": "soft watercolor illustration with loose washes, some fine ink linework and paper texture",
+  "composition": "scene with a central focal point, framed by flowers, trees or beams, with soft open sky or background and lots of floral detail at the edges",
+  "mood": "romantic, soft, warm, joyful",
+  "setting": "an outdoor flower arch garden wedding, a rustic wooden barn hall and a small country chapel",
   "has_people": true
  },
- "keep_used": [
-  "stone path",
-  "soft sky"
- ],
- "retries": 1,
  "looks": [
   {
    "letter": "A",
-   "id": "cx-dc5bea134c2c4621a262a60fddd1a108",
-   "name": "Blush rose garden",
+   "id": "cx-660547f7b79b4e55a2c694541207c802",
+   "name": "Rose garland frame",
    "path": "/app/test_reports/inspo/us-1280-option-A.jpg",
-   "bytes": 476506,
+   "bytes": 599497,
    "ctype": "image/jpeg"
   },
   {
    "letter": "B",
-   "id": "cx-42c99ac0890d4d50a24715c0174b53cb",
-   "name": "Pink watercolour florals",
+   "id": "cx-44eb21ef37904ad8a519095fbde3f609",
+   "name": "Rose arch chapel",
    "path": "/app/test_reports/inspo/us-1280-option-B.jpg",
-   "bytes": 355323,
+   "bytes": 630019,
    "ctype": "image/jpeg"
   }
  ],
@@ -131,7 +127,7 @@
   "ready",
   "ready"
  ],
- "invite_id": "1AbXsMD",
+ "invite_id": "jH911GV",
  "invite_public": {
   "title": "Emma & James",
   "template_id": null,
