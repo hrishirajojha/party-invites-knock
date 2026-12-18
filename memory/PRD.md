@@ -111,3 +111,12 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Outdoor pairings (textstyle OUTDOOR_PAIRINGS/OUTDOOR_ORDER via PAIRING_SETS): Garden serif (Cormorant 700 heavy title), Postcard (Playfair 800 heavy title), Sunny script, Picnic, Typewriter (Special Elite, font file added), Poster. HEAVY_TITLE in render.py & fonts.js.
 - RSVP outdoor: ride need/offer (Rsvp.ride; host Rides summary + per guest; CSV column), "what to carry" (fields.carry, editor list for outdoor, guest row). Birthday looks in outdoor keep occasion outdoor_party on the invite (opening follows occasion); their fonts stay the house pairings.
 - NEXT after approval: full flow test 2 outdoor looks 390/1280 with contrast; picnic blanket opening (3 candidates, mark folds + tap point, silent without host sound).
+
+## 2026-12-18 Seasonal look fixes (awaiting user approval, not published)
+- Studio regenerate now accepts `edit` (changes the current artwork using it as the base image); history keeps old versions.
+- Midnight sparklers + Snowy window: edited to full bleed (no paper border/torn edge).
+- New looks xm-pine-tag-1 / xm-pine-tag-2 ("Pine and big tag 1/2"): bigger kraft tag (~63%x45%, ~68%x56%); text area on the tag. Original Pine and paper kept.
+- Seasonal RULES now forbid paper borders/torn edges/margins.
+- Border audit: frames found on bd-balloon-bunch, hp-retro-editorial, op-dusk-garden, op-red-marker-note, op-retro-sunburst; hp-mint-champagne has a designed inner frame.
+- NOTE: preview DB shows 0 seasonal/birthday looks approved (user said they approved nine) — clarify.
+- Disco countdown details text is unreadable in studio preview (dark on dark) — needs a contrast fix.

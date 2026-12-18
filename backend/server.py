@@ -190,6 +190,7 @@ class TemplatePatch(BaseModel):
 
 class RegenIn(BaseModel):
     model: Literal["detailed", "fast"] = "detailed"
+    edit: Optional[str] = Field(default=None, max_length=1000)  # change the current artwork instead of making a new one
 
 
 def now_iso() -> str:
@@ -291,7 +292,7 @@ async def make_wide(template_id: str, tall: bytes, prompt: str, model: str) -> N
     await db.templates.update_one({"id": template_id}, {"$set": {"wide_path": res["path"], "wide_version": version}})
 
 
-async def generate_art(template_id: str, model_key: str, refs: Optional[list[bytes]] = None) -> None:
+async def generate_art(template_id: str, model_key: str, refs: Optional[list[bytes]] = None, edit: Optional[str] = None) -> None:
     async with gen_lock:
         doc = await db.templates.find_one({"id": template_id})
         if not doc:
@@ -306,7 +307,12 @@ async def generate_art(template_id: str, model_key: str, refs: Optional[list[byt
                     .with_params(modalities=["image", "text"], image_config={"aspect_ratio": "9:16"}))
             prompt = doc["prompt"] if doc.get("photo") or doc.get("plain") else f"{doc['prompt']}\n\n{IMAGE_RULES}"
             files = None
-            if refs:
+            if edit and doc.get("image_version"):
+                from emergentintegrations.llm.chat import ImageContent
+                prompt = (f"Edit the attached artwork. {edit}\nKeep everything else exactly as it is: same picture, colours, "
+                          "texture, composition and empty text space. No words, letters or numbers. Return the full tall 9:16 image.")
+                files = [ImageContent(image_base64=base64.b64encode(await load_art(doc)).decode())]
+            elif refs:
                 from emergentintegrations.llm.chat import ImageContent
                 prompt += ("\nThe attached photo is a style reference only: make an original photo in the same spirit, "
                            "do not copy it.")
@@ -411,8 +417,8 @@ async def measure_door(template_id: str, jpeg: bytes) -> None:
         logger.error("door measure failed for %s: %s", template_id, str(exc)[:200])
 
 
-def queue_generation(template_id: str, model_key: str) -> None:
-    asyncio.create_task(generate_art(template_id, model_key))
+def queue_generation(template_id: str, model_key: str, edit: Optional[str] = None) -> None:
+    asyncio.create_task(generate_art(template_id, model_key, edit=edit))
 
 
 # ---------- studio routes ----------
@@ -459,7 +465,7 @@ async def studio_regenerate(template_id: str, body: RegenIn):
     if not res.matched_count:
         exists = await db.templates.count_documents({"id": template_id})
         raise HTTPException(404 if not exists else 409, "Template not found" if not exists else "Already generating")
-    queue_generation(template_id, body.model)
+    queue_generation(template_id, body.model, body.edit)
     return {"status": "generating"}
 
 

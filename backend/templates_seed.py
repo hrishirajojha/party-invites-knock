@@ -24,7 +24,7 @@ def _area(x, y, w, h):
 RULES = ("Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, "
          "not a 3D render, no neon glow. Few elements, placed with care, nothing extra. No words, letters, numbers, logos "
          "or watermarks. No faces (hands are fine). No religious symbols. Original artwork, not a copy of any existing "
-         "invitation or poster. ")
+         "invitation or poster. No paper border, torn or deckled edge, or margin: the artwork runs to all four edges. ")
 
 
 def _look(id_, name, mood, color, accent, prompt, areas, align="center", plate=None, occasion="house_party", **extra):
@@ -90,6 +90,13 @@ CHRISTMAS = [
     _look("xm-pine-and-paper", "Pine and paper", "storybook", "#2A1A0E", "#5A3A1E",
           "Cream paper photographed from above: fresh pine branches and dried orange slices framing the edges only. In the centre one large blank brown kraft paper gift tag with a string. Text space: the brown paper gift tag.",
           [_area(30, 38, 40, 36)], plate="#C9A27A"),
+    *[_look(f"xm-pine-tag-{n}", f"Pine and big tag {n}", "storybook", "#2A1A0E", "#5A3A1E",
+            "Cream paper photographed from above, filling the whole frame edge to edge: fresh pine branches and dried orange "
+            "slices only in a thin band around the outer edges. Hanging from a short twine string at the top centre, one huge "
+            "blank brown kraft paper gift tag that dominates the picture: the tag is 70 percent of the image width (its left "
+            "and right sides reach close to the pine at the edges) and half of the image height, its centre a little below "
+            "the middle. The tag is plain, empty and flat. Text space: the brown paper gift tag.",
+            [_area(23, 38, 55, 32) if n == 1 else _area(21, 32, 59, 44)], plate="#C9A27A") for n in (1, 2)],
     _look("xm-snowy-window", "Snowy window", "storybook", "#F3EEE2", "#F0C987",
           "Night blue, painted gouache with paper grain. A frosted window glowing with warm yellow light in the upper half, soft snow falling. The lower third is plain dark night blue. Text space: the dark lower third, large enough for a big party name, a tagline and three lines of details.",
           [_area(10, 66, 80, 26)]),
