@@ -289,3 +289,9 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Removed (RETIRED_LOOKS + dropped from templates_seed): Candle glow (kept retired: 4 invites use it), Party hat collage, Cake top, Instant photo (deleted, no invites).
 - Birthday public grid right now: Balloon bunch only, until the 4 new looks are approved in the studio.
 - Tests: iter43_birthday_looks.py (Ruby disco full flow at 390/1280/1440 + test invite of each new look; temporarily approves in DB, reverts), iter41 now takes W H args and runs contrast/inside checks; contrast_checks.settle() waits out colour transitions.
+
+## 2026-12 Christmas + US wedding trims
+- Retired (RETIRED_LOOKS, dropped from seed, unapproved): Red velvet bow (1 invite keeps it), Snowy window, Pine and paper, Retro ornaments; US Oxblood seal (5 invites), Coastal navy (9), Night sky (3) kept retired for their invites. All retired looks set approved False.
+- New generated Christmas looks awaiting approval: xm-lace-and-stripes (retro → Yesteryear, #7A1E22 on cream, p5 8.8), xm-ornament-garland (retro, #FFF6EA cream; centre darkened 20% in post so title passes 7:1, p5 8.8). CURATED_COLOURS entries added.
+- US wedding approved: Stained glass, Golden sun, Rococo romance, Lace and lilies.
+- Test: iter44_christmas_looks.py (390; heading check fixed for line breaks after run).

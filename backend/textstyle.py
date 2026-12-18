@@ -502,6 +502,8 @@ import colorsys
 
 # hand-picked from the artwork; every other look gets its colours picked from its own palette (guest_colours)
 CURATED_COLOURS = {
+    "xm-lace-and-stripes": {"paper": "#efe4cc", "ink": "#4a1418", "accent": "#7a1e22"},
+    "xm-ornament-garland": {"paper": "#5a1418", "ink": "#f6eadb", "accent": "#f0b9c0"},
     "iw-maroon-durbar": {"paper": "#5c1a24", "ink": "#f6ead3", "accent": "#e3a73c"},
     "iw-palace-scroll": {"paper": "#f6dcd6", "ink": "#3e1631", "accent": "#a2566b"},
     "iw-theatre-stage": {"paper": "#4a1118", "ink": "#f5e6c8", "accent": "#d9a441"},

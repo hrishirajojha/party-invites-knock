@@ -880,7 +880,9 @@ async def ensure_indexes() -> None:
 RETIRED_LOOKS = ["hp-sticker-party", "hp-desi-pop", "hp-carpet-velvet", "open-house-door",
                  "open-house-door-modern-1", "open-house-door-modern-2", "open-house-door-modern-3",
                  "bd-sprinkle-sheet", "xm-pine-tag-1", "xm-pine-and-paper",
-                 "bd-candle-glow", "bd-party-hat-collage", "bd-cake-top", "bd-instant-photo"]
+                 "bd-candle-glow", "bd-party-hat-collage", "bd-cake-top", "bd-instant-photo",
+                 "xm-red-velvet-bow", "xm-snowy-window", "xm-pine-tag-2", "xm-retro-ornaments",
+                 "us-oxblood-seal", "us-coastal-navy", "us-night-sky"]
 
 
 async def retire_looks() -> None:
