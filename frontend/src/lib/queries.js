@@ -49,12 +49,14 @@ export const useOpeningThumbs = () => {
 };
 
 // an occasion that needs its opening shows as "coming soon" until that opening is approved
-// Indian wedding opens once at least 4 of its looks are approved
+// the weddings open once at least 4 of their looks are approved
 export const useLiveOccasions = () => {
   const { data: cake, isLoading } = useOpening("birthday");
-  const { data: iw, isLoading: loadingLooks } = useTemplates("indian_wedding");
-  const live = (o) => (o.needsOpening ? !!cake : o.needsLooks ? (iw?.length || 0) >= o.needsLooks : o.live);
-  return { occasions: OCCASIONS.map((o) => ({ ...o, live: live(o) })), checking: isLoading || loadingLooks };
+  const iw = useTemplates("indian_wedding");
+  const us = useTemplates("us_wedding");
+  const looks = { indian_wedding: iw.data, us_wedding: us.data };
+  const live = (o) => (o.needsOpening ? !!cake : o.needsLooks ? (looks[o.id]?.length || 0) >= o.needsLooks : o.live);
+  return { occasions: OCCASIONS.map((o) => ({ ...o, live: live(o) })), checking: isLoading || iw.isLoading || us.isLoading };
 };
 
 export const shareUrl = (id) => `${process.env.REACT_APP_BACKEND_URL}/api/s/${id}`;

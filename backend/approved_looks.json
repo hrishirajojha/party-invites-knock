@@ -1253,5 +1253,421 @@
   ],
   "uploaded": true,
   "variants": []
+ },
+ "us-coastal-navy": {
+  "align": "center",
+  "approved": true,
+  "image_path": "knock-knock/art/us-coastal-navy/001e49111e7e4ac7a0c860ed71acb1c5.jpg",
+  "image_version": "001e49111e7e4ac7a0c860ed71acb1c5",
+  "kind": "template",
+  "name": "Coastal navy",
+  "occasion": "us_wedding",
+  "order": 4,
+  "prompt": "Tall portrait 9:16. Printed or painted on real paper with visible grain; not a 3D render. Elegant and uncluttered. No words, letters, numbers, logos or watermarks. No people's faces. Original artwork, not a copy of any existing invitation. No paper border or margin around the whole image: the artwork runs to all four edges. The text space is plain and large enough for two names and the details. Indigo watercolour waves, starfish and shells around the edges, and a cream textured card in the centre with a thin navy double line. Text space: the plain centre of the cream card.",
+  "text_areas": [
+   {
+    "h": 40,
+    "w": 52,
+    "x": 24,
+    "y": 30
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#2E4A7A",
+    "caps": false,
+    "color": "#1E2A4A",
+    "detail": "Marcellus SC",
+    "display": "Cormorant Garamond"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#2E4A7A",
+    "caps": false,
+    "color": "#1E2A4A",
+    "detail": "Josefin Sans",
+    "display": "Marcellus"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#2E4A7A",
+    "caps": false,
+    "color": "#1E2A4A",
+    "detail": "Josefin Sans",
+    "display": "Playfair Display"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#2E4A7A",
+    "caps": false,
+    "color": "#1E2A4A",
+    "detail": "Marcellus SC",
+    "display": "Great Vibes"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#2E4A7A",
+    "caps": false,
+    "color": "#1E2A4A",
+    "detail": "DM Mono",
+    "display": "Gloock"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#2E4A7A",
+    "caps": false,
+    "color": "#1E2A4A",
+    "detail": "Josefin Sans",
+    "display": "Italiana"
+   }
+  ]
+ },
+ "us-lace-lilies": {
+  "align": "center",
+  "approved": true,
+  "image_path": "knock-knock/art/us-lace-lilies/cfe4ee43b8b44554a57f1c6a096aa8bd.jpg",
+  "image_version": "cfe4ee43b8b44554a57f1c6a096aa8bd",
+  "kind": "template",
+  "name": "Lace and lilies",
+  "occasion": "us_wedding",
+  "order": 6,
+  "prompt": "Tall portrait 9:16. Printed or painted on real paper with visible grain; not a 3D render. Elegant and uncluttered. No words, letters, numbers, logos or watermarks. No people's faces. Original artwork, not a copy of any existing invitation. No paper border or margin around the whole image: the artwork runs to all four edges. The text space is plain and large enough for two names and the details. A cream lace border on warm ivory paper, with white lilies at the top-left and bottom-right corners only. Text space: the blank ivory centre.",
+  "text_areas": [
+   {
+    "h": 38,
+    "plate": null,
+    "tilt": 0,
+    "w": 56,
+    "x": 20,
+    "y": 28
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#8C7A5A",
+    "caps": false,
+    "color": "#3A3228",
+    "detail": "Marcellus SC",
+    "display": "Cormorant Garamond"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#8C7A5A",
+    "caps": false,
+    "color": "#3A3228",
+    "detail": "Josefin Sans",
+    "display": "Marcellus"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#8C7A5A",
+    "caps": false,
+    "color": "#3A3228",
+    "detail": "Josefin Sans",
+    "display": "Playfair Display"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#8C7A5A",
+    "caps": false,
+    "color": "#3A3228",
+    "detail": "Marcellus SC",
+    "display": "Great Vibes"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#8C7A5A",
+    "caps": false,
+    "color": "#3A3228",
+    "detail": "DM Mono",
+    "display": "Gloock"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#8C7A5A",
+    "caps": false,
+    "color": "#3A3228",
+    "detail": "Josefin Sans",
+    "display": "Italiana"
+   }
+  ]
+ },
+ "us-night-sky": {
+  "align": "center",
+  "approved": true,
+  "image_path": "knock-knock/art/us-night-sky/eadf11addf834f3a922257b31136c46f.jpg",
+  "image_version": "eadf11addf834f3a922257b31136c46f",
+  "kind": "template",
+  "name": "Night sky",
+  "occasion": "us_wedding",
+  "order": 5,
+  "prompt": "Tall portrait 9:16. Printed or painted on real paper with visible grain; not a 3D render. Elegant and uncluttered. No words, letters, numbers, logos or watermarks. No people's faces. Original artwork, not a copy of any existing invitation. No paper border or margin around the whole image: the artwork runs to all four edges. The text space is plain and large enough for two names and the details. A deep indigo starry sky with gold starbursts and an engraved moon in the top-left corner, and in the centre a sheet of cream paper with torn edges. Text space: the plain cream paper centre.",
+  "text_areas": [
+   {
+    "h": 38,
+    "w": 50,
+    "x": 27,
+    "y": 34
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#3A3A7A",
+    "caps": false,
+    "color": "#1E1E3A",
+    "detail": "Marcellus SC",
+    "display": "Great Vibes"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#3A3A7A",
+    "caps": false,
+    "color": "#1E1E3A",
+    "detail": "Marcellus SC",
+    "display": "Cormorant Garamond"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#3A3A7A",
+    "caps": false,
+    "color": "#1E1E3A",
+    "detail": "Josefin Sans",
+    "display": "Italiana"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#3A3A7A",
+    "caps": false,
+    "color": "#1E1E3A",
+    "detail": "Josefin Sans",
+    "display": "Playfair Display"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#3A3A7A",
+    "caps": false,
+    "color": "#1E1E3A",
+    "detail": "DM Mono",
+    "display": "Gloock"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#3A3A7A",
+    "caps": false,
+    "color": "#1E1E3A",
+    "detail": "Josefin Sans",
+    "display": "Marcellus"
+   }
+  ]
+ },
+ "us-oxblood-seal": {
+  "align": "center",
+  "approved": true,
+  "image_path": "knock-knock/art/us-oxblood-seal/debb9f19f2e4414097ae0459771b2c40.jpg",
+  "image_version": "debb9f19f2e4414097ae0459771b2c40",
+  "kind": "template",
+  "name": "Oxblood seal",
+  "occasion": "us_wedding",
+  "order": 0,
+  "prompt": "Tall portrait 9:16. Printed or painted on real paper with visible grain; not a 3D render. Elegant and uncluttered. No words, letters, numbers, logos or watermarks. No people's faces. Original artwork, not a copy of any existing invitation. No paper border or margin around the whole image: the artwork runs to all four edges. The text space is plain and large enough for two names and the details. A deep oxblood ground with a velvet texture filling the frame, a cream scalloped card in the centre with a thin gold inner line and a faint botanical engraving at its corners. Text space: the plain centre of the cream card.",
+  "text_areas": [
+   {
+    "h": 40,
+    "w": 56,
+    "x": 22,
+    "y": 30
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#8C6A2E",
+    "caps": false,
+    "color": "#4A1520",
+    "detail": "Marcellus SC",
+    "display": "Cormorant Garamond"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#8C6A2E",
+    "caps": false,
+    "color": "#4A1520",
+    "detail": "Josefin Sans",
+    "display": "Marcellus"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#8C6A2E",
+    "caps": false,
+    "color": "#4A1520",
+    "detail": "Josefin Sans",
+    "display": "Playfair Display"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#8C6A2E",
+    "caps": false,
+    "color": "#4A1520",
+    "detail": "Marcellus SC",
+    "display": "Great Vibes"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#8C6A2E",
+    "caps": false,
+    "color": "#4A1520",
+    "detail": "DM Mono",
+    "display": "Gloock"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#8C6A2E",
+    "caps": false,
+    "color": "#4A1520",
+    "detail": "Josefin Sans",
+    "display": "Italiana"
+   }
+  ]
+ },
+ "us-rococo-romance": {
+  "align": "center",
+  "approved": true,
+  "image_path": "knock-knock/art/us-rococo-romance/2de9dbe2d937431eab5ec65b5899ae98.jpg",
+  "image_version": "2de9dbe2d937431eab5ec65b5899ae98",
+  "kind": "template",
+  "name": "Rococo romance",
+  "occasion": "us_wedding",
+  "order": 3,
+  "prompt": "Tall portrait 9:16. Printed or painted on real paper with visible grain; not a 3D render. Elegant and uncluttered. No words, letters, numbers, logos or watermarks. No people's faces. Original artwork, not a copy of any existing invitation. No paper border or margin around the whole image: the artwork runs to all four edges. The text space is plain and large enough for two names and the details. A painted pastel rococo frame with pink roses and gold scrollwork around the edges, and two white swans at the top whose necks form a heart. Text space: the soft cream centre.",
+  "text_areas": [
+   {
+    "h": 36,
+    "w": 56,
+    "x": 22,
+    "y": 32
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#4A2A30",
+    "detail": "Marcellus SC",
+    "display": "Great Vibes"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#4A2A30",
+    "detail": "Marcellus SC",
+    "display": "Cormorant Garamond"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#4A2A30",
+    "detail": "Josefin Sans",
+    "display": "Italiana"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#4A2A30",
+    "detail": "Josefin Sans",
+    "display": "Playfair Display"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#4A2A30",
+    "detail": "DM Mono",
+    "display": "Gloock"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#4A2A30",
+    "detail": "Josefin Sans",
+    "display": "Marcellus"
+   }
+  ]
+ },
+ "us-stained-glass": {
+  "align": "center",
+  "approved": true,
+  "image_path": "knock-knock/art/us-stained-glass/f43b70f414ac4f7e8a5fc9bf0dbf63f9.jpg",
+  "image_version": "f43b70f414ac4f7e8a5fc9bf0dbf63f9",
+  "kind": "template",
+  "name": "Stained glass",
+  "occasion": "us_wedding",
+  "order": 1,
+  "prompt": "Tall portrait 9:16. Printed or painted on real paper with visible grain; not a 3D render. Elegant and uncluttered. No words, letters, numbers, logos or watermarks. No people's faces. Original artwork, not a copy of any existing invitation. No paper border or margin around the whole image: the artwork runs to all four edges. The text space is plain and large enough for two names and the details. An arched stained-glass window frame in burgundy, blush pink and sage green with dark lead lines and roses in the corners, around a blank cream parchment centre. Text space: the blank cream parchment centre.",
+  "text_areas": [
+   {
+    "h": 44,
+    "w": 52,
+    "x": 24,
+    "y": 30
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#7A2E3A",
+    "caps": false,
+    "color": "#4A1E28",
+    "detail": "Marcellus SC",
+    "display": "Cormorant Garamond"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#7A2E3A",
+    "caps": false,
+    "color": "#4A1E28",
+    "detail": "Marcellus SC",
+    "display": "Great Vibes"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#7A2E3A",
+    "caps": false,
+    "color": "#4A1E28",
+    "detail": "Josefin Sans",
+    "display": "Italiana"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#7A2E3A",
+    "caps": false,
+    "color": "#4A1E28",
+    "detail": "Josefin Sans",
+    "display": "Playfair Display"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#7A2E3A",
+    "caps": false,
+    "color": "#4A1E28",
+    "detail": "Josefin Sans",
+    "display": "Marcellus"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#7A2E3A",
+    "caps": false,
+    "color": "#4A1E28",
+    "detail": "DM Mono",
+    "display": "Gloock"
+   }
+  ]
  }
 }
