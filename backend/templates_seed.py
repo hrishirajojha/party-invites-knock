@@ -76,6 +76,41 @@ INDIAN = [
         [_area(28, 45, 44, 31)], plate="#F4EBD6"),
 ]
 
+US_RULES = ("Tall portrait 9:16. Printed or painted on real paper with visible grain; not a 3D render. Elegant and "
+            "uncluttered. No words, letters, numbers, logos or watermarks. No people's faces. Original artwork, not a copy "
+            "of any existing invitation. No paper border or margin around the whole image: the artwork runs to all four "
+            "edges. The text space is plain and large enough for two names and the details. ")
+
+
+def _us(id_, name, mood, color, accent, prompt, areas, plate=None):
+    return {"id": id_, "name": name, "font_mood": mood, "prompt": US_RULES + prompt, "text_areas": areas, "align": "center",
+            "plate": plate, "variants": house_variants(mood, color, accent, "us_wedding")}
+
+
+US = [
+    _us("us-oxblood-seal", "Oxblood seal", "classic", "#4A1520", "#8C6A2E",
+        "A deep oxblood ground with a velvet texture filling the frame, a cream scalloped card in the centre with a thin gold inner line and a faint botanical engraving at its corners. Text space: the plain centre of the cream card.",
+        [_area(22, 30, 56, 40)]),
+    _us("us-stained-glass", "Stained glass", "storybook", "#4A1E28", "#7A2E3A",
+        "An arched stained-glass window frame in burgundy, blush pink and sage green with dark lead lines and roses in the corners, around a blank cream parchment centre. Text space: the blank cream parchment centre.",
+        [_area(24, 30, 52, 44)]),
+    _us("us-golden-sun", "Golden sun", "elegant", "#3A2A14", "#9C7A2E",
+        "Embossed gold foil sun, moon and star motifs around the edges of a deep ground, and a sheet of aged parchment with torn edges in the centre. Text space: the plain parchment sheet.",
+        [_area(22, 28, 56, 44)]),
+    _us("us-rococo-romance", "Rococo romance", "elegant", "#4A2A30", "#B5577A",
+        "A painted pastel rococo frame with pink roses and gold scrollwork around the edges, and two white swans at the top whose necks form a heart. Text space: the soft cream centre.",
+        [_area(22, 34, 56, 40)]),
+    _us("us-coastal-navy", "Coastal navy", "classic", "#1E2A4A", "#2E4A7A",
+        "Indigo watercolour waves, starfish and shells around the edges, and a cream textured card in the centre with a thin navy double line. Text space: the plain centre of the cream card.",
+        [_area(24, 30, 52, 40)]),
+    _us("us-night-sky", "Night sky", "elegant", "#1E1E3A", "#3A3A7A",
+        "A deep indigo starry sky with gold starbursts and an engraved moon in the top-left corner, and in the centre a sheet of cream paper with torn edges. Text space: the plain cream paper centre.",
+        [_area(22, 32, 56, 40)]),
+    _us("us-lace-lilies", "Lace and lilies", "classic", "#3A3228", "#8C7A5A",
+        "A cream lace border on warm ivory paper, with white lilies at the top-left and bottom-right corners only. Text space: the blank ivory centre.",
+        [_area(20, 28, 60, 44)]),
+]
+
 OUTDOOR = [
     _out("op-poolside-ticket", "Poolside ticket", "retro", "#1B2A33", "#1F6E8C",
          "Top-down photograph of swimming pool water with light ripples over a blue tile grid, nothing else. Over the water lies one large blank cream paper ticket with a perforated edge, plain, large enough for a big party name, a tagline and three lines of details.",
@@ -269,6 +304,8 @@ def seed_templates():
     docs = []
     for order, t in enumerate(HOUSE_PARTY):
         docs.append({**t, "occasion": "house_party", "order": order, "kind": "template"})
+    for order, t in enumerate(US):
+        docs.append({**t, "occasion": "us_wedding", "order": order, "kind": "template"})
     for order, t in enumerate(INDIAN):
         docs.append({**t, "occasion": "indian_wedding", "order": order, "kind": "template"})
     for order, t in enumerate(OUTDOOR):

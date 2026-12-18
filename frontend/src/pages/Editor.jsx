@@ -30,7 +30,9 @@ import { InviteText, useFontsTick } from "@/components/invite/InviteText";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 const EMPTY = { title: "", line: "", when: "", where: "", area: "", place: null, dress_code: "", bring: [], carry: [], plus_ones_max: null,
-  turning: null, show_age: true, gifts: "", events: [] };
+  turning: null, show_age: true, gifts: "", events: [], registry_url: "", hotel_url: "", meals: [] };
+const LINK = /^https?:\/\/\S+$/;
+const linkOk = (v) => !v || LINK.test(v.trim());
 // a wedding's main date and place (for the card and the share image) come from the wedding itself, else the first event
 const withMainEvent = (f) => {
   const main = f.events.find((e) => e.key === "wedding") || f.events[0];
@@ -115,10 +117,12 @@ export default function EditorPage() {
 
   const birthday = occasion === "birthday";
   const wedding = occasion === "indian_wedding";
-  const nameLabel = birthday ? "whose birthday" : wedding ? "the two names" : "party name";
+  const usWedding = occasion === "us_wedding";
+  const nameLabel = birthday ? "whose birthday" : wedding || usWedding ? "the two names" : "party name";
   const basicsDone = wedding ? fields.title.trim() && eventsReady(fields.events) : fields.title.trim() && fields.when && fields.where.trim();
-  const ready = basicsDone && songOk !== false;
-  const hint = !basicsDone ? (wedding ? "the two names and, for each event switched on, when and where are needed" : `${nameLabel}, when and where are needed`)
+  const linksOk = linkOk(fields.registry_url) && linkOk(fields.hotel_url);
+  const ready = basicsDone && songOk !== false && linksOk;
+  const hint = !linksOk ? "links need to start with https://" : !basicsDone ? (wedding ? "the two names and, for each event switched on, when and where are needed" : `${nameLabel}, when and where are needed`)
     : songOk === false ? "the song link doesn't work. fix it or clear the field to continue" : null;
   function create() {
     if (!isSignedIn) {
@@ -132,7 +136,7 @@ export default function EditorPage() {
     setBusy(true); setError("");
     try {
       const inspoToken = custom ? inspoStore.getSession()?.token : null;
-      const { data: inv } = await hostApi("post", "/invites", { data: { template_id: templateId, style: stylePayload(pick, spot), fields: wedding ? withMainEvent(fields) : fields, song_url: song.trim() || null, song_clip: song.trim() ? clip : null, inspo_token: inspoToken } });
+      const { data: inv } = await hostApi("post", "/invites", { data: { template_id: templateId, style: stylePayload(pick, spot), fields: wedding ? withMainEvent(fields) : usWedding ? { ...fields, registry_url: fields.registry_url.trim() || null, hotel_url: fields.hotel_url.trim() || null } : fields, song_url: song.trim() || null, song_clip: song.trim() ? clip : null, inspo_token: inspoToken } });
       if (custom) inspoStore.clear();
       earlyFields.clear();
       draftStore.clear(templateId);
@@ -157,7 +161,7 @@ export default function EditorPage() {
         {step === "style" ? (
           <div className="editor-fields style-step" data-testid={MAKER.styleStep}>
             {custom && <RefStrip label="your inspiration, only you see this" />}
-            {wedding ? <WeddingNames title={fields.title} onChange={set("title")} /> : (
+            {wedding || usWedding ? <WeddingNames title={fields.title} onChange={set("title")} /> : (
               <Field label={nameLabel} htmlFor="f-title">
                 <Counted id="f-title" value={fields.title} onChange={set("title")} max={40} placeholder={birthday ? "Riya" : "Rooftop Riot"} testId={MAKER.title} />
               </Field>
@@ -166,7 +170,7 @@ export default function EditorPage() {
               : <p className="mono-label">reading the artwork…</p>}
             <button type="button" className="pill pill-ink pill-big" disabled={!fields.title.trim() || !ready_}
               onClick={() => { setStep("details"); window.scrollTo({ top: 0 }); }} data-testid={MAKER.styleNext}>next: the details</button>
-            {!fields.title.trim() && <p className="field-hint" data-testid={MAKER.styleNameHint}>add {birthday ? "whose birthday it is" : wedding ? "the two names" : "a party name"} to continue</p>}
+            {!fields.title.trim() && <p className="field-hint" data-testid={MAKER.styleNameHint}>add {birthday ? "whose birthday it is" : wedding || usWedding ? "the two names" : "a party name"} to continue</p>}
           </div>
         ) : (
         <div className="editor-fields">
@@ -186,7 +190,16 @@ export default function EditorPage() {
               <TextInput id="f-dress" value={fields.dress_code} onChange={set("dress_code")} maxLength={80} placeholder="all black, one sparkle" testId={MAKER.dress} />
             </Field>
           </>}
-          <BringList items={fields.bring} onChange={set("bring")} />
+          {!usWedding && <BringList items={fields.bring} onChange={set("bring")} />}
+          {usWedding && <>
+            <Field label="registry link (optional)" htmlFor="f-registry">
+              <TextInput id="f-registry" value={fields.registry_url} onChange={set("registry_url")} maxLength={300} placeholder="https://…" testId={MAKER.registry} />
+            </Field>
+            <Field label="hotel block link (optional)" htmlFor="f-hotel">
+              <TextInput id="f-hotel" value={fields.hotel_url} onChange={set("hotel_url")} maxLength={300} placeholder="https://…" testId={MAKER.hotel} />
+            </Field>
+            <BringList kind="meals" items={fields.meals} onChange={set("meals")} />
+          </>}
           {occasion === "outdoor_party" && <BringList kind="carry" items={fields.carry || []} onChange={set("carry")} />}
           <PlusLimit value={fields.plus_ones_max ?? null} onChange={set("plus_ones_max")} />
           <SongField value={song} onChange={setSong} onStatus={setSongOk} clip={clip} onClip={setClip} />

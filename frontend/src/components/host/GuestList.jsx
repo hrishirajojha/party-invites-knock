@@ -44,12 +44,27 @@ const WeddingCounts = ({ guests }) => {
   );
 };
 
+// US wedding: replies by answer and by meal
+const MealCounts = ({ guests }) => {
+  if (!guests.some((g) => g.meal || g.song_request)) return null;
+  const meals = {};
+  guests.filter((g) => g.answer === "in" && g.meal).forEach((g) => { meals[g.meal] = (meals[g.meal] || 0) + 1; });
+  const n = (a) => guests.filter((g) => g.answer === a).length;
+  return (
+    <div className="rides hint-card" data-testid="host-meal-counts">
+      <p><strong>attending:</strong> {n("in")} · <strong>not attending:</strong> {n("out")}</p>
+      {Object.entries(meals).map(([m, c]) => <p key={m} data-testid={`host-meal-${m}`}><strong>{m}:</strong> {c}</p>)}
+    </div>
+  );
+};
+
 export const GuestList = ({ guests, limit = 5 }) => (
   <section>
     <h2 className="h-title">guest <em>list</em></h2>
     {!guests.length && <p className="field-hint">no answers yet. share the link.</p>}
     <Rides guests={guests} />
     <WeddingCounts guests={guests} />
+    <MealCounts guests={guests} />
     {GROUPS.map(([k, label]) => {
       const group = guests.map((g, i) => [g, i]).filter(([g]) => g.answer === k);
       return group.length > 0 && <GuestGroup key={k} k={k} label={label} group={group} limit={limit} />;
@@ -69,6 +84,8 @@ const GuestGroup = ({ k, label, group, limit }) => (
             <span className={`ans ans-${g.answer}`}>{LABEL[g.answer]}</span>
           </div>
           {g.claim && <span className="mono-label keep-case">bringing {g.claim}</span>}
+          {g.meal && <span className="mono-label" data-testid={`host-meal-of-${g.id}`}>meal: {g.meal}</span>}
+          {g.song_request && <span className="mono-label" data-testid={`host-song-${g.id}`}>song: {g.song_request}</span>}
           {g.side && <span className="mono-label" data-testid={`host-side-${g.id}`}>{g.side === "bride" ? "bride's side" : "groom's side"}</span>}
           {g.events && Object.keys(g.events).length > 0 && <span className="mono-label" data-testid={`host-events-${g.id}`}>
             {Object.entries(g.events).filter(([, v]) => v).map(([k]) => LABELS[k]).join(", ") || "not coming"}</span>}

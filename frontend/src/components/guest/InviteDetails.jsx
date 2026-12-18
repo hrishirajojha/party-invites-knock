@@ -45,6 +45,8 @@ export const InviteDetails = ({ inv }) => (
     </>}
     {inv.dress_code && <Row label="dress code" testId={GUEST.dress}>{inv.dress_code}</Row>}
     {inv.gifts && <Row label="gifts" testId={GUEST.gifts}>{inv.gifts}</Row>}
+    {inv.registry_url && <Row label="registry" testId={GUEST.registry}><a className="g-map" href={inv.registry_url} target="_blank" rel="noopener noreferrer">see the registry</a></Row>}
+    {inv.hotel_url && <Row label="hotel block" testId={GUEST.hotel}><a className="g-map" href={inv.hotel_url} target="_blank" rel="noopener noreferrer">book a room</a></Row>}
     {inv.carry?.length > 0 && (
       <Row label="what to carry" testId={GUEST.carry}>
         <ul className="g-bring">{inv.carry.map((c) => <li key={c}>{c}</li>)}</ul>

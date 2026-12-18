@@ -1,4 +1,6 @@
 export const MAKER = {
+  registry: "field-registry",
+  hotel: "field-hotel",
   nameA: "field-name-a",
   nameB: "field-name-b",
   events: "field-events",
@@ -109,6 +111,10 @@ export const GUEST = {
   event: (k) => `guest-event-${k}`,
   rsvpEvent: (k) => `rsvp-event-${k}`,
   side: (k) => `rsvp-side-${k}`,
+  meal: (i) => `rsvp-meal-${i}`,
+  songRequest: "rsvp-song-request",
+  registry: "guest-registry",
+  hotel: "guest-hotel",
   bell: "guest-doorbell",
   bellGlow: "guest-doorbell-glow",
   doorLeaf: "guest-door-leaf",

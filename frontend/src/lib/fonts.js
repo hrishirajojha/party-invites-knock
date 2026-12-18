@@ -1,4 +1,4 @@
-const SERIF = new Set(["Cormorant Garamond", "Playfair Display", "Instrument Serif", "DM Serif Display", "Marcellus", "Cinzel", "Old London", "Marcellus SC", "Fraunces", "Cinzel Decorative", "Gloock"]);
+const SERIF = new Set(["Cormorant Garamond", "Playfair Display", "Instrument Serif", "DM Serif Display", "Marcellus", "Cinzel", "Old London", "Marcellus SC", "Fraunces", "Cinzel Decorative", "Gloock", "Italiana"]);
 const SCRIPT = new Set(["Pinyon Script", "Great Vibes", "Yellowtail", "Pacifico", "Damion", "Yesteryear", "Old London", "Sedgwick Ave Display"]);
 const HAND = new Set(["Caveat", "Kalam", "Gochi Hand", "Covered By Your Grace"]);
 

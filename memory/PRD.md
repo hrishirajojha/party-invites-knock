@@ -157,3 +157,10 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - RSVP: per-event switches (answer in if any), side bride/groom (required), plus-ones, "a note to the couple". Guest payload events with place shown per event only if guest attends it. Host: per-event & per-side counts (GuestList WeddingCounts), CSV side + events columns.
 - indian_wedding live:true on first screen and LIVE_OCCASIONS.
 - PENDING: user approves looks -> full flow test (2 looks, one Hindi name, 390+1280, contrast). Opening: user's photo pair (open-indian-doors) already approved; ask whether to still generate 3 candidates.
+
+## 2026-12-18 US wedding opened (looks awaiting approval, not published)
+- 7 looks us-* (US_RULES), unapproved; Golden sun, Stained glass, Night sky edited full bleed; Night sky area (27,34,50,38) set in DB (seed still 22,32,56,40). Sheet /review/us-wedding-looks.jpg.
+- US_PAIRINGS/US_ORDER (Timeless, Editorial, Calligraphy, Modern serif, Romantic(Italiana), Coastal). Italiana font added.
+- Details: two names (WeddingNames), when/where/dress as house, registry_url + hotel_url (https), meal choices (BringList kind meals); no bring list, no events.
+- RSVP: attending / not attending only (maybe rejected), meal required if host set meals, plus-ones by host limit, song request, note to the couple. Host: MealCounts (answers + meals), per-guest meal/song; CSV meal + song request; counts.meals.
+- us_wedding live:true. Opening: user's envelope (open-us-envelope) already approved; ask whether to still generate 3 candidates.

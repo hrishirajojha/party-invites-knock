@@ -5,6 +5,7 @@ import { Field } from "@/components/maker/Field";
 
 const KINDS = {
   bring: { label: "what to bring (optional)", hint: "guests can claim one item each", ph: "ice, a speaker, chips…", max: 15, ids: (i) => i },
+  meals: { label: "meal choices (optional)", hint: "guests who are coming pick one", ph: "chicken, fish, vegetarian…", max: 6, ids: (i) => `meal-${i}` },
   carry: { label: "what to carry (optional)", hint: "every guest sees this list", ph: "sunscreen, a hat, a mat…", max: 12, ids: (i) => `carry-${i}` },
 };
 

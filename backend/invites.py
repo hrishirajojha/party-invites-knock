@@ -102,6 +102,10 @@ class PartyFields(BaseModel):
     show_age: bool = True
     gifts: str = Field(default="", max_length=80)
     events: list[WeddingEvent] = Field(default=[], max_length=5)  # Indian wedding: the events the host switched on
+    # US wedding: optional links and the meal options guests pick from
+    registry_url: Optional[str] = Field(default=None, max_length=300, pattern=r"^https?://\S+$")
+    hotel_url: Optional[str] = Field(default=None, max_length=300, pattern=r"^https?://\S+$")
+    meals: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default=[], max_length=6)
 
     @field_validator("events")
     @classmethod
@@ -180,8 +184,10 @@ class RsvpIn(BaseModel):
     ride: Optional[Literal["need", "offer"]] = None  # outdoor parties: I need a ride / I can offer a ride
     events: dict[str, bool] = {}  # Indian wedding: attending each event or not
     side: Optional[Literal["bride", "groom"]] = None
+    meal: Optional[str] = Field(default=None, max_length=40)  # US wedding
+    song_request: str = Field(default="", max_length=80)
 
-    @field_validator("name", "note", "claim")
+    @field_validator("name", "note", "claim", "song_request")
     @classmethod
     def _clean(cls, v):
         return clean(v) if v is not None else v
@@ -199,6 +205,8 @@ class Rsvp(BaseModel):
     ride: Optional[str] = None
     events: dict[str, bool] = {}
     side: Optional[str] = None
+    meal: Optional[str] = None
+    song_request: str = ""
     created_at: str
     updated_at: str
 
@@ -207,7 +215,7 @@ class Rsvp(BaseModel):
         return cls(**{k: v for k, v in doc.items() if k != "_id"})
 
     def mine(self) -> dict:
-        return self.model_dump(include={"name", "answer", "plus_ones", "claim", "note", "ride", "events", "side"})
+        return self.model_dump(include={"name", "answer", "plus_ones", "claim", "note", "ride", "events", "side", "meal", "song_request"})
 
 
 class LineIn(BaseModel):
@@ -237,7 +245,7 @@ def csv_safe(v) -> str:
 
 LINE_LIMIT, LINE_WINDOW = 15, 600
 logger = logging.getLogger("invites")
-LIVE_OCCASIONS = ("house_party", "seasonal_party", "outdoor_party", "birthday", "indian_wedding")
+LIVE_OCCASIONS = ("house_party", "seasonal_party", "outdoor_party", "birthday", "indian_wedding", "us_wedding")
 NEEDS_OPENING = ("birthday",)  # hidden from hosts until its opening is approved
 RSVP_LIMIT, RSVP_WINDOW = 5, 3600  # new answers per connection per invite per hour (not in owner mode)
 _line_hits: dict[str, deque] = defaultdict(deque)
@@ -451,6 +459,9 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             raise HTTPException(400, "This occasion isn't open yet")
         if occasion != "birthday":
             body.fields.turning, body.fields.gifts = None, ""
+        if occasion != "us_wedding":
+            body.fields.registry_url = body.fields.hotel_url = None
+            body.fields.meals = []
         if occasion != "indian_wedding":
             body.fields.events = []
         elif not body.fields.events:
@@ -502,6 +513,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             "title": heading(f), "name": f.title, "turning": f.turning, "gifts": f.gifts, "line": f.line, "when": f.when, "when_label": format_when(f.when),
             "dress_code": f.dress_code, "song": inv.song, "plus_ones_max": plus_limit(f),
             "bring": [{"item": i, "claimed_by": claimed.get(i)} for i in f.bring], "carry": f.carry,
+            "registry_url": f.registry_url, "hotel_url": f.hotel_url, "meals": f.meals,
             # each event's exact place shows once the guest says they're coming to it
             "events": [{"key": e.key, "label": EVENT_LABELS[e.key], "when": e.when, "when_label": format_when(e.when), "dress": e.dress,
                         "area": e.area, "where": place_line(e.where, e.area) if me and me.events.get(e.key) else None,
@@ -545,6 +557,11 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         if inv.occasion == "indian_wedding":  # attending is per event; any yes means "in"
             events = {e.key: bool(body.events.get(e.key)) for e in inv.fields.events}
             body.answer = "in" if any(events.values()) else "out"
+        us = inv.occasion == "us_wedding"
+        if us and body.answer == "maybe":
+            raise HTTPException(400, "Please choose attending or not")
+        if us and body.answer == "in" and inv.fields.meals and body.meal not in inv.fields.meals:
+            raise HTTPException(400, "Please choose a meal")
         limit = plus_limit(inv.fields)
         # a reply sent before the host lowered the limit may keep its number, never go higher
         if body.answer != "out" and body.plus_ones > max(limit, me.plus_ones if me else 0):
@@ -559,7 +576,8 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         fields = {"name": body.name, "answer": body.answer, "plus_ones": body.plus_ones if body.answer != "out" else 0,
                   "claim": claim, "note": body.note, "updated_at": now_iso(),
                   "ride": body.ride if body.answer != "out" and inv.occasion == "outdoor_party" else None,
-                  "events": events, "side": body.side if inv.occasion == "indian_wedding" else None}
+                  "events": events, "side": body.side if inv.occasion == "indian_wedding" else None,
+                  "meal": body.meal if us and body.answer == "in" else None, "song_request": body.song_request if us else ""}
         try:
             if me:
                 await db.rsvps.update_one({"id": me.id}, {"$set": fields})
@@ -687,6 +705,10 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
                 c["events"][k] = c["events"].get(k, 0) + (1 + x.plus_ones if yes else 0)
             if x.side in c["sides"] and x.answer == "in":
                 c["sides"][x.side] += 1 + x.plus_ones
+        c["meals"] = {}  # US wedding: replies per meal choice
+        for x in rsvps:
+            if x.meal and x.answer == "in":
+                c["meals"][x.meal] = c["meals"].get(x.meal, 0) + 1
         return c
 
     @r.get("/manage/{invite_id}")
@@ -717,11 +739,11 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         labels = {"in": "I'm in", "maybe": "maybe", "out": "can't"}
         buf = io.StringIO()
         w = csv.writer(buf)
-        w.writerow(["name", "answer", "plus ones", "bringing", "ride", "side", "events", "note", "answered at"])
+        w.writerow(["name", "answer", "plus ones", "bringing", "ride", "side", "events", "meal", "song request", "note", "answered at"])
         for x in await rsvps_for(invite_id):
             ride = {"need": "needs a ride", "offer": "can offer a ride"}.get(x.ride or "", "")
             evs = ", ".join(f"{EVENT_LABELS.get(k, k)}: {'yes' if v else 'no'}" for k, v in (x.events or {}).items())
-            w.writerow([csv_safe(c) for c in (x.name, labels[x.answer], x.plus_ones, x.claim or "", ride, x.side or "", evs, x.note, x.updated_at)])
+            w.writerow([csv_safe(c) for c in (x.name, labels[x.answer], x.plus_ones, x.claim or "", ride, x.side or "", evs, x.meal or "", x.song_request, x.note, x.updated_at)])
         return Response(buf.getvalue(), media_type="text/csv",
                         headers={"Content-Disposition": f'attachment; filename="guests-{invite_id}.csv"'})
 

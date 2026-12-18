@@ -17,6 +17,12 @@ export const SAMPLE = {
     when: "Sat 14 Feb · 7 pm",
     where: "address after you RSVP",
   },
+  us_wedding: {
+    title: "Emma & James",
+    line: "together with their families",
+    when: "Sat 13 Jun · 4 pm",
+    where: "address after you RSVP",
+  },
   birthday: {
     title: "Riya turns 25",
     line: "come hungry, leave with cake",
@@ -42,7 +48,7 @@ export const OCCASIONS = [
   { id: "house_party", label: "House party", opens: "rings a doorbell, then the door swings open", live: true },
   { id: "outdoor_party", label: "Outdoor party", opens: "unfolds like a picnic blanket", live: true },
   { id: "indian_wedding", live: true, label: "Indian wedding", opens: "arched doors part when you pull the tassel" },
-  { id: "us_wedding", label: "US wedding", opens: "break the wax seal to open" },
+  { id: "us_wedding", live: true, label: "US wedding", opens: "break the wax seal to open" },
 ];
 
 export const HIDDEN_WHERE = "address unlocks when you RSVP";

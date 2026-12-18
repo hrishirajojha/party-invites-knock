@@ -48,11 +48,12 @@ FONT_FILES = {
     "Cinzel Decorative": ("CinzelDecorative-Bold.ttf", None, None),
     "Yatra One": ("YatraOne-Regular.ttf", None, None),
     "Gloock": ("Gloock-Regular.ttf", None, None),
+    "Italiana": ("Italiana-Regular.ttf", None, None),
 }
 # Devanagari partners that match a face better than the default serif (Yatra One draws Hindi itself)
 HINDI_FILES = {"Yatra One": "YatraOne-Regular.ttf", "Gloock": "RozhaOne-Regular.ttf"}
 SERIF = {"Cormorant Garamond", "Playfair Display", "Instrument Serif", "DM Serif Display", "Marcellus", "Cinzel", "Old London",
-         "Marcellus SC", "Fraunces", "Cinzel Decorative", "Gloock"}
+         "Marcellus SC", "Fraunces", "Cinzel Decorative", "Gloock", "Italiana"}
 SCRIPT = {"Pinyon Script", "Great Vibes", "Yellowtail", "Pacifico", "Damion", "Yesteryear", "Old London", "Sedgwick Ave Display"}
 HAND = {"Caveat", "Kalam", "Gochi Hand", "Covered By Your Grace"}
 

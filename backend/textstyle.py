@@ -81,10 +81,26 @@ INDIAN_ORDER = {
     "elegant": ["royal", "script", "classic", "regal", "modern", "folk"],
     "classic": ["classic", "royal", "regal", "script", "modern", "folk"],
 }
+US_PAIRINGS = {
+    "timeless": ("Timeless", "Cormorant Garamond", "Cormorant Garamond", "Marcellus SC", False),
+    "editorial": ("Editorial", "Playfair Display", "Playfair Display", "Josefin Sans", False),
+    "calligraphy": ("Calligraphy", "Great Vibes", "Cormorant Garamond", "Marcellus SC", False),
+    "modern": ("Modern serif", "Gloock", "Instrument Serif", "DM Mono", False),
+    "romantic": ("Romantic", "Italiana", "Fraunces", "Josefin Sans", False),
+    "coastal": ("Coastal", "Marcellus", "Cormorant Garamond", "Josefin Sans", False),
+}
+US_ORDER = {
+    "bold": ["editorial", "modern", "timeless", "coastal", "romantic", "calligraphy"],
+    "retro": ["editorial", "modern", "romantic", "timeless", "coastal", "calligraphy"],
+    "handmade": ["calligraphy", "romantic", "timeless", "coastal", "editorial", "modern"],
+    "storybook": ["timeless", "calligraphy", "romantic", "editorial", "coastal", "modern"],
+    "elegant": ["calligraphy", "timeless", "romantic", "editorial", "modern", "coastal"],
+    "classic": ["timeless", "coastal", "editorial", "calligraphy", "modern", "romantic"],
+}
 # each occasion's six three-font pairings, best match first for the artwork's mood
 PAIRING_SETS = {"house_party": (HOUSE_PAIRINGS, HOUSE_ORDER), "seasonal_party": (HOUSE_PAIRINGS, HOUSE_ORDER),
                 "birthday": (HOUSE_PAIRINGS, HOUSE_ORDER), "outdoor_party": (OUTDOOR_PAIRINGS, OUTDOOR_ORDER),
-                "indian_wedding": (INDIAN_PAIRINGS, INDIAN_ORDER)}
+                "indian_wedding": (INDIAN_PAIRINGS, INDIAN_ORDER), "us_wedding": (US_PAIRINGS, US_ORDER)}
 TITLE_CONTRAST = 7.0
 AFFINITY = {
     "storybook": ["storybook", "classic", "elegant", "handmade", "retro", "bold"],
