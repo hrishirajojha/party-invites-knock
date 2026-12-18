@@ -367,3 +367,6 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
   - .oc-card::before shows the tile, masked transparent from the left edge up to --fade (54% on phones, 48% on laptops) and full by +14%, so the text sits on plain colour.
 - Background: body.pearl::before is fixed with height 100lvh, so the page has no edge anywhere.
 - Review: /review/home-patterns/ (first-screen-390/1280, bottom-of-page-390/1280/1920).
+- Patterns v2: made by scripts/make_patterns.py. Tiles are 340px (300px on phones) with 7 motifs of 36–56px, stroke 1.5px (non-scaling), in a shade 18% darker than the card (18% lighter on pine and red).
+  - The pattern covers the whole card. Only the text has a calm patch: .oc-text::before in card colour + grain, feathered at the edges; .oc-text hugs its content.
+  - US wedding: lace.svg and lace-bottom.svg scallops run along the top and bottom edges.

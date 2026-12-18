@@ -555,12 +555,21 @@ body { font: var(--f-body); background: var(--paper); color: var(--ink); }
 .home .oc-card { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-image: var(--grain); background-color: var(--oc-bg, var(--card)); color: var(--oc-ink, var(--ink)); }
 .home .oc-card .mono-label, .home .oc-card .oc-opens { color: var(--oc-ink, var(--ink)); }
-/* a quiet printed-liner pattern in a slightly deeper shade of the card, fading out behind the text */
-.home .oc-card::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; background: var(--pat) 0 0 / 260px 260px repeat;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, transparent var(--fade), #000 calc(var(--fade) + 14%));
-  mask-image: linear-gradient(to right, transparent 0, transparent var(--fade), #000 calc(var(--fade) + 14%)); }
-.home .oc-card { --fade: 54%; }
+/* a printed-liner pattern over the whole card, in a deeper shade of the card; only the text sits in a calm, plain patch */
+.home .oc-card::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; background: var(--pat) 0 0 / 340px 340px repeat; }
+.home .oc-us_wedding::before { background: var(--lace) 0 7px / 24px 12px repeat-x, var(--lace-b) 0 calc(100% - 7px) / 24px 12px repeat-x, var(--pat) 0 0 / 340px 340px repeat; }
 .home .oc-text, .home .oc-art { position: relative; z-index: 1; }
+.home .oc-card .oc-text { align-self: center; width: fit-content; max-width: 100%; }
+@media (max-width: 767px) {  /* phones: the same shade, a tighter calm patch so as much pattern shows as on laptops */
+  .home .oc-text::before { inset: -14px -18px; -webkit-mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent), linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent), linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 12px), transparent); }
+  .home .oc-card::before { background-size: 300px 300px; background-position: -36px -28px; }
+  .home .oc-us_wedding::before { background-size: 24px 12px, 24px 12px, 300px 300px; background-position: 0 7px, 0 calc(100% - 7px), -36px -28px; }
+}
+.home .oc-text::before { content: ""; position: absolute; inset: -26px -34px; z-index: -1; pointer-events: none; background: var(--grain), var(--oc-bg, var(--card));
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 26px, #000 calc(100% - 26px), transparent), linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 22px), transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 26px, #000 calc(100% - 26px), transparent), linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 22px), transparent);
+  mask-composite: intersect; }
 .home .oc-birthday { --oc-bg: #F2D5D1; }
 .home .oc-seasonal_party { --oc-bg: #1F4636; --oc-ink: #F4EFE4; }
 .home .oc-house_party { --oc-bg: #8B2A22; --oc-ink: #F4EFE4; }
@@ -606,7 +615,6 @@ body { font: var(--f-body); background: var(--paper); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .pk.is-peek .pk-piece, .pk.is-peek .pk-under { animation: none; } }
 @media (min-width: 768px) {
   .home { --art: 40%; --pad: 1.5rem; }
-  .home .oc-card { --fade: 48%; }
   .home .headline { margin-top: 0.25rem; }
   .home .oc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 2rem; }
   .home .oc-card { border-radius: 20px; }
