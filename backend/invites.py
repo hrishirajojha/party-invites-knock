@@ -30,7 +30,7 @@ from hosts import ensure_host, notify_host, optional_user
 from maps import is_share_link, maps_link, place_line, street_line
 from render import dominant_color, format_when, layout_json, render_og, render_tall
 from songs import NO_EMBED, SONG_HELP, parse_song, song_title, youtube_info
-from textstyle import guest_theme, analyse_spot, apply_style, at_start, compute_style_meta, meta_key, pixels, resolve_move, resolve_style, saved_ok
+from textstyle import CURATED_COLOURS, guest_colours, guest_theme, analyse_spot, apply_style, at_start, compute_style_meta, meta_key, pixels, resolve_move, resolve_style, saved_ok
 
 RENDER_CACHE = Path("/tmp/knock_render_cache")
 RENDER_CACHE.mkdir(exist_ok=True)
@@ -388,6 +388,15 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             _pixels[key] = await run_in_threadpool(pixels, await load_art(t))
         return _pixels[key]
 
+    async def look_theme(t: dict) -> dict:
+        """Every look keeps its three guest-page colours (paper, ink, accent); picked once from the artwork, then stored."""
+        colours = CURATED_COLOURS.get(t["id"]) or t.get("guest_colours")
+        palette = (await look_pixels(t))[2]
+        if not colours:
+            colours = guest_colours(palette, t.get("bg"))
+            await db.templates.update_one({"id": t["id"]}, {"$set": {"guest_colours": colours}})
+        return guest_theme(palette, colours)
+
     async def read_spot(t: dict, meta: dict, x: float, y: float) -> dict:
         """The text box at slider values x, y; a preset left at its starting spot keeps its own designed layout."""
         if meta["default_position"] == "saved" and at_start(meta, {"x": x, "y": y}):
@@ -554,7 +563,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         return {
             "id": inv.id, "occasion": inv.occasion, "variant": 0 if inv.style else inv.variant,
             "template": apply_style(Template.from_mongo(t).public(), inv.style), "bg": await template_bg(t), "layout": layout,
-            "theme": guest_theme((await look_pixels(t))[2]),
+            "theme": await look_theme(t),
             "opening": Template.from_mongo(opening).public() if opening else None,
             "title": heading(f), "name": f.title, "turning": f.turning, "gifts": f.gifts, "line": f.line, "when": f.when, "when_label": format_when(f.when),
             "dress_code": f.dress_code, "song": inv.song, "plus_ones_max": plus_limit(f),

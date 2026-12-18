@@ -91,7 +91,7 @@ export const StudioCard = ({ t, token, onChanged }) => {
         : t.image_url && <p className="mono-label">making the laptop shape…</p>)}
       {t.error && <p className="form-error">That didn't work. Try regenerating.</p>}
       {isOpening && <div className="s-row">
-        <button type="button" className={`pill ${marking ? "pill-lime" : ""}`} onClick={() => setMarking(!marking)} disabled={!t.image_url}
+        <button type="button" className={`pill ${marking ? "pill-on" : ""}`} onClick={() => setMarking(!marking)} disabled={!t.image_url}
           data-testid={STUDIO.markBell(t.id)}><BellRing size={15} /> {marking ? "done marking" : "mark the bell"}</button>
         {marking && <BellSize templateId={t.id} bell={bell} onChange={setBell} />}
       </div>}
@@ -115,7 +115,7 @@ export const StudioCard = ({ t, token, onChanged }) => {
           data-testid={STUDIO.regenerate(t.id)}><RefreshCw size={15} /> regenerate art</button>
       </div></>}
       <div className="s-row">
-        {t.kind !== "background" && <button type="button" className={`pill ${editing ? "pill-lime" : ""}`} onClick={() => setEditing(!editing)}
+        {t.kind !== "background" && <button type="button" className={`pill ${editing ? "pill-on" : ""}`} onClick={() => setEditing(!editing)}
           data-testid={STUDIO.editArea(t.id)}><Move size={15} /> {editing ? "done adjusting" : isOpening ? "adjust door and bell" : "adjust text area"}</button>}
         <button type="button" role="switch" aria-checked={approved} className={`toggle ${approved ? "is-on" : ""}`}
           onClick={toggleApproved} disabled={!t.image_url} data-testid={STUDIO.approved(t.id)}>

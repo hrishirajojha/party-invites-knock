@@ -48,7 +48,7 @@ export const ClipPicker = ({ song, clip, onChange }) => {
       <p className="clip-times" data-testid={MAKER.clipTimes}>{clock(start)} to {clock(start + length)}</p>
       <div className="s-row" role="group" aria-label="clip length">
         {LENGTHS.map((n) => (
-          <button key={n} type="button" className={`pill ${clip.length === n ? "pill-lime" : ""}`} aria-pressed={clip.length === n}
+          <button key={n} type="button" className={`pill ${clip.length === n ? "pill-on" : ""}`} aria-pressed={clip.length === n}
             onClick={() => set("length")(n)} data-testid={MAKER.clipLength(n)}>{n} s</button>
         ))}
       </div>

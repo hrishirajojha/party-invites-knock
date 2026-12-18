@@ -20,11 +20,11 @@ const Stepper = ({ value, max, onChange }) => (
 
 const ClaimPicker = ({ bring, mine, value, onChange }) => (
   <div className="claim-list">
-    <button type="button" className={`pill ${!value ? "pill-lime" : ""}`} onClick={() => onChange(null)} data-testid={GUEST.claimNone}>nothing, just me</button>
+    <button type="button" className={`pill ${!value ? "pill-on" : ""}`} onClick={() => onChange(null)} data-testid={GUEST.claimNone}>nothing, just me</button>
     {bring.map((b, i) => {
       const taken = b.claimed_by && b.item !== mine;
       return (
-        <button key={b.item} type="button" disabled={taken} className={`pill ${value === b.item ? "pill-lime" : ""}`}
+        <button key={b.item} type="button" disabled={taken} className={`pill ${value === b.item ? "pill-on" : ""}`}
           onClick={() => onChange(b.item)} data-testid={GUEST.claim(i)}>{b.item}{taken ? " · taken" : ""}</button>
       );
     })}
@@ -41,16 +41,16 @@ const WeddingAnswers = ({ inv, form, setForm }) => {
     <>
       <div className="rsvp-stack" data-testid={GUEST.events}>
         {inv.events.map((e) => (
-          <button key={e.key} type="button" role="switch" aria-checked={!!form.events[e.key]} className={`toggle ${form.events[e.key] ? "is-on" : ""}`}
+          <button key={e.key} type="button" role="switch" aria-checked={!!form.events[e.key]} className={`pill ev-row ${form.events[e.key] ? "pill-on" : ""}`}
             onClick={() => flip(e.key)} data-testid={GUEST.rsvpEvent(e.key)}>
-            <span className="toggle-dot" /> {e.label} <span className="mono-label">· {e.when_label}</span>
+            {e.label} <span className="ev-when">· {e.when_label}</span>
           </button>
         ))}
       </div>
       <div className="rsvp-stack"><span className="mono-label">i'm from</span>
         <div className="claim-list" role="group" aria-label="side">
           {[["bride", "the bride's side"], ["groom", "the groom's side"]].map(([k, label]) => (
-            <button key={k} type="button" className={`pill ${form.side === k ? "pill-lime" : ""}`} aria-pressed={form.side === k}
+            <button key={k} type="button" className={`pill ${form.side === k ? "pill-on" : ""}`} aria-pressed={form.side === k}
               onClick={() => setForm((f) => ({ ...f, side: k }))} data-testid={GUEST.side(k)}>{label}</button>
           ))}
         </div>
@@ -102,7 +102,7 @@ export const RsvpBlock = ({ inv, token, onSaved, onConflict }) => {
       <input className="ink-input" placeholder="your name" maxLength={40} value={form.name} onChange={(e) => set("name")(e.target.value)} aria-label="your name" data-testid={GUEST.name} />
       {wedding ? <WeddingAnswers inv={inv} form={form} setForm={setForm} /> : <div className="answer-row">
         {(us ? US_ANSWERS : ANSWERS).map(([k, label]) => (
-          <button key={k} type="button" className={`pill ${form.answer === k ? "pill-lime" : ""}`} onClick={() => set("answer")(k)} data-testid={GUEST.answer(k)}>{label}</button>
+          <button key={k} type="button" className={`pill ${form.answer === k ? "pill-on" : ""}`} onClick={() => set("answer")(k)} data-testid={GUEST.answer(k)}>{label}</button>
         ))}
       </div>}
       {form.answer && form.answer !== "out" && (
@@ -117,7 +117,7 @@ export const RsvpBlock = ({ inv, token, onSaved, onConflict }) => {
             <div className="rsvp-stack"><span className="mono-label">meal</span>
               <div className="claim-list" role="group" aria-label="meal">
                 {inv.meals.map((m, i) => (
-                  <button key={m} type="button" className={`pill ${form.meal === m ? "pill-lime" : ""}`} aria-pressed={form.meal === m}
+                  <button key={m} type="button" className={`pill ${form.meal === m ? "pill-on" : ""}`} aria-pressed={form.meal === m}
                     onClick={() => set("meal")(m)} data-testid={GUEST.meal(i)}>{m}</button>
                 ))}
               </div>
@@ -129,7 +129,7 @@ export const RsvpBlock = ({ inv, token, onSaved, onConflict }) => {
             <div className="rsvp-stack"><span className="mono-label">getting there</span>
               <div className="claim-list" role="group" aria-label="rides">
                 {[["need", "I need a ride"], ["offer", "I can offer a ride"]].map(([k, label]) => (
-                  <button key={k} type="button" className={`pill ${form.ride === k ? "pill-lime" : ""}`} aria-pressed={form.ride === k}
+                  <button key={k} type="button" className={`pill ${form.ride === k ? "pill-on" : ""}`} aria-pressed={form.ride === k}
                     onClick={() => set("ride")(form.ride === k ? null : k)} data-testid={GUEST.ride(k)}>{label}</button>
                 ))}
               </div>

@@ -22,7 +22,7 @@ const WEDDINGS = ["indian_wedding", "us_wedding"];
 const OccasionPills = ({ current, occasions }) => (
   <div className="occ-pills">
     {occasions.filter((o) => !WEDDINGS.includes(current) || WEDDINGS.includes(o.id)).map((o) => o.live ? (
-      <Link key={o.id} to={`/make/${o.id}`} className={`pill ${o.id === current ? "pill-lime" : ""}`}
+      <Link key={o.id} to={`/make/${o.id}`} className={`pill ${o.id === current ? "pill-on" : ""}`}
         data-testid={MAKER.occasionPill(o.id)}>{o.label.toLowerCase()}</Link>
     ) : (
       <span key={o.id} className="pill is-disabled" data-testid={MAKER.occasionPill(o.id)}>{o.label.toLowerCase()} · soon</span>
@@ -34,7 +34,7 @@ const OccasionPills = ({ current, occasions }) => (
 const PillRow = ({ label, items, value, onPick, testId }) => (
   <div className="occ-pills kind-pills" role="group" aria-label={label}>
     {items.map(([k, text]) => (
-      <button key={k} type="button" className={`pill ${value === k ? "pill-lime" : ""}`} aria-pressed={value === k}
+      <button key={k} type="button" className={`pill ${value === k ? "pill-on" : ""}`} aria-pressed={value === k}
         onClick={() => onPick(k)} data-testid={testId(k)}>{text}</button>
     ))}
   </div>

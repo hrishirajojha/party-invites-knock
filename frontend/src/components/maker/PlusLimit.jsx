@@ -9,7 +9,7 @@ export const PlusLimit = ({ value, onChange, disabled }) => (
     <div className="plus-limit-pills">
       {CHOICES.map(([n, label]) => (
         <button key={n} type="button" disabled={disabled} aria-pressed={value === n}
-          className={`pill ${value === n ? "pill-lime" : ""}`} onClick={() => onChange(value === n ? null : n)}
+          className={`pill ${value === n ? "pill-on" : ""}`} onClick={() => onChange(value === n ? null : n)}
           data-testid={HOST.plusPill(label)}>{label}</button>
       ))}
     </div>

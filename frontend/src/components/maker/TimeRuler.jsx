@@ -60,7 +60,7 @@ export const TimeRuler = ({ value, onChange }) => {
     <div className="time-pick">
       <div className="answer-row quick-row">
         {QUICK.map((h) => (
-          <button key={h} type="button" className={`pill ${value === h * 60 ? "pill-lime" : ""}`} onClick={() => set((h * 60 - START) / STEP)}
+          <button key={h} type="button" className={`pill ${value === h * 60 ? "pill-on" : ""}`} onClick={() => set((h * 60 - START) / STEP)}
             data-testid={MAKER.quickTime(h)}>{h - 12} pm</button>
         ))}
       </div>

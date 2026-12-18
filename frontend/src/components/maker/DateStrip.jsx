@@ -89,7 +89,7 @@ export const DateStrip = ({ value, onChange }) => {
     <div className="date-pick">
       <div className="answer-row quick-row">
         {quickDays().map(([label, d]) => (
-          <button key={label} type="button" className={`pill ${isoDay(d) === value ? "pill-lime" : ""}`} onClick={() => pick(isoDay(d))}
+          <button key={label} type="button" className={`pill ${isoDay(d) === value ? "pill-on" : ""}`} onClick={() => pick(isoDay(d))}
             data-testid={MAKER.quickDay(label.replace(/ /g, "-"))}>{label}</button>
         ))}
       </div>

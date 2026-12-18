@@ -27,10 +27,10 @@ export const BirthdayFields = ({ fields, set }) => {
       <Field label="gifts (optional)" htmlFor="f-gifts">
         <div className="occ-pills" role="group" aria-label="gifts">
           {GIFTS.map(([v, label]) => (
-            <button key={label} type="button" className={`pill ${!ownOn && fields.gifts === v ? "pill-lime" : ""}`} aria-pressed={!ownOn && fields.gifts === v}
+            <button key={label} type="button" className={`pill ${!ownOn && fields.gifts === v ? "pill-on" : ""}`} aria-pressed={!ownOn && fields.gifts === v}
               onClick={() => { setOwn(false); set("gifts")(v); }} data-testid={MAKER.gifts(v || "none")}>{label}</button>
           ))}
-          <button type="button" className={`pill ${ownOn ? "pill-lime" : ""}`} aria-pressed={!!ownOn}
+          <button type="button" className={`pill ${ownOn ? "pill-on" : ""}`} aria-pressed={!!ownOn}
             onClick={() => { setOwn(true); if (!own) set("gifts")(""); }} data-testid={MAKER.gifts("own")}>my own words</button>
         </div>
         {ownOn && <input id="f-gifts" className="ink-input" maxLength={80} value={fields.gifts} placeholder="your presence is the present"

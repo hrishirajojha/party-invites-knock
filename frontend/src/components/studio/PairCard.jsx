@@ -82,7 +82,7 @@ export const PairCard = ({ t, token, onChanged }) => {
         </label>
       )}
       <div className="s-row">
-        <button type="button" className={`pill ${editing ? "pill-lime" : ""}`} onClick={() => setEditing(!editing)} data-testid={STUDIO.editArea(t.id)}>
+        <button type="button" className={`pill ${editing ? "pill-on" : ""}`} onClick={() => setEditing(!editing)} data-testid={STUDIO.editArea(t.id)}>
           <Move size={15} /> {editing ? "done adjusting" : "mark moving part and tap point"}</button>
         <button type="button" className="pill" onClick={() => setTrying(true)} disabled={dirty} data-testid={STUDIO.tryPair(t.id)}><Play size={15} /> try it</button>
         <button type="button" role="switch" aria-checked={t.approved} className={`toggle ${t.approved ? "is-on" : ""}`} disabled={dirty}

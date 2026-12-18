@@ -64,14 +64,16 @@ export default function GuestPage() {
 
   const theme = inv.theme || {};
   const yt = isPlayable(inv.song);
+  // the look's own paper / ink / accent for everything below the invite
+  const gvars = { "--g-ink": theme.details_ink, "--g-bg": theme.details_bg, "--g-accent": theme.accent, "--g-on-accent": theme.on_accent, "--g-card": theme.card };
   // the song player is loaded with the page and stays mounted from the closed invite to the open one
   const player = yt && <GuestSong song={inv.song} api={song} slot={slot} opened={opened}
-    vars={{ "--g-ink": theme.details_ink, "--g-bg": theme.details_bg }} />;
+    vars={gvars} />;
   const onTap = () => song.current?.tapPlay();  // straight from the opening tap, so the browser counts it as the guest's
   const down = () => body.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   if (opened) {
     return (<>
-      <div className="guest-open" style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep, "--g-bg": theme.details_bg, "--g-ink": theme.details_ink }} data-testid={GUEST.page}>
+      <div className="guest-open" style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep, ...gvars }} data-testid={GUEST.page}>
         <div className="g-invite fade-in" data-testid={GUEST.invite}>
           <CoverHero wide={wide} scrolled={scrolled} onDown={down} startLeft={wide ? null : startLeft}><Card inv={inv} /></CoverHero>
           <div className="g-sheet" ref={body} data-testid={GUEST.details}>

@@ -1,0 +1,137 @@
+[
+ {
+  "look": "Maroon durbar",
+  "invite": "COLmd",
+  "theme": "--g-bg #5c1a24, --g-ink #f6ead3, --g-accent #e3a73c, --g-on-accent #5c1a24, --g-card #692b34",
+  "rsvp_check": {
+   "texts": 18,
+   "edges": 10,
+   "fails": [],
+   "nfails": 0,
+   "neon": []
+  },
+  "page_check": {
+   "texts": 37,
+   "edges": 16,
+   "fails": [],
+   "nfails": 0,
+   "neon": []
+  },
+  "card_check": {
+   "texts": 3,
+   "edges": 1,
+   "fails": [],
+   "nfails": 0,
+   "neon": []
+  },
+  "card_text": "you're in, TEST_Tharini."
+ },
+ {
+  "look": "Palace scroll",
+  "invite": "COLps",
+  "theme": "--g-bg #f6dcd6, --g-ink #3e1631, --g-accent #934e61, --g-on-accent #f6dcd6, --g-card #e3cbc5",
+  "rsvp_check": {
+   "texts": 18,
+   "edges": 10,
+   "fails": [],
+   "nfails": 0,
+   "neon": []
+  },
+  "page_check": {
+   "texts": 37,
+   "edges": 16,
+   "fails": [],
+   "nfails": 0,
+   "neon": []
+  },
+  "card_check": {
+   "texts": 3,
+   "edges": 1,
+   "fails": [],
+   "nfails": 0,
+   "neon": []
+  },
+  "card_text": "you're in, TEST_Tharini."
+ },
+ {
+  "look": "Theatre stage",
+  "invite": "COLts",
+  "theme": "--g-bg #4a1118, --g-ink #f5e6c8, --g-accent #d9a441, --g-on-accent #4a1118, --g-card #582329",
+  "rsvp_check": {
+   "texts": 18,
+   "edges": 10,
+   "fails": [],
+   "nfails": 0,
+   "neon": []
+  },
+  "page_check": {
+   "texts": 37,
+   "edges": 16,
+   "fails": [],
+   "nfails": 0,
+   "neon": []
+  },
+  "card_check": {
+   "texts": 3,
+   "edges": 1,
+   "fails": [],
+   "nfails": 0,
+   "neon": []
+  },
+  "card_text": "you're in, TEST_Tharini."
+ },
+ {
+  "look": "Night sky",
+  "invite": "COLns",
+  "theme": "--g-bg #13223d, --g-ink #f3e9d2, --g-accent #d8b45c, --g-on-accent #13223d, --g-card #25334b",
+  "rsvp_check": {
+   "texts": 14,
+   "edges": 13,
+   "fails": [],
+   "nfails": 0,
+   "neon": []
+  },
+  "page_check": {
+   "texts": 24,
+   "edges": 17,
+   "fails": [],
+   "nfails": 0,
+   "neon": []
+  },
+  "card_check": {
+   "texts": 3,
+   "edges": 1,
+   "fails": [],
+   "nfails": 0,
+   "neon": []
+  },
+  "card_text": "you're in, TEST_Tharini."
+ },
+ {
+  "look": "Megaphone collage (house)",
+  "invite": "COLhp",
+  "theme": "--g-bg #f99f91, --g-ink #161311, --g-accent #7b3027, --g-on-accent #f99f91, --g-card #e69386",
+  "rsvp_check": {
+   "texts": 13,
+   "edges": 12,
+   "fails": [],
+   "nfails": 0,
+   "neon": []
+  },
+  "page_check": {
+   "texts": 20,
+   "edges": 14,
+   "fails": [],
+   "nfails": 0,
+   "neon": []
+  },
+  "card_check": {
+   "texts": 3,
+   "edges": 1,
+   "fails": [],
+   "nfails": 0,
+   "neon": []
+  },
+  "card_text": "you're in, TEST_Tharini."
+ }
+]

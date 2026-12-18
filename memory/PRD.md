@@ -219,3 +219,9 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - App screens use only Instrument Serif (display 40/56, heading 28/36, note italic 20, song title 20) and DM Mono (body 400 15/1.5, label 500 14 +0.02em, small 400 12) via CSS vars --f-* at the top of App.css. Archivo, DM Sans and Caveat removed from screens (Archivo dropped from the font link). Tiro Devanagari Hindi is only a glyph fallback for Hindi text.
 - Untouched: invite artwork text, pairing samples (.pairing-*, .variant), closed-card title, envelope initials.
 - Dates use .g-date (guest details, host heading line). Audit + 390 shots: /app/tests/e2e/iter35_fonts.py -> /review/app-fonts-390.jpg.
+
+## 2026-12-18 Guest colours from the look; lime and blue gone
+- Lime/cobalt removed app-wide: CSS vars are now --gold (#B8821C) and --bronze (#7A4A14); .pill-lime renamed .pill-on; studio handles gold.
+- Each look stores guest_colours {paper, ink, accent} (textstyle.guest_colours, stored on first guest view; CURATED_COLOURS for Maroon durbar, Palace scroll, Theatre stage, Night sky). guest_theme adds on_accent + card; fit_accent keeps accent 3:1 vs paper and its text 4.5:1.
+- Guest sheet + song card: unselected = ink outline; selected/main = accent fill + check mark; event rows are pills (no blue circles); "you're in" card = card shade + accent top line.
+- Test /app/tests/e2e/iter36_guest_colours.py (test invites COLmd/COLps/COLts/COLns/COLhp): 0 contrast failures, no neon. Sheet /review/guest-colours-390.jpg.

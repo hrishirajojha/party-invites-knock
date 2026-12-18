@@ -498,17 +498,72 @@ def _lum(c: str) -> float:
     return _contrast(c, "#000000") * 0.05 - 0.05
 
 
-def guest_theme(palette: list[str]) -> dict:
-    """Colours for the guest page from the artwork's palette: a details background whose text passes 7:1,
-    and a deep shade for the page behind the invite on laptops."""
+import colorsys
+
+# hand-picked from the artwork; every other look gets its colours picked from its own palette (guest_colours)
+CURATED_COLOURS = {
+    "iw-maroon-durbar": {"paper": "#5c1a24", "ink": "#f6ead3", "accent": "#e3a73c"},
+    "iw-palace-scroll": {"paper": "#f6dcd6", "ink": "#3e1631", "accent": "#a2566b"},
+    "iw-theatre-stage": {"paper": "#4a1118", "ink": "#f5e6c8", "accent": "#d9a441"},
+    "us-night-sky": {"paper": "#13223d", "ink": "#f3e9d2", "accent": "#d8b45c"},
+}
+
+
+def _sat(c: str) -> float:
+    r, g, b = (int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return colorsys.rgb_to_hls(r, g, b)[2]
+
+
+def _toward(c: str, dark: bool, t: float) -> str:
+    return _mix(c, (12, 9, 8) if dark else (255, 251, 244), t)
+
+
+def guest_colours(palette: list[str], base: Optional[str] = None) -> dict:
+    """Paper, ink and accent from the artwork. Dark looks get a dark page with light ink, light looks the reverse;
+    ink reads 7:1 on the paper, the accent 3:1 against the paper and its own text 4.5:1."""
     own = [c for c in palette if c.upper() not in (INK, PAPER)] or palette
-    bg = own[0]
-    for _ in range(12):  # nudge the colour darker or lighter until ink or paper reads at 7:1
-        ink = max((INK, PAPER), key=lambda t: _contrast(t, bg))
-        if _contrast(ink, bg) >= 7:
+    paper = base or own[0]
+    dark = _lum(paper) < 0.18
+    ink = _mix(max(own, key=_lum) if dark else min(own, key=_lum), (255, 250, 238) if dark else (14, 10, 8), 0.82)
+    for _ in range(14):
+        # light looks get a light page (room for a deep accent with paper-coloured text); dark looks a dark one
+        if _contrast(ink, paper) >= 7 and (dark or _lum(paper) >= 0.45):
             break
-        bg = _mix(bg, (0, 0, 0) if ink == PAPER else (255, 255, 255), 0.18)
-    deep = min(own, key=_lum)
+        paper = _toward(paper, dark, 0.15)
+    # a coloured accent from the artwork that stands apart from the paper; otherwise a deep (or bright) shade of the paper's own hue
+    picks = [c for c in own if _sat(c) >= 0.35 and _contrast(c, paper) >= 1.6]
+    deep = _mix(paper, (255, 236, 200) if dark else (60, 14, 10), 0.55)
+    accent = max(picks, key=_sat) if picks else deep
+    if _sat(accent) < 0.3:  # a muddy pick reads as black; the paper's own deep shade is the accent then
+        accent = deep
+    return fit_accent({"paper": paper, "ink": ink, "accent": accent})
+
+
+def on_accent(c: dict) -> str:
+    return max((c["ink"], c["paper"]), key=lambda t: _contrast(t, c["accent"]))
+
+
+def fit_accent(c: dict) -> dict:
+    """Move the accent away from the paper until it stands out (3:1) and its own text reads (4.5:1)."""
+    dark = _lum(c["paper"]) < 0.18
+    acc = c["accent"]
+    for _ in range(20):
+        txt = max((c["ink"], c["paper"]), key=lambda t: _contrast(t, acc))
+        if _contrast(acc, c["paper"]) >= 3 and _contrast(txt, acc) >= 4.5:
+            break
+        # on a dark page the accent goes lighter (paper-coloured text on it); on a light page darker
+        acc = _mix(acc, (255, 250, 238) if dark else (20, 12, 10), 0.1)
+    return {**c, "accent": acc}
+
+
+def guest_theme(palette: list[str], colours: Optional[dict] = None) -> dict:
+    """Colours for the guest page below the invite, from the look's own paper / ink / accent."""
+    c = fit_accent(colours or guest_colours(palette))
+    dark = _lum(c["paper"]) < 0.18
+    card = _mix(c["paper"], (255, 250, 240) if dark else (20, 12, 10), 0.08)
+    own = [x for x in palette if x.upper() not in (INK, PAPER)] or palette
+    deep = min(own + [c["paper"]], key=_lum)
     while _lum(deep) > 0.03:
         deep = _mix(deep, (0, 0, 0), 0.25)
-    return {"details_bg": bg, "details_ink": ink, "deep": deep}
+    return {"details_bg": c["paper"], "details_ink": c["ink"], "accent": c["accent"], "on_accent": on_accent(c), "card": card,
+            "dark": dark, "deep": deep, "colours": {k: c[k] for k in ("paper", "ink", "accent")}}
