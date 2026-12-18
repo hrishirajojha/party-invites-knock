@@ -168,15 +168,9 @@ CHRISTMAS = [
           [_area(28, 37, 44, 26), _area(14, 87.5, 72, 10.5)]),
 ]
 BIRTHDAY = [
-    _look("bd-candle-glow", "Candle glow", "elegant", "#F7EDDC", "#F0C987",
-          "Film photograph with grain on a dark ground: a close view of lit birthday candles along the bottom third, soft blurred warm light behind them. Text space: the plain dark upper centre, large enough for a big party name, a tagline and three lines of details.",
-          [_area(12, 12, 76, 40)]),
     _look("bd-balloon-bunch", "Balloon bunch", "handmade", "#1E1A16", "#B3261E",
           "Cream watercolour paper with painted balloons clustered at the top right, their strings trailing down the right side. Text space: the plain lower left and centre, large enough for a big party name, a tagline and three lines of details.",
           [_area(8, 40, 62, 48)], align="left"),
-    _look("bd-party-hat-collage", "Party hat collage", "bold", "#15130F", "#1F3FA8",
-          "Cut-out paper collage on cobalt blue paper: party hats, a slice of cake and paper streamers, each with a white sticker outline, placed only around the edges. Text space: a plain cream paper panel in the centre.",
-          [_area(22, 28, 56, 52)], plate="#F4EBD6"),
     _look("bd-kids-pop", "Confetti pop", "bold", "#15130F", "#B3261E",
           "Bold, bright screen-print on thick cream paper for a kid's party: big flat shapes in tomato red, sunny yellow, cobalt and grass green; chunky balloons, a cake with three candles and paper stars, placed only along the top and bottom edges. Text space: a plain cream band across the middle, large enough for a big name, a tagline and three lines of details.",
           [_area(10, 34, 80, 34)]),
@@ -186,12 +180,6 @@ BIRTHDAY = [
     _look("bd-soft-pastel", "Pastel frosting", "storybook", "#3A2A33", "#B5577A",
           "Soft pastel watercolour on cotton paper: pale pink, butter yellow and powder blue swirls of frosting and a few sugar sprinkles only around the edges, lots of soft air. Text space: the plain pale centre, large enough for a big name, a tagline and three lines of details.",
           [_area(16, 28, 68, 42)]),
-    _look("bd-cake-top", "Cake top", "storybook", "#4A2232", "#B5577A",
-          "Photograph from directly above: a round pastel pink frosted cake fills the frame almost to the edges, with ornate piped frosting borders around its rim and glossy red cherries placed evenly around the edge. The centre of the cake top is smooth, plain pink frosting. Text space: the smooth frosting in the centre, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
-          [_area(14, 24, 72, 42)], occasion="birthday"),
-    _look("bd-instant-photo", "Instant photo", "handmade", "#2A2118", "#B3261E",
-          "Close-up photograph, the camera so close that a butter-yellow painted wall with visible brush texture fills the entire frame to all four edges: no unpainted paper, no cream or white edge, no margin anywhere. Across the top, a string of small round paper lanterns. In the centre, one large blank cream instant photo, about two thirds of the image width, taped to the wall with strips of patterned washi tape at its top corners; its picture area is blank cream, nothing printed. Text space: the blank picture area of the photo, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
-          [_area(24, 34, 53, 30)], occasion="birthday")
 ]
 
 HOUSE_PARTY = [

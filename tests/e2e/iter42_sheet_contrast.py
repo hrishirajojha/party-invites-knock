@@ -10,7 +10,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 import test_inspiration_path as tip
 from contrast_checks import BUTTONS_JS, check_buttons, check_inside
 
-URL, INV = tip.URL, sys.argv[1]
+URL = tip.URL
+INV = sys.argv[1] if __name__ == "__main__" else None
 OUT = Path("/app/test_reports/shots/iter42"); OUT.mkdir(parents=True, exist_ok=True)
 SIZES = [(390, 844), (1280, 800), (1440, 800)]
 RES = {}
@@ -28,7 +29,8 @@ async def whole_page(pg, tag):
     seen, bad = {}, []
     for y in range(0, h, vh):
         await pg.evaluate(f"window.scrollTo(0, {y})")
-        await pg.wait_for_timeout(250)
+        await pg.mouse.move(1, 1)
+        await pg.wait_for_timeout(450)
         for x in await pg.evaluate(BUTTONS_JS):
             key = (x["testid"], x["text"])
             if key not in seen:
@@ -70,7 +72,7 @@ async def sheet(pg, tag, w, h):
     await pg.screenshot(path=str(OUT / f"{w}x{h}_how_to_use_scrolled.jpg"), quality=80, type="jpeg")
     await pg.hover("[data-testid=how-to-use-start]")
     await pg.wait_for_timeout(250)
-    await check_buttons(pg, step, f"{tag}_sheet_hover")
+    await check_buttons(pg, step, f"{tag}_sheet_hover", hover=True)
     await pg.click("[data-testid=how-to-use-start]")
     await pg.wait_for_timeout(1500)
     step(f"{tag}_start_closes", await pg.locator("[data-testid=how-to-use-sheet]").count() == 0)
@@ -114,4 +116,5 @@ async def main():
     print("SUMMARY", f"{len(RES) - len(fails)}/{len(RES)} pass; fails={fails}")
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

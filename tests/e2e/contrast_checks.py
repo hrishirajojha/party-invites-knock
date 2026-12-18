@@ -38,7 +38,17 @@ INSIDE_JS = r"""() => [...document.querySelectorAll('[role=dialog], [data-radix-
 })"""
 
 
-async def check_buttons(pg, step, tag, need=4.5):
+async def settle(pg):
+    """let colour transitions finish; a resting pointer would otherwise leave a half-faded hover state"""
+    await pg.mouse.move(1, 1)
+    await pg.wait_for_timeout(450)
+
+
+async def check_buttons(pg, step, tag, need=4.5, hover=False):
+    if not hover:
+        await settle(pg)
+    else:
+        await pg.wait_for_timeout(450)
     res = await pg.evaluate(BUTTONS_JS)
     bad = [x for x in res if x["ratio"] < need]
     step(f"{tag}_button_contrast", not bad and len(res) > 0, f"{len(res)} buttons; low: {bad[:6]}")

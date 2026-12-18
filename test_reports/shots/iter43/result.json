@@ -1,0 +1,158 @@
+{
+ "390x844_bd-ruby-disco_grid_five_looks": {
+  "pass": true,
+  "info": "['bd-balloon-bunch', 'bd-ruby-disco', 'bd-birthday-collage', 'bd-martini-toast', 'bd-gold-foil']"
+ },
+ "390x844_bd-ruby-disco_pick_look_button_contrast": {
+  "pass": true,
+  "info": "9 buttons; low: []"
+ },
+ "390x844_bd-ruby-disco_details_button_contrast": {
+  "pass": true,
+  "info": "209 buttons; low: []"
+ },
+ "390x844_bd-ruby-disco_invite_created": {
+  "pass": true,
+  "info": "Wz9hjFW"
+ },
+ "390x844_bd-ruby-disco_guest_heading": {
+  "pass": true,
+  "info": "Riya's 25th | Cake at eight, dancing | after | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHEN | YOU RSVP | details and"
+ },
+ "390x844_bd-ruby-disco_guest_button_contrast": {
+  "pass": true,
+  "info": "4 buttons; low: []"
+ },
+ "390x844_bd-ruby-disco_rsvp_filled_button_contrast": {
+  "pass": true,
+  "info": "5 buttons; low: []"
+ },
+ "390x844_bd-ruby-disco_rsvp_confirmed": {
+  "pass": true,
+  "info": ""
+ },
+ "390x844_bd-ruby-disco_confirmed_button_contrast": {
+  "pass": true,
+  "info": "2 buttons; low: []"
+ },
+ "390x844_bd-ruby-disco_confirmed_panels_inside_screen": {
+  "pass": true,
+  "info": "[]"
+ },
+ "1280x800_bd-ruby-disco_grid_five_looks": {
+  "pass": true,
+  "info": "['bd-balloon-bunch', 'bd-ruby-disco', 'bd-birthday-collage', 'bd-martini-toast', 'bd-gold-foil']"
+ },
+ "1280x800_bd-ruby-disco_pick_look_button_contrast": {
+  "pass": true,
+  "info": "9 buttons; low: []"
+ },
+ "1280x800_bd-ruby-disco_details_button_contrast": {
+  "pass": true,
+  "info": "209 buttons; low: []"
+ },
+ "1280x800_bd-ruby-disco_invite_created": {
+  "pass": true,
+  "info": "tWZxV08"
+ },
+ "1280x800_bd-ruby-disco_guest_heading": {
+  "pass": true,
+  "info": "Riya's 25th | Cake at eight, dancing | after | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHEN | YOU RSVP | details and"
+ },
+ "1280x800_bd-ruby-disco_guest_button_contrast": {
+  "pass": true,
+  "info": "4 buttons; low: []"
+ },
+ "1280x800_bd-ruby-disco_rsvp_filled_button_contrast": {
+  "pass": true,
+  "info": "5 buttons; low: []"
+ },
+ "1280x800_bd-ruby-disco_rsvp_confirmed": {
+  "pass": true,
+  "info": ""
+ },
+ "1280x800_bd-ruby-disco_confirmed_button_contrast": {
+  "pass": true,
+  "info": "2 buttons; low: []"
+ },
+ "1280x800_bd-ruby-disco_confirmed_panels_inside_screen": {
+  "pass": true,
+  "info": "[]"
+ },
+ "1440x800_bd-ruby-disco_grid_five_looks": {
+  "pass": true,
+  "info": "['bd-balloon-bunch', 'bd-ruby-disco', 'bd-birthday-collage', 'bd-martini-toast', 'bd-gold-foil']"
+ },
+ "1440x800_bd-ruby-disco_pick_look_button_contrast": {
+  "pass": true,
+  "info": "9 buttons; low: []"
+ },
+ "1440x800_bd-ruby-disco_details_button_contrast": {
+  "pass": true,
+  "info": "209 buttons; low: []"
+ },
+ "1440x800_bd-ruby-disco_invite_created": {
+  "pass": true,
+  "info": "uuuePVN"
+ },
+ "1440x800_bd-ruby-disco_guest_heading": {
+  "pass": true,
+  "info": "Riya's 25th | Cake at eight, dancing | after | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHEN | YOU RSVP | details and"
+ },
+ "1440x800_bd-ruby-disco_guest_button_contrast": {
+  "pass": true,
+  "info": "4 buttons; low: []"
+ },
+ "1440x800_bd-ruby-disco_rsvp_filled_button_contrast": {
+  "pass": true,
+  "info": "5 buttons; low: []"
+ },
+ "1440x800_bd-ruby-disco_rsvp_confirmed": {
+  "pass": true,
+  "info": ""
+ },
+ "1440x800_bd-ruby-disco_confirmed_button_contrast": {
+  "pass": true,
+  "info": "2 buttons; low: []"
+ },
+ "1440x800_bd-ruby-disco_confirmed_panels_inside_screen": {
+  "pass": true,
+  "info": "[]"
+ },
+ "390x844_bd-birthday-collage_grid_five_looks": {
+  "pass": true,
+  "info": "['bd-balloon-bunch', 'bd-ruby-disco', 'bd-birthday-collage', 'bd-martini-toast', 'bd-gold-foil']"
+ },
+ "390x844_bd-birthday-collage_invite_created": {
+  "pass": true,
+  "info": "cQGsUjV"
+ },
+ "390x844_bd-birthday-collage_guest_heading": {
+  "pass": true,
+  "info": "Riya's 25th | Cake at eight, dancing after | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHEN YOU | RSVP | details and"
+ },
+ "390x844_bd-martini-toast_grid_five_looks": {
+  "pass": true,
+  "info": "['bd-balloon-bunch', 'bd-ruby-disco', 'bd-birthday-collage', 'bd-martini-toast', 'bd-gold-foil']"
+ },
+ "390x844_bd-martini-toast_invite_created": {
+  "pass": true,
+  "info": "usDPzAn"
+ },
+ "390x844_bd-martini-toast_guest_heading": {
+  "pass": true,
+  "info": "Riya's 25th | Cake at eight, dancing | after | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHEN | YOU RSVP | details and"
+ },
+ "390x844_bd-gold-foil_grid_five_looks": {
+  "pass": true,
+  "info": "['bd-balloon-bunch', 'bd-ruby-disco', 'bd-birthday-collage', 'bd-martini-toast', 'bd-gold-foil']"
+ },
+ "390x844_bd-gold-foil_invite_created": {
+  "pass": true,
+  "info": "E5It4vY"
+ },
+ "390x844_bd-gold-foil_guest_heading": {
+  "pass": true,
+  "info": "Riya's 25th | Cake at eight, dancing | after | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHEN YOU | RSVP | details and"
+ }
+}

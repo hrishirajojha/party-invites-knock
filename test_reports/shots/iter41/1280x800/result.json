@@ -1,0 +1,98 @@
+{
+ "main_venue_above_events": {
+  "pass": true,
+  "info": "[\"bride's name\", \"groom's name\", 'one line', '0/90', 'with the blessings of (optional)', \"bride's family\", \"groom's family\", 'main venue', 'the events', 'plus-ones per guest (optional)', 'paste a song link']"
+ },
+ "no_bring_list": {
+  "pass": true,
+  "info": ""
+ },
+ "haldi_uses_main_venue": {
+  "pass": true,
+  "info": "TEST Grand Palace Hall, 80 MG Road, TEST Indiranagar"
+ },
+ "dress_collapsed": {
+  "pass": true,
+  "info": ""
+ },
+ "haldi_changed_to_home": {
+  "pass": true,
+  "info": "TEST Sharma home, 12 Lake Road, TEST Jayanagar"
+ },
+ "mehendi_offers_same_as_haldi": {
+  "pass": true,
+  "info": "TEST Sharma home, 12 Lake Road, TEST Jayanagar"
+ },
+ "sangeet_main_venue": {
+  "pass": true,
+  "info": "TEST Grand Palace Hall, 80 MG Road, TEST Indiranagar"
+ },
+ "wedding_main_venue": {
+  "pass": true,
+  "info": "TEST Grand Palace Hall, 80 MG Road, TEST Indiranagar"
+ },
+ "reception_main_venue": {
+  "pass": true,
+  "info": "TEST Grand Palace Hall, 80 MG Road, TEST Indiranagar"
+ },
+ "haldi_date_time_prefilled": {
+  "pass": true,
+  "info": "2027-01-07 day-card is-on time 10:00am"
+ },
+ "mehendi_date_time_prefilled": {
+  "pass": true,
+  "info": "2027-01-08 day-card is-on time 4:00pm"
+ },
+ "sangeet_date_time_prefilled": {
+  "pass": true,
+  "info": "2027-01-09 day-card is-on time 7:00pm"
+ },
+ "wedding_date_time_prefilled": {
+  "pass": true,
+  "info": "2027-01-10 day-card is-on time 10:00am"
+ },
+ "reception_date_time_prefilled": {
+  "pass": true,
+  "info": "2027-01-11 day-card is-on time 7:00pm"
+ },
+ "details_visible_button_contrast": {
+  "pass": true,
+  "info": "201 buttons; low: []"
+ },
+ "details_panels_inside_screen": {
+  "pass": true,
+  "info": "[]"
+ },
+ "details_events_button_contrast": {
+  "pass": true,
+  "info": "201 buttons; low: []"
+ },
+ "create_enabled": {
+  "pass": true,
+  "info": ""
+ },
+ "invite_created": {
+  "pass": true,
+  "info": "GOej4Yf"
+ },
+ "guest_before_rsvp_areas_only": {
+  "pass": true,
+  "info": "{'haldi': \"haldi\\nThu 7 Jan · 10 am\\nTEST Jayanagar ·  place unlocks when you say you're coming\\ndress: yellow, comfortable\", 'mehendi': \"mehendi\\nFri 8 Jan · 4 pm\\nTEST Jayanagar ·  place unlocks when you say you're coming\", 'sangeet': \"sangeet\\nSat 9 Jan · 7 pm\\nTEST Indiranagar ·  place unlocks w"
+ },
+ "guest_rsvp_filled_button_contrast": {
+  "pass": true,
+  "info": "8 buttons; low: []"
+ },
+ "guest_after_rsvp_own_places": {
+  "pass": true,
+  "info": "{'haldi': 'haldi\\nThu 7 Jan · 10 am\\nTEST Sharma home, 12 Lake Road, TEST Jayanagar\\ndress: yellow, comfortable', 'mehendi': 'mehendi\\nFri 8 Jan · 4 pm\\nTEST Sharma home, 12 Lake Road, TEST Jayanagar', 'sangeet': \"sangeet\\nSat 9 Jan · 7 pm\\nTEST Indiranagar ·  place unlocks when you say you're comin"
+ },
+ "guest_confirmed_button_contrast": {
+  "pass": true,
+  "info": "1 buttons; low: []"
+ },
+ "guest_confirmed_panels_inside_screen": {
+  "pass": true,
+  "info": "[]"
+ }
+}

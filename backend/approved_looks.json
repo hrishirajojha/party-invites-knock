@@ -2,12 +2,13 @@
  "bd-balloon-bunch": {
   "align": "left",
   "approved": true,
+  "font_mood": "handmade",
   "image_path": "knock-knock/art/bd-balloon-bunch/0b2da9a4badf4484b40c7bb13a4ce845.jpg",
   "image_version": "0b2da9a4badf4484b40c7bb13a4ce845",
   "kind": "template",
   "name": "Balloon bunch",
   "occasion": "birthday",
-  "order": 1,
+  "order": 0,
   "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render, no neon glow. Few elements, placed with care, nothing extra. No words, letters, numbers, logos or watermarks. No faces (hands are fine). No religious symbols. Original artwork, not a copy of any existing invitation or poster. Cream watercolour paper with painted balloons clustered at the top right, their strings trailing down the right side. Text space: the plain lower left and centre, large enough for a big party name, a tagline and three lines of details.",
   "text_areas": [
    {
@@ -68,79 +69,86 @@
    }
   ]
  },
- "bd-cake-top": {
+ "bd-birthday-collage": {
   "align": "center",
-  "approved": true,
-  "image_path": "knock-knock/art/bd-cake-top/ca9273e79a9e4d689b0faf721edb5e83.jpg",
-  "image_version": "ca9273e79a9e4d689b0faf721edb5e83",
+  "approved": false,
+  "font_mood": "bold",
+  "guest_colours": {
+   "accent": "#a3121f",
+   "ink": "#1e1a16",
+   "paper": "#f1ede6"
+  },
+  "image_path": "knock-knock/art/bd-birthday-collage/1d3d3c32b6cb450cb7938a598465d53e.jpg",
+  "image_version": "1d3d3c32b6cb450cb7938a598465d53e",
   "kind": "template",
-  "name": "Cake top",
+  "name": "Birthday collage",
   "occasion": "birthday",
-  "order": 6,
-  "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render, no neon glow. Few elements, placed with care, nothing extra. No words, letters, numbers, logos or watermarks. No faces (hands are fine). No religious symbols. Original artwork, not a copy of any existing invitation or poster. No paper border, torn or deckled edge, or margin: the artwork runs to all four edges. Photograph from directly above: a round pastel pink frosted cake fills the frame almost to the edges, with ornate piped frosting borders around its rim and glossy red cherries placed evenly around the edge. The centre of the cake top is smooth, plain pink frosting. Text space: the smooth frosting in the centre, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
+  "order": 21,
+  "prompt": "Your own artwork, text removed: a collage of a gold disco ball, lips, a blank satin sash, champagne, a cupid and a sequin heart around plain cream paper. Text space: the plain cream paper.",
   "text_areas": [
    {
-    "h": 42.0,
-    "tilt": 0,
-    "w": 72.0,
-    "x": 14.0,
-    "y": 24.0
+    "h": 42,
+    "w": 58,
+    "x": 6,
+    "y": 29
    }
   ],
+  "uploaded": true,
   "variants": [
    {
-    "accent": "Cormorant Garamond",
-    "accent_color": "#B5577A",
-    "caps": false,
-    "color": "#4A2232",
-    "detail": "Marcellus SC",
-    "display": "Old London"
-   },
-   {
-    "accent": "Playfair Display",
-    "accent_color": "#B5577A",
-    "caps": false,
-    "color": "#4A2232",
-    "detail": "Josefin Sans",
-    "display": "Yesteryear"
-   },
-   {
     "accent": "Instrument Serif",
-    "accent_color": "#B5577A",
+    "accent_color": "#A3121F",
     "caps": false,
-    "color": "#4A2232",
+    "color": "#1E1A16",
     "detail": "DM Mono",
     "display": "Bebas Neue"
    },
    {
     "accent": "Fraunces",
-    "accent_color": "#B5577A",
+    "accent_color": "#A3121F",
     "caps": false,
-    "color": "#4A2232",
+    "color": "#1E1A16",
     "detail": "Josefin Sans",
     "display": "Titan One"
    },
    {
     "accent": "Covered By Your Grace",
-    "accent_color": "#B5577A",
+    "accent_color": "#A3121F",
     "caps": false,
-    "color": "#4A2232",
+    "color": "#1E1A16",
     "detail": "Space Mono",
     "display": "Sedgwick Ave Display"
    },
    {
     "accent": "DM Mono",
-    "accent_color": "#B5577A",
+    "accent_color": "#A3121F",
     "caps": false,
-    "color": "#4A2232",
+    "color": "#1E1A16",
     "detail": "DM Mono",
     "display": "Pixel"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#A3121F",
+    "caps": false,
+    "color": "#1E1A16",
+    "detail": "Josefin Sans",
+    "display": "Yesteryear"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#A3121F",
+    "caps": false,
+    "color": "#1E1A16",
+    "detail": "Marcellus SC",
+    "display": "Old London"
    }
   ]
  },
  "bd-candle-glow": {
   "align": "center",
   "approved": true,
+  "font_mood": "elegant",
   "image_path": "knock-knock/art/bd-candle-glow/816670c4cf6c4857b6716cab0b00922d.jpg",
   "image_version": "816670c4cf6c4857b6716cab0b00922d",
   "kind": "template",
@@ -207,140 +215,229 @@
    }
   ]
  },
- "bd-instant-photo": {
+ "bd-gold-foil": {
   "align": "center",
-  "approved": true,
-  "image_path": "knock-knock/art/bd-instant-photo/af36271c57614ea3a91843660ecacc0a.jpg",
-  "image_version": "af36271c57614ea3a91843660ecacc0a",
+  "approved": false,
+  "font_mood": "elegant",
+  "guest_colours": {
+   "accent": "#6b4a1e",
+   "ink": "#2b1d10",
+   "paper": "#e3d1a3"
+  },
+  "image_path": "knock-knock/art/bd-gold-foil/0a0a0a79fd8e40eca0d42e789defb342.jpg",
+  "image_version": "0a0a0a79fd8e40eca0d42e789defb342",
   "kind": "template",
-  "name": "Instant photo",
+  "name": "Gold foil",
   "occasion": "birthday",
-  "order": 7,
-  "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render, no neon glow. Few elements, placed with care, nothing extra. No words, letters, numbers, logos or watermarks. No faces (hands are fine). No religious symbols. Original artwork, not a copy of any existing invitation or poster. No paper border, torn or deckled edge, or margin: the artwork runs to all four edges. Close-up photograph, the camera so close that a butter-yellow painted wall with visible brush texture fills the entire frame to all four edges: no unpainted paper, no cream or white edge, no margin anywhere. Across the top, a string of small round paper lanterns. In the centre, one large blank cream instant photo, about two thirds of the image width, taped to the wall with strips of patterned washi tape at its top corners; its picture area is blank cream, nothing printed. Text space: the blank picture area of the photo, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
+  "order": 23,
+  "prompt": "Your own artwork, balloon dog replaced: gold foil with disco balls, suns, a shell, a record and gold balloons; a soft cream paper panel in the centre for the text. Text space: the cream paper panel.",
   "text_areas": [
    {
-    "h": 30,
-    "w": 53,
-    "x": 24,
+    "h": 32,
+    "w": 38,
+    "x": 35,
     "y": 34
    }
   ],
+  "uploaded": true,
   "variants": [
    {
-    "accent": "Covered By Your Grace",
-    "accent_color": "#B3261E",
+    "accent": "Cormorant Garamond",
+    "accent_color": "#6B4A1E",
     "caps": false,
-    "color": "#2A2118",
-    "detail": "Space Mono",
-    "display": "Sedgwick Ave Display"
+    "color": "#3B2A1A",
+    "detail": "Marcellus SC",
+    "display": "Old London"
    },
    {
     "accent": "Playfair Display",
-    "accent_color": "#B3261E",
+    "accent_color": "#6B4A1E",
     "caps": false,
-    "color": "#2A2118",
+    "color": "#3B2A1A",
     "detail": "Josefin Sans",
     "display": "Yesteryear"
    },
    {
-    "accent": "Fraunces",
-    "accent_color": "#B3261E",
+    "accent": "Instrument Serif",
+    "accent_color": "#6B4A1E",
     "caps": false,
-    "color": "#2A2118",
+    "color": "#3B2A1A",
+    "detail": "DM Mono",
+    "display": "Bebas Neue"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#6B4A1E",
+    "caps": false,
+    "color": "#3B2A1A",
+    "detail": "Josefin Sans",
+    "display": "Titan One"
+   },
+   {
+    "accent": "Covered By Your Grace",
+    "accent_color": "#6B4A1E",
+    "caps": false,
+    "color": "#3B2A1A",
+    "detail": "Space Mono",
+    "display": "Sedgwick Ave Display"
+   },
+   {
+    "accent": "DM Mono",
+    "accent_color": "#6B4A1E",
+    "caps": false,
+    "color": "#3B2A1A",
+    "detail": "DM Mono",
+    "display": "Pixel"
+   }
+  ]
+ },
+ "bd-martini-toast": {
+  "align": "center",
+  "approved": false,
+  "font_mood": "retro",
+  "guest_colours": {
+   "accent": "#d2b273",
+   "ink": "#f5ecd9",
+   "paper": "#4b3221"
+  },
+  "image_path": "knock-knock/art/bd-martini-toast/66351b3d658c4f5087ea01303dfef722.jpg",
+  "image_version": "66351b3d658c4f5087ea01303dfef722",
+  "kind": "template",
+  "name": "Martini toast",
+  "occasion": "birthday",
+  "order": 22,
+  "prompt": "Your own artwork: a gold disco ball and baroque corners on brown, two hands toasting martinis. Text space: the plain brown centre.",
+  "text_areas": [
+   {
+    "h": 34,
+    "w": 76,
+    "x": 12,
+    "y": 24
+   }
+  ],
+  "uploaded": true,
+  "variants": [
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#D9B66A",
+    "caps": false,
+    "color": "#F3E6C8",
+    "detail": "Josefin Sans",
+    "display": "Yesteryear"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#D9B66A",
+    "caps": false,
+    "color": "#F3E6C8",
+    "detail": "DM Mono",
+    "display": "Bebas Neue"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#D9B66A",
+    "caps": false,
+    "color": "#F3E6C8",
     "detail": "Josefin Sans",
     "display": "Titan One"
    },
    {
     "accent": "DM Mono",
-    "accent_color": "#B3261E",
+    "accent_color": "#D9B66A",
     "caps": false,
-    "color": "#2A2118",
+    "color": "#F3E6C8",
     "detail": "DM Mono",
     "display": "Pixel"
    },
    {
-    "accent": "Instrument Serif",
-    "accent_color": "#B3261E",
+    "accent": "Covered By Your Grace",
+    "accent_color": "#D9B66A",
     "caps": false,
-    "color": "#2A2118",
-    "detail": "DM Mono",
-    "display": "Bebas Neue"
+    "color": "#F3E6C8",
+    "detail": "Space Mono",
+    "display": "Sedgwick Ave Display"
    },
    {
     "accent": "Cormorant Garamond",
-    "accent_color": "#B3261E",
+    "accent_color": "#D9B66A",
     "caps": false,
-    "color": "#2A2118",
+    "color": "#F3E6C8",
     "detail": "Marcellus SC",
     "display": "Old London"
    }
   ]
  },
- "bd-party-hat-collage": {
+ "bd-ruby-disco": {
   "align": "center",
-  "approved": true,
-  "image_path": "knock-knock/art/bd-party-hat-collage/c81b02aa92864c158b3cd52d9384d492.jpg",
-  "image_version": "c81b02aa92864c158b3cd52d9384d492",
+  "approved": false,
+  "font_mood": "retro",
+  "guest_colours": {
+   "accent": "#d9b66a",
+   "ink": "#f6ead3",
+   "paper": "#4f0a10"
+  },
+  "image_path": "knock-knock/art/bd-ruby-disco/ebb4e33de43848718509900167ebe029.jpg",
+  "image_version": "ebb4e33de43848718509900167ebe029",
   "kind": "template",
-  "name": "Party hat collage",
+  "name": "Ruby disco",
   "occasion": "birthday",
-  "order": 2,
-  "plate": "#F4EBD6",
-  "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render, no neon glow. Few elements, placed with care, nothing extra. No words, letters, numbers, logos or watermarks. No faces (hands are fine). No religious symbols. Original artwork, not a copy of any existing invitation or poster. Cut-out paper collage on cobalt blue paper: party hats, a slice of cake and paper streamers, each with a white sticker outline, placed only around the edges. Text space: a plain cream paper panel in the centre.",
+  "order": 20,
+  "prompt": "Your own artwork: a dark red scalloped shape in the centre framed by disco balls, a cake, heart balloons and red stars. Text space: the dark red shape.",
   "text_areas": [
    {
-    "h": 52,
-    "w": 56,
-    "x": 22,
-    "y": 28
+    "h": 41,
+    "w": 47,
+    "x": 21,
+    "y": 27
    }
   ],
+  "uploaded": true,
   "variants": [
    {
-    "accent": "Instrument Serif",
-    "accent_color": "#1F3FA8",
+    "accent": "Playfair Display",
+    "accent_color": "#D9B66A",
     "caps": false,
-    "color": "#15130F",
+    "color": "#F3E6C8",
+    "detail": "Josefin Sans",
+    "display": "Yesteryear"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#D9B66A",
+    "caps": false,
+    "color": "#F3E6C8",
     "detail": "DM Mono",
     "display": "Bebas Neue"
    },
    {
     "accent": "Fraunces",
-    "accent_color": "#1F3FA8",
+    "accent_color": "#D9B66A",
     "caps": false,
-    "color": "#15130F",
+    "color": "#F3E6C8",
     "detail": "Josefin Sans",
     "display": "Titan One"
    },
    {
-    "accent": "Covered By Your Grace",
-    "accent_color": "#1F3FA8",
-    "caps": false,
-    "color": "#15130F",
-    "detail": "Space Mono",
-    "display": "Sedgwick Ave Display"
-   },
-   {
     "accent": "DM Mono",
-    "accent_color": "#1F3FA8",
+    "accent_color": "#D9B66A",
     "caps": false,
-    "color": "#15130F",
+    "color": "#F3E6C8",
     "detail": "DM Mono",
     "display": "Pixel"
    },
    {
-    "accent": "Playfair Display",
-    "accent_color": "#1F3FA8",
+    "accent": "Covered By Your Grace",
+    "accent_color": "#D9B66A",
     "caps": false,
-    "color": "#15130F",
-    "detail": "Josefin Sans",
-    "display": "Yesteryear"
+    "color": "#F3E6C8",
+    "detail": "Space Mono",
+    "display": "Sedgwick Ave Display"
    },
    {
     "accent": "Cormorant Garamond",
-    "accent_color": "#1F3FA8",
+    "accent_color": "#D9B66A",
     "caps": false,
-    "color": "#15130F",
+    "color": "#F3E6C8",
     "detail": "Marcellus SC",
     "display": "Old London"
    }
@@ -371,6 +468,7 @@
  "hp-disco-burgundy": {
   "align": "center",
   "approved": true,
+  "font_mood": "storybook",
   "image_path": "knock-knock/art/hp-disco-burgundy/23e492e1376b40bebbe8bc6f7949c176.jpg",
   "image_version": "23e492e1376b40bebbe8bc6f7949c176",
   "kind": "template",
@@ -440,6 +538,12 @@
  "hp-megaphone-collage": {
   "align": "center",
   "approved": true,
+  "font_mood": "bold",
+  "guest_colours": {
+   "accent": "#7b3027",
+   "ink": "#161311",
+   "paper": "#f99f91"
+  },
   "image_path": "knock-knock/art/hp-megaphone-collage/bcc2f7de3ef44f8c87d2413e4b61eaef.jpg",
   "image_version": "bcc2f7de3ef44f8c87d2413e4b61eaef",
   "kind": "template",
@@ -510,6 +614,7 @@
  "hp-mint-champagne": {
   "align": "center",
   "approved": true,
+  "font_mood": "elegant",
   "image_path": "knock-knock/art/hp-mint-champagne/ed3918a86f1c42c18abd739503b43256.jpg",
   "image_version": "ed3918a86f1c42c18abd739503b43256",
   "kind": "template",
@@ -585,6 +690,7 @@
  "hp-red-line-art": {
   "align": "center",
   "approved": true,
+  "font_mood": "bold",
   "image_path": "knock-knock/art/hp-red-line-art/71403348a92b4a288404799cd698740d.jpg",
   "image_version": "71403348a92b4a288404799cd698740d",
   "kind": "template",
@@ -660,6 +766,7 @@
  "hp-retro-editorial": {
   "align": "left",
   "approved": true,
+  "font_mood": "bold",
   "image_path": "knock-knock/art/hp-retro-editorial/77dbc24fa98b463f94cb3a71301ea261.jpg",
   "image_version": "77dbc24fa98b463f94cb3a71301ea261",
   "kind": "template",
@@ -729,6 +836,7 @@
  "iw-folk-sunburst": {
   "align": "center",
   "approved": true,
+  "font_mood": "bold",
   "image_path": "knock-knock/art/iw-folk-sunburst/f1c372d52d5d4b9cbb3f0eb90ebdfdd2.jpg",
   "image_version": "f1c372d52d5d4b9cbb3f0eb90ebdfdd2",
   "kind": "template",
@@ -799,6 +907,7 @@
  "iw-lotus-garden": {
   "align": "center",
   "approved": true,
+  "font_mood": "storybook",
   "image_path": "knock-knock/art/iw-lotus-garden/17752da59c2c468fa26243d8918a2dc9.jpg",
   "image_version": "17752da59c2c468fa26243d8918a2dc9",
   "kind": "template",
@@ -869,6 +978,7 @@
  "iw-maroon-durbar": {
   "align": "center",
   "approved": true,
+  "font_mood": "elegant",
   "image_path": "knock-knock/art/iw-maroon-durbar/21630df04a2a4e318ff7c17751f32d21.jpg",
   "image_version": "21630df04a2a4e318ff7c17751f32d21",
   "kind": "template",
@@ -939,6 +1049,7 @@
  "iw-palace-scroll": {
   "align": "center",
   "approved": true,
+  "font_mood": "classic",
   "image_path": "knock-knock/art/iw-palace-scroll/2462800320a84dfdade93ea2340e18f6.jpg",
   "image_version": "2462800320a84dfdade93ea2340e18f6",
   "kind": "template",
@@ -1008,6 +1119,7 @@
  "iw-theatre-stage": {
   "align": "center",
   "approved": true,
+  "font_mood": "retro",
   "image_path": "knock-knock/art/iw-theatre-stage/b16cf61c8ee348068f422d6cc979bfb8.jpg",
   "image_version": "b16cf61c8ee348068f422d6cc979bfb8",
   "kind": "template",
@@ -1079,6 +1191,7 @@
  "ny-champagne-tower": {
   "align": "center",
   "approved": true,
+  "font_mood": "classic",
   "group": "new_year",
   "image_path": "knock-knock/art/ny-champagne-tower/6c5dee092b0b43bdad72f185c5e709ca.jpg",
   "image_version": "6c5dee092b0b43bdad72f185c5e709ca",
@@ -1149,6 +1262,7 @@
  "ny-confetti-morning": {
   "align": "center",
   "approved": true,
+  "font_mood": "retro",
   "group": "new_year",
   "image_path": "knock-knock/art/ny-confetti-morning/f521393914a94b2298866fae7f42abfd.jpg",
   "image_version": "f521393914a94b2298866fae7f42abfd",
@@ -1220,6 +1334,7 @@
  "ny-disco-countdown": {
   "align": "center",
   "approved": true,
+  "font_mood": "bold",
   "group": "new_year",
   "image_path": "knock-knock/art/ny-disco-countdown/26b5c3b841474938a6cc8c147b68520e.jpg",
   "image_version": "26b5c3b841474938a6cc8c147b68520e",
@@ -1296,7 +1411,13 @@
  "ny-gold-fringe": {
   "align": "center",
   "approved": true,
+  "font_mood": "bold",
   "group": "new_year",
+  "guest_colours": {
+   "accent": "#cab07c",
+   "ink": "#f5ecd9",
+   "paper": "#252b2a"
+  },
   "image_path": "knock-knock/art/ny-gold-fringe/6d0c616f4943427cbed5fc25131af0b6.jpg",
   "image_version": "6d0c616f4943427cbed5fc25131af0b6",
   "kind": "template",
@@ -1366,6 +1487,7 @@
  "ny-midnight-sparklers": {
   "align": "center",
   "approved": true,
+  "font_mood": "elegant",
   "group": "new_year",
   "image_path": "knock-knock/art/ny-midnight-sparklers/09dba7d816f04da6b627200c119f723c.jpg",
   "image_version": "09dba7d816f04da6b627200c119f723c",
@@ -1436,7 +1558,13 @@
  "ny-midnight-watch": {
   "align": "center",
   "approved": true,
+  "font_mood": "elegant",
   "group": "new_year",
+  "guest_colours": {
+   "accent": "#c9a45c",
+   "ink": "#d2cfc6",
+   "paper": "#060b0e"
+  },
   "image_path": "knock-knock/art/ny-midnight-watch/169cd3bdfcb440879f5863c585ebe28d.jpg",
   "image_version": "169cd3bdfcb440879f5863c585ebe28d",
   "kind": "template",
@@ -1506,6 +1634,12 @@
  "op-brunch-plate": {
   "align": "center",
   "approved": true,
+  "font_mood": "retro",
+  "guest_colours": {
+   "accent": "#244780",
+   "ink": "#11141d",
+   "paper": "#f7e77f"
+  },
   "image_path": "knock-knock/art/op-brunch-plate/40b8cea8f657406da072b754b44c3b30.jpg",
   "image_version": "40b8cea8f657406da072b754b44c3b30",
   "kind": "template",
@@ -1577,6 +1711,7 @@
  "op-garden-table": {
   "align": "center",
   "approved": true,
+  "font_mood": "storybook",
   "image_path": "knock-knock/art/op-garden-table/85c9a7078c8744d7a35e863037af8d17.jpg",
   "image_version": "85c9a7078c8744d7a35e863037af8d17",
   "kind": "template",
@@ -1646,6 +1781,7 @@
  "op-poolside-ticket": {
   "align": "center",
   "approved": true,
+  "font_mood": "retro",
   "image_path": "knock-knock/art/op-poolside-ticket/c4833af86a394ea88f0a88223ae202c7.jpg",
   "image_version": "c4833af86a394ea88f0a88223ae202c7",
   "kind": "template",
@@ -1716,6 +1852,7 @@
  "op-red-marker-note": {
   "align": "center",
   "approved": true,
+  "font_mood": "handmade",
   "image_path": "knock-knock/art/op-red-marker-note/1004375ab8804d49bc4b52439aad580d.jpg",
   "image_version": "1004375ab8804d49bc4b52439aad580d",
   "kind": "template",
@@ -1785,6 +1922,7 @@
  "op-vineyard-lunch": {
   "align": "center",
   "approved": true,
+  "font_mood": "elegant",
   "image_path": "knock-knock/art/op-vineyard-lunch/df73a306070a4218a6ff863b91e4da34.jpg",
   "image_version": "df73a306070a4218a6ff863b91e4da34",
   "kind": "template",
@@ -1947,6 +2085,58 @@
     "w": 64,
     "x": 18,
     "y": 26
+   }
+  ],
+  "uploaded": true,
+  "variants": []
+ },
+ "open-house-door-red-1": {
+  "align": "center",
+  "approved": false,
+  "bell": {
+   "d": 6,
+   "x": 93.5,
+   "y": 46
+  },
+  "corners": [
+   {
+    "x": 17,
+    "y": 7
+   },
+   {
+    "x": 84,
+    "y": 7
+   },
+   {
+    "x": 84,
+    "y": 86
+   },
+   {
+    "x": 17,
+    "y": 86
+   }
+  ],
+  "hinge": "left",
+  "image_path": "knock-knock/art/open-house-door-red-1/963fcaaf40.jpg",
+  "image_version": "963fcaaf40",
+  "kind": "opening",
+  "name": "Red door (your photo)",
+  "occasion": "house_party",
+  "order": 3,
+  "photo": true,
+  "prompt": "The host's red door photo, used as it is.",
+  "text_areas": [
+   {
+    "h": 79,
+    "w": 67,
+    "x": 17,
+    "y": 7
+   },
+   {
+    "h": 4,
+    "w": 6,
+    "x": 90.5,
+    "y": 44
    }
   ],
   "uploaded": true,
@@ -2173,6 +2363,7 @@
  "us-coastal-navy": {
   "align": "center",
   "approved": true,
+  "font_mood": "classic",
   "image_path": "knock-knock/art/us-coastal-navy/001e49111e7e4ac7a0c860ed71acb1c5.jpg",
   "image_version": "001e49111e7e4ac7a0c860ed71acb1c5",
   "kind": "template",
@@ -2242,6 +2433,7 @@
  "us-golden-sun": {
   "align": "center",
   "approved": true,
+  "font_mood": "elegant",
   "image_path": "knock-knock/art/us-golden-sun/c362f6c56ba54d9e8cb21be0ea2abd3f.jpg",
   "image_version": "c362f6c56ba54d9e8cb21be0ea2abd3f",
   "kind": "template",
@@ -2311,6 +2503,7 @@
  "us-lace-lilies": {
   "align": "center",
   "approved": true,
+  "font_mood": "classic",
   "image_path": "knock-knock/art/us-lace-lilies/cfe4ee43b8b44554a57f1c6a096aa8bd.jpg",
   "image_version": "cfe4ee43b8b44554a57f1c6a096aa8bd",
   "kind": "template",
@@ -2382,6 +2575,7 @@
  "us-night-sky": {
   "align": "center",
   "approved": true,
+  "font_mood": "elegant",
   "image_path": "knock-knock/art/us-night-sky/eadf11addf834f3a922257b31136c46f.jpg",
   "image_version": "eadf11addf834f3a922257b31136c46f",
   "kind": "template",
@@ -2451,6 +2645,7 @@
  "us-oxblood-seal": {
   "align": "center",
   "approved": true,
+  "font_mood": "classic",
   "image_path": "knock-knock/art/us-oxblood-seal/debb9f19f2e4414097ae0459771b2c40.jpg",
   "image_version": "debb9f19f2e4414097ae0459771b2c40",
   "kind": "template",
@@ -2520,6 +2715,7 @@
  "us-rococo-romance": {
   "align": "center",
   "approved": true,
+  "font_mood": "elegant",
   "image_path": "knock-knock/art/us-rococo-romance/2de9dbe2d937431eab5ec65b5899ae98.jpg",
   "image_version": "2de9dbe2d937431eab5ec65b5899ae98",
   "kind": "template",
@@ -2589,6 +2785,7 @@
  "us-stained-glass": {
   "align": "center",
   "approved": true,
+  "font_mood": "storybook",
   "image_path": "knock-knock/art/us-stained-glass/f43b70f414ac4f7e8a5fc9bf0dbf63f9.jpg",
   "image_version": "f43b70f414ac4f7e8a5fc9bf0dbf63f9",
   "kind": "template",
@@ -2658,6 +2855,7 @@
  "xm-pine-tag-2": {
   "align": "center",
   "approved": true,
+  "font_mood": "storybook",
   "group": "christmas",
   "image_path": "knock-knock/art/xm-pine-tag-2/cd6334bc5e394dea96720399b2f1ed58.jpg",
   "image_version": "cd6334bc5e394dea96720399b2f1ed58",
@@ -2730,6 +2928,7 @@
  "xm-red-velvet-bow": {
   "align": "center",
   "approved": true,
+  "font_mood": "elegant",
   "group": "christmas",
   "image_path": "knock-knock/art/xm-red-velvet-bow/e56209a03fb94284afa1063c2cbd242f.jpg",
   "image_version": "e56209a03fb94284afa1063c2cbd242f",
@@ -2800,6 +2999,7 @@
  "xm-retro-ornaments": {
   "align": "center",
   "approved": true,
+  "font_mood": "retro",
   "group": "christmas",
   "image_path": "knock-knock/art/xm-retro-ornaments/e59643767cb741d499f19f4ac2474a3b.jpg",
   "image_version": "e59643767cb741d499f19f4ac2474a3b",
@@ -2870,6 +3070,7 @@
  "xm-snowy-window": {
   "align": "center",
   "approved": true,
+  "font_mood": "storybook",
   "group": "christmas",
   "image_path": "knock-knock/art/xm-snowy-window/05fc931180f0417fb6b25859b9afdaef.jpg",
   "image_version": "05fc931180f0417fb6b25859b9afdaef",
@@ -2940,7 +3141,13 @@
  "xm-stitched-wreath": {
   "align": "center",
   "approved": true,
+  "font_mood": "storybook",
   "group": "christmas",
+  "guest_colours": {
+   "accent": "#812121",
+   "ink": "#1d1611",
+   "paper": "#bcb6aa"
+  },
   "image_path": "knock-knock/art/xm-stitched-wreath/66db6f4f89ca4300b2cfcbdfa17796bb.jpg",
   "image_version": "66db6f4f89ca4300b2cfcbdfa17796bb",
   "kind": "template",
@@ -3018,7 +3225,13 @@
  "xm-tartan-place-card": {
   "align": "center",
   "approved": true,
+  "font_mood": "classic",
   "group": "christmas",
+  "guest_colours": {
+   "accent": "#b60713",
+   "ink": "#170d0a",
+   "paper": "#ece6da"
+  },
   "image_path": "knock-knock/art/xm-tartan-place-card/0519d9d575fb4538b1b5d51a1a336edd.jpg",
   "image_version": "0519d9d575fb4538b1b5d51a1a336edd",
   "kind": "template",

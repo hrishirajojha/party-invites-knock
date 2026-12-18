@@ -6,12 +6,15 @@ import asyncio, json, sys
 from datetime import date, timedelta
 from pathlib import Path
 from playwright.async_api import async_playwright
+sys.path.insert(0, "/app/tests/e2e")
+from contrast_checks import check_buttons, check_inside
 
 sys.path.insert(0, str(Path(__file__).parent))
 import test_inspiration_path as tip
 
-URL, W, H = tip.URL, 390, 844
-OUT = Path("/app/test_reports/shots/iter41"); OUT.mkdir(parents=True, exist_ok=True)
+URL = tip.URL
+W, H = (int(sys.argv[1]), int(sys.argv[2])) if len(sys.argv) > 2 else (390, 844)
+OUT = Path(f"/app/test_reports/shots/iter41/{W}x{H}"); OUT.mkdir(parents=True, exist_ok=True)
 RES = {}
 KEYS = ["haldi", "mehendi", "sangeet", "wedding", "reception"]
 TIMES = {"haldi": "10", "mehendi": "4", "sangeet": "7", "wedding": "10", "reception": "7"}
@@ -85,7 +88,10 @@ async def main():
             step(f"{k}_date_time_prefilled", "is-on" in (on or "") and tm.startswith(TIMES[k]), f"{d} {on} time {tm}")
         # the host can change a time
         await pg.locator(f"{ev('reception')} [data-testid=when-quick-time-20]").click() if await pg.locator(f"{ev('reception')} [data-testid=when-quick-time-20]").count() else None
+        await check_buttons(pg, step, "details_visible")
+        await check_inside(pg, step, "details")
         await pg.locator("[data-testid=field-events]").scroll_into_view_if_needed()
+        await check_buttons(pg, step, "details_events")
         await pg.screenshot(path=str(OUT / "details_full.jpg"), quality=70, type="jpeg", full_page=True)
         for k in KEYS:
             await pg.locator(ev(k)).screenshot(path=str(OUT / f"details_{k}.jpg"), quality=75, type="jpeg")
@@ -114,12 +120,15 @@ async def main():
             await gp.click(f"[data-testid=rsvp-event-{k}]")
         await gp.click("[data-testid=rsvp-side-bride]")
         await gp.screenshot(path=str(OUT / "guest_rsvp_filled.jpg"), quality=70, type="jpeg")
+        await check_buttons(gp, step, "guest_rsvp_filled")
         await gp.click("[data-testid=rsvp-submit]")
         await gp.locator("[data-testid=rsvp-confirmation]").wait_for(timeout=20000)
         await gp.wait_for_timeout(1500)
         after = {k: await gp.inner_text(f"[data-testid=guest-event-{k}]") for k in KEYS}
         ok = HOME in after["haldi"] and HOME in after["mehendi"] and HALL in after["wedding"] and "Grand Palace" not in after["sangeet"] and "Grand Palace" not in after["reception"]
         step("guest_after_rsvp_own_places", ok, after)
+        await check_buttons(gp, step, "guest_confirmed")
+        await check_inside(gp, step, "guest_confirmed")
         await gp.screenshot(path=str(OUT / "guest_page_full_after.jpg"), quality=65, type="jpeg", full_page=True)
         await b.close()
     (OUT / "result.json").write_text(json.dumps(RES, indent=1, ensure_ascii=False))

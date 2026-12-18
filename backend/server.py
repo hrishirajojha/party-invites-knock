@@ -437,13 +437,14 @@ async def measure_door(template_id: str, jpeg: bytes) -> None:
 PINS_FILE = ROOT_DIR / "approved_looks.json"
 PIN_FIELDS = ("approved", "image_path", "image_version", "wide_path", "wide_version", "text_areas", "prompt", "variants",
               "corners", "bell", "hinge", "plate", "spaces", "title_band", "plate_fit", "text_w", "object_bounds",
-              "cake", "out_path", "out_version", "flames", "effect", "line", "group", "open_area", "card_path", "card_version", "sound_path", "sound_version", "bell", "hinge", "photo", "uploaded", "name", "occasion", "kind", "order", "align")
+              "cake", "out_path", "out_version", "flames", "effect", "line", "group", "open_area", "card_path", "card_version", "sound_path", "sound_version", "bell", "hinge", "photo", "uploaded", "name", "occasion", "kind", "order", "align", "font_mood", "guest_colours")
 
 
 async def pin_approvals() -> None:
     """Writes every approved look and its artwork to a file in the code, so a fresh database (a new build) starts approved."""
     pins = {}
-    async for d in db.templates.find({"approved": True, "kind": {"$in": ["template", "opening", "background"]},
+    # approved looks, plus your own uploaded artwork awaiting approval (it can't be painted again on a new build)
+    async for d in db.templates.find({"$or": [{"approved": True}, {"uploaded": True, "retired": {"$ne": True}}], "kind": {"$in": ["template", "opening", "background"]},
                                       "image_version": {"$ne": None}}, {"_id": 0}).sort("id", 1):
         pins[d["id"]] = {k: d[k] for k in PIN_FIELDS if d.get(k) is not None}
     try:
@@ -878,7 +879,8 @@ async def ensure_indexes() -> None:
 
 RETIRED_LOOKS = ["hp-sticker-party", "hp-desi-pop", "hp-carpet-velvet", "open-house-door",
                  "open-house-door-modern-1", "open-house-door-modern-2", "open-house-door-modern-3",
-                 "bd-sprinkle-sheet", "xm-pine-tag-1", "xm-pine-and-paper"]
+                 "bd-sprinkle-sheet", "xm-pine-tag-1", "xm-pine-and-paper",
+                 "bd-candle-glow", "bd-party-hat-collage", "bd-cake-top", "bd-instant-photo"]
 
 
 async def retire_looks() -> None:

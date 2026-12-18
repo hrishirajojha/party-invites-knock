@@ -282,3 +282,10 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Overlay is a fixed flex frame (24px padding, no transforms); sheet = flex column: fixed head (heading + close), scrolling steps, fixed foot with "start making" (#1f1a17, cream DM Mono 14px/500, full width phones, 240px laptops).
 - Step pictures replaced by hand-drawn SVGs (HowToArt.jsx, #a9853f 1.5px, cream wash, 96px). /public/how-to screenshots deleted.
 - tests/e2e/contrast_checks.py: button text vs own background ≥4.5 and dialogs/sheets inside viewport; used by iter42_sheet_contrast.py at 390x844, 1280x800, 1440x800 (42/42).
+
+## 2026-12 Four new birthday looks (host's own artwork) — awaiting approval
+- bd-ruby-disco, bd-birthday-collage (text/branding removed: AI edit composited only over edited regions), bd-martini-toast, bd-gold-foil (balloon dog → gold balloons; soft cream paper panel painted in for #3b2a1a text). 1080x1920, uploaded: True, guest_colours stored on doc, house pairings by mood. Script: /tmp/up/add_looks.py (not kept).
+- pin_approvals now also pins uploaded looks awaiting approval (+ font_mood, guest_colours) so a new build can't lose them.
+- Removed (RETIRED_LOOKS + dropped from templates_seed): Candle glow (kept retired: 4 invites use it), Party hat collage, Cake top, Instant photo (deleted, no invites).
+- Birthday public grid right now: Balloon bunch only, until the 4 new looks are approved in the studio.
+- Tests: iter43_birthday_looks.py (Ruby disco full flow at 390/1280/1440 + test invite of each new look; temporarily approves in DB, reverts), iter41 now takes W H args and runs contrast/inside checks; contrast_checks.settle() waits out colour transitions.
