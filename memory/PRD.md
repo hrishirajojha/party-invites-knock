@@ -262,3 +262,9 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Apple: × button; "press play on the player" small DM Mono line above Apple's player inside the card.
 - Record label initials 16px DM Mono on a 46px label.
 - Test: /app/tests/e2e/iter39_card_polish.py (390). Screenshots in /review/record-card-polish/.
+
+## 2026-12 Home header + "how to use"
+- Home top bar: 20px Instrument Serif wordmark; "how to use" (DM Mono 14px underlined) then HostMenu ("my invites" when signed in, sign-in pill when signed out).
+- Heading "Make your own invitations and RSVPs" (Display) + DM Mono body line; occasion cards unchanged.
+- HowToUse.jsx: Radix dialog; bottom sheet on phones, centred panel ≥768px; 4 numbered steps with pictures from the app (/public/how-to/step-1..4.jpg, made by tests/e2e/howto_shots.py); "start making" closes and scrolls to .oc-grid.
+- Test: tests/e2e/iter40_home_howto.py (20/20). Screenshots /review/home-header/.

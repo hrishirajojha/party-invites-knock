@@ -1,0 +1,82 @@
+{
+ "390_out_header": {
+  "pass": true,
+  "info": "{'mark': {'text': 'knock knock', 'font': '\"Instrument Serif\"', 'size': '20px', 'underline': 'none', 'x': 20}, 'how': {'text': 'how to use', 'font': '\"DM Mono\"', 'size': '14px', 'underline': 'underline', 'x': 174}, 'mine': None, 'h1': {'text': 'Make your own invitations and RSVPs', 'font': '\"Instrume"
+ },
+ "390_out_my_invites": {
+  "pass": true,
+  "info": "None"
+ },
+ "390_out_heading": {
+  "pass": true,
+  "info": "{'mark': {'text': 'knock knock', 'font': '\"Instrument Serif\"', 'size': '20px', 'underline': 'none', 'x': 20}, 'how': {'text': 'how to use', 'font': '\"DM Mono\"', 'size': '14px', 'underline': 'underline', 'x': 174}, 'mine': None, 'h1': {'text': 'Make your own invitations and RSVPs', 'font': '\"Instrume"
+ },
+ "390_out_sheet_placed": {
+  "pass": true,
+  "info": "{'top': 160, 'bottom': 844, 'left': 0, 'right': 390, 'vh': 844, 'vw': 390, 'steps': ['1  Pick an occasion  house party, birthday, Christmas, a wedding and more.', \"2  Choose a look  or upload up to 3 pictures you love and we'll paint one inspired by them.\", '3  Add the details  names, date, place on"
+ },
+ "390_out_four_steps_pictures": {
+  "pass": true,
+  "info": "['1  Pick an occasion  house party, birthday, Christmas, a wedding and more.', \"2  Choose a look  or upload up to 3 pictures you love and we'll paint one inspired by them.\", '3  Add the details  names, date, place on Google Maps, and a song from YouTube, Spotify or Apple Music.', '4  Share the link "
+ },
+ "390_out_close_button": {
+  "pass": true,
+  "info": ""
+ },
+ "390_out_start_making_scrolls": {
+  "pass": true,
+  "info": "grid top -0.0 page at bottom False"
+ },
+ "390_in_header": {
+  "pass": true,
+  "info": "{'mark': {'text': 'knock knock', 'font': '\"Instrument Serif\"', 'size': '20px', 'underline': 'none', 'x': 20}, 'how': {'text': 'how to use', 'font': '\"DM Mono\"', 'size': '14px', 'underline': 'underline', 'x': 141}, 'mine': {'text': 'my invites', 'font': '\"DM Mono\"', 'size': '14px', 'underline': 'unde"
+ },
+ "390_in_my_invites": {
+  "pass": true,
+  "info": "{'text': 'my invites', 'font': '\"DM Mono\"', 'size': '14px', 'underline': 'underline', 'x': 241}"
+ },
+ "390_in_heading": {
+  "pass": true,
+  "info": "{'mark': {'text': 'knock knock', 'font': '\"Instrument Serif\"', 'size': '20px', 'underline': 'none', 'x': 20}, 'how': {'text': 'how to use', 'font': '\"DM Mono\"', 'size': '14px', 'underline': 'underline', 'x': 141}, 'mine': {'text': 'my invites', 'font': '\"DM Mono\"', 'size': '14px', 'underline': 'unde"
+ },
+ "1280_out_header": {
+  "pass": true,
+  "info": "{'mark': {'text': 'knock knock', 'font': '\"Instrument Serif\"', 'size': '20px', 'underline': 'none', 'x': 130}, 'how': {'text': 'how to use', 'font': '\"DM Mono\"', 'size': '14px', 'underline': 'underline', 'x': 954}, 'mine': None, 'h1': {'text': 'Make your own invitations and RSVPs', 'font': '\"Instrum"
+ },
+ "1280_out_my_invites": {
+  "pass": true,
+  "info": "None"
+ },
+ "1280_out_heading": {
+  "pass": true,
+  "info": "{'mark': {'text': 'knock knock', 'font': '\"Instrument Serif\"', 'size': '20px', 'underline': 'none', 'x': 130}, 'how': {'text': 'how to use', 'font': '\"DM Mono\"', 'size': '14px', 'underline': 'underline', 'x': 954}, 'mine': None, 'h1': {'text': 'Make your own invitations and RSVPs', 'font': '\"Instrum"
+ },
+ "1280_out_sheet_placed": {
+  "pass": true,
+  "info": "{'top': 56, 'bottom': 744, 'left': 330, 'right': 950, 'vh': 800, 'vw': 1280, 'steps': ['1  Pick an occasion  house party, birthday, Christmas, a wedding and more.', \"2  Choose a look  or upload up to 3 pictures you love and we'll paint one inspired by them.\", '3  Add the details  names, date, place "
+ },
+ "1280_out_four_steps_pictures": {
+  "pass": true,
+  "info": "['1  Pick an occasion  house party, birthday, Christmas, a wedding and more.', \"2  Choose a look  or upload up to 3 pictures you love and we'll paint one inspired by them.\", '3  Add the details  names, date, place on Google Maps, and a song from YouTube, Spotify or Apple Music.', '4  Share the link "
+ },
+ "1280_out_close_button": {
+  "pass": true,
+  "info": ""
+ },
+ "1280_out_start_making_scrolls": {
+  "pass": true,
+  "info": "grid top 56 page at bottom True"
+ },
+ "1280_in_header": {
+  "pass": true,
+  "info": "{'mark': {'text': 'knock knock', 'font': '\"Instrument Serif\"', 'size': '20px', 'underline': 'none', 'x': 130}, 'how': {'text': 'how to use', 'font': '\"DM Mono\"', 'size': '14px', 'underline': 'underline', 'x': 921}, 'mine': {'text': 'my invites', 'font': '\"DM Mono\"', 'size': '14px', 'underline': 'und"
+ },
+ "1280_in_my_invites": {
+  "pass": true,
+  "info": "{'text': 'my invites', 'font': '\"DM Mono\"', 'size': '14px', 'underline': 'underline', 'x': 1021}"
+ },
+ "1280_in_heading": {
+  "pass": true,
+  "info": "{'mark': {'text': 'knock knock', 'font': '\"Instrument Serif\"', 'size': '20px', 'underline': 'none', 'x': 130}, 'how': {'text': 'how to use', 'font': '\"DM Mono\"', 'size': '14px', 'underline': 'underline', 'x': 921}, 'mine': {'text': 'my invites', 'font': '\"DM Mono\"', 'size': '14px', 'underline': 'und"
+ }
+}

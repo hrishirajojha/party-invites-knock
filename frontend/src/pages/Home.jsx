@@ -34,8 +34,9 @@ export default function HomePage() {
   const { occasions } = useLiveOccasions();
   return (
     <main className="maker maker-looks home fade-in">
-      <MakerTop />
-      <h1 className="headline">What are we <em>celebrating?</em></h1>
+      <MakerTop home />
+      <h1 className="headline" data-testid="home-heading">Make your own invitations and RSVPs</h1>
+      <p className="home-lede" data-testid="home-lede">Pick an occasion, make it yours, and share one link. Guests reply right on the invite.</p>
       <div className="oc-grid">
         {occasions.map((o, i) => <OccasionCard key={o.id} o={o} i={i} thumb={thumbs[o.id]} />)}
       </div>
