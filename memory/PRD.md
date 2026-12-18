@@ -354,3 +354,9 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Frontend: /make/:occ/:tpl?edit=<id> (EditorPage wrapper loads /manage/{id}; headline "Edit your invite", button "save changes"). "change look" goes to /make/:occ?edit=<id> (no tabs or occasion pills) and the tiles add &from=look, so the typed changes come back. The party and party-list queries are refreshed after saving. Edit links are on /parties rows (party-edit-N) and the party page (party-edit).
 - Tests: tests/e2e/iter50_edit_invite.py (12/12), iter51_edit_invite_ui.py; report iteration_34.
 - Known: guests who only said "maybe" can't give an email (the email box needs a claim), so they get no change email unless they gave one earlier.
+
+## Dec 2026 — Home occasion cards
+- Each card has its own paper colour and a fine SVG grain (.home .oc-<id> --oc-bg/--oc-ink). Cream text on pine and red; all text at least 7:1 contrast.
+- The opening photo sits in front (60% of a 40%-wide art column on laptops, 42% on phones), with two approved looks of the occasion fanned behind at -8°/+6° (Home.jsx Fan).
+- components/home/OpeningPeek.jsx: a 1 s silent peek built from the opening's own image pair and text_areas crops (door swing, cake crossfade, gift lid/bow, blanket corner, doors part with marigold tint, envelope flap, cork). It plays on hover where the device can hover, or once in view on phones, and not at all with reduce motion.
+- Review: /review/home-cards/ (first-screen-390/1280, all-cards, peeks-hover-1280.webm, peeks-scroll-390.webm, peeks-mid-frames.jpg).

@@ -1,36 +1,44 @@
-import { useState } from "react";
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { MAKER } from "@/constants/testIds";
 import { MakerTop } from "@/components/maker/MakerTop";
-import { useLiveOccasions, useOpeningThumbs } from "@/lib/queries";
+import { useHomeOpenings, useLiveOccasions, useTemplates } from "@/lib/queries";
 import { artUrl } from "@/lib/api";
+import { OpeningPeek } from "@/components/home/OpeningPeek";
 
-// the thumbnail slot shows only once its image has loaded; until then (or if it fails) the text takes the full width
-const Thumb = ({ src, shown, onShown }) => (
-  <span className="oc-thumb" style={shown ? undefined : { display: "none" }}>
-    <img src={src} alt="" onLoad={() => onShown(true)} onError={() => onShown(false)} /></span>
-);
+// two of the occasion's approved looks, lying fanned behind the opening photo
+const Fan = ({ occasion, group }) => {
+  const { data } = useTemplates(occasion, occasion === "seasonal_party" ? { group, enabled: !!group } : {});
+  const two = (data || []).filter((t) => t.thumb_url).slice(0, 2);
+  return two.map((t, i) => <img key={t.id} className={`oc-fan oc-fan-${i}`} src={artUrl(t.thumb_url)} alt="" loading="lazy" decoding="async" />);
+};
 
-const CardBody = ({ o, thumb, shown, onShown }) => (
+const CardBody = ({ o, opening, kind, card }) => (
   <>
     <div className="oc-text">
       <span className="oc-label">{o.label}</span>
       <span className="oc-opens">{o.opens}</span>
       <span className="mono-label" data-testid={MAKER.occasionStatus(o.id)}>{o.live ? "start here" : "coming soon"}</span>
     </div>
-    {thumb && <Thumb src={thumb} shown={shown} onShown={onShown} />}
+    {opening?.image_url && (
+      <span className="oc-art" aria-hidden="true">
+        <Fan occasion={o.id} group={kind} />
+        <span className="oc-thumb"><OpeningPeek o={opening} card={card} /></span>
+      </span>
+    )}
   </>
 );
 
-const OccasionCard = ({ o, i, thumb }) => {
-  const [shown, setShown] = useState(false);
-  const props = { className: `oc-card ${o.live ? "is-live" : "is-soon"} ${shown ? "" : "no-thumb"} rise`, style: { animationDelay: `${i * 70}ms` }, "data-testid": MAKER.occasionCard(o.id) };
-  const body = <CardBody o={o} thumb={thumb && artUrl(thumb)} shown={shown} onShown={setShown} />;
+const OccasionCard = ({ o, i, opening, kind }) => {
+  const card = useRef(null);
+  const props = { ref: card, className: `oc-card oc-${o.id} ${o.live ? "is-live" : "is-soon"} ${opening?.image_url ? "" : "no-thumb"} rise`,
+    style: { animationDelay: `${i * 70}ms` }, "data-testid": MAKER.occasionCard(o.id) };
+  const body = <CardBody o={o} opening={opening} kind={kind} card={card} />;
   return o.live ? <Link to={`/make/${o.id}`} {...props}>{body}</Link> : <div {...props} aria-disabled="true">{body}</div>;
 };
 
 export default function HomePage() {
-  const thumbs = useOpeningThumbs();
+  const { openings, kind } = useHomeOpenings();
   const { occasions } = useLiveOccasions();
   return (
     <main className="maker maker-looks home fade-in">
@@ -38,7 +46,7 @@ export default function HomePage() {
       <h1 className="headline" data-testid="home-heading">Make your own invitations and RSVPs</h1>
       <p className="home-lede" data-testid="home-lede">Pick an occasion, make it yours, and share one link. Guests reply right on the invite.</p>
       <div className="oc-grid">
-        {occasions.map((o, i) => <OccasionCard key={o.id} o={o} i={i} thumb={thumbs[o.id]} />)}
+        {occasions.map((o, i) => <OccasionCard key={o.id} o={o} i={i} opening={openings[o.id]} kind={kind} />)}
       </div>
     </main>
   );

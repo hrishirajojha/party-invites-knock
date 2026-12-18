@@ -131,7 +131,7 @@ body { font: var(--f-body); background: var(--paper); color: var(--ink); }
   border: var(--line); border-radius: 18px; color: var(--ink); text-decoration: none; background: var(--card);
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
-.oc-card.is-live:hover { background: var(--gold); transform: translateY(-2px); }
+.oc-card.is-live:hover { transform: translateY(-2px); }
 .oc-card.is-soon { opacity: 0.55; border-style: dashed; }
 .oc-text { display: grid; gap: 0.4rem; align-content: start; }
 .oc-label { font: var(--f-heading); }
@@ -534,19 +534,72 @@ body { font: var(--f-body); background: var(--paper); color: var(--ink); }
 .host-dropdown-item { font: var(--f-label); letter-spacing: 0.02em; min-height: 40px; cursor: pointer; }
 
 /* home: six occasions, one layout: text left, a 9:16 thumbnail right inside the card; rows share the taller card's height */
-.home { padding-bottom: 2rem; --thumb: 66px; --pad: 1rem; }
+.home { padding-bottom: 2rem; --art: 42%; --pad: 1rem; }
 .home .oc-grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 0.75rem; margin-top: 1.75rem; }
-.home .oc-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--pad); position: relative;
-  padding: var(--pad); min-height: calc(var(--thumb) * 16 / 9 * 1.5); border-radius: 16px; overflow: hidden; }
+.home .oc-card { display: grid; grid-template-columns: minmax(0, 1fr) var(--art); align-items: center; gap: var(--pad); position: relative;
+  padding: var(--pad); border-radius: 16px; overflow: hidden; }
 .home .oc-card.no-thumb { grid-template-columns: minmax(0, 1fr); }
 .home .oc-text { display: flex; flex-direction: column; gap: 0.3rem; align-self: stretch; justify-content: center; min-width: 0; }
 .home .oc-label { line-height: 1.05; padding-right: 0; overflow-wrap: anywhere; }
 .home .oc-opens { line-height: 1.22; max-width: none; overflow-wrap: break-word; }
 .home .oc-text .mono-label { margin-top: 0.6rem; }
-.home .oc-thumb { position: static; width: var(--thumb); height: auto; aspect-ratio: 9 / 16; overflow: hidden; display: block; border-radius: 8px; }
-.home .oc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* the opening photo in front, two of the occasion's looks fanned behind it like invites on a table */
+.home .oc-art { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; }
+.home .oc-thumb { position: absolute; left: 50%; top: 50%; width: 60%; aspect-ratio: 9 / 16; transform: translate(-50%, -50%); z-index: 2;
+  overflow: hidden; display: block; border: var(--line); border-radius: 8px; box-shadow: 0 6px 16px rgba(21, 19, 15, 0.22); }
+.oc-fan { position: absolute; top: 50%; width: 46%; aspect-ratio: 9 / 16; object-fit: cover; border: 1px solid rgba(21, 19, 15, 0.55); border-radius: 6px;
+  box-shadow: 0 5px 14px rgba(21, 19, 15, 0.2); background: var(--card); }
+.oc-fan-0 { left: 2%; transform: translateY(-52%) rotate(-8deg); }
+.oc-fan-1 { right: 2%; transform: translateY(-48%) rotate(6deg); }
+/* each occasion's own paper, with a fine grain */
+.home .oc-card { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: var(--grain); background-color: var(--oc-bg, var(--card)); color: var(--oc-ink, var(--ink)); }
+.home .oc-card .mono-label, .home .oc-card .oc-opens { color: var(--oc-ink, var(--ink)); }
+.home .oc-birthday { --oc-bg: #F2D5D1; }
+.home .oc-seasonal_party { --oc-bg: #1F4636; --oc-ink: #F4EFE4; }
+.home .oc-house_party { --oc-bg: #8B2A22; --oc-ink: #F4EFE4; }
+.home .oc-outdoor_party { --oc-bg: #CBD9C2; }
+.home .oc-indian_wedding { --oc-bg: #EDB04A; }
+.home .oc-us_wedding { --oc-bg: #F6EEDB; }
+/* the one-second peek of each opening: silent, gentle, back where it started */
+.pk { position: absolute; inset: 0; display: block; overflow: hidden; perspective: 520px; }
+.pk i { position: absolute; display: block; background-repeat: no-repeat; }
+.pk-photo { inset: 0; background-size: cover; background-position: center; }
+.pk-under { opacity: 0; }
+.pk-piece { backface-visibility: hidden; transform-style: preserve-3d; }
+.pk.is-peek .pk-under { animation: pk-show 1s ease-in-out; }
+.pk.is-peek .pk-piece { animation: 1s cubic-bezier(0.45, 0, 0.55, 1) both; }
+.fx-door .pk-under { filter: sepia(0.35) saturate(1.2) brightness(1.12); }
+.pk-door.hinge-l { transform-origin: 0% 50%; --a: -15deg; }
+.pk-door.hinge-r { transform-origin: 100% 50%; --a: 15deg; }
+.pk.is-peek .pk-door { animation-name: pk-swing; }
+.pk-marigold { filter: sepia(0.6) saturate(1.6) hue-rotate(-12deg) brightness(1.1); }
+.pk.is-peek .pk-leaf-l { animation-name: pk-part-l; }
+.pk.is-peek .pk-leaf-r { animation-name: pk-part-r; }
+.pk-out { opacity: 0; }
+.pk.is-peek .pk-out { animation-name: pk-out; }
+.fx-gift .pk-glow { filter: brightness(1.15) sepia(0.2); }
+.pk.is-peek .pk-lid { animation-name: pk-lid; }
+.pk-bow { transform-origin: 50% 70%; }
+.pk.is-peek .pk-bow { animation-name: pk-bow; }
+.pk-corner { transform-origin: 0% 0%; }
+.pk.is-peek .pk-corner { animation-name: pk-corner; }
+.pk-flap { transform-origin: 50% 100%; }
+.pk.is-peek .pk-flap { animation-name: pk-flap; }
+.pk.is-peek .pk-cork { animation-name: pk-cork; }
+@keyframes pk-show { 0%, 100% { opacity: 0; } 35%, 65% { opacity: 1; } }
+@keyframes pk-swing { 0%, 100% { transform: rotateY(0); } 40%, 60% { transform: rotateY(var(--a)); } }
+@keyframes pk-part-l { 0%, 100% { transform: translateX(0); } 40%, 60% { transform: translateX(-7%); } }
+@keyframes pk-part-r { 0%, 100% { transform: translateX(0); } 40%, 60% { transform: translateX(7%); } }
+@keyframes pk-out { 0%, 100% { opacity: 0; } 35%, 60% { opacity: 1; } }
+@keyframes pk-lid { 0%, 100% { transform: translateY(0); } 40%, 60% { transform: translateY(-7%); } }
+@keyframes pk-bow { 0%, 100% { transform: translateY(0) scale(1); } 40%, 60% { transform: translateY(-3%) scale(1.04, 0.97); } }
+@keyframes pk-corner { 0%, 100% { transform: rotate3d(1, -1, 0, 0deg); } 40%, 60% { transform: rotate3d(1, -1, 0, 34deg); } }
+@keyframes pk-flap { 0%, 100% { transform: rotateX(0); } 40%, 60% { transform: rotateX(24deg); } }
+@keyframes pk-cork { 0%, 100% { transform: translateY(0); } 40%, 60% { transform: translateY(-10%); } }
+@media (prefers-reduced-motion: reduce) { .pk.is-peek .pk-piece, .pk.is-peek .pk-under { animation: none; } }
 @media (min-width: 768px) {
-  .home { --thumb: 84px; --pad: 1.5rem; }
+  .home { --art: 40%; --pad: 1.5rem; }
   .home .headline { margin-top: 0.25rem; }
   .home .oc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 2rem; }
   .home .oc-card { border-radius: 20px; }
