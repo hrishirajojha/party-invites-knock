@@ -713,7 +713,9 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .cake-smoke i { position: absolute; left: -0.35rem; top: -0.9rem; width: 0.7rem; height: 1.8rem; border-radius: 50%; opacity: 0;
   background: radial-gradient(ellipse, rgba(225, 222, 216, 0.5), rgba(225, 222, 216, 0) 70%); filter: blur(3px); }
 .is-blowing .cake-patch, .is-out .cake-patch, .is-enter .cake-patch { opacity: 1; }
-.is-blowing .cake-glow, .is-out .cake-glow, .is-enter .cake-glow { opacity: 0; animation: none; }
+.is-blowing .cake-glow { animation: glow-out 0.11s ease var(--d) both; }
+.is-out .cake-glow, .is-enter .cake-glow { opacity: 0; animation: none; }
+@keyframes glow-out { from { opacity: 0.85; transform: scale(1.02, 1.05); } to { opacity: 0; transform: scale(0.8, 0.6) translateY(4%); } }
 .is-blowing .cake-smoke i, .is-out .cake-smoke i { animation: smoke 1.5s ease-out forwards; animation-delay: calc(var(--d) + 80ms); }
 .cake-smoke i:nth-child(2) { animation-delay: calc(var(--d) + 220ms) !important; margin-left: 0.2rem; }
 .cake-smoke i:nth-child(3) { animation-delay: calc(var(--d) + 380ms) !important; margin-left: -0.25rem; }
@@ -727,7 +729,8 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .is-out .cake-light { opacity: 0.22; }
 .is-enter .cake-light { opacity: 0.1; }
 .cake-hint { position: absolute; left: 0; right: 0; bottom: 1.25rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; transition: opacity 0.3s ease; }
-.cake-hint .door-hint { position: static; transform: none; }
+.cake-hint { padding: 0 1rem; }
+.cake-hint .door-hint { position: static; transform: none; width: auto; max-width: 100%; text-align: center; line-height: 1.35; border-radius: 14px; }
 .cake-hint.is-gone { opacity: 0; pointer-events: none; }
 .cake-mic { min-height: 36px; padding: 0 0.8rem; border: 0; border-radius: 999px; background: rgba(21, 19, 15, 0.55); color: #F4EFE4;
   font: 500 0.75rem/1 "DM Mono", monospace; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

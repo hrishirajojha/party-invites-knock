@@ -453,7 +453,7 @@ def _footer(draw, W, H):
     draw.text((W / 2, y0 + ph / 2), text, font=font, fill=(21, 19, 15), anchor="mm")
 
 
-def _qr(draw, img, url: str, palette: list[str], areas: list[dict], W: int, H: int) -> None:
+def _qr(draw, img, url: str, palette: list[str], areas: list[dict], W: int, H: int, song: bool = True) -> None:
     import qrcode
     dark = min(palette + ["#15130F"], key=lambda c: _lum(c))
     light = max(palette + ["#F4EFE4"], key=lambda c: _lum(c))
@@ -464,7 +464,7 @@ def _qr(draw, img, url: str, palette: list[str], areas: list[dict], W: int, H: i
     q.make(fit=True)
     code = q.make_image(fill_color=_hex(dark), back_color=_hex(light)).convert("RGB").resize((190, 190), Image.NEAREST)
     font = font_for("DM Mono", "scan", 17)
-    lines = ["scan to RSVP and", "hear the song"]
+    lines = ["scan to RSVP and", "hear the song"] if song else ["scan to open", "and RSVP"]
     pw, ph, pad = 230, 190 + 64, 20
     y0 = H - 110 - ph
     def overlap_at(x0, y0):
@@ -506,7 +506,7 @@ def render_tall(art: bytes, template: dict, variant: int, content: dict,
         draw = ImageDraw.Draw(img)
     _footer(draw, 1080, 1920)
     if qr_url:
-        _qr(draw, img, qr_url, palette or [], drawn, 1080, 1920)
+        _qr(draw, img, qr_url, palette or [], drawn, 1080, 1920, content.get("song", True))
     out = io.BytesIO()
     img.save(out, "JPEG", quality=90)
     return out.getvalue()

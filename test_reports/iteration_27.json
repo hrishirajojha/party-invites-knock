@@ -1,0 +1,40 @@
+{
+  "summary": "Birthday occasion tested end to end (backend + UI at 390x844 and 1280x800). All requested items pass. Temporary approvals (bd-candle-glow, open-birthday-cake-48d5611b) were made, used for the full flow, then reverted; GET /api/studio/templates confirms no birthday item approved, /api/openings?occasion=birthday = [], approved_looks.json has no birthday ids. Measured flame-out: first flame starts on input, last flame fully out 482-484 ms later (5 flames, 100 ms apart, each 110 ms fade).",
+  "results_per_item": {
+    "home_grid_and_coming_soon": "PASS - 390 & 1280: 2 cols x 3 rows, order Birthday, Seasonal / House, Outdoor / Indian wedding, US wedding; Birthday line 'blow out the candles to open'; closed: DIV + 'coming soon'; /make/birthday redirects to /. With the cake approved: <a> + 'start here'.",
+    "picklook_house_outdoor": "PASS - no 'any party'/'birthday' theme pills (the only 'birthday' pill is the occasion link pill-row); house 5 looks and outdoor 7 looks, none bd-*.",
+    "studio": "PASS - Birthday section has all 6 bd-* looks (kids-pop/evening-glam/soft-pastel approved=false); Birthday opening section has studio-cake-lit-input, studio-cake-out-input, studio-cake-send; test cake shows 5 dots; 'try the cake' dialog goes lit -> blowing -> out -> enter on tap.",
+    "temporary_approvals": "PASS - approved via PATCH, then reverted both; checked by GET afterwards.",
+    "host_flow": "PASS - Birthday card live, only Candle glow offered, style label 'whose birthday' with placeholder 'Riya', 'turning (optional)', field-show-age on by default, preview 'Riya turns 25' on / 'Riya' off, all 4 gifts pills, own-words text field shows and hides, invite 2HaWVJ9 made with when/where/plus-ones 2/bring list.",
+    "guest_opening": "PASS at 390 and 1280 - lit cake full screen (390x844; 450x800 phone column on desktop), hint + 'or blow into your phone' link, getUserMedia called 0 times on load, tap and swipe-up both open it, swipe-down does not, flames go out left to right (starts 104/203/303/403/503 ms, last out at 586 ms counting ~100 ms Playwright input lag; 482 ms from first flame), invite heading 'Riya turns 25'. Mic link: exactly 1 getUserMedia call, headless denies -> 'no microphone, tap the cake instead', cake stays lit.",
+    "guest_details": "PASS - guest-gifts 'no gifts please'; note placeholder 'leave a birthday wish (optional)'; after RSVP with a note, notes wall reads 'birthday wishes'; /api/s/<id> <title> and og:title 'Riya turns 25'; downloaded image shows 'Riya turns 25'.",
+    "regression": "PASS - house party guest page shows the red door + 'ring the bell to come in' and opens; outdoor invite opens; both keep 'leave a one-line note (optional)' and show no gifts row.",
+    "backend": "PASS - look approved but no cake -> 400 'This occasion isn't open yet'; nothing approved -> 400 'That look isn't available'; turning 0 / 121 -> 422; house_party and outdoor_party invites drop turning/gifts; unapproved bd-kids-pop -> 400; no token -> 401."
+  },
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Guest cake 390x844", "issues": ["The hint 'tap the cake or swipe up to blow out the candles' runs to both screen edges with no side padding (one line, 0-390 px). Add horizontal padding or let it wrap."]},
+      {"screen": "Downloaded invite image", "issues": ["The QR label says 'scan to RSVP and hear the song' on an invite with no song (seen on the birthday invite; may affect other occasions too)."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/e2e/test_birthday_backend.py", "/app/tests/e2e/bd_flow.py", "/app/tests/e2e/bd_ui_closed.py", "/app/tests/e2e/bd_regression.py", "/app/tests/e2e/bd_toggle.py", "/app/tests/e2e/bd_state.py", "/app/tests/e2e/bd_helpers.py", "/app/test_reports/pytest/birthday_backend.xml"],
+  "action_items": [
+    "Optional: pad or wrap the cake hint text at 390 px.",
+    "Optional: change the QR label on the downloaded image when the invite has no song.",
+    "Note: flame-out is 482 ms, only 18 ms under the 0.5 s limit. If any OUT_SPAN/patch fade change is planned, keep OUT_SPAN + 110 ms under 500."
+  ],
+  "critical_code_review_comments": [
+    "CakeOpening: when blowing starts, .cake-glow loses its flicker animation, so it can snap to opacity 1 / scale 1 for up to --d ms before it fades. Side flames can flash for a moment. Fix: give .cake-glow a set base opacity, or fade it out in a keyframe.",
+    "CakeOpening up(): any pointer-up with less than 30 px downward travel counts as a blow, so a sideways drag also blows. This is harmless and fits 'tap'.",
+    "The cake hint overlay (.cake-hint) sits over the bottom of the cake. Taps on the hint text don't reach the stage, so they don't blow the candles."
+  ],
+  "updated_files": ["/app/tests/e2e/bd_helpers.py", "/app/tests/e2e/bd_state.py", "/app/tests/e2e/bd_toggle.py", "/app/tests/e2e/test_birthday_backend.py", "/app/tests/e2e/bd_ui_closed.py", "/app/tests/e2e/bd_flow.py", "/app/tests/e2e/bd_regression.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "Invites owned by Host A (asha+clerk_test): kleEywD and mShkJT7 (TEST_House), 6tPsqja and Wygu31z (TEST_Riya), 2HaWVJ9 (title 'Riya' so the heading reads 'Riya turns 25'), lAhVCoJ (TEST_Picnic). RSVPs TEST_Guest64818390 and TEST_Guest648181280 on 2HaWVJ9. There is no delete route, so these stay. Studio approvals were changed for a short time and then reverted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Birthday stays hidden until a kind=opening, occasion=birthday template is approved. To test it, run python3 /app/tests/e2e/bd_toggle.py look_on, then cake_on, then python3 bd_flow.py, and always finish with bd_toggle.py revert. test_birthday_backend.py takes BD_PHASE=closed|open. bd_ui_closed.py 'open' reports false FAILs on picklook theme pills, because it counts the 'birthday' occasion link pill. Nothing was published."
+}

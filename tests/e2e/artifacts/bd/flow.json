@@ -1,0 +1,249 @@
+{
+ "home_birthday_card_is_link": {
+  "ok": true,
+  "info": ""
+ },
+ "birthday_picklook_only_candle_glow": {
+  "ok": true,
+  "info": "['look-tile-bd-candle-glow']"
+ },
+ "style_label_whose_birthday": {
+  "ok": true,
+  "info": "label='whose birthday' placeholder='Riya'"
+ },
+ "details_turning_optional_label": {
+  "ok": true,
+  "info": ""
+ },
+ "details_name_field_shows_riya": {
+  "ok": true,
+  "info": ""
+ },
+ "show_age_switch_default_on": {
+  "ok": true,
+  "info": ""
+ },
+ "preview_heading_on": {
+  "ok": true,
+  "info": "Riya turns 25 Cake at eight, dancing after THE DAY \u00b7 THE TIME"
+ },
+ "preview_heading_off": {
+  "ok": true,
+  "info": "Riya Cake at eight, dancing after THE DAY \u00b7 THE TIME"
+ },
+ "show_age_switch_back_on": {
+  "ok": true,
+  "info": ""
+ },
+ "gifts_pill_none": {
+  "ok": true,
+  "info": ""
+ },
+ "gifts_pill_no gifts please": {
+  "ok": true,
+  "info": ""
+ },
+ "gifts_pill_gifts welcome": {
+  "ok": true,
+  "info": ""
+ },
+ "gifts_pill_own": {
+  "ok": true,
+  "info": ""
+ },
+ "gifts_own_text_input": {
+  "ok": true,
+  "info": ""
+ },
+ "gifts_own_text_hidden_after_pill": {
+  "ok": true,
+  "info": ""
+ },
+ "gifts_pill_pressed": {
+  "ok": true,
+  "info": ""
+ },
+ "invite_created": {
+  "ok": true,
+  "info": "2HaWVJ9"
+ },
+ "invite_id": "2HaWVJ9",
+ "download_image": {
+  "ok": true,
+  "info": "425717B download=''"
+ },
+ "share_page_title": {
+  "ok": true,
+  "info": "[('Riya turns 25', ''), ('', 'Riya turns 25')]"
+ },
+ "api_payload": {
+  "ok": true,
+  "info": "title=Riya turns 25 gifts=no gifts please turning=25 bring=[{'item': 'candles', 'claimed_by': None}, {'item': 'balloons', 'claimed_by': None}]"
+ },
+ "guest_390_tap_fullscreen_lit": {
+  "ok": true,
+  "info": "box={'x': 0, 'y': 0, 'width': 390, 'height': 844} viewport=390x844 stage=lit"
+ },
+ "guest_390_tap_hint_and_mic": {
+  "ok": true,
+  "info": "'tap the cake or swipe up to blow out the candles' / 'or blow into your phone'"
+ },
+ "guest_390_tap_flames_count": {
+  "ok": true,
+  "info": "5"
+ },
+ "guest_390_tap_no_mic_request_on_load": {
+  "ok": true,
+  "info": "getUserMedia calls=0"
+ },
+ "guest_390_tap_mic_permission_state": "prompt",
+ "guest_390_tap_flames_left_to_right": {
+  "ok": true,
+  "info": "starts=[104, 203, 303, 403, 503] dones=[186, 286, 386, 486, 586]"
+ },
+ "guest_390_tap_flameout_under_500ms": {
+  "ok": true,
+  "info": "first-start->last-out=482ms (from input: 586ms)"
+ },
+ "guest_390_tap_invite_opens_heading": {
+  "ok": true,
+  "info": "Riya turns 25 | Cake at eight, dancing | after | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHE"
+ },
+ "guest_390_tap_gifts_row": {
+  "ok": true,
+  "info": "gifts | no gifts please"
+ },
+ "guest_390_tap_note_placeholder": {
+  "ok": true,
+  "info": "leave a birthday wish (optional)"
+ },
+ "guest_390_tap_wishes_wall": {
+  "ok": true,
+  "info": "birthday wishes | \u201chappy birthday Riya!\u201d | \u2014 TEST_Guest64818390"
+ },
+ "guest_390_swipe_up_no_mic_request_on_load": {
+  "ok": true,
+  "info": "getUserMedia calls=0"
+ },
+ "guest_390_swipe_up_mic_permission_state": "prompt",
+ "guest_390_swipe_up_flames_left_to_right": {
+  "ok": true,
+  "info": "starts=[267, 367, 467, 567, 667] dones=[351, 450, 551, 651, 750]"
+ },
+ "guest_390_swipe_up_flameout_under_500ms": {
+  "ok": true,
+  "info": "first-start->last-out=483ms (from input: 750ms)"
+ },
+ "guest_390_swipe_up_invite_opens_heading": {
+  "ok": true,
+  "info": "Riya turns 25 | Cake at eight, dancing | after | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHE"
+ },
+ "guest_390_swipe_down_no_mic_request_on_load": {
+  "ok": true,
+  "info": "getUserMedia calls=0"
+ },
+ "guest_390_swipe_down_mic_permission_state": "prompt",
+ "guest_390_swipe_down_does_not_open": {
+  "ok": true,
+  "info": "lit"
+ },
+ "mic_390_none_before_tap": {
+  "ok": true,
+  "info": ""
+ },
+ "mic_390_one_call_after_tap": {
+  "ok": true,
+  "info": "calls=1"
+ },
+ "mic_390_denied_text_or_listening": {
+  "ok": true,
+  "info": "mic='no microphone, tap the cake instead' hint='tap the cake or swipe up to blow out the candles'"
+ },
+ "mic_390_tap_does_not_blow": {
+  "ok": true,
+  "info": "lit"
+ },
+ "guest_1280_tap_fullscreen_lit": {
+  "ok": true,
+  "info": "box={'x': 415, 'y': 0, 'width': 450, 'height': 800} viewport=1280x800 stage=lit"
+ },
+ "guest_1280_tap_hint_and_mic": {
+  "ok": true,
+  "info": "'tap the cake or swipe up to blow out the candles' / 'or blow into your phone'"
+ },
+ "guest_1280_tap_flames_count": {
+  "ok": true,
+  "info": "5"
+ },
+ "guest_1280_tap_no_mic_request_on_load": {
+  "ok": true,
+  "info": "getUserMedia calls=0"
+ },
+ "guest_1280_tap_mic_permission_state": "prompt",
+ "guest_1280_tap_flames_left_to_right": {
+  "ok": true,
+  "info": "starts=[125, 225, 325, 425, 525] dones=[208, 308, 408, 508, 608]"
+ },
+ "guest_1280_tap_flameout_under_500ms": {
+  "ok": true,
+  "info": "first-start->last-out=483ms (from input: 608ms)"
+ },
+ "guest_1280_tap_invite_opens_heading": {
+  "ok": true,
+  "info": "Riya turns 25 | Cake at eight, dancing | after | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHE"
+ },
+ "guest_1280_tap_gifts_row": {
+  "ok": true,
+  "info": "gifts | no gifts please"
+ },
+ "guest_1280_tap_note_placeholder": {
+  "ok": true,
+  "info": "leave a birthday wish (optional)"
+ },
+ "guest_1280_tap_wishes_wall": {
+  "ok": true,
+  "info": "birthday wishes | \u201chappy birthday Riya!\u201d | \u2014 TEST_Guest64818390 | \u201chappy birthday Riya!\u201d | \u2014 TEST_Guest648181280"
+ },
+ "guest_1280_swipe_up_no_mic_request_on_load": {
+  "ok": true,
+  "info": "getUserMedia calls=0"
+ },
+ "guest_1280_swipe_up_mic_permission_state": "prompt",
+ "guest_1280_swipe_up_flames_left_to_right": {
+  "ok": true,
+  "info": "starts=[270, 370, 471, 571, 671] dones=[354, 454, 554, 655, 754]"
+ },
+ "guest_1280_swipe_up_flameout_under_500ms": {
+  "ok": true,
+  "info": "first-start->last-out=484ms (from input: 754ms)"
+ },
+ "guest_1280_swipe_up_invite_opens_heading": {
+  "ok": true,
+  "info": "Riya turns 25 | Cake at eight, dancing | after | SAT 26 DEC \u00b7 8 PM | ADDRESS UNLOCKS WHE"
+ },
+ "guest_1280_swipe_down_no_mic_request_on_load": {
+  "ok": true,
+  "info": "getUserMedia calls=0"
+ },
+ "guest_1280_swipe_down_mic_permission_state": "prompt",
+ "guest_1280_swipe_down_does_not_open": {
+  "ok": true,
+  "info": "lit"
+ },
+ "mic_1280_none_before_tap": {
+  "ok": true,
+  "info": ""
+ },
+ "mic_1280_one_call_after_tap": {
+  "ok": true,
+  "info": "calls=1"
+ },
+ "mic_1280_denied_text_or_listening": {
+  "ok": true,
+  "info": "mic='no microphone, tap the cake instead' hint='tap the cake or swipe up to blow out the candles'"
+ },
+ "mic_1280_tap_does_not_blow": {
+  "ok": true,
+  "info": "lit"
+ }
+}

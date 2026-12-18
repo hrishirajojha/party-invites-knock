@@ -563,7 +563,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         return f"og2-{inv.id}-{t['image_version']}.jpg"
 
     def tall_key(inv: Invite, t: dict, qr: int) -> str:
-        return f"tall3-{inv.id}-{t['image_version']}-qr{1 if qr else 0}.jpg"
+        return f"tall4-{inv.id}-{t['image_version']}-qr{1 if qr else 0}.jpg"
 
     async def og_bytes(inv: Invite, t: dict) -> bytes:
         async def make():
@@ -574,7 +574,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
 
     async def tall_bytes(inv: Invite, t: dict, base: str, qr: int) -> bytes:
         content = {"title": heading(inv.fields), "line": inv.fields.line,
-                   "when": format_when(inv.fields.when), "where": HIDDEN_WHERE}
+                   "when": format_when(inv.fields.when), "where": HIDDEN_WHERE, "song": bool(inv.song)}
 
         async def make():
             art = await load_art(t)

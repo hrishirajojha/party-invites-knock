@@ -1,0 +1,106 @@
+{
+ "home_390_order": {
+  "ok": true,
+  "info": "['birthday', 'seasonal_party', 'house_party', 'outdoor_party', 'indian_wedding', 'us_wedding']"
+ },
+ "home_390_2col_3rows": {
+  "ok": true,
+  "info": "[(20, 209), (201, 209), (20, 362), (201, 362), (20, 516), (201, 516)]"
+ },
+ "home_390_birthday_line": {
+  "ok": true,
+  "info": "Birthday | blow out the candles to open | coming soon"
+ },
+ "live_birthday": {
+  "390": "DIV",
+  "1280": "DIV"
+ },
+ "home_390_birthday_soon": {
+  "ok": true,
+  "info": "DIV"
+ },
+ "home_1280_order": {
+  "ok": true,
+  "info": "['birthday', 'seasonal_party', 'house_party', 'outdoor_party', 'indian_wedding', 'us_wedding']"
+ },
+ "home_1280_2col_3rows": {
+  "ok": true,
+  "info": "[(130, 209), (650, 209), (130, 360), (650, 360), (130, 511), (650, 511)]"
+ },
+ "home_1280_birthday_line": {
+  "ok": true,
+  "info": "Birthday | blow out the candles to open | coming soon"
+ },
+ "home_1280_birthday_soon": {
+  "ok": true,
+  "info": "DIV"
+ },
+ "make_birthday_redirects_home": {
+  "ok": true,
+  "info": "https://party-invites-knock--8az0eb0z.preview.emergentagent.com/"
+ },
+ "picklook_house_party_no_theme_pills": {
+  "ok": true,
+  "info": "['sign in', 'presets', 'my own inspiration', 'birthday \u00b7 soon', 'seasonal party', 'house party', 'outdoor party', 'indian wedding \u00b7 soon', 'us wedding \u00b7 soon']"
+ },
+ "picklook_house_party_no_bd_tiles": {
+  "ok": true,
+  "info": "5 tiles"
+ },
+ "picklook_outdoor_party_no_theme_pills": {
+  "ok": true,
+  "info": "['sign in', 'presets', 'my own inspiration', 'birthday \u00b7 soon', 'seasonal party', 'house party', 'outdoor party', 'indian wedding \u00b7 soon', 'us wedding \u00b7 soon']"
+ },
+ "picklook_outdoor_party_no_bd_tiles": {
+  "ok": true,
+  "info": "7 tiles"
+ },
+ "studio_has_birthday_sections": {
+  "ok": true,
+  "info": ""
+ },
+ "studio_look_bd-candle-glow": {
+  "ok": true,
+  "info": "16 nodes"
+ },
+ "studio_look_bd-balloon-bunch": {
+  "ok": true,
+  "info": "16 nodes"
+ },
+ "studio_look_bd-party-hat-collage": {
+  "ok": true,
+  "info": "16 nodes"
+ },
+ "studio_look_bd-kids-pop": {
+  "ok": true,
+  "info": "16 nodes"
+ },
+ "studio_look_bd-evening-glam": {
+  "ok": true,
+  "info": "16 nodes"
+ },
+ "studio_look_bd-soft-pastel": {
+  "ok": true,
+  "info": "16 nodes"
+ },
+ "studio_studio-cake-lit-input": {
+  "ok": true,
+  "info": ""
+ },
+ "studio_studio-cake-out-input": {
+  "ok": true,
+  "info": ""
+ },
+ "studio_studio-cake-send": {
+  "ok": true,
+  "info": ""
+ },
+ "studio_cake_5_dots": {
+  "ok": true,
+  "info": "5"
+ },
+ "studio_try_cake_stages": {
+  "ok": true,
+  "info": "['lit', 'blowing', 'out', 'enter']"
+ }
+}
