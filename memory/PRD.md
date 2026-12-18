@@ -232,3 +232,11 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Counts now: Birthday 9, Christmas 8 tiles (6 designs + 2 Pine and big tag versions), New Year 6. Approvals unchanged (30). Openings unchanged.
 - Fixes: Midnight sparklers already edge to edge (edge pixels checked); Pine and big tag 1/2 text areas widened to the tag interiors.
 - Contact sheet: /review/seasonal-birthday-new-looks.jpg.
+
+## 2026-12-18 Record card replaces the pinned mini player
+- No autoplay, nothing floats: GuestSong (PlaySong.jsx) renders only in its section under the invite as a pill record card in the look's colours:
+  spinning vinyl with the couple's initials (monogram "A&R") or the party's first letters, NOW PLAYING, cleaned title + artist/film + year (songMeta in lib/youtube.js), round accent play button.
+- Press play -> the 200x200 YouTube player slides out from behind the record; slides back on pause/end; clip window kept.
+- SongHint "♪ the couple's / party's song is below" at the top of the details, in flow, scrolls to the card.
+- Backend stores the YouTube channel as song.author (youtube_info returns 3 values). Year only appears when the YouTube title contains it.
+- Test /app/tests/e2e/iter37_record_card.py: wedding + house at 390/1280 all pass.

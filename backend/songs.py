@@ -75,15 +75,15 @@ def song_title(song: dict) -> Optional[str]:
         return None
 
 
-def youtube_info(song: dict) -> tuple[bool, Optional[str]]:
-    """(allowed on other sites, title). YouTube's oEmbed refuses videos whose owner turned off embedding."""
+def youtube_info(song: dict) -> tuple[bool, Optional[str], Optional[str]]:
+    """(allowed on other sites, title, channel). YouTube's oEmbed refuses videos whose owner turned off embedding."""
     try:
         r = requests.get("https://www.youtube.com/oembed", params={"url": song["url"], "format": "json"}, timeout=6)
     except requests.RequestException:
-        return True, None  # can't tell now; the player itself reports a refusal
+        return True, None, None  # can't tell now; the player itself reports a refusal
     if r.status_code in (401, 403):
-        return False, None
+        return False, None, None
     if not r.ok:
-        return False, None
-    title = (r.json().get("title") or "").strip()[:80] or None
-    return True, title
+        return False, None, None
+    j = r.json()
+    return True, (j.get("title") or "").strip()[:80] or None, (j.get("author_name") or "").strip()[:60] or None

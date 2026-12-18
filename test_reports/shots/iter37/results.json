@@ -1,0 +1,98 @@
+[
+ {
+  "invite": "SONGiw",
+  "kind": "wedding",
+  "width": 390,
+  "floating_elements": [],
+  "no_autoplay": true,
+  "hint_text": "♪ the couple's song is below",
+  "hint_in_flow": true,
+  "hint_scrolls_to_card": true,
+  "vinyl_label": "A&R",
+  "title": "Never Gonna Give You Up",
+  "by": "Rick Astley",
+  "video_hidden_before_play": true,
+  "after_press": "playing",
+  "started_at_s": "65.0",
+  "player_px": [
+   200,
+   200
+  ],
+  "player_fully_visible": true,
+  "record_spinning": true,
+  "after_pause": "paused",
+  "slid_back": true
+ },
+ {
+  "invite": "SONGiw",
+  "kind": "wedding",
+  "width": 1280,
+  "floating_elements": [],
+  "no_autoplay": true,
+  "hint_text": "♪ the couple's song is below",
+  "hint_in_flow": true,
+  "hint_scrolls_to_card": true,
+  "vinyl_label": "A&R",
+  "title": "Never Gonna Give You Up",
+  "by": "Rick Astley",
+  "video_hidden_before_play": true,
+  "after_press": "playing",
+  "started_at_s": "65.0",
+  "player_px": [
+   200,
+   200
+  ],
+  "player_fully_visible": true,
+  "record_spinning": true,
+  "after_pause": "paused",
+  "slid_back": true
+ },
+ {
+  "invite": "SONGhp",
+  "kind": "house",
+  "width": 390,
+  "floating_elements": [],
+  "no_autoplay": true,
+  "hint_text": "♪ the party's song is below",
+  "hint_in_flow": true,
+  "hint_scrolls_to_card": true,
+  "vinyl_label": "SC",
+  "title": "Never Gonna Give You Up",
+  "by": "Rick Astley",
+  "video_hidden_before_play": true,
+  "after_press": "playing",
+  "started_at_s": "65.0",
+  "player_px": [
+   200,
+   200
+  ],
+  "player_fully_visible": true,
+  "record_spinning": true,
+  "after_clip_end": "ended",
+  "slid_back": true
+ },
+ {
+  "invite": "SONGhp",
+  "kind": "house",
+  "width": 1280,
+  "floating_elements": [],
+  "no_autoplay": true,
+  "hint_text": "♪ the party's song is below",
+  "hint_in_flow": true,
+  "hint_scrolls_to_card": true,
+  "vinyl_label": "SC",
+  "title": "Never Gonna Give You Up",
+  "by": "Rick Astley",
+  "video_hidden_before_play": true,
+  "after_press": "playing",
+  "started_at_s": "65.0",
+  "player_px": [
+   200,
+   200
+  ],
+  "player_fully_visible": true,
+  "record_spinning": true,
+  "after_clip_end": "ended",
+  "slid_back": true
+ }
+]

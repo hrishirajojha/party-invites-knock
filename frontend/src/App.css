@@ -844,32 +844,16 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .wedding-event.is-on { background: rgba(255, 255, 255, 0.35); }
 .wedding-event-fields { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
 
-/* the song player: loaded with the page, pinned as a mini player from the opening tap, docked in its card later */
-.song-dock { z-index: 1; box-sizing: border-box; }
-.song-dock[data-mode="cued"] { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0.01; pointer-events: none; }
-.song-dock[data-mode="mini"] { position: fixed; z-index: 80; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
-  width: min(calc(100vw - 16px), 460px); padding: 10px 12px 12px; border-radius: 18px; background: var(--g-bg, #F4EFE4);
-  border: 2px solid var(--g-ink, #15130F); box-shadow: 0 10px 30px rgba(21, 19, 15, 0.28); animation: dock-in 0.35s ease both; }
-.song-dock[data-mode="mini"] .np-row { flex-wrap: nowrap; align-items: center; }
-.song-dock[data-mode="mini"] .yt-guest { width: 200px; min-width: 200px; height: 200px; }
-.song-dock[data-mode="mini"] .np-actions { min-width: 0; }
-.song-dock[data-mode="mini"] .np-btn { white-space: nowrap; }
-.song-dock[data-mode="mini"] .song-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.song-dock[data-mode="docked"] { position: absolute; }
-.song-slot { margin: 0; }
-@keyframes dock-in { from { opacity: 0.4; } to { opacity: 1; } }
-.np-pulse { animation: np-pulse 1.6s ease-in-out infinite; }
-@keyframes np-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(21, 19, 15, 0.35); } 50% { box-shadow: 0 0 0 9px rgba(21, 19, 15, 0); } }
-@media (prefers-reduced-motion: reduce) { .np-pulse, .song-dock[data-mode="mini"] { animation: none; } }
+
 .hint-card p + p { font: var(--f-body); }
 
 /* ---------- guest page below the invite: the look's own paper / ink / accent, nothing else ----------
    unselected = thin ink outline, ink text; selected and main buttons = accent fill with on-accent text (both checked 4.5:1) */
-:is(.g-sheet, .song-dock) { --ink: var(--g-ink); --paper: var(--g-bg); --card: var(--g-card); --line: 1.5px solid var(--g-ink); color: var(--g-ink); }
-:is(.g-sheet, .song-dock) .pill { background: transparent; color: var(--g-ink); border: 1.5px solid var(--g-ink); }
-:is(.g-sheet, .song-dock) .pill:hover:not(:disabled) { background: color-mix(in srgb, var(--g-ink) 10%, transparent); color: var(--g-ink); }
-:is(.g-sheet, .song-dock) :is(.pill-on, .pill-ink) { background: var(--g-accent); color: var(--g-on-accent); border-color: var(--g-accent); }
-:is(.g-sheet, .song-dock) :is(.pill-on, .pill-ink):hover:not(:disabled) { background: var(--g-accent); color: var(--g-on-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-accent) 40%, transparent); }
+.g-sheet { --ink: var(--g-ink); --paper: var(--g-bg); --card: var(--g-card); --line: 1.5px solid var(--g-ink); color: var(--g-ink); }
+.g-sheet .pill { background: transparent; color: var(--g-ink); border: 1.5px solid var(--g-ink); }
+.g-sheet .pill:hover:not(:disabled) { background: color-mix(in srgb, var(--g-ink) 10%, transparent); color: var(--g-ink); }
+.g-sheet :is(.pill-on, .pill-ink) { background: var(--g-accent); color: var(--g-on-accent); border-color: var(--g-accent); }
+.g-sheet :is(.pill-on, .pill-ink):hover:not(:disabled) { background: var(--g-accent); color: var(--g-on-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-accent) 40%, transparent); }
 .g-sheet .pill-on::before { content: ""; width: 14px; height: 14px; flex-shrink: 0; background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -880,6 +864,31 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .g-sheet .g-credit a { color: var(--g-ink); }
 .g-sheet .ans-in, .g-sheet .ans-maybe { background: var(--g-accent); color: var(--g-on-accent); border-color: var(--g-accent); }
 .g-sheet :is(.ink-input, .pill, .link-btn, .g-down, .g-map):focus-visible { outline: 2px solid var(--g-accent); outline-offset: 2px; }
-.song-dock .link-btn, .g-sheet .link-btn { color: var(--g-ink); text-decoration-color: var(--g-accent); }
-.song-dock[data-mode="mini"] { background: var(--g-card); }
+.g-sheet .link-btn { color: var(--g-ink); text-decoration-color: var(--g-accent); }
 .g-sheet .g-map { color: var(--g-ink); border-color: var(--g-ink); background: transparent; }
+
+/* ---------- the record card: lives only in its own section under the invite ---------- */
+.song-hint { justify-self: start; background: none; border: 0; padding: 0.25rem 0; font: var(--f-small); color: var(--g-ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--g-accent); text-underline-offset: 4px; }
+.record-card { display: grid; gap: 0; }
+.rc-pill { display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 12px; border-radius: 999px; background: var(--g-card); border: 1.5px solid var(--g-ink); position: relative; z-index: 2; }
+.rc-disc { flex: 0 0 auto; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center;
+  background: repeating-radial-gradient(circle at 50% 50%, #141210 0 2px, #26221e 2px 4px); box-shadow: inset 0 0 0 2px #0c0b0a; }
+.rc-disc.is-spinning { animation: rc-spin 2.4s linear infinite; }
+.rc-label { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--g-accent); color: var(--g-on-accent);
+  font: 500 12px/1 "DM Mono", "Tiro Devanagari Hindi", monospace; letter-spacing: 0.02em; box-shadow: 0 0 0 3px #0c0b0a; }
+.rc-meta { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.rc-meta .song-name { color: var(--g-ink); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.rc-by { margin: 0; font: var(--f-small); color: var(--g-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-play { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
+  background: var(--g-accent); color: var(--g-on-accent); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.rc-play:hover:not(:disabled) { transform: scale(1.06); box-shadow: 0 0 0 4px color-mix(in srgb, var(--g-accent) 35%, transparent); }
+.rc-play:focus-visible { outline: 2px solid var(--g-ink); outline-offset: 3px; }
+.rc-play:disabled { opacity: 0.6; cursor: default; }
+.rc-video { display: grid; justify-items: start; padding-left: 28px; height: 0; overflow: hidden; position: relative; z-index: 1;
+  transition: height 0.4s ease; }
+.rc-video .yt-guest { width: 200px; min-width: 200px; height: 200px; border-radius: 0 0 14px 14px; transform: translateY(-100%); transition: transform 0.4s ease; }
+.record-card.is-open .rc-video { height: 212px; }
+.record-card.is-open .rc-video .yt-guest { transform: translateY(0); }
+.record-card .np-hint { margin-top: 0.6rem; }
+@keyframes rc-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .rc-disc.is-spinning { animation: none; } .rc-video, .rc-video .yt-guest { transition: none; } }

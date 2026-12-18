@@ -35,3 +35,16 @@ export const fade = (player, from, to, ms = 1200) => new Promise((done) => {
   };
   step();
 });
+
+// "Tujhe Kitna Chahne Lage | Kabir Singh | Mithoon ft. Arijit Singh | T-Series" -> title, film/artist and year for the record card
+const NOISE = /\s*[([][^)\]]*\b(official|video|audio|lyrics?|full song|hd|4k|remaster(ed)?|visuali[sz]er|music|song|mv)\b[^)\]]*[)\]]/gi;
+export const songMeta = (song = {}) => {
+  const raw = (song.title || "").replace(/#\S+/g, "").trim();
+  const year = (raw.match(/\b(19[5-9]\d|20[0-4]\d)\b/) || [])[0] || "";
+  const parts = raw.replace(NOISE, "").replace(/\b(19[5-9]\d|20[0-4]\d)\b/g, "").split(/\s+\|\s+/).map((x) => x.replace(/[\s(),-]+$/, "").trim()).filter(Boolean);
+  let title = parts[0] || "our song", by = parts[1] || "";
+  const dash = title.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+  if (dash) { by = by || dash[1]; title = dash[2]; }
+  if (!by && song.author) by = song.author.replace(/\s*(-\s*Topic|VEVO|Official)$/i, "").trim();
+  return { title: title.replace(/^["“]|["”]$/g, ""), by, year };
+};

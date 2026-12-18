@@ -463,10 +463,10 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         if not song:
             raise HTTPException(400, SONG_HELP)
         if song["provider"] == "youtube":
-            ok, title = await run_in_threadpool(youtube_info, song)
+            ok, title, author = await run_in_threadpool(youtube_info, song)
             if not ok:
                 raise HTTPException(400, NO_EMBED)
-            song["title"] = title
+            song["title"], song["author"] = title, author
         else:
             song["title"] = await run_in_threadpool(song_title, song)
         return song

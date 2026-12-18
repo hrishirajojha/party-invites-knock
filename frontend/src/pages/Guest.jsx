@@ -12,7 +12,8 @@ import { ClosedCard, DoorOpening } from "@/components/guest/DoorOpening";
 import { CakeOpening } from "@/components/guest/CakeOpening";
 import { PairOpening } from "@/components/guest/PairOpening";
 import { InviteDetails, Notes } from "@/components/guest/InviteDetails";
-import { GuestSong, OpenButton, SongSlot, isPlayable } from "@/components/guest/PlaySong";
+import { GuestSong, OpenButton, SongHint, isPlayable } from "@/components/guest/PlaySong";
+import { monogram } from "@/lib/wedding";
 import { RsvpBlock } from "@/components/guest/RsvpBlock";
 import { EmergentFooter } from "@/components/guest/EmergentCredit";
 
@@ -41,8 +42,7 @@ export default function GuestPage() {
   const [startLeft, setStartLeft] = useState(null);
   const wide = useWide();
   const body = useRef(null);
-  const song = useRef(null);
-  const slot = useRef(null);
+  const songCard = useRef(null);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24);
     window.addEventListener("scroll", on, { passive: true });
@@ -66,10 +66,9 @@ export default function GuestPage() {
   const yt = isPlayable(inv.song);
   // the look's own paper / ink / accent for everything below the invite
   const gvars = { "--g-ink": theme.details_ink, "--g-bg": theme.details_bg, "--g-accent": theme.accent, "--g-on-accent": theme.on_accent, "--g-card": theme.card };
-  // the song player is loaded with the page and stays mounted from the closed invite to the open one
-  const player = yt && <GuestSong song={inv.song} api={song} slot={slot} opened={opened}
-    vars={gvars} />;
-  const onTap = () => song.current?.tapPlay();  // straight from the opening tap, so the browser counts it as the guest's
+  const wedding = ["indian_wedding", "us_wedding"].includes(inv.occasion);
+  // the vinyl's label: the couple's initials, or the party's first letters
+  const label = (wedding && monogram(inv.title).replace(/ · /, "&")) || (inv.title || "").split(/\s+/).slice(0, 2).map((w) => [...w][0] || "").join("").toUpperCase();
   const down = () => body.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   if (opened) {
     return (<>
@@ -78,8 +77,9 @@ export default function GuestPage() {
           <CoverHero wide={wide} scrolled={scrolled} onDown={down} startLeft={wide ? null : startLeft}><Card inv={inv} /></CoverHero>
           <div className="g-sheet" ref={body} data-testid={GUEST.details}>
             <div className="g-body">
+              {yt && <SongHint wedding={wedding} target={songCard} />}
               <InviteDetails inv={inv} />
-              {yt ? <SongSlot slotRef={slot} /> : inv.song && <OpenButton song={inv.song} />}
+              {yt ? <GuestSong song={inv.song} label={label} cardRef={songCard} /> : inv.song && <OpenButton song={inv.song} />}
               <RsvpBlock key={token || "new"} inv={inv} token={token} onSaved={saved}
                 onConflict={() => qc.invalidateQueries({ queryKey: ["invite", id] })} />
               <Notes notes={inv.notes} title={inv.occasion === "birthday" ? "birthday wishes" : undefined} />
@@ -88,18 +88,16 @@ export default function GuestPage() {
           </div>
         </div>
       </div>
-      {player}
     </>);
   }
   const onOpened = (fromLeft = null) => { setStartLeft(fromLeft); setOpened(true); window.scrollTo(0, 0); };
-  if (!inv.opening) return <><ClosedCard title={inv.title} theme={inv.theme} onOpened={onOpened} onTap={onTap} />{player}</>;
+  if (!inv.opening) return <><ClosedCard title={inv.title} theme={inv.theme} onOpened={onOpened} /></>;
   const Opening = inv.opening.cake ? CakeOpening : inv.opening.corners ? DoorOpening : PairOpening;
   return (<>
     <div className="guest-bg guest-door" style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep }} data-testid={GUEST.page}>
       <div className="phone">
-        <Opening opening={inv.opening} onOpened={onOpened} onTap={onTap} title={inv.title}><Card inv={inv} /></Opening>
+        <Opening opening={inv.opening} onOpened={onOpened} title={inv.title}><Card inv={inv} /></Opening>
       </div>
     </div>
-    {player}
   </>);
 }
