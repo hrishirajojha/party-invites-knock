@@ -27,7 +27,7 @@ import { ArtFrame } from "@/components/invite/ArtFrame";
 import { InviteText, useFontsTick } from "@/components/invite/InviteText";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-const EMPTY = { title: "", line: "", when: "", where: "", area: "", place: null, dress_code: "", bring: [], plus_ones_max: null };
+const EMPTY = { title: "", line: "", when: "", where: "", area: "", place: null, dress_code: "", bring: [], carry: [], plus_ones_max: null };
 
 const TextInput = ({ id, value, onChange, testId, ...rest }) => (
   <input id={id} className="ink-input" value={value} onChange={(e) => onChange(e.target.value)} data-testid={testId} {...rest} />
@@ -171,6 +171,7 @@ export default function EditorPage() {
             <TextInput id="f-dress" value={fields.dress_code} onChange={set("dress_code")} maxLength={80} placeholder="all black, one sparkle" testId={MAKER.dress} />
           </Field>
           <BringList items={fields.bring} onChange={set("bring")} />
+          {occasion === "outdoor_party" && <BringList kind="carry" items={fields.carry || []} onChange={set("carry")} />}
           <PlusLimit value={fields.plus_ones_max ?? null} onChange={set("plus_ones_max")} />
           <SongField value={song} onChange={setSong} onStatus={setSongOk} clip={clip} onClip={setClip} />
           {error && <FailNote text={error} onRetry={send} testId={MAKER.formError} />}

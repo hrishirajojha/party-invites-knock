@@ -722,7 +722,7 @@ def create_inspo_router(db, Template, load_art) -> APIRouter:
 
     @r.post("/inspo/analyze")
     async def analyze(request: Request, pins: str = Form(default=""), files: list[UploadFile] = File(default=[]),
-                      occasion: Literal["house_party", "seasonal_party"] = Form(default="house_party"),
+                      occasion: Literal["house_party", "seasonal_party", "outdoor_party"] = Form(default="house_party"),
                       x_studio_token: Annotated[Optional[str], Header()] = None):
         v = visitor(request)
         owner = await is_owner(x_studio_token)

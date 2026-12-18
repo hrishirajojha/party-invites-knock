@@ -27,9 +27,46 @@ RULES = ("Tall portrait 9:16. Printed, painted or photographed on real paper or 
          "invitation or poster. ")
 
 
-def _look(id_, name, mood, color, accent, prompt, areas, align="center", plate=None, **extra):
+def _look(id_, name, mood, color, accent, prompt, areas, align="center", plate=None, occasion="house_party", **extra):
     return {"id": id_, "name": name, "font_mood": mood, "prompt": RULES + prompt, "text_areas": areas, "align": align,
-            "plate": plate, "variants": house_variants(mood, color, accent), **extra}
+            "plate": plate, "variants": house_variants(mood, color, accent, occasion), **extra}
+
+
+OUTDOOR_RULES = ("Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, "
+                 "not a 3D render. Few elements, nothing extra. No words, letters, numbers, logos or watermarks. No faces. "
+                 "Original artwork. ")
+
+
+def _out(id_, name, mood, color, accent, prompt, areas, align="center", plate=None):
+    return {**_look(id_, name, mood, color, accent, "", areas, align, plate, "outdoor_party"), "prompt": OUTDOOR_RULES + prompt}
+
+
+OUTDOOR = [
+    _out("op-poolside-ticket", "Poolside ticket", "retro", "#1B2A33", "#1F6E8C",
+         "Top-down photograph of swimming pool water with light ripples over a blue tile grid, nothing else. Over the water lies one large blank cream paper ticket with a perforated edge, plain, large enough for a big party name, a tagline and three lines of details.",
+         [_area(18, 40, 64, 24)], plate="#F4EAD2"),
+    _out("op-garden-table", "Garden table", "storybook", "#2B3A26", "#5E7F3A",
+         "Loose watercolour on cream speckled paper. The bottom half only: a garden table set with plates and glasses, green wooden chairs, flowers on the left and right. Text space: the empty upper half of the paper.",
+         [_area(10, 8, 80, 30)]),
+    _out("op-vineyard-lunch", "Vineyard lunch", "elegant", "#2E2A1E", "#6B4A7A",
+         "Watercolour on cream textured paper: a grapevine garland across the top edge only, and a long wooden table set for lunch in a meadow along the bottom. Text space: the empty middle of the paper.",
+         [_area(10, 26, 80, 36)]),
+    _out("op-dusk-garden", "Dusk garden", "classic", "#2A1E22", "#7A2E3A",
+         "Indian miniature painting style on handmade paper: a garden at dusk with a soft pink sky, dense dark-green trees on the left and right, two deer, a lotus pond in front at the bottom. Text space: the calm pink sky and plain lawn in the centre.",
+         [_area(26, 12, 48, 44)]),
+    _out("op-brunch-plate", "Brunch plate", "retro", "#1E2A52", "#B3261E",
+         "Watercolour seen from directly above: a yellow and white striped tablecloth, a large empty blue scalloped plate in the centre, a lemon drink, a croissant and cherries around it near the edges. Text space: on the plate.",
+         [_area(24, 36, 52, 30)]),
+    _out("op-airmail-postcard", "Airmail postcard", "handmade", "#1B2440", "#B3261E",
+         "Photograph of blue sea water. In front, one blank vintage airmail postcard with a red and blue striped border, slightly tilted, with two postage stamps in its top right corner. Text space: the plain postcard.",
+         [_area(14, 38, 60, 24)], plate="#F3EBDA"),
+    _out("op-red-marker-note", "Red marker note", "handmade", "#B3261E", "#15130F",
+         "Photograph of a sheet of crumpled white paper with red marker doodles of a bottle and a cocktail glass only around the edges, and a red marker pen resting on the paper at the bottom. Text space: the plain centre of the paper.",
+         [_area(20, 26, 58, 40)]),
+    _out("op-retro-sunburst", "Retro sunburst", "bold", "#1F3A6E", "#1F3A6E",
+         "Blue and cream sunburst rays with halftone screen-print texture. An empty rounded cream badge in the upper third and an empty cream ribbon banner straight across the middle. Text spaces: the badge and the banner.",
+         [_area(36, 12, 40, 20), _area(16, 44, 68, 9)]),
+]
 
 
 NEW_YEAR = [
@@ -181,6 +218,8 @@ def seed_templates():
     docs = []
     for order, t in enumerate(HOUSE_PARTY):
         docs.append({**t, "occasion": "house_party", "order": order, "kind": "template"})
+    for order, t in enumerate(OUTDOOR):
+        docs.append({**t, "occasion": "outdoor_party", "order": order, "kind": "template"})
     for order, t in enumerate(BIRTHDAY):
         docs.append({**t, "occasion": "house_party", "theme": "birthday", "order": 50 + order, "kind": "template"})
     for group, looks in (("christmas", CHRISTMAS), ("new_year", NEW_YEAR)):

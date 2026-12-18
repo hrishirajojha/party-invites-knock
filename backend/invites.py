@@ -77,6 +77,7 @@ class PartyFields(BaseModel):
     place: Optional[PlaceIn] = None
     dress_code: str = Field(default="", max_length=80)
     bring: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default=[], max_length=15)
+    carry: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default=[], max_length=12)  # outdoor: what guests should carry
     plus_ones_max: Optional[int] = Field(default=None, ge=0, le=5)  # None means the default of 5
 
     @field_validator("title", "line", "where", "area", "dress_code", "when")
@@ -84,7 +85,7 @@ class PartyFields(BaseModel):
     def _clean(cls, v):
         return clean(v)
 
-    @field_validator("bring")
+    @field_validator("bring", "carry")
     @classmethod
     def _items(cls, v):
         out = []
@@ -142,6 +143,7 @@ class RsvpIn(BaseModel):
     plus_ones: int = Field(default=0, ge=0, le=99)
     claim: Optional[str] = Field(default=None, max_length=40)
     note: str = Field(default="", max_length=80)
+    ride: Optional[Literal["need", "offer"]] = None  # outdoor parties: I need a ride / I can offer a ride
 
     @field_validator("name", "note", "claim")
     @classmethod
@@ -158,6 +160,7 @@ class Rsvp(BaseModel):
     plus_ones: int
     claim: Optional[str] = None
     note: str = ""
+    ride: Optional[str] = None
     created_at: str
     updated_at: str
 
@@ -166,7 +169,7 @@ class Rsvp(BaseModel):
         return cls(**{k: v for k, v in doc.items() if k != "_id"})
 
     def mine(self) -> dict:
-        return self.model_dump(include={"name", "answer", "plus_ones", "claim", "note"})
+        return self.model_dump(include={"name", "answer", "plus_ones", "claim", "note", "ride"})
 
 
 class LineIn(BaseModel):
@@ -196,6 +199,8 @@ def csv_safe(v) -> str:
 
 LINE_LIMIT, LINE_WINDOW = 15, 600
 logger = logging.getLogger("invites")
+LIVE_OCCASIONS = ("house_party", "seasonal_party", "outdoor_party")
+BIRTHDAY_OCCASIONS = ("house_party", "outdoor_party")
 RSVP_LIMIT, RSVP_WINDOW = 5, 3600  # new answers per connection per invite per hour (not in owner mode)
 _line_hits: dict[str, deque] = defaultdict(deque)
 
@@ -401,8 +406,10 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             raise HTTPException(400, "That look isn't available")
         from inspo import finish_session, verify_custom_look
         session = await verify_custom_look(db, t, body.inspo_token) if t["kind"] == "custom" else None
-        if t["occasion"] not in ("house_party", "seasonal_party"):
-            raise HTTPException(400, "Only house and seasonal parties are open for now")
+        if t["occasion"] not in LIVE_OCCASIONS:
+            raise HTTPException(400, "This occasion isn't open yet")
+        # a birthday look is shared by house and outdoor parties: the invite keeps the occasion the host chose
+        occasion = body.occasion if t.get("theme") == "birthday" and body.occasion in BIRTHDAY_OCCASIONS else t["occasion"]
         song = None
         if body.song_url and body.song_url.strip():
             song = await checked_song(body.song_url)
@@ -415,7 +422,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             if not style:
                 raise HTTPException(400, "That text style isn't available for this look. Pick again.")
         token = secrets.token_urlsafe(32)
-        doc = {"occasion": t["occasion"], "template_id": t["id"], "variant": min(body.variant, len(t["variants"]) - 1),
+        doc = {"occasion": occasion, "template_id": t["id"], "variant": min(body.variant, len(t["variants"]) - 1),
                "fields": body.fields.model_dump(), "song": song, "style": style, "created_at": now_iso(),
                "manage_token_hash": sha(token), "owner_id": user["user_id"]}
         for _ in range(5):
@@ -448,7 +455,7 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
             "opening": Template.from_mongo(opening).public() if opening else None,
             "title": f.title, "line": f.line, "when": f.when, "when_label": format_when(f.when),
             "dress_code": f.dress_code, "song": inv.song, "plus_ones_max": plus_limit(f),
-            "bring": [{"item": i, "claimed_by": claimed.get(i)} for i in f.bring],
+            "bring": [{"item": i, "claimed_by": claimed.get(i)} for i in f.bring], "carry": f.carry,
             "notes": [{"name": first_name(x.name), "note": x.note} for x in rsvps if x.note],
             "me": me.mine() if me else None,
             "where": where,
@@ -496,7 +503,8 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
                 raise HTTPException(429, "Lots of answers from this connection already. If you've answered before, open the invite on that phone to change it, or try again in an hour.")
         token = x_guest_token if me else secrets.token_urlsafe(24)
         fields = {"name": body.name, "answer": body.answer, "plus_ones": body.plus_ones if body.answer != "out" else 0,
-                  "claim": claim, "note": body.note, "updated_at": now_iso()}
+                  "claim": claim, "note": body.note, "updated_at": now_iso(),
+                  "ride": body.ride if body.answer != "out" and inv.occasion == "outdoor_party" else None}
         try:
             if me:
                 await db.rsvps.update_one({"id": me.id}, {"$set": fields})
@@ -648,9 +656,10 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
         labels = {"in": "I'm in", "maybe": "maybe", "out": "can't"}
         buf = io.StringIO()
         w = csv.writer(buf)
-        w.writerow(["name", "answer", "plus ones", "bringing", "note", "answered at"])
+        w.writerow(["name", "answer", "plus ones", "bringing", "ride", "note", "answered at"])
         for x in await rsvps_for(invite_id):
-            w.writerow([csv_safe(c) for c in (x.name, labels[x.answer], x.plus_ones, x.claim or "", x.note, x.updated_at)])
+            ride = {"need": "needs a ride", "offer": "can offer a ride"}.get(x.ride or "", "")
+            w.writerow([csv_safe(c) for c in (x.name, labels[x.answer], x.plus_ones, x.claim or "", ride, x.note, x.updated_at)])
         return Response(buf.getvalue(), media_type="text/csv",
                         headers={"Content-Disposition": f'attachment; filename="guests-{invite_id}.csv"'})
 

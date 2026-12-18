@@ -30,6 +30,11 @@ export const InviteDetails = ({ inv }) => (
       </Row>
     )}
     {inv.dress_code && <Row label="dress code" testId={GUEST.dress}>{inv.dress_code}</Row>}
+    {inv.carry?.length > 0 && (
+      <Row label="what to carry" testId={GUEST.carry}>
+        <ul className="g-bring">{inv.carry.map((c) => <li key={c}>{c}</li>)}</ul>
+      </Row>
+    )}
     {inv.bring.length > 0 && (
       <Row label="what to bring">
         <ul className="g-bring">

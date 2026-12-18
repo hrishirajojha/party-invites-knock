@@ -16,7 +16,9 @@ const ITALICS = new Set(["Instrument Serif", "Playfair Display", "Cormorant Gara
 const ITALIC_WEIGHT = { "Playfair Display": 600 };
 
 // same weights and italics as the server's font files
-const HEAVY = { "Playfair Display": 700, "Cormorant Garamond": 700, Caveat: 700, Oswald: 700, Cinzel: 700 };
+// three-font pairings with a heavy party name: Postcard (Playfair 800), Garden serif (Cormorant 700)
+export const HEAVY_TITLE = new Set(["Playfair Display", "Cormorant Garamond"]);
+const HEAVY = { "Playfair Display": 800, "Cormorant Garamond": 700, Caveat: 700, Oswald: 700, Cinzel: 700 };
 export const fontWeight = (family, heavy = false, italic = false) =>
   (heavy && HEAVY[family]) || (italic && ITALIC_WEIGHT[family]) || WEIGHTS[family] || 400;
 export const hasItalic = (family) => ITALICS.has(family);

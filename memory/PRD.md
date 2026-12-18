@@ -105,3 +105,9 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Editor loads any look by id (/api/looks/{id}); inspiration sessions carry occasion.
 - Fixed: studio generate-missing no longer queues failed custom looks.
 - NEXT (after host approves looks): full flow test (1 Christmas, 1 NYE, 1 birthday at 390/1280 incl. contrast + sliders), then openings (gift box, champagne bottle; 3 candidates each; silent unless host sends sound files).
+
+## Dec 18 2026 — Prompt 2 (part 1): Outdoor party (not published)
+- outdoor_party live (occasions.js), LIVE_OCCASIONS in invites.py. 8 looks op-* generated, NOT approved; sheet /review/outdoor-looks.jpg; text areas fitted by eye.
+- Outdoor pairings (textstyle OUTDOOR_PAIRINGS/OUTDOOR_ORDER via PAIRING_SETS): Garden serif (Cormorant 700 heavy title), Postcard (Playfair 800 heavy title), Sunny script, Picnic, Typewriter (Special Elite, font file added), Poster. HEAVY_TITLE in render.py & fonts.js.
+- RSVP outdoor: ride need/offer (Rsvp.ride; host Rides summary + per guest; CSV column), "what to carry" (fields.carry, editor list for outdoor, guest row). Birthday looks in outdoor keep occasion outdoor_party on the invite (opening follows occasion); their fonts stay the house pairings.
+- NEXT after approval: full flow test 2 outdoor looks 390/1280 with contrast; picnic blanket opening (3 candidates, mark folds + tap point, silent without host sound).

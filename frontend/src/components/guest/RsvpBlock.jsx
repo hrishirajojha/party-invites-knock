@@ -41,7 +41,7 @@ const Confirmation = ({ me, onChange }) => (
 export const RsvpBlock = ({ inv, token, onSaved, onConflict }) => {
   const me = inv.me;
   const [editing, setEditing] = useState(!me);
-  const [form, setForm] = useState({ name: me?.name || "", answer: me?.answer || "", plus_ones: me?.plus_ones || 0, claim: me?.claim || null, note: me?.note || "" });
+  const [form, setForm] = useState({ name: me?.name || "", answer: me?.answer || "", plus_ones: me?.plus_ones || 0, claim: me?.claim || null, note: me?.note || "", ride: me?.ride || null });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
@@ -78,6 +78,16 @@ export const RsvpBlock = ({ inv, token, onSaved, onConflict }) => {
             <div className="rsvp-line" data-testid={GUEST.plusRow}>
               <span className="mono-label" data-testid={GUEST.plusLabel}>plus-ones · up to {inv.plus_ones_max}</span>
               <Stepper value={form.plus_ones} max={inv.plus_ones_max} onChange={set("plus_ones")} />
+            </div>
+          )}
+          {inv.occasion === "outdoor_party" && (
+            <div className="rsvp-stack"><span className="mono-label">getting there</span>
+              <div className="claim-list" role="group" aria-label="rides">
+                {[["need", "I need a ride"], ["offer", "I can offer a ride"]].map(([k, label]) => (
+                  <button key={k} type="button" className={`pill ${form.ride === k ? "pill-lime" : ""}`} aria-pressed={form.ride === k}
+                    onClick={() => set("ride")(form.ride === k ? null : k)} data-testid={GUEST.ride(k)}>{label}</button>
+                ))}
+              </div>
             </div>
           )}
           {inv.bring.length > 0 && form.answer === "in" && (

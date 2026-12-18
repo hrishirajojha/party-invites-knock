@@ -1,4 +1,4 @@
-import { fontStack, fontWeight, hasItalic, isScript } from "@/lib/fonts";
+import { HEAVY_TITLE, fontStack, fontWeight, hasItalic, isScript } from "@/lib/fonts";
 
 // Mirror of layout_area in backend/render.py, so preview, invite and download match.
 const FIT_STEP = 0.92, FIT_ROUNDS = 40;
@@ -68,7 +68,7 @@ const blocks = (v, content, i, n, aw, W) => {
   const k = isScript(v.display) ? 0.18 : v.caps ? 0.14 : 0.16;
   if (i === 0) {
     const title = v.caps ? (content.title || "").toUpperCase() : content.title || "";
-    out.push({ text: title, family: v.display, italic: false, base: k * aw, low: MIN_TITLE * W, color: v.color, lh: lineHeight("title", v.display, title), kind: "title" });
+    out.push({ text: title, family: v.display, italic: false, base: k * aw, low: MIN_TITLE * W, color: v.color, lh: lineHeight("title", v.display, title), kind: "title", heavy: HEAVY_TITLE.has(v.display) });
     if (content.line) out.push({ text: lineText(v, content), family: v.accent, italic: true, base: 0.52 * k * aw, low: MIN_LINE * W, color: v.accent_color, lh: lineHeight("line", v.accent, content.line), kind: "line" });
   }
   // the one line is about half the height of the party name; house party details are clearly smaller again

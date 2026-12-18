@@ -115,6 +115,8 @@ export const GUEST = {
   songPause: "guest-song-pause",
   songAgain: "guest-song-again",
   songTap: "guest-song-tap",
+  carry: "guest-carry",
+  ride: (k) => `guest-ride-${k}`,
   songTapVideo: "guest-song-tap-video",
   bringItem: (i) => `guest-bring-item-${i}`,
   name: "rsvp-name",

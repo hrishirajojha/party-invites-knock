@@ -3,29 +3,35 @@ import { Plus, X } from "lucide-react";
 import { MAKER } from "@/constants/testIds";
 import { Field } from "@/components/maker/Field";
 
-export const BringList = ({ items, onChange }) => {
+const KINDS = {
+  bring: { label: "what to bring (optional)", hint: "guests can claim one item each", ph: "ice, a speaker, chips…", max: 15, ids: (i) => i },
+  carry: { label: "what to carry (optional)", hint: "every guest sees this list", ph: "sunscreen, a hat, a mat…", max: 12, ids: (i) => `carry-${i}` },
+};
+
+export const BringList = ({ items, onChange, kind = "bring" }) => {
+  const k = KINDS[kind];
   const [draft, setDraft] = useState("");
   const add = () => {
     const v = draft.trim();
-    if (v && !items.some((i) => i.toLowerCase() === v.toLowerCase()) && items.length < 15) onChange([...items, v]);
+    if (v && !items.some((i) => i.toLowerCase() === v.toLowerCase()) && items.length < k.max) onChange([...items, v]);
     setDraft("");
   };
   return (
-    <Field label="what to bring (optional)" htmlFor="f-bring" hint="guests can claim one item each">
+    <Field label={k.label} htmlFor={`f-${kind}`} hint={k.hint}>
       <div className="chips">
         {items.map((it, i) => (
-          <span key={it} className="chip" data-testid={MAKER.bringItem(i)}>
+          <span key={it} className="chip" data-testid={MAKER.bringItem(k.ids(i))}>
             {it}
             <button type="button" aria-label={`remove ${it}`} onClick={() => onChange(items.filter((x) => x !== it))}
-              data-testid={MAKER.bringRemove(i)}><X size={14} /></button>
+              data-testid={MAKER.bringRemove(k.ids(i))}><X size={14} /></button>
           </span>
         ))}
       </div>
       <div className="inline-row">
-        <input id="f-bring" className="ink-input" value={draft} maxLength={40} placeholder="ice, a speaker, chips…"
+        <input id={`f-${kind}`} className="ink-input" value={draft} maxLength={40} placeholder={k.ph}
           onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} data-testid={MAKER.bringInput} />
-        <button type="button" className="pill icon-pill" onClick={add} aria-label="add item" data-testid={MAKER.bringAdd}>
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} data-testid={kind === "bring" ? MAKER.bringInput : "field-carry-input"} />
+        <button type="button" className="pill icon-pill" onClick={add} aria-label="add item" data-testid={kind === "bring" ? MAKER.bringAdd : "field-carry-add"}>
           <Plus size={18} />
         </button>
       </div>

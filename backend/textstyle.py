@@ -48,6 +48,25 @@ HOUSE_ORDER = {
     "elegant": ["gothic", "retro", "poster", "chunky", "street", "pixel"],
     "classic": ["gothic", "poster", "retro", "chunky", "pixel", "street"],
 }
+OUTDOOR_PAIRINGS = {
+    "garden": ("Garden serif", "Cormorant Garamond", "Cormorant Garamond", "Marcellus SC", False),
+    "postcard": ("Postcard", "Playfair Display", "Covered By Your Grace", "DM Mono", False),
+    "sunny": ("Sunny script", "Yesteryear", "Playfair Display", "Josefin Sans", False),
+    "picnic": ("Picnic", "Titan One", "Fraunces", "Josefin Sans", False),
+    "typewriter": ("Typewriter", "Special Elite", "Instrument Serif", "DM Mono", False),
+    "poster": ("Poster", "Bebas Neue", "Instrument Serif", "DM Mono", False),
+}
+OUTDOOR_ORDER = {
+    "bold": ["poster", "picnic", "postcard", "typewriter", "sunny", "garden"],
+    "retro": ["sunny", "poster", "picnic", "postcard", "typewriter", "garden"],
+    "handmade": ["postcard", "typewriter", "sunny", "picnic", "garden", "poster"],
+    "storybook": ["garden", "sunny", "postcard", "typewriter", "picnic", "poster"],
+    "elegant": ["garden", "sunny", "postcard", "typewriter", "poster", "picnic"],
+    "classic": ["garden", "postcard", "sunny", "typewriter", "poster", "picnic"],
+}
+# each occasion's six three-font pairings, best match first for the artwork's mood
+PAIRING_SETS = {"house_party": (HOUSE_PAIRINGS, HOUSE_ORDER), "seasonal_party": (HOUSE_PAIRINGS, HOUSE_ORDER),
+                "outdoor_party": (OUTDOOR_PAIRINGS, OUTDOOR_ORDER)}
 TITLE_CONTRAST = 7.0
 AFFINITY = {
     "storybook": ["storybook", "classic", "elegant", "handmade", "retro", "bold"],
@@ -138,13 +157,14 @@ def look_mood(template: dict) -> str:
     return template.get("font_mood") or FONT_MOOD.get(v.get("display"), "storybook")
 
 
-def house_order(mood: str) -> list[tuple]:
-    return [HOUSE_PAIRINGS[k] for k in HOUSE_ORDER.get(mood, HOUSE_ORDER["bold"])]
+def house_order(mood: str, occasion: str = "house_party") -> list[tuple]:
+    sets, order = PAIRING_SETS[occasion]
+    return [sets[k] for k in order.get(mood, order["bold"])]
 
 
-def house_variants(mood: str, color: str, accent_color: str) -> list[dict]:
+def house_variants(mood: str, color: str, accent_color: str, occasion: str = "house_party") -> list[dict]:
     return [{"display": d, "accent": a, "detail": dt, "caps": c, "color": color, "accent_color": accent_color}
-            for _, d, a, dt, c in house_order(mood)]
+            for _, d, a, dt, c in house_order(mood, occasion)]
 
 
 def house_fix(v: dict) -> dict:
@@ -154,9 +174,9 @@ def house_fix(v: dict) -> dict:
 
 
 def pairings_for(template: dict) -> list[dict]:
-    if template.get("occasion") in ("house_party", "seasonal_party"):
+    if template.get("occasion") in PAIRING_SETS:  # (a birthday look keeps its own occasion's pairings)
         mood = look_mood(template)
-        return [{"name": n, "display": d, "accent": a, "detail": dt, "caps": c} for n, d, a, dt, c in house_order(mood)]
+        return [{"name": n, "display": d, "accent": a, "detail": dt, "caps": c} for n, d, a, dt, c in house_order(mood, template["occasion"])]
     out, seen = [], set()
 
     def add(display, accent, caps):

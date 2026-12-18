@@ -15,6 +15,7 @@ FONT_FILES = {
     "Anton": ("Anton-Regular.ttf", None, None),
     "Instrument Serif": ("InstrumentSerif-Regular.ttf", "InstrumentSerif-Italic.ttf", None),
     "Bebas Neue": ("BebasNeue-Regular.ttf", None, None),
+    "Special Elite": ("SpecialElite-Regular.ttf", None, None),
     "Playfair Display": ("PlayfairDisplay[wght].ttf", "PlayfairDisplay-Italic[wght].ttf", 500),
     "Archivo Black": ("ArchivoBlack-Regular.ttf", None, None),
     "Cormorant Garamond": ("CormorantGaramond[wght].ttf", "CormorantGaramond-Italic[wght].ttf", 600),
@@ -51,7 +52,8 @@ SCRIPT = {"Pinyon Script", "Great Vibes", "Yellowtail", "Pacifico", "Damion", "Y
 HAND = {"Caveat", "Kalam", "Gochi Hand", "Covered By Your Grace"}
 
 
-HEAVY = {"Playfair Display": 700, "Cormorant Garamond": 700, "Caveat": 700, "Oswald": 700, "Cinzel": 700}
+HEAVY_TITLE = {"Playfair Display", "Cormorant Garamond"}  # three-font pairings: Postcard 800, Garden serif 700
+HEAVY = {"Playfair Display": 800, "Cormorant Garamond": 700, "Caveat": 700, "Oswald": 700, "Cinzel": 700}
 ITALIC_WEIGHT = {"Playfair Display": 600}
 
 
@@ -180,7 +182,8 @@ def _blocks(v: dict, content: dict, area_index: int, n_areas: int, aw: float, W:
     if area_index == 0:
         title = content.get("title") or ""
         title = title.upper() if v["caps"] else title
-        blocks.append((title, v["display"], False, k * aw, MIN_TITLE * W, v["color"], _lh("title", v["display"], title), "title", False, 0.0, False))
+        blocks.append((title, v["display"], False, k * aw, MIN_TITLE * W, v["color"], _lh("title", v["display"], title), "title",
+                       v["display"] in HEAVY_TITLE, 0.0, False))
         if content.get("line"):
             blocks.append((_line(v, content), v["accent"], True, 0.52 * k * aw, MIN_LINE * W, v["accent_color"],
                            _lh("line", v["accent"], content["line"]), "line", False, 0.0, False))

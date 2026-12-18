@@ -12,7 +12,7 @@ async def main():
             await pg.click("[data-testid=occasion-card-seasonal_party]"); await pg.wait_for_load_state("networkidle"); await pg.wait_for_timeout(1500)
             print(w, await pg.locator("[data-testid^=kind-pill-]").all_inner_texts(), (await pg.inner_text("main"))[-80:].replace("\n", " | "))
             await pg.screenshot(path=f"seasonal-{w}.jpg", quality=60, type="jpeg")
-            await pg.goto(f"{URL}/make/house_party", wait_until="networkidle")
+            await pg.goto(f"{URL}/make/outdoor_party", wait_until="networkidle")
             await pg.click("[data-testid=theme-pill-birthday]"); await pg.wait_for_timeout(800)
             print(w, "birthday tiles:", await pg.locator("[data-testid^=look-tile-]").count())
             await pg.close()
