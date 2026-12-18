@@ -314,3 +314,9 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - lib/doorSound.js: one AudioContext + master gain (mute, localStorage "kk-opening-sound-muted"), 70% per sound, decoded with the opening images, started inside the tap; scheduled on the audio clock (envelope +180 ms when the flap lifts); skips each file's quiet lead-in (no other change). stopOpeningSounds() called when the record card plays. Cake: plays on blow; unlockAudio() on pointerdown and on the mic button so a mic blow can still play.
 - SoundToggle (guest-opening-sound-toggle) top-right during the opening only.
 - Test: iter46_opening_sounds.py [chromium|webkit] at 390 (Chromium 27/27; WebKit timing ≈27 ms but the container's WebKit has no audio device → context "interrupted").
+
+## Dec 2026 — "what to bring" never loses typed text
+- BringList (bring / carry / meals): Enter or comma adds a chip; pasting "a, b, c" adds three; typing is added on blur, on "make my invite" and on "change text style" (Editor drafts ref + withDrafts). The blur add waits for the tap to finish so the button doesn't move mid-tap. Chips sit under the box with ×; + is kept; DM Mono hint "press enter after each item".
+- "nothing, just yourselves" chip (fields.bring_none, backend forces bring=[]); the guest page shows "just bring yourselves" with no claiming.
+- Tests: tests/e2e/iter47_bring_chips.py, iter47_first_item_tap.py, iter47_guest_none.py; report iteration_32.
+- Opening sounds (previous task): Chrome 27/27; in iPhone emulation sounds start on time but aren't heard (no speaker on the test machine). Needs a check on a real iPhone.

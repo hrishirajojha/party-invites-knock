@@ -194,7 +194,7 @@ body { font: var(--f-body); background: var(--paper); color: var(--ink); }
 .chip { font: var(--f-label); letter-spacing: 0.02em; display: inline-flex; align-items: center; gap: 0.2rem; padding: 0 0.25rem 0 0.8rem; min-height: 36px; border: var(--line); border-radius: 999px; background: var(--gold); }
 .chip button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; background: transparent; }
 .bring-tip { font: var(--f-small); color: #4a463e; margin-top: -0.2rem; }
-.chip-none { align-self: flex-start; padding: 0 0.9rem; background: transparent; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.chip-none { justify-self: start; padding: 0 0.9rem; background: transparent; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
 .chip-none.is-on { background: var(--ink); color: var(--paper); }
 .chip-none:not(.is-on):hover { background: var(--gold); }
 .chip button:hover { background: var(--ink); color: var(--paper); }

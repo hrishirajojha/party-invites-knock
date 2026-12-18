@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Plus, X } from "lucide-react";
 import { MAKER } from "@/constants/testIds";
 
@@ -19,13 +19,28 @@ export const mergeItems = (items, text, max) => {
 };
 export const BRING_MAX = Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, v.max]));
 
+// a blur caused by pressing a button waits for the release, so the list growing can't move that button away mid-tap
+let held = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("pointerdown", () => { held = true; }, true);
+  for (const ev of ["pointerup", "pointercancel"]) window.addEventListener(ev, () => { held = false; }, true);
+}
+const afterRelease = (fn) => {
+  if (!held) return void setTimeout(fn, 0);
+  let done = false;
+  const run = () => { if (!done) { done = true; setTimeout(fn, 0); } };
+  for (const ev of ["pointerup", "pointercancel"]) window.addEventListener(ev, run, { once: true });
+};
+
 export const BringList = ({ items, onChange, kind = "bring", drafts, none, onNone }) => {
   const k = KINDS[kind];
   const tid = (a, b) => (kind === "bring" ? a : b);
   const [draft, setDraftState] = useState("");
-  const setDraft = (v) => { setDraftState(v); if (drafts) drafts.current[kind] = v; };
+  const latest = useRef({});
+  latest.current.items = items;
+  const setDraft = (v) => { setDraftState(v); latest.current.draft = v; if (drafts) drafts.current[kind] = v; };
   const commit = (text) => {
-    if (text.trim()) { onChange(mergeItems(items, text, k.max)); onNone?.(false); }
+    if (text.trim()) { onChange(mergeItems(latest.current.items, text, k.max)); onNone?.(false); }
     setDraft("");
   };
   const type = (v) => {
@@ -53,7 +68,7 @@ export const BringList = ({ items, onChange, kind = "bring", drafts, none, onNon
       )}
       <div className="inline-row">
         <input id={`f-${kind}`} className="ink-input" value={draft} maxLength={200} placeholder={k.ph}
-          onChange={(e) => type(e.target.value)} onPaste={paste} onBlur={() => commit(draft)}
+          onChange={(e) => type(e.target.value)} onPaste={paste} onBlur={() => afterRelease(() => commit(latest.current.draft || ""))}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commit(draft); } }} data-testid={tid(MAKER.bringInput, "field-carry-input")} />
         <button type="button" className="pill icon-pill" onClick={() => commit(draft)} aria-label="add item" data-testid={tid(MAKER.bringAdd, "field-carry-add")}>
           <Plus size={18} />

@@ -1,0 +1,106 @@
+{
+ "hint_under_label_dm_mono": {
+  "pass": true,
+  "info": "{\"t\": \"press enter after each item\", \"ff\": \"\\\"DM Mono\\\", \\\"Tiro Devanagari Hindi\\\", monospace\", \"fs\": \"12px\", \"c\": \"rgb(74, 70, 62)\", \"prev\": \"LABEL\", \"next\": \"bring-none-chip\"}"
+ },
+ "none_chip_above_input": {
+  "pass": true,
+  "info": "{\"none\": 383.109375, \"input\": 427.109375, \"chips\": 0}"
+ },
+ "enter_adds_chip_and_clears": {
+  "pass": true,
+  "info": "['ice']"
+ },
+ "comma_adds_chip_and_clears": {
+  "pass": true,
+  "info": "['ice', 'chips'] box=''"
+ },
+ "a_comma_b_leaves_b": {
+  "pass": true,
+  "info": "['ice', 'chips', 'a'] box='b'"
+ },
+ "paste_adds_skip_dupes": {
+  "pass": true,
+  "info": "['ice', 'chips', 'a', 'speaker']"
+ },
+ "paste_dupes_case_insensitive": {
+  "pass": true,
+  "info": "['ice', 'chips', 'a', 'speaker', 'Cups', 'Plates']"
+ },
+ "chips_below_input_row": {
+  "pass": true,
+  "info": "{\"row\": 473.984375, \"chips\": 481.984375}"
+ },
+ "x_removes_chip": {
+  "pass": true,
+  "info": "['ice', 'chips', 'speaker', 'Cups', 'Plates']"
+ },
+ "plus_button_adds": {
+  "pass": true,
+  "info": "['ice', 'chips', 'speaker', 'Cups', 'Plates', 'cooler']"
+ },
+ "blur_adds_chip": {
+  "pass": true,
+  "info": "['ice', 'chips', 'speaker', 'Cups', 'Plates', 'cooler', 'napkins']"
+ },
+ "x_while_typing_keeps_typed": {
+  "pass": true,
+  "info": "['chips', 'speaker', 'Cups', 'Plates', 'cooler', 'napkins', 'glow sticks']"
+ },
+ "none_chip_clears_and_on": {
+  "pass": true,
+  "info": "pressed=true []"
+ },
+ "typing_turns_none_off": {
+  "pass": true,
+  "info": "pressed=false ['glue'] hint_when_on='guests will see \u201cjust bring yourselves\u201d'"
+ },
+ "comma_turns_none_off": {
+  "pass": true,
+  "info": "['x']"
+ },
+ "none_tap_with_text_in_box": {
+  "pass": true,
+  "info": "pressed=true [] box=''"
+ },
+ "edit_style_keeps_typed_text": {
+  "pass": true,
+  "info": "['balloons']"
+ },
+ "max_15_items": {
+  "pass": true,
+  "info": "15"
+ },
+ "signed_out_crashed": {
+  "pass": false,
+  "info": "Page.wait_for_url: Timeout 15000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation to \"**/sign-in**\" until \"load\"\n============================================================"
+ },
+ "core_typed_speaker_saved_on_create": {
+  "pass": true,
+  "info": "Afvowwt bring=[{'item': 'ice', 'claimed_by': None}, {'item': 'speaker', 'claimed_by': None}]"
+ },
+ "no_blur_create_uses_drafts": {
+  "pass": true,
+  "info": "J9hsHcK bring=[{'item': 'cooler', 'claimed_by': None}]"
+ },
+ "none_invite_api": {
+  "pass": true,
+  "info": "jzT4JBN bring=[] none=True"
+ },
+ "signed_in_crashed": {
+  "pass": false,
+  "info": "Locator.click: Timeout 25000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=guest-open-button], [data-testid=guest-opening-tap]\").first\n"
+ },
+ "outdoor_party_list_enter_comma_plus_blur": {
+  "pass": false,
+  "info": "['one', 'two', 'three', 'four'] none_chip=1 bring_field=1"
+ },
+ "us_wedding_list_enter_comma_plus_blur": {
+  "pass": true,
+  "info": "['one', 'two', 'three', 'four'] none_chip=0 bring_field=0"
+ },
+ "indian_wedding_no_bring_list": {
+  "pass": true,
+  "info": "bring elements=0"
+ }
+}
