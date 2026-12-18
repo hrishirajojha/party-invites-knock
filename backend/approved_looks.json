@@ -1,4 +1,143 @@
 {
+ "bd-cake-top": {
+  "align": "center",
+  "approved": true,
+  "image_path": "knock-knock/art/bd-cake-top/ca9273e79a9e4d689b0faf721edb5e83.jpg",
+  "image_version": "ca9273e79a9e4d689b0faf721edb5e83",
+  "kind": "template",
+  "name": "Cake top",
+  "occasion": "birthday",
+  "order": 6,
+  "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render, no neon glow. Few elements, placed with care, nothing extra. No words, letters, numbers, logos or watermarks. No faces (hands are fine). No religious symbols. Original artwork, not a copy of any existing invitation or poster. No paper border, torn or deckled edge, or margin: the artwork runs to all four edges. Photograph from directly above: a round pastel pink frosted cake fills the frame almost to the edges, with ornate piped frosting borders around its rim and glossy red cherries placed evenly around the edge. The centre of the cake top is smooth, plain pink frosting. Text space: the smooth frosting in the centre, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
+  "text_areas": [
+   {
+    "h": 42.0,
+    "tilt": 0,
+    "w": 72.0,
+    "x": 14.0,
+    "y": 24.0
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#4A2232",
+    "detail": "Marcellus SC",
+    "display": "Old London"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#4A2232",
+    "detail": "Josefin Sans",
+    "display": "Yesteryear"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#4A2232",
+    "detail": "DM Mono",
+    "display": "Bebas Neue"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#4A2232",
+    "detail": "Josefin Sans",
+    "display": "Titan One"
+   },
+   {
+    "accent": "Covered By Your Grace",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#4A2232",
+    "detail": "Space Mono",
+    "display": "Sedgwick Ave Display"
+   },
+   {
+    "accent": "DM Mono",
+    "accent_color": "#B5577A",
+    "caps": false,
+    "color": "#4A2232",
+    "detail": "DM Mono",
+    "display": "Pixel"
+   }
+  ]
+ },
+ "bd-instant-photo": {
+  "align": "center",
+  "approved": true,
+  "image_path": "knock-knock/art/bd-instant-photo/af36271c57614ea3a91843660ecacc0a.jpg",
+  "image_version": "af36271c57614ea3a91843660ecacc0a",
+  "kind": "template",
+  "name": "Instant photo",
+  "occasion": "birthday",
+  "order": 7,
+  "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render, no neon glow. Few elements, placed with care, nothing extra. No words, letters, numbers, logos or watermarks. No faces (hands are fine). No religious symbols. Original artwork, not a copy of any existing invitation or poster. No paper border, torn or deckled edge, or margin: the artwork runs to all four edges. Close-up photograph, the camera so close that a butter-yellow painted wall with visible brush texture fills the entire frame to all four edges: no unpainted paper, no cream or white edge, no margin anywhere. Across the top, a string of small round paper lanterns. In the centre, one large blank cream instant photo, about two thirds of the image width, taped to the wall with strips of patterned washi tape at its top corners; its picture area is blank cream, nothing printed. Text space: the blank picture area of the photo, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
+  "text_areas": [
+   {
+    "h": 30,
+    "w": 53,
+    "x": 24,
+    "y": 34
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Covered By Your Grace",
+    "accent_color": "#B3261E",
+    "caps": false,
+    "color": "#2A2118",
+    "detail": "Space Mono",
+    "display": "Sedgwick Ave Display"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#B3261E",
+    "caps": false,
+    "color": "#2A2118",
+    "detail": "Josefin Sans",
+    "display": "Yesteryear"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#B3261E",
+    "caps": false,
+    "color": "#2A2118",
+    "detail": "Josefin Sans",
+    "display": "Titan One"
+   },
+   {
+    "accent": "DM Mono",
+    "accent_color": "#B3261E",
+    "caps": false,
+    "color": "#2A2118",
+    "detail": "DM Mono",
+    "display": "Pixel"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#B3261E",
+    "caps": false,
+    "color": "#2A2118",
+    "detail": "DM Mono",
+    "display": "Bebas Neue"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#B3261E",
+    "caps": false,
+    "color": "#2A2118",
+    "detail": "Marcellus SC",
+    "display": "Old London"
+   }
+  ]
+ },
  "bg-gold-1": {
   "align": "center",
   "approved": true,
@@ -726,6 +865,146 @@
     "color": "#3A1414",
     "detail": "Josefin Sans",
     "display": "Great Vibes"
+   }
+  ]
+ },
+ "ny-gold-fringe": {
+  "align": "center",
+  "approved": true,
+  "group": "new_year",
+  "image_path": "knock-knock/art/ny-gold-fringe/6d0c616f4943427cbed5fc25131af0b6.jpg",
+  "image_version": "6d0c616f4943427cbed5fc25131af0b6",
+  "kind": "template",
+  "name": "Gold fringe",
+  "occasion": "seasonal_party",
+  "order": 5,
+  "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render, no neon glow. Few elements, placed with care, nothing extra. No words, letters, numbers, logos or watermarks. No faces (hands are fine). No religious symbols. Original artwork, not a copy of any existing invitation or poster. No paper border, torn or deckled edge, or margin: the artwork runs to all four edges. Photograph with film grain: a gold foil fringe curtain fills the whole frame, matte, softly catching light, no glow. In front of it, hanging from a thin black thread at the top centre, one large matte black paper card with visible paper fibre, about two thirds of the image width and two fifths of its height. Text space: the black paper card, for light text, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
+  "text_areas": [
+   {
+    "h": 30,
+    "w": 58,
+    "x": 21,
+    "y": 31
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#D9B66A",
+    "caps": false,
+    "color": "#F3E6C8",
+    "detail": "DM Mono",
+    "display": "Bebas Neue"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#D9B66A",
+    "caps": false,
+    "color": "#F3E6C8",
+    "detail": "Josefin Sans",
+    "display": "Titan One"
+   },
+   {
+    "accent": "Covered By Your Grace",
+    "accent_color": "#D9B66A",
+    "caps": false,
+    "color": "#F3E6C8",
+    "detail": "Space Mono",
+    "display": "Sedgwick Ave Display"
+   },
+   {
+    "accent": "DM Mono",
+    "accent_color": "#D9B66A",
+    "caps": false,
+    "color": "#F3E6C8",
+    "detail": "DM Mono",
+    "display": "Pixel"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#D9B66A",
+    "caps": false,
+    "color": "#F3E6C8",
+    "detail": "Josefin Sans",
+    "display": "Yesteryear"
+   },
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#D9B66A",
+    "caps": false,
+    "color": "#F3E6C8",
+    "detail": "Marcellus SC",
+    "display": "Old London"
+   }
+  ]
+ },
+ "ny-midnight-sparklers": {
+  "align": "center",
+  "approved": true,
+  "group": "new_year",
+  "image_path": "knock-knock/art/ny-midnight-sparklers/09dba7d816f04da6b627200c119f723c.jpg",
+  "image_version": "09dba7d816f04da6b627200c119f723c",
+  "kind": "template",
+  "name": "Midnight sparklers",
+  "occasion": "seasonal_party",
+  "order": 0,
+  "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render, no neon glow. Few elements, placed with care, nothing extra. No words, letters, numbers, logos or watermarks. No faces (hands are fine). No religious symbols. Original artwork, not a copy of any existing invitation or poster. Deep navy night sky with fine film grain. Two hands hold lit sparklers at the lower left and lower right corners, a few gold sparks drifting upward. Text space: the dark, plain centre of the sky, large enough for a big party name, a tagline and three lines of details, for light text.",
+  "text_areas": [
+   {
+    "h": 36,
+    "w": 76,
+    "x": 12,
+    "y": 16
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#E2C06A",
+    "caps": false,
+    "color": "#F6EBCF",
+    "detail": "Marcellus SC",
+    "display": "Old London"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#E2C06A",
+    "caps": false,
+    "color": "#F6EBCF",
+    "detail": "Josefin Sans",
+    "display": "Yesteryear"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#E2C06A",
+    "caps": false,
+    "color": "#F6EBCF",
+    "detail": "DM Mono",
+    "display": "Bebas Neue"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#E2C06A",
+    "caps": false,
+    "color": "#F6EBCF",
+    "detail": "Josefin Sans",
+    "display": "Titan One"
+   },
+   {
+    "accent": "Covered By Your Grace",
+    "accent_color": "#E2C06A",
+    "caps": false,
+    "color": "#F6EBCF",
+    "detail": "Space Mono",
+    "display": "Sedgwick Ave Display"
+   },
+   {
+    "accent": "DM Mono",
+    "accent_color": "#E2C06A",
+    "caps": false,
+    "color": "#F6EBCF",
+    "detail": "DM Mono",
+    "display": "Pixel"
    }
   ]
  },
@@ -1878,6 +2157,226 @@
     "color": "#4A1E28",
     "detail": "DM Mono",
     "display": "Gloock"
+   }
+  ]
+ },
+ "xm-pine-tag-2": {
+  "align": "center",
+  "approved": true,
+  "group": "christmas",
+  "image_path": "knock-knock/art/xm-pine-tag-2/cd6334bc5e394dea96720399b2f1ed58.jpg",
+  "image_version": "cd6334bc5e394dea96720399b2f1ed58",
+  "kind": "template",
+  "name": "Pine and paper",
+  "occasion": "seasonal_party",
+  "order": 3,
+  "plate": "#C9A27A",
+  "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render, no neon glow. Few elements, placed with care, nothing extra. No words, letters, numbers, logos or watermarks. No faces (hands are fine). No religious symbols. Original artwork, not a copy of any existing invitation or poster. No paper border, torn or deckled edge, or margin: the artwork runs to all four edges. Cream paper photographed from above, filling the whole frame edge to edge: fresh pine branches and dried orange slices only in a thin band around the outer edges. Hanging from a short twine string at the top centre, one huge blank brown kraft paper gift tag that dominates the picture: the tag is 70 percent of the image width (its left and right sides reach close to the pine at the edges) and half of the image height, its centre a little below the middle. The tag is plain, empty and flat. Text space: the brown paper gift tag.",
+  "text_areas": [
+   {
+    "h": 46.0,
+    "tilt": 0,
+    "w": 63.0,
+    "x": 19.5,
+    "y": 32.0
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#5A3A1E",
+    "caps": false,
+    "color": "#2A1A0E",
+    "detail": "Marcellus SC",
+    "display": "Old London"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#5A3A1E",
+    "caps": false,
+    "color": "#2A1A0E",
+    "detail": "Josefin Sans",
+    "display": "Yesteryear"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#5A3A1E",
+    "caps": false,
+    "color": "#2A1A0E",
+    "detail": "DM Mono",
+    "display": "Bebas Neue"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#5A3A1E",
+    "caps": false,
+    "color": "#2A1A0E",
+    "detail": "Josefin Sans",
+    "display": "Titan One"
+   },
+   {
+    "accent": "Covered By Your Grace",
+    "accent_color": "#5A3A1E",
+    "caps": false,
+    "color": "#2A1A0E",
+    "detail": "Space Mono",
+    "display": "Sedgwick Ave Display"
+   },
+   {
+    "accent": "DM Mono",
+    "accent_color": "#5A3A1E",
+    "caps": false,
+    "color": "#2A1A0E",
+    "detail": "DM Mono",
+    "display": "Pixel"
+   }
+  ]
+ },
+ "xm-stitched-wreath": {
+  "align": "center",
+  "approved": true,
+  "group": "christmas",
+  "image_path": "knock-knock/art/xm-stitched-wreath/66db6f4f89ca4300b2cfcbdfa17796bb.jpg",
+  "image_version": "66db6f4f89ca4300b2cfcbdfa17796bb",
+  "kind": "template",
+  "name": "Stitched wreath",
+  "occasion": "seasonal_party",
+  "order": 7,
+  "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render, no neon glow. Few elements, placed with care, nothing extra. No words, letters, numbers, logos or watermarks. No faces (hands are fine). No religious symbols. Original artwork, not a copy of any existing invitation or poster. No paper border, torn or deckled edge, or margin: the artwork runs to all four edges. Photograph from directly above: natural linen fabric with visible weave fills the frame, stretched in a large wooden embroidery hoop whose wood touches near the left and right edges. On the linen, a cross-stitch embroidered round wreath of green leaves and red berries in small stitches. The linen inside the wreath is plain and empty. Text space: the plain linen inside the wreath, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
+  "text_areas": [
+   {
+    "h": 26.0,
+    "tilt": 0,
+    "w": 44.0,
+    "x": 28.0,
+    "y": 37.0
+   },
+   {
+    "h": 10.5,
+    "tilt": 0,
+    "w": 72.0,
+    "x": 14.0,
+    "y": 87.5
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#8A1E1E",
+    "caps": false,
+    "color": "#2A2A1E",
+    "detail": "Marcellus SC",
+    "display": "Old London"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#8A1E1E",
+    "caps": false,
+    "color": "#2A2A1E",
+    "detail": "Josefin Sans",
+    "display": "Yesteryear"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#8A1E1E",
+    "caps": false,
+    "color": "#2A2A1E",
+    "detail": "DM Mono",
+    "display": "Bebas Neue"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#8A1E1E",
+    "caps": false,
+    "color": "#2A2A1E",
+    "detail": "Josefin Sans",
+    "display": "Titan One"
+   },
+   {
+    "accent": "Covered By Your Grace",
+    "accent_color": "#8A1E1E",
+    "caps": false,
+    "color": "#2A2A1E",
+    "detail": "Space Mono",
+    "display": "Sedgwick Ave Display"
+   },
+   {
+    "accent": "DM Mono",
+    "accent_color": "#8A1E1E",
+    "caps": false,
+    "color": "#2A2A1E",
+    "detail": "DM Mono",
+    "display": "Pixel"
+   }
+  ]
+ },
+ "xm-tartan-place-card": {
+  "align": "center",
+  "approved": true,
+  "group": "christmas",
+  "image_path": "knock-knock/art/xm-tartan-place-card/0519d9d575fb4538b1b5d51a1a336edd.jpg",
+  "image_version": "0519d9d575fb4538b1b5d51a1a336edd",
+  "kind": "template",
+  "name": "Tartan place card",
+  "occasion": "seasonal_party",
+  "order": 6,
+  "prompt": "Tall portrait 9:16. Printed, painted or photographed on real paper or fabric with visible grain; not glossy, not a 3D render, no neon glow. Few elements, placed with care, nothing extra. No words, letters, numbers, logos or watermarks. No faces (hands are fine). No religious symbols. Original artwork, not a copy of any existing invitation or poster. No paper border, torn or deckled edge, or margin: the artwork runs to all four edges. Photograph from directly above: red and green wool tartan fabric with visible weave fills the frame. In the centre lies one large plain cream paper place card, about two thirds of the image width, tied with natural twine, with one small sprig of holly with red berries tucked under the twine at its top corner. Text space: the plain cream place card, plain and large enough for a big name, a tagline and three lines of details. Never a painted box or blank rectangle: the text space is part of the picture itself.",
+  "text_areas": [
+   {
+    "h": 44,
+    "w": 52,
+    "x": 34,
+    "y": 34
+   }
+  ],
+  "variants": [
+   {
+    "accent": "Cormorant Garamond",
+    "accent_color": "#7A1E1E",
+    "caps": false,
+    "color": "#2A1A0E",
+    "detail": "Marcellus SC",
+    "display": "Old London"
+   },
+   {
+    "accent": "Instrument Serif",
+    "accent_color": "#7A1E1E",
+    "caps": false,
+    "color": "#2A1A0E",
+    "detail": "DM Mono",
+    "display": "Bebas Neue"
+   },
+   {
+    "accent": "Playfair Display",
+    "accent_color": "#7A1E1E",
+    "caps": false,
+    "color": "#2A1A0E",
+    "detail": "Josefin Sans",
+    "display": "Yesteryear"
+   },
+   {
+    "accent": "Fraunces",
+    "accent_color": "#7A1E1E",
+    "caps": false,
+    "color": "#2A1A0E",
+    "detail": "Josefin Sans",
+    "display": "Titan One"
+   },
+   {
+    "accent": "DM Mono",
+    "accent_color": "#7A1E1E",
+    "caps": false,
+    "color": "#2A1A0E",
+    "detail": "DM Mono",
+    "display": "Pixel"
+   },
+   {
+    "accent": "Covered By Your Grace",
+    "accent_color": "#7A1E1E",
+    "caps": false,
+    "color": "#2A1A0E",
+    "detail": "Space Mono",
+    "display": "Sedgwick Ave Display"
    }
   ]
  }

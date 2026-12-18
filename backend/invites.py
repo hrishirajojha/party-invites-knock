@@ -196,6 +196,7 @@ class InviteIn(BaseModel):
     song_clip: Optional["ClipIn"] = None
     song_title: Optional[str] = Field(default=None, max_length=80)
     song_by: Optional[str] = Field(default=None, max_length=80)
+    song_year: Optional[str] = Field(default=None, pattern=r"^(\d{4})?$")
     inspo_token: Optional[str] = Field(default=None, max_length=100)
 
 
@@ -536,6 +537,8 @@ def create_invite_router(db, Template, load_art) -> APIRouter:
                 song["show_title"] = clean(body.song_title)[:80]
             if body.song_by is not None:
                 song["show_by"] = clean(body.song_by)[:80]
+            if body.song_year is not None:
+                song["year"] = body.song_year
         style = None
         if body.style:
             style = await resolve(t, body.style)

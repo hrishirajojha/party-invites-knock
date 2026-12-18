@@ -103,7 +103,7 @@ export default function EditorPage() {
   const [song, setSong] = useState(draft?.song || "");
   const [songOk, setSongOk] = useState(true);
   const [clip, setClip] = useState(draft?.clip || { start: 0, length: 30, autoplay: false });
-  const [songMeta, setSongMeta] = useState(draft?.songMeta || { title: "", by: "" });
+  const [songMeta, setSongMeta] = useState(draft?.songMeta || { title: "", by: "", year: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (k) => (v) => setFields((f) => ({ ...f, [k]: v }));
@@ -140,7 +140,7 @@ export default function EditorPage() {
     setBusy(true); setError("");
     try {
       const inspoToken = custom ? inspoStore.getSession()?.token : null;
-      const { data: inv } = await hostApi("post", "/invites", { data: { template_id: templateId, style: stylePayload(pick, spot), fields: { ...(wedding ? withMainEvent(fields) : fields), registry_url: fields.registry_url?.trim() || null, hotel_url: fields.hotel_url?.trim() || null }, song_url: song.trim() || null, song_clip: song.trim() ? clip : null, song_title: song.trim() ? songMeta.title : null, song_by: song.trim() ? songMeta.by : null, inspo_token: inspoToken } });
+      const { data: inv } = await hostApi("post", "/invites", { data: { template_id: templateId, style: stylePayload(pick, spot), fields: { ...(wedding ? withMainEvent(fields) : fields), registry_url: fields.registry_url?.trim() || null, hotel_url: fields.hotel_url?.trim() || null }, song_url: song.trim() || null, song_clip: song.trim() ? clip : null, song_title: song.trim() ? songMeta.title : null, song_by: song.trim() ? songMeta.by : null, song_year: song.trim() ? (songMeta.year || "") : null, inspo_token: inspoToken } });
       if (custom) inspoStore.clear();
       earlyFields.clear();
       draftStore.clear(templateId);

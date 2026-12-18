@@ -558,12 +558,11 @@ body { font: var(--f-body); background: var(--paper); color: var(--ink); }
 .g-hero { position: relative; overflow: hidden; background: var(--invite-bg, var(--g-bg)); }
 .g-hero-frame { position: absolute; top: 0; }
 .g-hero .art-frame { border: 0; border-radius: 0; }
-.g-down { font: var(--f-label); letter-spacing: 0.02em; position: absolute; left: 50%; bottom: calc(4.2% + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 3;
+.g-down-row { display: flex; justify-content: center; padding: 14px 0 4px; background: var(--g-bg); }
+.g-down { font: var(--f-label); letter-spacing: 0.02em; position: static;
   display: inline-flex; align-items: center; gap: 0.35rem; min-height: 40px; padding: 0 1rem; border-radius: 999px;
   border: 1.5px solid var(--g-ink); background: var(--g-bg); color: var(--g-ink);
-  cursor: pointer; transition: opacity 0.3s ease, transform 0.3s ease; animation: g-down-in 0.5s 0.6s ease both; }
-.g-down.is-gone { opacity: 0; pointer-events: none; transform: translate(-50%, 8px); }
-@keyframes g-down-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+  cursor: pointer; transition: background-color 0.2s ease; }
 @media (prefers-reduced-motion: reduce) { .g-down { animation: none; transition: none; } }
 .g-sheet { background: var(--g-bg); color: var(--g-ink); --ink: var(--g-ink); --paper: var(--g-bg); --line: 1.5px solid var(--g-ink); margin: 0; }
 .g-sheet .mono-label, .g-sheet .field-hint { color: var(--g-ink); }

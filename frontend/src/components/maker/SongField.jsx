@@ -16,6 +16,9 @@ const Details = ({ song, meta, onMeta }) => (
       <input id="f-song-title" className="ink-input" maxLength={80} value={meta.title} onChange={(e) => onMeta({ ...meta, title: e.target.value })} data-testid="song-title-input" />
       <label className="mono-label" htmlFor="f-song-by">film or artist</label>
       <input id="f-song-by" className="ink-input" maxLength={80} value={meta.by} onChange={(e) => onMeta({ ...meta, by: e.target.value })} data-testid="song-by-input" />
+      <label className="mono-label" htmlFor="f-song-year">year (optional)</label>
+      <input id="f-song-year" className="ink-input song-year" inputMode="numeric" maxLength={4} placeholder="1987" value={meta.year || ""}
+        onChange={(e) => onMeta({ ...meta, year: e.target.value.replace(/\D/g, "").slice(0, 4) })} data-testid="song-year-input" />
     </div>
   </div>
 );
@@ -31,7 +34,7 @@ export const SongField = ({ value, onChange, onStatus, clip, onClip, meta, onMet
     try {
       const { data } = await api.post("/song/check", { url: url.trim() });
       setSong(data); onStatus(true);
-      onMeta({ title: data.show_title || "", by: data.show_by || "" });
+      onMeta({ title: data.show_title || "", by: data.show_by || "", year: data.year || "" });
     } catch (e) { setError(errorText(e)); setCanRetry(e.response?.status !== 400); onStatus(false); }
   };
   return (

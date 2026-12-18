@@ -246,3 +246,12 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Start: YouTube clip window; Spotify start slider (seek only when inside what Spotify plays: unsigned guests get a 30 s preview); Apple none.
 - Guest record card shared (RecordCard in PlaySong.jsx): YouTube square player, Spotify compact embed via iFrame API (lib/spotify.js), Apple embed mounted only while open; "open in ..." link; no autoplay.
 - Test /app/tests/e2e/iter38_three_services.py: 28/28 at 390 and 1280. Sheet /review/record-card-three-services.jpg.
+
+## 2026-12-18 Seasonal/birthday decisions
+- Approved (pinned): Cake top, Instant photo, Tartan place card, Stitched wreath, Gold fringe, Midnight sparklers, Pine and paper (was xm-pine-tag-2, renamed).
+- Removed via RETIRED_LOOKS (no invites used them): bd-sprinkle-sheet, xm-pine-tag-1, xm-pine-and-paper (also out of templates_seed).
+- Midnight watch redrawn: closed engraved lid, chain across velvet (unapproved). Cake top cropped so the cake reaches every edge.
+- Stitched wreath: title + tagline inside the wreath, details on the linen below the hoop (second text area 14,87.5,72,10.5).
+- Approved now: Birthday 2, Christmas 3, New Year 2 (older seasonal/birthday looks were never approved).
+- Guest page: "details and rsvp" sits in flow below the invite picture (.g-down-row). Song step: optional year box (song_year), auto-filled from the service.
+- Review copies: /review/record-card/, /review/song-links/, /review/approved-birthday-christmas-newyear.jpg, /review/midnight-watch-closed.jpg.

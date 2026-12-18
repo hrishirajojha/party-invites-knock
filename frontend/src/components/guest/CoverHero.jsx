@@ -51,11 +51,16 @@ export const CoverHero = ({ children, wide, scrolled, onDown, startLeft }) => {
   const [from, setFrom] = useState(startLeft);
   useLayoutEffect(() => { if (from != null) requestAnimationFrame(() => requestAnimationFrame(() => setFrom(null))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <section className="g-hero" style={{ height: c.h, width: c.colW }} data-testid={GUEST.hero}>
-      <div ref={frame} className="g-hero-frame" style={{ width: c.frameW, left: from ?? c.left, transition: startLeft != null ? "left 0.45s ease" : undefined }}>{children}</div>
-      <button type="button" className={`g-down ${scrolled ? "is-gone" : ""}`} onClick={onDown} data-testid={GUEST.downPill}>
-        details and rsvp <ChevronDown size={15} />
-      </button>
-    </section>
+    <>
+      <section className="g-hero" style={{ height: c.h, width: c.colW }} data-testid={GUEST.hero}>
+        <div ref={frame} className="g-hero-frame" style={{ width: c.frameW, left: from ?? c.left, transition: startLeft != null ? "left 0.45s ease" : undefined }}>{children}</div>
+      </section>
+      {/* in the page flow, just below the picture: nothing covers the invite */}
+      <div className="g-down-row" style={{ width: c.colW }}>
+        <button type="button" className="g-down" onClick={onDown} data-testid={GUEST.downPill}>
+          details and rsvp <ChevronDown size={15} />
+        </button>
+      </div>
+    </>
   );
 };
