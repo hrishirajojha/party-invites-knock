@@ -371,3 +371,13 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
   - The pattern covers the whole card. Only the text has a calm patch: .oc-text::before in card colour + grain, feathered at the edges; .oc-text hugs its content.
   - US wedding: lace.svg and lace-bottom.svg scallops run along the top and bottom edges.
 - Seasonal card liner switches with the season kind: christmas.svg (bells, holly) until 26 Dec, then new_year.svg (coupes, stars). Same date rule as the seasonal opening (useHomeOpenings).
+
+## Dec 2026 — Printed card tiles (awaiting the host's approval)
+- Six 1024px tiles (kind "pattern", id pat-<occasion>, uploaded=True, approved=False), stored in object storage and pinned in approved_looks.json. Made with the image tool, then scripts/make_print_tiles.py:
+  - turns each into two shades only: the card colour plus a 25% darker one (lighter on pine and red);
+  - makes the edges seamless with a half-shift blend;
+  - adds paper grain and uneven ink.
+- scripts/add_pattern_tiles.py loads them.
+- Studio: "Home card patterns" group (PatternCard). Approving keeps one per occasion. GET /api/patterns returns the approved tiles; ?preview=1 returns the ones awaiting approval (the home page with ?patterns=preview, for review).
+- Home: a card with an approved tile gets .has-tile: the tile at 512px on phones and 717px on laptops, plus a plain rounded panel in the card colour with blurred edges (box-shadow) behind the text. Without one, it falls back to the line SVG pattern. The seasonal tile mixes Christmas and New Year motifs, so it doesn't switch by date.
+- Review: /review/home-patterns/printed-tiles-sheet.jpg, printed-first-screen-390/1280.jpg, printed-bottom-of-page-*.jpg

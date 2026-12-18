@@ -139,7 +139,7 @@ class Template(BaseModel):
     plate_fit: bool = False
     text_w: Optional[float] = None
     variants: list[Variant] = []
-    kind: Literal["template", "opening", "custom", "background"] = "template"
+    kind: Literal["template", "opening", "custom", "background", "pattern"] = "template"  # pattern: a home card's printed tile
     wide_version: Optional[str] = None  # backgrounds only: the laptop-shaped version
     bell: Optional[Bell] = None
     corners: Optional[list[Point]] = None  # uploaded door: top-left, top-right, bottom-right, bottom-left, % of the image
@@ -445,7 +445,7 @@ async def pin_approvals() -> None:
     """Writes every approved look and its artwork to a file in the code, so a fresh database (a new build) starts approved."""
     pins = {}
     # approved looks, plus your own uploaded artwork awaiting approval (it can't be painted again on a new build)
-    async for d in db.templates.find({"$or": [{"approved": True}, {"uploaded": True, "retired": {"$ne": True}}], "kind": {"$in": ["template", "opening", "background"]},
+    async for d in db.templates.find({"$or": [{"approved": True}, {"uploaded": True, "retired": {"$ne": True}}], "kind": {"$in": ["template", "opening", "background", "pattern"]},
                                       "image_version": {"$ne": None}}, {"_id": 0}).sort("id", 1):
         pins[d["id"]] = {k: d[k] for k in PIN_FIELDS if d.get(k) is not None}
     try:
@@ -490,6 +490,8 @@ async def studio_update(template_id: str, body: TemplatePatch):
         if not doc.get("layers_version") and doc.get("corners"):
             raise HTTPException(400, "This door's layers aren't ready yet")
         await db.templates.update_many({"kind": "opening", "occasion": doc["occasion"], "group": doc.get("group"), "id": {"$ne": template_id}}, {"$set": {"approved": False}})
+    if fields.get("approved") and doc.get("kind") == "pattern":  # one printed tile per home card
+        await db.templates.update_many({"kind": "pattern", "occasion": doc["occasion"], "id": {"$ne": template_id}}, {"$set": {"approved": False}})
     if "text_areas" in fields and len(fields["text_areas"]) != len(doc["text_areas"]):
         raise HTTPException(400, "Text area count must stay the same")
     if doc.get("corners") and ("corners" in fields or "bell" in fields):
@@ -806,6 +808,17 @@ async def art_thumb(template_id: str):
 
 
 BG_WIDTHS = {"tall": (480, 780, 1080), "wide": (1280, 1920)}
+
+
+@api.get("/patterns")
+async def card_patterns(preview: bool = False):
+    """Each home card's approved printed tile. preview=1 shows the newest tiles still awaiting approval, for review screenshots."""
+    q = {"kind": "pattern", "image_version": {"$ne": None}, "retired": {"$ne": True}, **({} if preview else {"approved": True})}
+    out = {}
+    async for d in db.templates.find(q, {"_id": 0, "id": 1, "occasion": 1, "image_version": 1, "approved": 1}).sort("updated_at", 1):
+        if preview or d.get("approved"):
+            out[d["occasion"]] = f"/api/art/{d['id']}?v={d['image_version']}"
+    return out
 
 
 @api.get("/background")

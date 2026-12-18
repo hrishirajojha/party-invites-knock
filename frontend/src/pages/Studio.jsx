@@ -13,6 +13,7 @@ import { StudioCard } from "@/components/studio/StudioCard";
 import { OpeningCard } from "@/components/studio/OpeningCard";
 import { CakeCard } from "@/components/studio/CakeCard";
 import { PairCard } from "@/components/studio/PairCard";
+import { PatternCard } from "@/components/studio/PatternCard";
 import { Upload } from "lucide-react";
 
 const TOKEN_KEY = "kk_studio_token";
@@ -98,10 +99,11 @@ const SeasonDates = ({ token }) => {
 
 const Group = ({ occasion, items, token, refresh }) => (
   <section className="s-group">
-    <h2 className="s-group-title">{occasion.label} <span className="mono-label">{items.length} {{ opening: "opening", background: "background" }[items[0].kind] || "template"}{items.length === 1 ? "" : "s"} · {items.filter((t) => t.approved).length} approved</span></h2>
+    <h2 className="s-group-title">{occasion.label} <span className="mono-label">{items.length} {{ opening: "opening", background: "background", pattern: "pattern" }[items[0].kind] || "template"}{items.length === 1 ? "" : "s"} · {items.filter((t) => t.approved).length} approved</span></h2>
     {items[0].kind === "opening" && <DoorUpload token={token} refresh={refresh} />}
     <div className="s-grid">
-      {items.map((t) => (t.corners ? <OpeningCard key={t.id} t={t} token={token} onChanged={refresh} />
+      {items.map((t) => (t.kind === "pattern" ? <PatternCard key={t.id} t={t} token={token} onChanged={refresh} />
+        : t.corners ? <OpeningCard key={t.id} t={t} token={token} onChanged={refresh} />
         : t.cake ? <CakeCard key={t.id} t={t} token={token} onChanged={refresh} />
         : t.effect ? <PairCard key={t.id} t={t} token={token} onChanged={refresh} />
         : <StudioCard key={t.id} t={t} token={token} onChanged={refresh} />))}
@@ -148,6 +150,9 @@ export default function StudioPage() {
       })}
       {data?.some((t) => t.kind === "opening") && (
         <Group occasion={{ label: "Openings" }} items={[...data.filter((t) => t.kind === "opening")].sort((a, b) => (b.effect ? 1 : 0) - (a.effect ? 1 : 0) || a.order - b.order)} token={token} refresh={refresh} />
+      )}
+      {data?.some((t) => t.kind === "pattern") && (
+        <Group occasion={{ label: "Home card patterns" }} items={data.filter((t) => t.kind === "pattern")} token={token} refresh={refresh} />
       )}
       {data?.some((t) => t.kind === "background") && (
         <Group occasion={{ label: "Backgrounds" }} items={data.filter((t) => t.kind === "background")} token={token} refresh={refresh} />

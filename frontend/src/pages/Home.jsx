@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { MAKER } from "@/constants/testIds";
 import { MakerTop } from "@/components/maker/MakerTop";
-import { useHomeOpenings, useLiveOccasions, useTemplates } from "@/lib/queries";
+import { useCardPatterns, useHomeOpenings, useLiveOccasions, useTemplates } from "@/lib/queries";
 import { artUrl } from "@/lib/api";
 import { OpeningPeek } from "@/components/home/OpeningPeek";
 
@@ -29,10 +29,10 @@ const CardBody = ({ o, opening, kind, card }) => (
   </>
 );
 
-const OccasionCard = ({ o, i, opening, kind }) => {  // kind: the seasonal kind in season now
+const OccasionCard = ({ o, i, opening, kind, tile }) => {  // kind: the seasonal kind in season now; tile: the card's approved printed pattern
   const card = useRef(null);
-  const props = { ref: card, className: `oc-card oc-${o.id} ${o.live ? "is-live" : "is-soon"} ${opening?.image_url ? "" : "no-thumb"} rise`,
-    style: { animationDelay: `${i * 70}ms`, "--pat": `url(/patterns/${o.id === "seasonal_party" ? (kind === "christmas" ? "christmas" : "new_year") : o.id}.svg)`,
+  const props = { ref: card, className: `oc-card oc-${o.id} ${o.live ? "is-live" : "is-soon"} ${opening?.image_url ? "" : "no-thumb"} ${tile ? "has-tile" : ""} rise`,
+    style: { animationDelay: `${i * 70}ms`, ...(tile ? { "--tile": `url(${artUrl(tile)})` } : {}), "--pat": `url(/patterns/${o.id === "seasonal_party" ? (kind === "christmas" ? "christmas" : "new_year") : o.id}.svg)`,
     ...(o.id === "us_wedding" ? { "--lace": "url(/patterns/lace.svg)", "--lace-b": "url(/patterns/lace-bottom.svg)" } : {}) }, "data-testid": MAKER.occasionCard(o.id) };
   const body = <CardBody o={o} opening={opening} kind={kind} card={card} />;
   return o.live ? <Link to={`/make/${o.id}`} {...props}>{body}</Link> : <div {...props} aria-disabled="true">{body}</div>;
@@ -41,13 +41,14 @@ const OccasionCard = ({ o, i, opening, kind }) => {  // kind: the seasonal kind 
 export default function HomePage() {
   const { openings, kind } = useHomeOpenings();
   const { occasions } = useLiveOccasions();
+  const tiles = useCardPatterns();
   return (
     <main className="maker maker-looks home fade-in">
       <MakerTop home />
       <h1 className="headline" data-testid="home-heading">Make your own invitations and RSVPs</h1>
       <p className="home-lede" data-testid="home-lede">Pick an occasion, make it yours, and share one link. Guests reply right on the invite.</p>
       <div className="oc-grid">
-        {occasions.map((o, i) => <OccasionCard key={o.id} o={o} i={i} opening={openings[o.id]} kind={kind} />)}
+        {occasions.map((o, i) => <OccasionCard key={o.id} o={o} i={i} opening={openings[o.id]} kind={kind} tile={tiles[o.id]} />)}
       </div>
     </main>
   );

@@ -36,6 +36,12 @@ export const useOpening = (occasion, group) =>
     queryFn: async () => (await api.get("/openings", { params: { occasion, group } })).data[0] || null,
   });
 
+// each home card's approved printed tile; ?patterns=preview shows the ones awaiting approval
+export const useCardPatterns = () => {
+  const preview = new URLSearchParams(window.location.search).get("patterns") === "preview";
+  return useQuery({ queryKey: ["card-patterns", preview], queryFn: async () => (await api.get("/patterns", { params: preview ? { preview: 1 } : {} })).data, staleTime: 300000 }).data || {};
+};
+
 // the home cards: each occasion's opening (seasonal: the kind in season now) and the season kind
 export const useHomeOpenings = () => {
   const { data: seasons } = useSeasons();

@@ -560,6 +560,13 @@ body { font: var(--f-body); background: var(--paper); color: var(--ink); }
 .home .oc-us_wedding::before { background: var(--lace) 0 7px / 24px 12px repeat-x, var(--lace-b) 0 calc(100% - 7px) / 24px 12px repeat-x, var(--pat) 0 0 / 340px 340px repeat; }
 .home .oc-text, .home .oc-art { position: relative; z-index: 1; }
 .home .oc-card .oc-text { align-self: center; width: fit-content; max-width: 100%; }
+/* an approved printed tile replaces the line pattern: repeated at 50% of its size on phones, 70% on laptops */
+.home .oc-card.has-tile { background: var(--tile) 0 0 / 512px 512px repeat; }
+.home .oc-card.has-tile::before { content: none; }
+.home .oc-card.has-tile .oc-text::before { inset: -10px -14px; background: var(--oc-bg); border-radius: 28px;
+  box-shadow: 0 0 18px 14px var(--oc-bg); -webkit-mask-image: none; mask-image: none; }
+@media (min-width: 768px) { .home .oc-card.has-tile { background-size: 717px 717px; } }
+.s-pattern { aspect-ratio: 1; border: var(--line); border-radius: 12px; background-size: 50% 50%; background-repeat: repeat; }
 @media (max-width: 767px) {  /* phones: the same shade, a tighter calm patch so as much pattern shows as on laptops */
   .home .oc-text::before { inset: -14px -18px; -webkit-mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent), linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 12px), transparent);
     mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent), linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 12px), transparent); }
