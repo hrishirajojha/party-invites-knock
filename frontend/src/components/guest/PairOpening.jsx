@@ -74,14 +74,14 @@ const Parts = ({ o, closed, open, title }) => {
 };
 
 // one opening for the host's photo pairs: the closed photo, a moving part in 3D, the open photo behind it, the invite forward
-export const PairOpening = ({ opening: o, children, onOpened, onTap, title }) => {
+export const PairOpening = ({ opening: o, children, onOpened, onTap, title, ready = true }) => {
   const [stage, setStage] = useState("closed");
   const [calm, setCalm] = useState(false);
   const done = useRef(false);
   const closed = artUrl(o.image_url), open = artUrl(o.out_url);
   useEffect(() => { const i = new Image(); i.src = open; if (o.sound_url) loadSound(artUrl(o.sound_url)); }, [open, o.sound_url]);
   const go = () => {
-    if (stage !== "closed") return;
+    if (stage !== "closed" || !ready) return;  // not until every picture is decoded
     onTap?.();
     // the envelope's flap lifts a moment after the seal is pressed; every other part moves on the tap
     if (o.sound_url) playSound(artUrl(o.sound_url), 0.7, o.effect === "envelope" && !reduced() ? TIMES.envelope[0] : 0);

@@ -32,7 +32,7 @@ const Leaf = ({ opening, src, door }) => {
   );
 };
 
-export const DoorOpening = ({ opening, children, onOpened, onTap }) => {
+export const DoorOpening = ({ opening, children, onOpened, onTap, ready = true }) => {
   const [stage, setStage] = useState("closed");
   const done = useRef(false);
   const [door, box] = opening.text_areas.length > 1 ? opening.text_areas : [{ x: 0, y: 0, w: 100, h: 100 }, opening.text_areas[0]];
@@ -46,7 +46,7 @@ export const DoorOpening = ({ opening, children, onOpened, onTap }) => {
   // hand the invite's last position to the full-screen invite, so it slides into place instead of jumping
   const finish = () => { if (!done.current) { done.current = true; onOpened(inner.current?.getBoundingClientRect().left ?? null); } };
   const ring = () => {
-    if (stage !== "closed") return;
+    if (stage !== "closed" || !ready) return;  // not until every picture is decoded
     onTap?.();
     if (!own) playChime(); else if (sound) playSound(sound, 0.7);
     try { navigator.vibrate?.(30); } catch { /* not every phone can */ }
@@ -95,10 +95,10 @@ export const PlainOpening = ({ children, onOpened, onTap }) => (
 );
 
 // When no opening is set up: a plain closed card in the artwork's own colour, never the invite behind a button.
-export const ClosedCard = ({ title, theme, onOpened, onTap }) => {
+export const ClosedCard = ({ title, theme, onOpened, onTap, ready = true }) => {
   const [going, setGoing] = useState(false);
   const open = () => {
-    if (going) return;
+    if (going || !ready) return;
     onTap?.();
     setGoing(true);
     const quick = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

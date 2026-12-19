@@ -16,7 +16,9 @@ import { InviteDetails, Notes } from "@/components/guest/InviteDetails";
 import { GuestSong, OpenButton, SongHint, isPlayable } from "@/components/guest/PlaySong";
 import { monogram } from "@/lib/wedding";
 import { RsvpBlock } from "@/components/guest/RsvpBlock";
-import { prepareSong, releaseSong, songFromTap } from "@/lib/songPlayer";
+import { prepareSong, releaseSong, songFromTap, useSongReady } from "@/lib/songPlayer";
+import { useDecoded } from "@/lib/decode";
+import { artUrl } from "@/lib/api";
 import { EmergentFooter } from "@/components/guest/EmergentCredit";
 
 const useWide = () => {
@@ -58,6 +60,11 @@ export default function GuestPage() {
   const ytSong = inv?.song?.provider === "youtube" && inv.song.video_id ? inv.song : null;
   useEffect(() => { if (ytSong) prepareSong(ytSong); }, [ytSong?.video_id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => releaseSong, []);
+  // the opening's pictures and the invite itself, fetched and decoded before the guest may tap, so the open never shows a blank frame
+  const pictures = inv ? [inv.template?.image_url, ...Object.entries(inv.opening || {}).filter(([k, v]) => k.endsWith("_url") && k !== "sound_url" && typeof v === "string").map(([, v]) => v)].filter(Boolean).map(artUrl) : [];
+  const pics = useDecoded(pictures);
+  const songReady = useSongReady(!!ytSong, pics);
+  const ready = pics && songReady;
 
   const saved = ({ guest_token, ...payload }) => {
     localStorage.setItem(tokenKey(id), guest_token);
@@ -79,7 +86,7 @@ export default function GuestPage() {
   if (opened) {
     return (<>
       <div className="guest-open" style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep, ...gvars }} data-testid={GUEST.page}>
-        <div className="g-invite fade-in" data-testid={GUEST.invite}>
+        <div className="g-invite" data-testid={GUEST.invite}>
           <CoverHero wide={wide} scrolled={scrolled} onDown={down} startLeft={wide ? null : startLeft}><Card inv={inv} /></CoverHero>
           <div className="g-sheet" ref={body} data-testid={GUEST.details}>
             <div className="g-body">
@@ -97,13 +104,14 @@ export default function GuestPage() {
     </>);
   }
   const onOpened = (fromLeft = null) => { setStartLeft(fromLeft); setOpened(true); window.scrollTo(0, 0); };
-  if (!inv.opening) return <><ClosedCard title={inv.title} theme={inv.theme} onOpened={onOpened} onTap={songFromTap} /></>;
+  if (!inv.opening) return <><ClosedCard title={inv.title} theme={inv.theme} onOpened={onOpened} onTap={songFromTap} ready={ready} /></>;
   const Opening = inv.opening.cake ? CakeOpening : inv.opening.corners ? DoorOpening : PairOpening;
   return (<>
-    <div className={`guest-bg guest-door ${ytSong ? "has-song" : ""}`} style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep }} data-testid={GUEST.page}>
+    <div className={`guest-bg guest-door ${ytSong ? "has-song" : ""} ${ready ? "" : "is-waiting"}`} style={{ "--invite-bg": inv.bg, "--g-deep": theme.deep }} data-testid={GUEST.page}>
       <div className="phone">
-        <Opening opening={inv.opening} onOpened={onOpened} onTap={songFromTap} title={inv.title}><Card inv={inv} /></Opening>
+        <Opening opening={inv.opening} onOpened={onOpened} onTap={songFromTap} title={inv.title} ready={ready}><Card inv={inv} /></Opening>
         {inv.opening.sound_url && <SoundToggle />}
+        {!ready && <p className="open-wait mono-label" data-testid="guest-opening-wait">one moment…</p>}
       </div>
     </div>
   </>);

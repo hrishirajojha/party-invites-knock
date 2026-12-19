@@ -1,0 +1,341 @@
+{
+ "results": {
+  "390_house party_invite_painted_on_first_open_frame": {
+   "pass": true,
+   "info": "['opened', '1', True, '1']"
+  },
+  "390_house party_no_blank_frames_after_open": {
+   "pass": true,
+   "info": "168 frames"
+  },
+  "390_house party_invite_ready_while_growing_in": {
+   "pass": true,
+   "info": "27 frames"
+  },
+  "390_house party_tap_waited_for_pictures": {
+   "pass": true,
+   "info": "'one moment' shown first: True"
+  },
+  "390_house party_player_invisible_before_tap": {
+   "pass": true,
+   "info": "{'0'}"
+  },
+  "390_house party_player_visible_when_play_called": {
+   "pass": true,
+   "info": "[[32067.70000000298, True, '1']]"
+  },
+  "390_outdoor party_invite_painted_on_first_open_frame": {
+   "pass": true,
+   "info": "['opened', '1', True, '1']"
+  },
+  "390_outdoor party_no_blank_frames_after_open": {
+   "pass": true,
+   "info": "149 frames"
+  },
+  "390_outdoor party_invite_ready_while_growing_in": {
+   "pass": true,
+   "info": "38 frames"
+  },
+  "390_outdoor party_tap_waited_for_pictures": {
+   "pass": true,
+   "info": "'one moment' shown first: True"
+  },
+  "390_outdoor party_player_invisible_before_tap": {
+   "pass": true,
+   "info": "{'0'}"
+  },
+  "390_outdoor party_player_visible_when_play_called": {
+   "pass": true,
+   "info": "[[25027, True, '1']]"
+  },
+  "390_indian wedding_invite_painted_on_first_open_frame": {
+   "pass": true,
+   "info": "['opened', '1', True, '1']"
+  },
+  "390_indian wedding_no_blank_frames_after_open": {
+   "pass": true,
+   "info": "150 frames"
+  },
+  "390_indian wedding_invite_ready_while_growing_in": {
+   "pass": true,
+   "info": "31 frames"
+  },
+  "390_indian wedding_tap_waited_for_pictures": {
+   "pass": true,
+   "info": "'one moment' shown first: True"
+  },
+  "390_indian wedding_player_invisible_before_tap": {
+   "pass": true,
+   "info": "{'0'}"
+  },
+  "390_indian wedding_player_visible_when_play_called": {
+   "pass": true,
+   "info": "[[23239.60000000894, True, '1']]"
+  },
+  "390_us wedding_invite_painted_on_first_open_frame": {
+   "pass": true,
+   "info": "['opened', '1', True, '1']"
+  },
+  "390_us wedding_no_blank_frames_after_open": {
+   "pass": true,
+   "info": "164 frames"
+  },
+  "390_us wedding_invite_ready_while_growing_in": {
+   "pass": true,
+   "info": "31 frames"
+  },
+  "390_us wedding_tap_waited_for_pictures": {
+   "pass": true,
+   "info": "'one moment' shown first: True"
+  },
+  "390_us wedding_player_invisible_before_tap": {
+   "pass": true,
+   "info": "{'0'}"
+  },
+  "390_us wedding_player_visible_when_play_called": {
+   "pass": true,
+   "info": "[[21021.40000000596, True, '1']]"
+  },
+  "390_christmas_invite_painted_on_first_open_frame": {
+   "pass": true,
+   "info": "['opened', '1', True, '1']"
+  },
+  "390_christmas_no_blank_frames_after_open": {
+   "pass": true,
+   "info": "161 frames"
+  },
+  "390_christmas_invite_ready_while_growing_in": {
+   "pass": true,
+   "info": "38 frames"
+  },
+  "390_christmas_tap_waited_for_pictures": {
+   "pass": true,
+   "info": "'one moment' shown first: True"
+  },
+  "390_christmas_player_invisible_before_tap": {
+   "pass": true,
+   "info": "{'0'}"
+  },
+  "390_christmas_player_visible_when_play_called": {
+   "pass": true,
+   "info": "[[20127.39999999106, True, '1']]"
+  },
+  "390_new year's eve_invite_painted_on_first_open_frame": {
+   "pass": true,
+   "info": "['opened', '1', True, '1']"
+  },
+  "390_new year's eve_no_blank_frames_after_open": {
+   "pass": true,
+   "info": "174 frames"
+  },
+  "390_new year's eve_invite_ready_while_growing_in": {
+   "pass": true,
+   "info": "27 frames"
+  },
+  "390_new year's eve_tap_waited_for_pictures": {
+   "pass": true,
+   "info": "'one moment' shown first: True"
+  },
+  "390_new year's eve_player_invisible_before_tap": {
+   "pass": true,
+   "info": "{'0'}"
+  },
+  "390_new year's eve_player_visible_when_play_called": {
+   "pass": true,
+   "info": "[[20207.70000000298, True, '1']]"
+  },
+  "390_birthday_invite_painted_on_first_open_frame": {
+   "pass": true,
+   "info": "['opened', '1', True, '1']"
+  },
+  "390_birthday_no_blank_frames_after_open": {
+   "pass": true,
+   "info": "156 frames"
+  },
+  "390_birthday_invite_ready_while_growing_in": {
+   "pass": true,
+   "info": "48 frames"
+  },
+  "390_birthday_tap_waited_for_pictures": {
+   "pass": true,
+   "info": "'one moment' shown first: True"
+  },
+  "390_birthday_player_invisible_before_tap": {
+   "pass": true,
+   "info": "{'0'}"
+  },
+  "390_birthday_player_visible_when_play_called": {
+   "pass": true,
+   "info": "[[19461.10000000894, True, '1']]"
+  },
+  "1280_house party_invite_painted_on_first_open_frame": {
+   "pass": true,
+   "info": "['opened', '1', True, '1']"
+  },
+  "1280_house party_no_blank_frames_after_open": {
+   "pass": true,
+   "info": "154 frames"
+  },
+  "1280_house party_invite_ready_while_growing_in": {
+   "pass": true,
+   "info": "16 frames"
+  },
+  "1280_house party_tap_waited_for_pictures": {
+   "pass": true,
+   "info": "'one moment' shown first: True"
+  },
+  "1280_house party_player_invisible_before_tap": {
+   "pass": true,
+   "info": "{'0'}"
+  },
+  "1280_house party_player_visible_when_play_called": {
+   "pass": true,
+   "info": "[[31540.39999999106, True, '1']]"
+  },
+  "1280_outdoor party_invite_painted_on_first_open_frame": {
+   "pass": true,
+   "info": "['opened', '1', True, '1']"
+  },
+  "1280_outdoor party_no_blank_frames_after_open": {
+   "pass": true,
+   "info": "161 frames"
+  },
+  "1280_outdoor party_invite_ready_while_growing_in": {
+   "pass": true,
+   "info": "41 frames"
+  },
+  "1280_outdoor party_tap_waited_for_pictures": {
+   "pass": true,
+   "info": "'one moment' shown first: True"
+  },
+  "1280_outdoor party_player_invisible_before_tap": {
+   "pass": true,
+   "info": "{'0'}"
+  },
+  "1280_outdoor party_player_visible_when_play_called": {
+   "pass": true,
+   "info": "[[25113, True, '1']]"
+  },
+  "1280_indian wedding_invite_painted_on_first_open_frame": {
+   "pass": true,
+   "info": "['opened', '1', True, '1']"
+  },
+  "1280_indian wedding_no_blank_frames_after_open": {
+   "pass": true,
+   "info": "151 frames"
+  },
+  "1280_indian wedding_invite_ready_while_growing_in": {
+   "pass": true,
+   "info": "22 frames"
+  },
+  "1280_indian wedding_tap_waited_for_pictures": {
+   "pass": true,
+   "info": "'one moment' shown first: True"
+  },
+  "1280_indian wedding_player_invisible_before_tap": {
+   "pass": true,
+   "info": "{'0'}"
+  },
+  "1280_indian wedding_player_visible_when_play_called": {
+   "pass": true,
+   "info": "[[23267.60000000894, True, '1']]"
+  },
+  "1280_us wedding_invite_painted_on_first_open_frame": {
+   "pass": true,
+   "info": "['opened', '1', True, '1']"
+  },
+  "1280_us wedding_no_blank_frames_after_open": {
+   "pass": true,
+   "info": "164 frames"
+  },
+  "1280_us wedding_invite_ready_while_growing_in": {
+   "pass": true,
+   "info": "30 frames"
+  },
+  "1280_us wedding_tap_waited_for_pictures": {
+   "pass": true,
+   "info": "'one moment' shown first: True"
+  },
+  "1280_us wedding_player_invisible_before_tap": {
+   "pass": true,
+   "info": "{'0'}"
+  },
+  "1280_us wedding_player_visible_when_play_called": {
+   "pass": true,
+   "info": "[[21050, True, '1']]"
+  },
+  "1280_christmas_invite_painted_on_first_open_frame": {
+   "pass": true,
+   "info": "['opened', '1', True, '1']"
+  },
+  "1280_christmas_no_blank_frames_after_open": {
+   "pass": true,
+   "info": "147 frames"
+  },
+  "1280_christmas_invite_ready_while_growing_in": {
+   "pass": true,
+   "info": "35 frames"
+  },
+  "1280_christmas_tap_waited_for_pictures": {
+   "pass": true,
+   "info": "'one moment' shown first: True"
+  },
+  "1280_christmas_player_invisible_before_tap": {
+   "pass": true,
+   "info": "{'0'}"
+  },
+  "1280_christmas_player_visible_when_play_called": {
+   "pass": true,
+   "info": "[[19978.70000000298, True, '1']]"
+  },
+  "1280_new year's eve_invite_painted_on_first_open_frame": {
+   "pass": true,
+   "info": "['opened', '1', True, '1']"
+  },
+  "1280_new year's eve_no_blank_frames_after_open": {
+   "pass": true,
+   "info": "134 frames"
+  },
+  "1280_new year's eve_invite_ready_while_growing_in": {
+   "pass": true,
+   "info": "38 frames"
+  },
+  "1280_new year's eve_tap_waited_for_pictures": {
+   "pass": true,
+   "info": "'one moment' shown first: True"
+  },
+  "1280_new year's eve_player_invisible_before_tap": {
+   "pass": true,
+   "info": "{'0'}"
+  },
+  "1280_new year's eve_player_visible_when_play_called": {
+   "pass": true,
+   "info": "[[20286.59999999404, True, '1']]"
+  },
+  "1280_birthday_invite_painted_on_first_open_frame": {
+   "pass": true,
+   "info": "['opened', '1', True, '1']"
+  },
+  "1280_birthday_no_blank_frames_after_open": {
+   "pass": true,
+   "info": "170 frames"
+  },
+  "1280_birthday_invite_ready_while_growing_in": {
+   "pass": true,
+   "info": "48 frames"
+  },
+  "1280_birthday_tap_waited_for_pictures": {
+   "pass": true,
+   "info": "'one moment' shown first: True"
+  },
+  "1280_birthday_player_invisible_before_tap": {
+   "pass": true,
+   "info": "{'0'}"
+  },
+  "1280_birthday_player_visible_when_play_called": {
+   "pass": true,
+   "info": "[[19187.70000000298, True, '1']]"
+  }
+ },
+ "fails": []
+}

@@ -404,3 +404,9 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
 - Player never over the invite: each opening calls dockSongBy(ms until its invite grows in) right after the tap.
   - The player slides just below the screen (mode "dock") as soon as it starts playing, or at the latest so the slide (120–700 ms) ends before the enter/fade stage. After onOpened, attachSlot moves it into the record card (still below the fold).
   - Test: tests/e2e/iter53_player_never_over_invite.py, 28/28 (7 openings × normal and reduced motion).
+- Opening polish (Dec 2026):
+  - YouTube player: opacity 0 (still on the page, cued) until the opening tap. songFromTap makes it visible in the corner synchronously, then unMute + playVideo.
+  - The opening tap waits (guest sees "one moment…", data-testid guest-opening-wait) until the opening's pictures and the invite art are decoded (lib/decode.js useDecoded, img.decode()) and the player is cued (useSongReady, at most 5 s more).
+  - Img paints already-decoded pictures at once (no fade). .g-invite no longer fades in, so the open goes straight to the invite with no blank frame.
+  - Test: tests/e2e/iter54_no_blank_frame.py (slow 4G + 4× CPU, 7 openings × 390/1280): 84/84. iter53 regression: 28/28.
+  - Review: /review/opening-transition/*.webm

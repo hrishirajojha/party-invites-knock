@@ -28,7 +28,9 @@ const place = () => {
   const scene = document.querySelector(".guest-door .phone, .guest-bg .phone");
   const r = scene ? scene.getBoundingClientRect() : { right: window.innerWidth, bottom: window.innerHeight };
   const bottom = Math.min(r.bottom, window.innerHeight);
-  Object.assign(b, { top: `${bottom - 212 + window.scrollY}px`, left: `${r.right - 212 + window.scrollX}px`, width: "200px", height: "200px", opacity: "1", pointerEvents: "auto", zIndex: "60" });
+  // invisible (but on the page, loaded and cued) until the opening tap shows it
+  Object.assign(b, { top: `${bottom - 212 + window.scrollY}px`, left: `${r.right - 212 + window.scrollX}px`, width: "200px", height: "200px",
+    opacity: S.shown ? "1" : "0", pointerEvents: S.shown ? "auto" : "none", zIndex: "60" });
 };
 
 export const prepareSong = (song) => {
@@ -36,6 +38,7 @@ export const prepareSong = (song) => {
   releaseSong();
   S.song = song;
   S.box = Object.assign(document.createElement("div"), { className: "yt-float" });
+  S.box.style.opacity = "0";  // never seen before the tap
   S.box.dataset.testid = "guest-song-player";
   S.frame = Object.assign(document.createElement("iframe"), { title: song.title || "our song", src: embedSrc(song.video_id, song.start, endOf(song)) });
   S.frame.setAttribute("allow", "autoplay; encrypted-media");
@@ -75,7 +78,7 @@ export const prepareSong = (song) => {
 
 const tryPlay = () => {
   const p = S.player;
-  window.__songCalls?.push([performance.now(), navigator.userActivation ? navigator.userActivation.isActive : null]);  // read by the browser tests only
+  window.__songCalls?.push([performance.now(), navigator.userActivation ? navigator.userActivation.isActive : null, S.box?.style.opacity]);  // read by the browser tests only
   p.unMute();
   p.setVolume(100);
   p.playVideo();
@@ -92,6 +95,8 @@ const tryPlay = () => {
 // the very first thing in every opening tap: no await, timer or state update before it, so the browser counts it as the guest's
 export const songFromTap = () => {
   if (!S.song || isMuted() || S.phase === "blocked") return;
+  S.shown = true;  // visible in the corner first, then play, in the same tap
+  if (S.box) { S.box.style.transition = "none"; S.box.style.opacity = "1"; S.box.style.pointerEvents = "auto"; void S.box.offsetWidth; S.box.style.transition = ""; }
   if (S.player?.playVideo && S.phase !== "loading") tryPlay();
   else S.wanted = true;  // not ready yet: start as soon as it is (allowed in browsers that remember the tap)
 };
@@ -131,13 +136,21 @@ export const releaseSong = () => {
   clearInterval(S.watch); clearTimeout(S.check); clearTimeout(S.dockTimer);
   try { S.player?.destroy(); } catch { /* gone */ }
   S.box?.remove();
-  Object.assign(S, { song: null, box: null, frame: null, player: null, slot: null, mode: "corner", wanted: false, dockBy: null });
+  Object.assign(S, { song: null, box: null, frame: null, player: null, slot: null, mode: "corner", wanted: false, dockBy: null, shown: false });
 };
 
 // the opening's speaker button quiets the song too
 export const muteSong = (m) => { try { if (m) S.player?.mute(); else S.player?.unMute(); } catch { /* not ready */ } };
 
 export const pauseSong = () => { if (S.phase === "playing") { S.player?.pauseVideo(); set("paused"); } };
+
+// the opening's tap waits for the player to be cued too, but never more than a few seconds
+export const useSongReady = (on, after) => {
+  const phase = useSongPhase();
+  const [late, setLate] = useState(false);
+  useEffect(() => { if (!on || !after) return undefined; const t = setTimeout(() => setLate(true), 5000); return () => clearTimeout(t); }, [on, after]);
+  return !on || late || phase !== "loading";
+};
 
 export const useSongPhase = () => {
   const [phase, setPhase] = useState(S.phase);

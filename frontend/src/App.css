@@ -824,6 +824,9 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .is-enter .cake-light { opacity: 0.1; }
 .cake-hint { position: absolute; left: 0; right: 0; bottom: 1.25rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; transition: opacity 0.3s ease; }
 .cake-hint { padding: 0 1rem; }
+/* until the opening's pictures and the invite are decoded, the tap waits and says so */
+.is-waiting .door-hint, .is-waiting .cake-hint { visibility: hidden; }
+.open-wait { position: absolute; left: 0; right: 0; bottom: 1.4rem; text-align: center; z-index: 6; color: #F4EFE4; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); pointer-events: none; }
 /* the song's player sits in the bottom-right corner during the opening, so the hint moves to the left of it */
 .has-song .door-hint { left: 12px; transform: none; max-width: calc(100% - 236px); width: auto; white-space: normal; text-align: left; }
 .has-song .cake-hint { padding-right: 224px; }
@@ -986,7 +989,7 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 @keyframes rc-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--g-accent) 45%, transparent); } 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--g-accent) 0%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .rc-play.is-pulsing { animation: none; outline: 2px solid var(--g-accent); outline-offset: 3px; } }
 /* the one YouTube player: in the opening scene's corner, then slid into the record card's slot */
-.yt-float { position: absolute; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 8px 24px rgba(21, 19, 15, 0.3);
+.yt-float { position: absolute; opacity: 0; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 8px 24px rgba(21, 19, 15, 0.3);
   transition: top 0.7s ease, left 0.7s ease, width 0.7s ease, height 0.7s ease, opacity 0.3s ease; }
 .yt-float iframe { width: 100%; height: 100%; border: 0; display: block; }
 .yt-slot { width: 220px; height: 220px; border-radius: 14px; }

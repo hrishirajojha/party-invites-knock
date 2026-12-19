@@ -24,7 +24,7 @@ const Flame = ({ f, i, step, out }) => {
   );
 };
 
-export const CakeOpening = ({ opening, children, onOpened, onTap }) => {
+export const CakeOpening = ({ opening, children, onOpened, onTap, ready = true }) => {
   const [stage, setStage] = useState("lit");
   const done = useRef(false);
   const flames = [...(opening.flames || [])].sort((a, b) => a.x - b.x);
@@ -33,7 +33,7 @@ export const CakeOpening = ({ opening, children, onOpened, onTap }) => {
   const sound = opening.sound_url && artUrl(opening.sound_url);
   useEffect(() => { const img = new Image(); img.src = out; if (sound) loadSound(sound); }, [out, sound]);
   const blow = () => {
-    if (stage !== "lit") return;
+    if (stage !== "lit" || !ready) return;  // not until every picture is decoded
     onTap?.();
     if (sound) playSound(sound, 0.7);  // the first flame goes out on the blow itself
     try { navigator.vibrate?.(20); } catch { /* not every phone can */ }
