@@ -8,6 +8,7 @@ export const isDecoded = (src) => done.has(src);
 const decodeOne = (src) => {
   if (done.has(src)) return Promise.resolve();
   const img = new Image();
+  img.fetchPriority = "high";
   img.src = src;
   keep.push(img);
   return (img.decode ? img.decode() : new Promise((ok, no) => { img.onload = ok; img.onerror = no; }))
@@ -16,8 +17,8 @@ const decodeOne = (src) => {
 };
 
 // true once every picture has been fetched and decoded
-export const useDecoded = (srcs) => {
-  const list = srcs.filter(Boolean);
+export const useDecoded = (srcs, on = true) => {
+  const list = on ? srcs.filter(Boolean) : [];
   const key = list.join("|");
   const [readyKey, setReadyKey] = useState(() => (list.length && list.every(isDecoded) ? key : null));
   useEffect(() => {

@@ -1,0 +1,86 @@
+{
+ "390_house party": {
+  "firstPaint": 620,
+  "canTap": 9366,
+  "bootGone": 3544,
+  "closedLoaded": 3170
+ },
+ "390_outdoor party": {
+  "firstPaint": 556,
+  "canTap": 8826,
+  "bootGone": 5059,
+  "closedLoaded": 4657
+ },
+ "390_indian wedding": {
+  "firstPaint": 556,
+  "canTap": 8436,
+  "bootGone": 4685,
+  "closedLoaded": 4302
+ },
+ "390_us wedding": {
+  "firstPaint": 552,
+  "canTap": 7465,
+  "bootGone": 4079,
+  "closedLoaded": 3608
+ },
+ "390_christmas": {
+  "firstPaint": 552,
+  "canTap": 7184,
+  "bootGone": 3976,
+  "closedLoaded": 3421
+ },
+ "390_new year's eve": {
+  "firstPaint": 552,
+  "canTap": 6933,
+  "bootGone": 3920,
+  "closedLoaded": 3394
+ },
+ "390_birthday": {
+  "firstPaint": 568,
+  "canTap": 6702,
+  "bootGone": 3712,
+  "closedLoaded": 3336
+ },
+ "1280_house party": {
+  "firstPaint": 568,
+  "canTap": 9241,
+  "bootGone": 3552,
+  "closedLoaded": 3136
+ },
+ "1280_outdoor party": {
+  "firstPaint": 556,
+  "canTap": 8841,
+  "bootGone": 5081,
+  "closedLoaded": 4673
+ },
+ "1280_indian wedding": {
+  "firstPaint": 572,
+  "canTap": 8313,
+  "bootGone": 4591,
+  "closedLoaded": 4179
+ },
+ "1280_us wedding": {
+  "firstPaint": 548,
+  "canTap": 7368,
+  "bootGone": 3992,
+  "closedLoaded": 3506
+ },
+ "1280_christmas": {
+  "firstPaint": 548,
+  "canTap": 7196,
+  "bootGone": 3992,
+  "closedLoaded": 3443
+ },
+ "1280_new year's eve": {
+  "firstPaint": 576,
+  "canTap": 7043,
+  "bootGone": 4024,
+  "closedLoaded": 3551
+ },
+ "1280_birthday": {
+  "firstPaint": 604,
+  "canTap": 6655,
+  "bootGone": 3664,
+  "closedLoaded": 3286
+ }
+}

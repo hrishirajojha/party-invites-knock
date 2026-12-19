@@ -51,6 +51,15 @@
     <body>
         <noscript>You need to enable JavaScript to run this app.</noscript>
         <div id="root"></div>
+        <!-- an invite's first screen, painted before any script arrives: dark, with the gold door and "knock knock" -->
+        <div id="boot" aria-label="opening the invite" style="position:fixed;inset:0;z-index:9999;background:#211915;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .3s ease">
+            <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#C9A55A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 53.5 Q32 52.6 55 53.6"/><path d="M19 52.5 V24 Q19.4 11.6 32 11.2 Q44.6 11.7 45 24.2 V52.6"/><path d="M24.5 52.4 V26 Q25 17.4 32 17.2 Q39 17.5 39.4 26.2 V52.5"/><circle cx="35.4" cy="36.5" r="1.4" fill="#C9A55A" stroke="none"/></g></svg>
+            <div style="font:500 13px/1 'DM Mono',ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#C9A55A">knock knock</div>
+        </div>
+        <script>
+            if (!/^\/i\//.test(location.pathname)) document.getElementById("boot").remove();
+            window.hideBoot = function () { var b = document.getElementById("boot"); if (!b) return; b.style.opacity = "0"; setTimeout(function () { b.remove(); }, 320); };
+        </script>
         <!--
       This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.

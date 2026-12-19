@@ -53,7 +53,9 @@ export const prepareSong = (song) => {
     S.player = new YT.Player(S.frame, { events: {
       onReady: (e) => {
         e.target.cueVideoById({ videoId: song.video_id, startSeconds: song.start || 0, endSeconds: endOf(song) });
-        if (S.wanted) { S.wanted = false; tryPlay(); } else set("ready");
+        if (!S.wanted) set("ready");
+        else if (S.mode === "corner") { S.wanted = false; show(); tryPlay(); }  // still in the opening: show it in the corner, then play
+        else { S.wanted = false; set("needtap"); }  // the invite is already growing in: the record card asks for a tap instead
       },
       onStateChange: (e) => {
         if (e.data === 1) {
@@ -93,12 +95,15 @@ const tryPlay = () => {
 };
 
 // the very first thing in every opening tap: no await, timer or state update before it, so the browser counts it as the guest's
+const show = () => {
+  S.shown = true;
+  if (S.box && S.mode === "corner") { S.box.style.transition = "none"; S.box.style.opacity = "1"; S.box.style.pointerEvents = "auto"; void S.box.offsetWidth; S.box.style.transition = ""; }
+};
+
 export const songFromTap = () => {
   if (!S.song || isMuted() || S.phase === "blocked") return;
-  S.shown = true;  // visible in the corner first, then play, in the same tap
-  if (S.box) { S.box.style.transition = "none"; S.box.style.opacity = "1"; S.box.style.pointerEvents = "auto"; void S.box.offsetWidth; S.box.style.transition = ""; }
-  if (S.player?.playVideo && S.phase !== "loading") tryPlay();
-  else S.wanted = true;  // not ready yet: start as soon as it is (allowed in browsers that remember the tap)
+  if (S.player?.playVideo && S.phase !== "loading") { show(); tryPlay(); }  // cued: visible in the corner first, then play, in the same tap
+  else S.wanted = true;  // not cued yet: nothing in the corner; it starts as soon as it is (or the record card asks for a tap)
 };
 
 // moves the player out of the opening scene in time: its slide ends before the invite starts to grow in
@@ -144,11 +149,11 @@ export const muteSong = (m) => { try { if (m) S.player?.mute(); else S.player?.u
 
 export const pauseSong = () => { if (S.phase === "playing") { S.player?.pauseVideo(); set("paused"); } };
 
-// the opening's tap waits for the player to be cued too, but never more than a few seconds
+// the opening's tap waits for the player to be cued too, but never more than 2 seconds after the pictures
 export const useSongReady = (on, after) => {
   const phase = useSongPhase();
   const [late, setLate] = useState(false);
-  useEffect(() => { if (!on || !after) return undefined; const t = setTimeout(() => setLate(true), 5000); return () => clearTimeout(t); }, [on, after]);
+  useEffect(() => { if (!on || !after) return undefined; const t = setTimeout(() => setLate(true), 2000); return () => clearTimeout(t); }, [on, after]);
   return !on || late || phase !== "loading";
 };
 

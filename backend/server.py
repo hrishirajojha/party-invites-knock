@@ -754,8 +754,31 @@ async def replace_opening_file(template_id: str, which: Literal["closed", "open"
     return Template.from_mongo(await db.templates.find_one({"id": template_id}, {"_id": 0})).studio()
 
 
+PHONE_W = 828  # phones get a smaller, compressed copy of full-screen pictures
+PHONE_CACHE = Path("/tmp/knock_phone_art")
+PHONE_CACHE.mkdir(exist_ok=True)
+
+
+async def sized(data: bytes, key: str, w: Optional[int]) -> bytes:
+    if w != PHONE_W:
+        return data
+    f = PHONE_CACHE / f"{key}-{w}.webp"
+    if f.exists():
+        return f.read_bytes()
+
+    def shrink():
+        img = Image.open(io.BytesIO(data)).convert("RGB")
+        img = img.resize((w, round(w * img.height / img.width)), Image.LANCZOS)
+        out = io.BytesIO()
+        img.save(out, "WEBP", quality=70, method=5)  # shown only once fully decoded anyway
+        return out.getvalue()
+    small = await run_in_threadpool(shrink)
+    f.write_bytes(small)
+    return small
+
+
 @api.get("/art/{template_id}/out")
-async def cake_out(template_id: str):
+async def cake_out(template_id: str, w: Optional[int] = None):
     doc = await db.templates.find_one({"id": template_id, "kind": "opening"}, {"out_path": 1, "out_version": 1})
     if not doc or not doc.get("out_path"):
         raise HTTPException(404, "Artwork pending")
@@ -763,11 +786,12 @@ async def cake_out(template_id: str):
         data = await load_art({"image_path": doc["out_path"], "image_version": doc["out_version"]})
     except Exception:
         raise HTTPException(502, "Artwork temporarily unavailable")
-    return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=31536000, immutable"})
+    data = await sized(data, f"{template_id}-out-{doc['out_version']}", w)
+    return Response(content=data, media_type="image/webp" if w == PHONE_W else "image/jpeg", headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 @api.get("/art/{template_id}")
-async def art(template_id: str):
+async def art(template_id: str, w: Optional[int] = None):
     doc = await db.templates.find_one({"id": template_id}, {"image_path": 1, "image_version": 1})
     if not doc or not doc.get("image_path"):
         raise HTTPException(404, "Artwork pending")
@@ -775,7 +799,8 @@ async def art(template_id: str):
         data = await load_art(doc)
     except Exception:
         raise HTTPException(502, "Artwork temporarily unavailable")
-    return Response(content=data, media_type="image/jpeg",
+    data = await sized(data, f"{template_id}-{doc['image_version']}", w)
+    return Response(content=data, media_type="image/webp" if w == PHONE_W else "image/jpeg",
                     headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 

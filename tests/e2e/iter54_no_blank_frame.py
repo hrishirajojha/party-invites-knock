@@ -12,6 +12,7 @@ from iter52_song_on_tap import INVITES, tap_opening
 
 TMP = Path("/tmp/iter54"); TMP.mkdir(exist_ok=True)
 RECORD = {"house party", "indian wedding"}
+BASE = os.environ.get("GUEST_BASE", tip.URL)  # e.g. a local production build: npx serve -s build -l 5055
 SAMPLER = r"""
 (() => {
   window.__f = []; window.__songCalls = []; window.__ytBeforeTap = [];
@@ -31,10 +32,19 @@ SAMPLER = r"""
     requestAnimationFrame(tick);
   };
   document.addEventListener('pointerdown', () => { window.__tapped = true; }, true);
+  // when the loading screen goes and when the tap is allowed; and whether the closed picture was ever on screen half-loaded
+  const watch = () => {
+    if (!window.__bootGone && !document.getElementById('boot') && document.body) window.__bootGone = performance.now();
+    const ph = document.querySelector('[data-stage]');
+    if (ph && !window.__canTap && !document.querySelector('[data-testid=guest-opening-wait]')) window.__canTap = performance.now();
+    if (!window.__canTap || !window.__bootGone) requestAnimationFrame(watch);
+  };
+  requestAnimationFrame(watch);
   requestAnimationFrame(tick);
 })();
 """
 RES = {}
+TIMES = {}
 
 
 def step(k, ok, info=""):
@@ -52,10 +62,17 @@ async def run(b, name, iid, w, h):
     await cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": 150, "downloadThroughput": 1.6 * 1024 * 1024 / 8, "uploadThroughput": 750 * 1024 / 8})
     await cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
     await pg.add_init_script(SAMPLER)
-    await pg.goto(f"{tip.URL}/i/{iid}", wait_until="domcontentloaded", timeout=90000)
-    await pg.wait_for_selector("[data-stage]", timeout=90000)
+    await pg.goto(f"{BASE}/i/{iid}", wait_until="commit", timeout=90000)
+    await pg.wait_for_selector("[data-stage], [data-testid=guest-open-plain]", timeout=120000)
     waited = await pg.locator("[data-testid=guest-opening-wait]").count()
     await pg.wait_for_selector("[data-testid=guest-opening-wait]", state="detached", timeout=120000)
+    await pg.wait_for_function("!document.getElementById('boot')", timeout=60000)
+    timing = await pg.evaluate("""() => ({ firstPaint: Math.round((performance.getEntriesByType('paint').find(e => e.name === 'first-contentful-paint') || {}).startTime || 0),
+      canTap: Math.round(window.__canTap || 0), bootGone: Math.round(window.__bootGone || 0),
+      closedLoaded: Math.round(Math.max(0, ...performance.getEntriesByType('resource').filter(e => /\/api\/art\/open-[^/?]+\?/.test(e.name)).map(e => e.responseEnd))) })""")
+    step(f"{tag}_timing", True, timing)
+    TIMES[tag] = timing
+    step(f"{tag}_loading_screen_until_closed_picture_loaded", timing["closedLoaded"] and timing["bootGone"] >= timing["closedLoaded"], timing)
     await pg.wait_for_timeout(500)
     await tap_opening(pg)
     await pg.wait_for_selector(".guest-open", timeout=30000)
@@ -73,7 +90,7 @@ async def run(b, name, iid, w, h):
     calls = await pg.evaluate("window.__songCalls")
     if yb:
         step(f"{tag}_player_invisible_before_tap", all(o == "0" for o in yb), set(yb))
-        step(f"{tag}_player_visible_when_play_called", calls and calls[0][2] == "1", calls[:1])
+        step(f"{tag}_player_visible_when_play_called", not calls or calls[0][2] == "1", calls[:1] or "not cued by the tap: the record card asks instead")
     await ctx.close()
     if rec:
         v = sorted(glob.glob(str(TMP / tag / "*.webm")), key=os.path.getmtime)[-1]
@@ -93,6 +110,7 @@ async def main():
     fails = [k for k, v in RES.items() if not v["pass"]]
     out = Path("/app/test_reports/shots/iter54"); out.mkdir(parents=True, exist_ok=True)
     json.dump({"results": RES, "fails": fails}, open(out / "result.json", "w"), indent=1)
-    print("fails", fails)
+    json.dump(TIMES, open(out / "times.json", "w"), indent=1)
+    print("times", json.dumps(TIMES)); print("fails", fails)
 
 asyncio.run(main())

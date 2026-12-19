@@ -410,3 +410,12 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
   - Img paints already-decoded pictures at once (no fade). .g-invite no longer fades in, so the open goes straight to the invite with no blank frame.
   - Test: tests/e2e/iter54_no_blank_frame.py (slow 4G + 4× CPU, 7 openings × 390/1280): 84/84. iter53 regression: 28/28.
   - Review: /review/opening-transition/*.webm
+- Slow-connection invite (Dec 2026):
+  - public/index.html #boot: a dark screen with the gold door and "knock knock", painted with no script. It is removed at once on non-/i/ routes. Guest recolours it to the invite's deep colour and calls window.hideBoot() once the closed picture is decoded; Guest renders nothing until then.
+  - Code split: App.js lazy-loads every page, plus MakerShell (Clerk + PearlLayout) and GatedPage. The guest opening kind is lazy (OPENINGS, prefetched when the invite arrives). The sheet below the invite (components/guest/GuestBody.jsx) is lazy and prefetched when the picture shows. ClosedCard moved to its own file.
+    - Invite page JS: before 241 KB in one 812 KB file (compressed), after 143 KB in 8 files. CSS is unchanged at 26.5 KB.
+  - Pictures: /api/art/{id}?w=828 and /api/art/{id}/out?w=828 return a WebP copy at quality 70, cached in /tmp/knock_phone_art (Indian doors 745→246 KB, open 600→186 KB, invite 426→97 KB). The guest page always uses them, since the opening and the invite never show wider than a 430px column.
+  - Order: closed picture first, then open + invite pictures, then the YouTube player. The tap waits for all the pictures plus at most 2 s for the player.
+  - If the player isn't cued at the tap, nothing shows in the corner. When it's ready it shows and plays if still in the opening; otherwise the record card shows "tap to play our song".
+  - Slow 4G + 4× CPU (local production build, iter54 with GUEST_BASE): first screen 0.5–0.6 s, picture 3.5–5.1 s, tap 6.7–9.4 s. 112/112. iter53 28/28.
+  - Review: /review/opening-slow4g/*.webm
