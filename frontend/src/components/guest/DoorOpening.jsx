@@ -45,11 +45,9 @@ export const DoorOpening = ({ opening, children, onOpened, onTap, ready = true }
   const inner = useRef(null);
   // hand the invite's last position to the full-screen invite, so it slides into place instead of jumping
   const finish = () => { if (!done.current) { done.current = true; onOpened(inner.current?.getBoundingClientRect().left ?? null); } };
-  const ring = () => {
-    if (stage !== "closed" || !ready) return;  // not until every picture is decoded
-    onTap?.();
-    if (!own) playChime(); else if (sound) playSound(sound, 0.7);
-    try { navigator.vibrate?.(30); } catch { /* not every phone can */ }
+  // a tap is never ignored: before the open photo is in, the bell and song start and the door opens the moment it is
+  const [pending, setPending] = useState(false);
+  const run = () => {
     setStage("ring");
     const open = own ? 200 : DONG_MS + chimeDelay();
     if (reduced()) { dockSongBy(open); setTimeout(() => setStage("fade"), open); setTimeout(finish, open + 500); return; }
@@ -58,6 +56,14 @@ export const DoorOpening = ({ opening, children, onOpened, onTap, ready = true }
     setTimeout(() => setStage("enter"), open + ENTER_AFTER);
     setTimeout(finish, own ? open + DONE_AFTER : Math.max(open + DONE_AFTER, CHIME_MS));
   };
+  const ring = () => {
+    if (stage !== "closed" || pending) return;
+    onTap?.();
+    if (!own) playChime(); else if (sound) playSound(sound, 0.7);
+    try { navigator.vibrate?.(30); } catch { /* not every phone can */ }
+    if (ready) run(); else setPending(true);
+  };
+  useEffect(() => { if (pending && ready) { setPending(false); run(); } }, [pending, ready]); // eslint-disable-line react-hooks/exhaustive-deps
   // the invite starts as a small card in the doorway and comes forward to fill the screen
   const s = door.h / 100;
   const from = `translate(${door.x + door.w / 2 - 50}%, ${door.y + door.h / 2 - 50}%) scale(${s})`;
@@ -67,10 +73,10 @@ export const DoorOpening = ({ opening, children, onOpened, onTap, ready = true }
   const clip = opening.corners ? quad(opening.corners, door) : undefined;
   return (
     <div className="door-wrap">
-      <div className={`door-stage is-${stage}`} data-testid={GUEST.door} data-stage={stage}>
+      <div className={`door-stage is-${stage} ${pending ? "is-pending" : ""}`} data-testid={GUEST.door} data-stage={stage} data-pending={pending || undefined}>
         <div className="door-inner" ref={inner} style={{ "--fx": fx }}>
           <img className={`door-wall ${own ? "door-closed-photo" : ""}`} src={src} alt="A closed front door" draggable={false} />
-          {own ? <img className="door-wall" src={artUrl(opening.out_url)} alt="" draggable={false}
+          {own ? ready && <img className="door-wall" src={artUrl(opening.out_url)} alt="" draggable={false}
               style={{ clipPath: `polygon(${(opening.corners || []).map((c) => `${c.x}% ${c.y}%`).join(", ")})` }} data-testid={GUEST.doorOpenPhoto} />
             : <div className={`doorway hinge-${opening.hinge || "left"}`} style={{ ...rect(door), clipPath: clip }}><div className="doorway-glow" /><div className="doorway-shadow" /></div>}
           <div className="door-3d"><Leaf opening={opening} src={src} door={door} /></div>
@@ -82,7 +88,7 @@ export const DoorOpening = ({ opening, children, onOpened, onTap, ready = true }
             style={{ ...at, width: `max(44px, ${pct(bell.d * 1.3)})` }} data-testid={GUEST.bell} />
         </div>
       </div>
-      <p className={`door-hint ${stage !== "closed" ? "is-gone" : ""}`}>ring the bell to come in</p>
+      <p className={`door-hint ${stage !== "closed" || pending ? "is-gone" : ""}`} data-testid="guest-opening-hint">ring the bell to come in</p>
     </div>
   );
 };

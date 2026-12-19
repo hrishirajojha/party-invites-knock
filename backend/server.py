@@ -596,7 +596,7 @@ async def make_layers(doc: dict, corners: list[dict]) -> dict:
 
 
 @api.get("/door-layer/{template_id}/{layer}.png")
-async def door_layer(template_id: str, layer: Literal["leaf", "front"]):
+async def door_layer(template_id: str, layer: Literal["leaf", "front"], w: Optional[int] = None):
     doc = await db.templates.find_one({"id": template_id, "kind": "opening"}, {"_id": 0, "layers_version": 1})
     if not doc or not doc.get("layers_version"):
         raise HTTPException(404, "Door layers pending")
@@ -607,7 +607,8 @@ async def door_layer(template_id: str, layer: Literal["leaf", "front"]):
         except Exception:
             raise HTTPException(502, "Door layer temporarily unavailable")
         cached.write_bytes(data)
-    return Response(content=cached.read_bytes(), media_type="image/png",
+    data = await sized(cached.read_bytes(), f"{doc['layers_version']}-{layer}", w, layer=True)
+    return Response(content=data, media_type="image/webp" if w == PHONE_W else "image/png",
                     headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
@@ -759,7 +760,7 @@ PHONE_CACHE = Path("/tmp/knock_phone_art")
 PHONE_CACHE.mkdir(exist_ok=True)
 
 
-async def sized(data: bytes, key: str, w: Optional[int]) -> bytes:
+async def sized(data: bytes, key: str, w: Optional[int], layer: bool = False) -> bytes:
     if w != PHONE_W:
         return data
     f = PHONE_CACHE / f"{key}-{w}.webp"
@@ -767,8 +768,10 @@ async def sized(data: bytes, key: str, w: Optional[int]) -> bytes:
         return f.read_bytes()
 
     def shrink():
-        img = Image.open(io.BytesIO(data)).convert("RGB")
-        img = img.resize((w, round(w * img.height / img.width)), Image.LANCZOS)
+        img = Image.open(io.BytesIO(data)).convert("RGBA" if layer else "RGB")
+        # a door layer is cut from a 1080px-wide photo: it shrinks by the same factor, keeping its see-through parts
+        k = w / 1080 if layer else w / img.width
+        img = img.resize((round(img.width * k), round(img.height * k)), Image.LANCZOS)
         out = io.BytesIO()
         img.save(out, "WEBP", quality=70, method=5)  # shown only once fully decoded anyway
         return out.getvalue()

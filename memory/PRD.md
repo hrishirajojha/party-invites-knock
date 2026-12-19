@@ -419,3 +419,9 @@ Invite maker for house parties, outdoor parties, Indian weddings and US weddings
   - If the player isn't cued at the tap, nothing shows in the corner. When it's ready it shows and plays if still in the opening; otherwise the record card shows "tap to play our song".
   - Slow 4G + 4× CPU (local production build, iter54 with GUEST_BASE): first screen 0.5–0.6 s, picture 3.5–5.1 s, tap 6.7–9.4 s. 112/112. iter53 28/28.
   - Review: /review/opening-slow4g/*.webm
+
+## 2026-12 Slow-4G opening: three last fixes (preview only, not published)
+- Loading screen now only goes once the opening itself is mounted and laid out (BootDone in the same Suspense); html/.guest-door/.phone use the invite's deep colour, so nothing light shows between loading screen and door.
+- Closed scene drawn whole on its first frame: Indian doors get the full closed photo under the leaves; open-photo layers render only once decoded; envelope's closed scene (cut from its open photo) gates the loading screen; house door leaf/front layers are compressed WebP (?w=828, 2.2 MB PNG -> 33 KB) and gate the loading screen.
+- Hint shows with the door. Taps are never ignored: an early tap plays the opening sound (preloaded with the invite) and starts/queues the song, the tap target shimmers (is-pending), and the opening begins the moment the pictures are decoded. The old 2 s YouTube wait / "one moment…" removed; the player box stays invisible while docking unless shown.
+- Tests: /app/tests/e2e/iter55_early_tap.py (114 checks pass), iter54 regression (112 pass). Review clip: /review/opening-slow4g/indian-wedding-opening-390px-slow4g-early-tap.webm

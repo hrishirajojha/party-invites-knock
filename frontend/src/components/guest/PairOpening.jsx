@@ -28,23 +28,24 @@ const Confetti = () => (
 // the first letter of each name ("Mary Ann & James" -> M&J, "Élodie & Jo" -> É&J)
 const initialsOf = (title = "") => title.split(" & ").map((n) => (n.trim().match(/\p{L}/u) || [""])[0].toUpperCase()).filter(Boolean).join("&");
 
-const Parts = ({ o, closed, open, title }) => {
+const Parts = ({ o, closed, open, title, ready }) => {
   const [part, tap] = o.text_areas;
   if (o.effect === "doors") {
     const half = { ...part, w: part.w / 2 };
-    return <div className="pair-3d">
+    // the closed photo under the leaves, so the whole closed scene shows before the open photo is in
+    return <><div className="pair-closed" style={{ backgroundImage: `url(${closed})` }} />{ready && <img className="pair-open" src={open} alt="" draggable={false} />}<div className="pair-3d">
       <div className="pair-leaf leaf-l" style={crop(closed, half)} />
       <div className="pair-leaf leaf-r" style={crop(closed, { ...half, x: part.x + part.w / 2 })} />
-    </div>;
+    </div></>;
   }
   if (o.effect === "blanket") {
     const to = o.open_area || part;
     return <>
       <div className="pair-closed" style={{ backgroundImage: `url(${closed})` }} />
-      <div className="blanket-grass" style={{ backgroundImage: `url(${open})`, clipPath: `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${to.x}% ${to.y}%, ${to.x + to.w}% ${to.y}%, ${to.x + to.w}% ${to.y + to.h}%, ${to.x}% ${to.y + to.h}%, ${to.x}% ${to.y}%)` }} />
+      {ready && <><div className="blanket-grass" style={{ backgroundImage: `url(${open})`, clipPath: `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${to.x}% ${to.y}%, ${to.x + to.w}% ${to.y}%, ${to.x + to.w}% ${to.y + to.h}%, ${to.x}% ${to.y + to.h}%, ${to.x}% ${to.y}%)` }} />
       <div className="blanket-reveal" style={{ ...crop(open, to), "--x0": pct(((part.x - to.x) / to.w) * 100), "--y0": pct(((part.y - to.y) / to.h) * 100),
         "--x1": pct(((to.x + to.w - part.x - part.w) / to.w) * 100), "--y1": pct(((to.y + to.h - part.y - part.h) / to.h) * 100),
-        "--mx": pct(((to.x + to.w - (part.x + part.w)) / to.w) * 50) }} />
+        "--mx": pct(((to.x + to.w - (part.x + part.w)) / to.w) * 50) }} /></>}
       <div className="pair-3d"><div className="blanket-flap" style={crop(closed, part)} /></div>
     </>;
   }
@@ -80,12 +81,9 @@ export const PairOpening = ({ opening: o, children, onOpened, onTap, title, read
   const done = useRef(false);
   const closed = artUrl(o.image_url), open = artUrl(o.out_url);
   useEffect(() => { const i = new Image(); i.src = open; if (o.sound_url) loadSound(artUrl(o.sound_url)); }, [open, o.sound_url]);
-  const go = () => {
-    if (stage !== "closed" || !ready) return;  // not until every picture is decoded
-    onTap?.();
-    // the envelope's flap lifts a moment after the seal is pressed; every other part moves on the tap
-    if (o.sound_url) playSound(artUrl(o.sound_url), 0.7, o.effect === "envelope" && !reduced() ? TIMES.envelope[0] : 0);
-    try { navigator.vibrate?.(20); } catch { /* not every phone can */ }
+  // a tap is never ignored: before the open photo is in, the sound and song start and the opening follows the moment it is
+  const [pending, setPending] = useState(false);
+  const run = () => {
     const rm = reduced();
     const [move, opened, enter, end] = rm ? [0, 0, 300, 800] : TIMES[o.effect];
     setCalm(rm);
@@ -96,21 +94,30 @@ export const PairOpening = ({ opening: o, children, onOpened, onTap, title, read
     setTimeout(() => setStage("enter"), enter);
     setTimeout(() => { if (!done.current) { done.current = true; onOpened(); } }, end);
   };
+  const go = () => {
+    if (stage !== "closed" || pending) return;
+    onTap?.();
+    // the envelope's flap lifts a moment after the seal is pressed; every other part moves on the tap
+    if (o.sound_url) playSound(artUrl(o.sound_url), 0.7, o.effect === "envelope" && !reduced() && ready ? TIMES.envelope[0] : 0);
+    try { navigator.vibrate?.(20); } catch { /* not every phone can */ }
+    if (ready) run(); else setPending(true);
+  };
+  useEffect(() => { if (pending && ready) { setPending(false); run(); } }, [pending, ready]); // eslint-disable-line react-hooks/exhaustive-deps
   const start = useRef(null);
   const [, tap] = o.text_areas;
   return (
     <div className="door-wrap">
-      <div className={`door-stage pair-stage fx-${o.effect} is-${stage} ${calm ? "rm" : ""}`} data-testid={GUEST.pair} data-stage={stage}>
+      <div className={`door-stage pair-stage fx-${o.effect} is-${stage} ${calm ? "rm" : ""} ${pending ? "is-pending" : ""}`} data-testid={GUEST.pair} data-stage={stage} data-pending={pending || undefined}>
         <div className="door-inner" style={{ "--fx": 50 }}>
-          <img className="pair-open" src={open} alt="" draggable={false} />
-          <Parts o={o} closed={closed} open={open} title={title} />
+          {o.effect !== "doors" && (ready || o.effect === "envelope") && <img className="pair-open" src={open} alt="" draggable={false} />}
+          <Parts o={o} closed={closed} open={open} title={title} ready={ready} />
           <div className="door-invite" style={{ "--from": FROM[o.effect] }}>{children}</div>
           <button type="button" className="pair-tap" style={rect(tap)} aria-label="open the invite" data-testid={GUEST.pairTap} onClick={go}
             onPointerDown={(e) => { start.current = e.clientY; }}
             onPointerMove={(e) => { if (o.effect === "doors" && start.current != null && e.clientY - start.current > 24) { start.current = null; go(); } }} />
         </div>
       </div>
-      <p className={`door-hint ${stage !== "closed" ? "is-gone" : ""}`}>{HINT[o.effect]}</p>
+      <p className={`door-hint ${stage !== "closed" || pending ? "is-gone" : ""}`} data-testid="guest-opening-hint">{HINT[o.effect]}</p>
     </div>
   );
 };

@@ -36,7 +36,7 @@ SAMPLER = r"""
   const watch = () => {
     if (!window.__bootGone && !document.getElementById('boot') && document.body) window.__bootGone = performance.now();
     const ph = document.querySelector('[data-stage]');
-    if (ph && !window.__canTap && !document.querySelector('[data-testid=guest-opening-wait]')) window.__canTap = performance.now();
+    if (ph && !window.__canTap && !document.getElementById('boot')) window.__canTap = performance.now();
     if (!window.__canTap || !window.__bootGone) requestAnimationFrame(watch);
   };
   requestAnimationFrame(watch);
@@ -64,16 +64,16 @@ async def run(b, name, iid, w, h):
     await pg.add_init_script(SAMPLER)
     await pg.goto(f"{BASE}/i/{iid}", wait_until="commit", timeout=90000)
     await pg.wait_for_selector("[data-stage], [data-testid=guest-open-plain]", timeout=120000)
-    waited = await pg.locator("[data-testid=guest-opening-wait]").count()
-    await pg.wait_for_selector("[data-testid=guest-opening-wait]", state="detached", timeout=120000)
+    waited = await pg.locator("[data-pending]").count()
     await pg.wait_for_function("!document.getElementById('boot')", timeout=60000)
-    timing = await pg.evaluate("""() => ({ firstPaint: Math.round((performance.getEntriesByType('paint').find(e => e.name === 'first-contentful-paint') || {}).startTime || 0),
+    closed_re = r"/api/art/open-[^/?]+/out\\?" if name == "us wedding" else r"/api/art/open-[^/?]+\\?"  # the envelope is cut from its open photo
+    timing = await pg.evaluate("""(re) => ({ firstPaint: Math.round((performance.getEntriesByType('paint').find(e => e.name === 'first-contentful-paint') || {}).startTime || 0),
       canTap: Math.round(window.__canTap || 0), bootGone: Math.round(window.__bootGone || 0),
-      closedLoaded: Math.round(Math.max(0, ...performance.getEntriesByType('resource').filter(e => /\/api\/art\/open-[^/?]+\?/.test(e.name)).map(e => e.responseEnd))) })""")
+      closedLoaded: Math.round(Math.max(0, ...performance.getEntriesByType('resource').filter(e => new RegExp(re).test(e.name)).map(e => e.responseEnd))) })""", closed_re)
     step(f"{tag}_timing", True, timing)
     TIMES[tag] = timing
     step(f"{tag}_loading_screen_until_closed_picture_loaded", timing["closedLoaded"] and timing["bootGone"] >= timing["closedLoaded"], timing)
-    await pg.wait_for_timeout(500)
+    await pg.wait_for_timeout(6000)  # pictures and player in: the tap opens at once
     await tap_opening(pg)
     await pg.wait_for_selector(".guest-open", timeout=30000)
     await pg.wait_for_timeout(2500)

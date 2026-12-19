@@ -2,11 +2,11 @@
  "results": {
   "390_house party_timing": {
    "pass": true,
-   "info": "{'firstPaint': 620, 'canTap': 9366, 'bootGone': 3544, 'closedLoaded': 3170}"
+   "info": "{'firstPaint': 592, 'canTap': 4184, 'bootGone': 4184, 'closedLoaded': 3435}"
   },
   "390_house party_loading_screen_until_closed_picture_loaded": {
    "pass": true,
-   "info": "{'firstPaint': 620, 'canTap': 9366, 'bootGone': 3544, 'closedLoaded': 3170}"
+   "info": "{'firstPaint': 592, 'canTap': 4184, 'bootGone': 4184, 'closedLoaded': 3435}"
   },
   "390_house party_invite_painted_on_first_open_frame": {
    "pass": true,
@@ -14,15 +14,15 @@
   },
   "390_house party_no_blank_frames_after_open": {
    "pass": true,
-   "info": "154 frames"
+   "info": "163 frames"
   },
   "390_house party_invite_ready_while_growing_in": {
    "pass": true,
-   "info": "36 frames"
+   "info": "29 frames"
   },
   "390_house party_tap_waited_for_pictures": {
    "pass": true,
-   "info": "'one moment' shown first: True"
+   "info": "'one moment' shown first: False"
   },
   "390_house party_player_invisible_before_tap": {
    "pass": true,
@@ -34,11 +34,11 @@
   },
   "390_outdoor party_timing": {
    "pass": true,
-   "info": "{'firstPaint': 556, 'canTap': 8826, 'bootGone': 5059, 'closedLoaded': 4657}"
+   "info": "{'firstPaint': 556, 'canTap': 5498, 'bootGone': 5498, 'closedLoaded': 4795}"
   },
   "390_outdoor party_loading_screen_until_closed_picture_loaded": {
    "pass": true,
-   "info": "{'firstPaint': 556, 'canTap': 8826, 'bootGone': 5059, 'closedLoaded': 4657}"
+   "info": "{'firstPaint': 556, 'canTap': 5498, 'bootGone': 5498, 'closedLoaded': 4795}"
   },
   "390_outdoor party_invite_painted_on_first_open_frame": {
    "pass": true,
@@ -46,15 +46,15 @@
   },
   "390_outdoor party_no_blank_frames_after_open": {
    "pass": true,
-   "info": "139 frames"
+   "info": "165 frames"
   },
   "390_outdoor party_invite_ready_while_growing_in": {
    "pass": true,
-   "info": "42 frames"
+   "info": "40 frames"
   },
   "390_outdoor party_tap_waited_for_pictures": {
    "pass": true,
-   "info": "'one moment' shown first: True"
+   "info": "'one moment' shown first: False"
   },
   "390_outdoor party_player_invisible_before_tap": {
    "pass": true,
@@ -66,11 +66,11 @@
   },
   "390_indian wedding_timing": {
    "pass": true,
-   "info": "{'firstPaint': 556, 'canTap': 8436, 'bootGone': 4685, 'closedLoaded': 4302}"
+   "info": "{'firstPaint': 564, 'canTap': 5134, 'bootGone': 5134, 'closedLoaded': 4444}"
   },
   "390_indian wedding_loading_screen_until_closed_picture_loaded": {
    "pass": true,
-   "info": "{'firstPaint': 556, 'canTap': 8436, 'bootGone': 4685, 'closedLoaded': 4302}"
+   "info": "{'firstPaint': 564, 'canTap': 5134, 'bootGone': 5134, 'closedLoaded': 4444}"
   },
   "390_indian wedding_invite_painted_on_first_open_frame": {
    "pass": true,
@@ -78,15 +78,15 @@
   },
   "390_indian wedding_no_blank_frames_after_open": {
    "pass": true,
-   "info": "124 frames"
+   "info": "137 frames"
   },
   "390_indian wedding_invite_ready_while_growing_in": {
    "pass": true,
-   "info": "42 frames"
+   "info": "37 frames"
   },
   "390_indian wedding_tap_waited_for_pictures": {
    "pass": true,
-   "info": "'one moment' shown first: True"
+   "info": "'one moment' shown first: False"
   },
   "390_indian wedding_player_invisible_before_tap": {
    "pass": true,
@@ -98,11 +98,11 @@
   },
   "390_us wedding_timing": {
    "pass": true,
-   "info": "{'firstPaint': 552, 'canTap': 7465, 'bootGone': 4079, 'closedLoaded': 3608}"
+   "info": "{'firstPaint': 552, 'canTap': 4235, 'bootGone': 4234, 'closedLoaded': 3493}"
   },
   "390_us wedding_loading_screen_until_closed_picture_loaded": {
    "pass": true,
-   "info": "{'firstPaint': 552, 'canTap': 7465, 'bootGone': 4079, 'closedLoaded': 3608}"
+   "info": "{'firstPaint': 552, 'canTap': 4235, 'bootGone': 4234, 'closedLoaded': 3493}"
   },
   "390_us wedding_invite_painted_on_first_open_frame": {
    "pass": true,
@@ -110,15 +110,15 @@
   },
   "390_us wedding_no_blank_frames_after_open": {
    "pass": true,
-   "info": "134 frames"
+   "info": "156 frames"
   },
   "390_us wedding_invite_ready_while_growing_in": {
    "pass": true,
-   "info": "48 frames"
+   "info": "44 frames"
   },
   "390_us wedding_tap_waited_for_pictures": {
    "pass": true,
-   "info": "'one moment' shown first: True"
+   "info": "'one moment' shown first: False"
   },
   "390_us wedding_player_invisible_before_tap": {
    "pass": true,
@@ -126,15 +126,15 @@
   },
   "390_us wedding_player_visible_when_play_called": {
    "pass": true,
-   "info": "not cued by the tap: the record card asks instead"
+   "info": "[[10678.59999999404, True, '1']]"
   },
   "390_christmas_timing": {
    "pass": true,
-   "info": "{'firstPaint': 552, 'canTap': 7184, 'bootGone': 3976, 'closedLoaded': 3421}"
+   "info": "{'firstPaint': 620, 'canTap': 4459, 'bootGone': 4459, 'closedLoaded': 3593}"
   },
   "390_christmas_loading_screen_until_closed_picture_loaded": {
    "pass": true,
-   "info": "{'firstPaint': 552, 'canTap': 7184, 'bootGone': 3976, 'closedLoaded': 3421}"
+   "info": "{'firstPaint': 620, 'canTap': 4459, 'bootGone': 4459, 'closedLoaded': 3593}"
   },
   "390_christmas_invite_painted_on_first_open_frame": {
    "pass": true,
@@ -142,15 +142,15 @@
   },
   "390_christmas_no_blank_frames_after_open": {
    "pass": true,
-   "info": "114 frames"
+   "info": "165 frames"
   },
   "390_christmas_invite_ready_while_growing_in": {
    "pass": true,
-   "info": "51 frames"
+   "info": "34 frames"
   },
   "390_christmas_tap_waited_for_pictures": {
    "pass": true,
-   "info": "'one moment' shown first: True"
+   "info": "'one moment' shown first: False"
   },
   "390_christmas_player_invisible_before_tap": {
    "pass": true,
@@ -158,15 +158,15 @@
   },
   "390_christmas_player_visible_when_play_called": {
    "pass": true,
-   "info": "not cued by the tap: the record card asks instead"
+   "info": "[[10790.40000000596, True, '1']]"
   },
   "390_new year's eve_timing": {
    "pass": true,
-   "info": "{'firstPaint': 552, 'canTap': 6933, 'bootGone': 3920, 'closedLoaded': 3394}"
+   "info": "{'firstPaint': 564, 'canTap': 4334, 'bootGone': 4334, 'closedLoaded': 3529}"
   },
   "390_new year's eve_loading_screen_until_closed_picture_loaded": {
    "pass": true,
-   "info": "{'firstPaint': 552, 'canTap': 6933, 'bootGone': 3920, 'closedLoaded': 3394}"
+   "info": "{'firstPaint': 564, 'canTap': 4334, 'bootGone': 4334, 'closedLoaded': 3529}"
   },
   "390_new year's eve_invite_painted_on_first_open_frame": {
    "pass": true,
@@ -174,15 +174,15 @@
   },
   "390_new year's eve_no_blank_frames_after_open": {
    "pass": true,
-   "info": "123 frames"
+   "info": "173 frames"
   },
   "390_new year's eve_invite_ready_while_growing_in": {
    "pass": true,
-   "info": "54 frames"
+   "info": "35 frames"
   },
   "390_new year's eve_tap_waited_for_pictures": {
    "pass": true,
-   "info": "'one moment' shown first: True"
+   "info": "'one moment' shown first: False"
   },
   "390_new year's eve_player_invisible_before_tap": {
    "pass": true,
@@ -190,15 +190,15 @@
   },
   "390_new year's eve_player_visible_when_play_called": {
    "pass": true,
-   "info": "not cued by the tap: the record card asks instead"
+   "info": "[[10578.5, True, '1']]"
   },
   "390_birthday_timing": {
    "pass": true,
-   "info": "{'firstPaint': 568, 'canTap': 6702, 'bootGone': 3712, 'closedLoaded': 3336}"
+   "info": "{'firstPaint': 552, 'canTap': 4023, 'bootGone': 4022, 'closedLoaded': 3287}"
   },
   "390_birthday_loading_screen_until_closed_picture_loaded": {
    "pass": true,
-   "info": "{'firstPaint': 568, 'canTap': 6702, 'bootGone': 3712, 'closedLoaded': 3336}"
+   "info": "{'firstPaint': 552, 'canTap': 4023, 'bootGone': 4022, 'closedLoaded': 3287}"
   },
   "390_birthday_invite_painted_on_first_open_frame": {
    "pass": true,
@@ -206,15 +206,15 @@
   },
   "390_birthday_no_blank_frames_after_open": {
    "pass": true,
-   "info": "138 frames"
+   "info": "166 frames"
   },
   "390_birthday_invite_ready_while_growing_in": {
    "pass": true,
-   "info": "29 frames"
+   "info": "48 frames"
   },
   "390_birthday_tap_waited_for_pictures": {
    "pass": true,
-   "info": "'one moment' shown first: True"
+   "info": "'one moment' shown first: False"
   },
   "390_birthday_player_invisible_before_tap": {
    "pass": true,
@@ -222,15 +222,15 @@
   },
   "390_birthday_player_visible_when_play_called": {
    "pass": true,
-   "info": "not cued by the tap: the record card asks instead"
+   "info": "[[10298.300000011921, True, '1']]"
   },
   "1280_house party_timing": {
    "pass": true,
-   "info": "{'firstPaint': 568, 'canTap': 9241, 'bootGone': 3552, 'closedLoaded': 3136}"
+   "info": "{'firstPaint': 552, 'canTap': 4157, 'bootGone': 4157, 'closedLoaded': 3429}"
   },
   "1280_house party_loading_screen_until_closed_picture_loaded": {
    "pass": true,
-   "info": "{'firstPaint': 568, 'canTap': 9241, 'bootGone': 3552, 'closedLoaded': 3136}"
+   "info": "{'firstPaint': 552, 'canTap': 4157, 'bootGone': 4157, 'closedLoaded': 3429}"
   },
   "1280_house party_invite_painted_on_first_open_frame": {
    "pass": true,
@@ -238,15 +238,15 @@
   },
   "1280_house party_no_blank_frames_after_open": {
    "pass": true,
-   "info": "152 frames"
+   "info": "167 frames"
   },
   "1280_house party_invite_ready_while_growing_in": {
    "pass": true,
-   "info": "27 frames"
+   "info": "22 frames"
   },
   "1280_house party_tap_waited_for_pictures": {
    "pass": true,
-   "info": "'one moment' shown first: True"
+   "info": "'one moment' shown first: False"
   },
   "1280_house party_player_invisible_before_tap": {
    "pass": true,
@@ -258,11 +258,11 @@
   },
   "1280_outdoor party_timing": {
    "pass": true,
-   "info": "{'firstPaint': 556, 'canTap': 8841, 'bootGone': 5081, 'closedLoaded': 4673}"
+   "info": "{'firstPaint': 552, 'canTap': 5440, 'bootGone': 5440, 'closedLoaded': 4738}"
   },
   "1280_outdoor party_loading_screen_until_closed_picture_loaded": {
    "pass": true,
-   "info": "{'firstPaint': 556, 'canTap': 8841, 'bootGone': 5081, 'closedLoaded': 4673}"
+   "info": "{'firstPaint': 552, 'canTap': 5440, 'bootGone': 5440, 'closedLoaded': 4738}"
   },
   "1280_outdoor party_invite_painted_on_first_open_frame": {
    "pass": true,
@@ -270,15 +270,15 @@
   },
   "1280_outdoor party_no_blank_frames_after_open": {
    "pass": true,
-   "info": "139 frames"
+   "info": "162 frames"
   },
   "1280_outdoor party_invite_ready_while_growing_in": {
    "pass": true,
-   "info": "42 frames"
+   "info": "38 frames"
   },
   "1280_outdoor party_tap_waited_for_pictures": {
    "pass": true,
-   "info": "'one moment' shown first: True"
+   "info": "'one moment' shown first: False"
   },
   "1280_outdoor party_player_invisible_before_tap": {
    "pass": true,
@@ -290,11 +290,11 @@
   },
   "1280_indian wedding_timing": {
    "pass": true,
-   "info": "{'firstPaint': 572, 'canTap': 8313, 'bootGone': 4591, 'closedLoaded': 4179}"
+   "info": "{'firstPaint': 556, 'canTap': 5156, 'bootGone': 5156, 'closedLoaded': 4452}"
   },
   "1280_indian wedding_loading_screen_until_closed_picture_loaded": {
    "pass": true,
-   "info": "{'firstPaint': 572, 'canTap': 8313, 'bootGone': 4591, 'closedLoaded': 4179}"
+   "info": "{'firstPaint': 556, 'canTap': 5156, 'bootGone': 5156, 'closedLoaded': 4452}"
   },
   "1280_indian wedding_invite_painted_on_first_open_frame": {
    "pass": true,
@@ -302,15 +302,15 @@
   },
   "1280_indian wedding_no_blank_frames_after_open": {
    "pass": true,
-   "info": "110 frames"
+   "info": "170 frames"
   },
   "1280_indian wedding_invite_ready_while_growing_in": {
    "pass": true,
-   "info": "37 frames"
+   "info": "28 frames"
   },
   "1280_indian wedding_tap_waited_for_pictures": {
    "pass": true,
-   "info": "'one moment' shown first: True"
+   "info": "'one moment' shown first: False"
   },
   "1280_indian wedding_player_invisible_before_tap": {
    "pass": true,
@@ -322,11 +322,11 @@
   },
   "1280_us wedding_timing": {
    "pass": true,
-   "info": "{'firstPaint': 548, 'canTap': 7368, 'bootGone': 3992, 'closedLoaded': 3506}"
+   "info": "{'firstPaint': 552, 'canTap': 4334, 'bootGone': 4334, 'closedLoaded': 3629}"
   },
   "1280_us wedding_loading_screen_until_closed_picture_loaded": {
    "pass": true,
-   "info": "{'firstPaint': 548, 'canTap': 7368, 'bootGone': 3992, 'closedLoaded': 3506}"
+   "info": "{'firstPaint': 552, 'canTap': 4334, 'bootGone': 4334, 'closedLoaded': 3629}"
   },
   "1280_us wedding_invite_painted_on_first_open_frame": {
    "pass": true,
@@ -334,15 +334,15 @@
   },
   "1280_us wedding_no_blank_frames_after_open": {
    "pass": true,
-   "info": "136 frames"
+   "info": "163 frames"
   },
   "1280_us wedding_invite_ready_while_growing_in": {
    "pass": true,
-   "info": "48 frames"
+   "info": "31 frames"
   },
   "1280_us wedding_tap_waited_for_pictures": {
    "pass": true,
-   "info": "'one moment' shown first: True"
+   "info": "'one moment' shown first: False"
   },
   "1280_us wedding_player_invisible_before_tap": {
    "pass": true,
@@ -350,15 +350,15 @@
   },
   "1280_us wedding_player_visible_when_play_called": {
    "pass": true,
-   "info": "not cued by the tap: the record card asks instead"
+   "info": "[[10868.79999999702, True, '1']]"
   },
   "1280_christmas_timing": {
    "pass": true,
-   "info": "{'firstPaint': 548, 'canTap': 7196, 'bootGone': 3992, 'closedLoaded': 3443}"
+   "info": "{'firstPaint': 560, 'canTap': 4381, 'bootGone': 4381, 'closedLoaded': 3580}"
   },
   "1280_christmas_loading_screen_until_closed_picture_loaded": {
    "pass": true,
-   "info": "{'firstPaint': 548, 'canTap': 7196, 'bootGone': 3992, 'closedLoaded': 3443}"
+   "info": "{'firstPaint': 560, 'canTap': 4381, 'bootGone': 4381, 'closedLoaded': 3580}"
   },
   "1280_christmas_invite_painted_on_first_open_frame": {
    "pass": true,
@@ -366,15 +366,15 @@
   },
   "1280_christmas_no_blank_frames_after_open": {
    "pass": true,
-   "info": "113 frames"
+   "info": "163 frames"
   },
   "1280_christmas_invite_ready_while_growing_in": {
    "pass": true,
-   "info": "51 frames"
+   "info": "35 frames"
   },
   "1280_christmas_tap_waited_for_pictures": {
    "pass": true,
-   "info": "'one moment' shown first: True"
+   "info": "'one moment' shown first: False"
   },
   "1280_christmas_player_invisible_before_tap": {
    "pass": true,
@@ -382,15 +382,15 @@
   },
   "1280_christmas_player_visible_when_play_called": {
    "pass": true,
-   "info": "not cued by the tap: the record card asks instead"
+   "info": "[[10753.20000000298, True, '1']]"
   },
   "1280_new year's eve_timing": {
    "pass": true,
-   "info": "{'firstPaint': 576, 'canTap': 7043, 'bootGone': 4024, 'closedLoaded': 3551}"
+   "info": "{'firstPaint': 564, 'canTap': 4351, 'bootGone': 4351, 'closedLoaded': 3500}"
   },
   "1280_new year's eve_loading_screen_until_closed_picture_loaded": {
    "pass": true,
-   "info": "{'firstPaint': 576, 'canTap': 7043, 'bootGone': 4024, 'closedLoaded': 3551}"
+   "info": "{'firstPaint': 564, 'canTap': 4351, 'bootGone': 4351, 'closedLoaded': 3500}"
   },
   "1280_new year's eve_invite_painted_on_first_open_frame": {
    "pass": true,
@@ -398,15 +398,15 @@
   },
   "1280_new year's eve_no_blank_frames_after_open": {
    "pass": true,
-   "info": "124 frames"
+   "info": "172 frames"
   },
   "1280_new year's eve_invite_ready_while_growing_in": {
    "pass": true,
-   "info": "54 frames"
+   "info": "35 frames"
   },
   "1280_new year's eve_tap_waited_for_pictures": {
    "pass": true,
-   "info": "'one moment' shown first: True"
+   "info": "'one moment' shown first: False"
   },
   "1280_new year's eve_player_invisible_before_tap": {
    "pass": true,
@@ -414,15 +414,15 @@
   },
   "1280_new year's eve_player_visible_when_play_called": {
    "pass": true,
-   "info": "not cued by the tap: the record card asks instead"
+   "info": "[[10573.70000000298, True, '1']]"
   },
   "1280_birthday_timing": {
    "pass": true,
-   "info": "{'firstPaint': 604, 'canTap': 6655, 'bootGone': 3664, 'closedLoaded': 3286}"
+   "info": "{'firstPaint': 560, 'canTap': 4008, 'bootGone': 4008, 'closedLoaded': 3272}"
   },
   "1280_birthday_loading_screen_until_closed_picture_loaded": {
    "pass": true,
-   "info": "{'firstPaint': 604, 'canTap': 6655, 'bootGone': 3664, 'closedLoaded': 3286}"
+   "info": "{'firstPaint': 560, 'canTap': 4008, 'bootGone': 4008, 'closedLoaded': 3272}"
   },
   "1280_birthday_invite_painted_on_first_open_frame": {
    "pass": true,
@@ -430,15 +430,15 @@
   },
   "1280_birthday_no_blank_frames_after_open": {
    "pass": true,
-   "info": "135 frames"
+   "info": "164 frames"
   },
   "1280_birthday_invite_ready_while_growing_in": {
    "pass": true,
-   "info": "31 frames"
+   "info": "48 frames"
   },
   "1280_birthday_tap_waited_for_pictures": {
    "pass": true,
-   "info": "'one moment' shown first: True"
+   "info": "'one moment' shown first: False"
   },
   "1280_birthday_player_invisible_before_tap": {
    "pass": true,
@@ -446,7 +446,7 @@
   },
   "1280_birthday_player_visible_when_play_called": {
    "pass": true,
-   "info": "not cued by the tap: the record card asks instead"
+   "info": "[[10152.89999999106, True, '1']]"
   }
  },
  "fails": []

@@ -1,0 +1,589 @@
+{
+ "results": {
+  "390_house party_player_never_shown_before_cued": {
+   "pass": true,
+   "info": "never on screen while loading"
+  },
+  "390_house party_nothing_uncovered_before_door": {
+   "pass": true,
+   "info": "loading screen stayed opaque until the door was on screen"
+  },
+  "390_house party_door_in_place_on_first_frame": {
+   "pass": true,
+   "info": "first [0, -76, 475, 844] later [0, -76, 475, 844]"
+  },
+  "390_house party_hint_shown_with_door": {
+   "pass": true,
+   "info": "hint opacity on first door frame: 1"
+  },
+  "390_house party_early_tap_accepted": {
+   "pass": true,
+   "info": "tap on [data-testid=guest-doorbell]; pending=True shimmer=tap-shimmer"
+  },
+  "390_house party_shimmer_while_waiting": {
+   "pass": true,
+   "info": "tap-shimmer"
+  },
+  "390_house party_sound_on_tap": {
+   "pass": true,
+   "info": "sound starts [60] ms from tap"
+  },
+  "390_house party_timing": {
+   "pass": true,
+   "info": "{'door_visible_s': 4.3, 'tapped_s': 4.3, 'pending': True, 'opening_began_s': 7.0, 'sound_ms_after_tap': [60]}"
+  },
+  "390_outdoor party_player_never_shown_before_cued": {
+   "pass": true,
+   "info": "never on screen while loading"
+  },
+  "390_outdoor party_nothing_uncovered_before_door": {
+   "pass": true,
+   "info": "loading screen stayed opaque until the door was on screen"
+  },
+  "390_outdoor party_door_in_place_on_first_frame": {
+   "pass": true,
+   "info": "first [0, -42, 475, 844] later [0, -42, 475, 844]"
+  },
+  "390_outdoor party_hint_shown_with_door": {
+   "pass": true,
+   "info": "hint opacity on first door frame: 1"
+  },
+  "390_outdoor party_early_tap_accepted": {
+   "pass": true,
+   "info": "tap on [data-testid=guest-opening-tap]; pending=True shimmer=tap-shimmer"
+  },
+  "390_outdoor party_shimmer_while_waiting": {
+   "pass": true,
+   "info": "tap-shimmer"
+  },
+  "390_outdoor party_sound_on_tap": {
+   "pass": true,
+   "info": "sound starts [57] ms from tap"
+  },
+  "390_outdoor party_timing": {
+   "pass": true,
+   "info": "{'door_visible_s': 5.5, 'tapped_s': 5.5, 'pending': True, 'opening_began_s': 8.5, 'sound_ms_after_tap': [57]}"
+  },
+  "390_indian wedding_player_never_shown_before_cued": {
+   "pass": true,
+   "info": "never on screen while loading"
+  },
+  "390_indian wedding_nothing_uncovered_before_door": {
+   "pass": true,
+   "info": "loading screen stayed opaque until the door was on screen"
+  },
+  "390_indian wedding_door_in_place_on_first_frame": {
+   "pass": true,
+   "info": "first [0, -42, 475, 844] later [0, -42, 475, 844]"
+  },
+  "390_indian wedding_hint_shown_with_door": {
+   "pass": true,
+   "info": "hint opacity on first door frame: 1"
+  },
+  "390_indian wedding_early_tap_accepted": {
+   "pass": true,
+   "info": "tap on [data-testid=guest-opening-tap]; pending=True shimmer=tap-shimmer"
+  },
+  "390_indian wedding_shimmer_while_waiting": {
+   "pass": true,
+   "info": "tap-shimmer"
+  },
+  "390_indian wedding_sound_on_tap": {
+   "pass": true,
+   "info": "sound starts [58] ms from tap"
+  },
+  "390_indian wedding_timing": {
+   "pass": true,
+   "info": "{'door_visible_s': 5.2, 'tapped_s': 5.2, 'pending': True, 'opening_began_s': 8.2, 'sound_ms_after_tap': [58]}"
+  },
+  "390_indian wedding_video_no_light_frame_before_door": {
+   "pass": true,
+   "info": "max 73 door ~71-73"
+  },
+  "390_indian wedding_video_no_black_strip_on_door": {
+   "pass": true,
+   "info": "top-strip brightness on door frames 32-122"
+  },
+  "390_us wedding_player_never_shown_before_cued": {
+   "pass": true,
+   "info": "never on screen while loading"
+  },
+  "390_us wedding_nothing_uncovered_before_door": {
+   "pass": true,
+   "info": "loading screen stayed opaque until the door was on screen"
+  },
+  "390_us wedding_door_in_place_on_first_frame": {
+   "pass": true,
+   "info": "first [0, -42, 475, 844] later [0, -42, 475, 844]"
+  },
+  "390_us wedding_hint_shown_with_door": {
+   "pass": true,
+   "info": "hint opacity on first door frame: 1"
+  },
+  "390_us wedding_early_tap_accepted": {
+   "pass": true,
+   "info": "tap on [data-testid=guest-opening-tap]; pending=True shimmer=tap-shimmer"
+  },
+  "390_us wedding_shimmer_while_waiting": {
+   "pass": true,
+   "info": "tap-shimmer"
+  },
+  "390_us wedding_sound_on_tap": {
+   "pass": true,
+   "info": "sound starts [58] ms from tap"
+  },
+  "390_us wedding_timing": {
+   "pass": true,
+   "info": "{'door_visible_s': 4.5, 'tapped_s': 4.5, 'pending': True, 'opening_began_s': 5.9, 'sound_ms_after_tap': [58]}"
+  },
+  "390_christmas_player_never_shown_before_cued": {
+   "pass": true,
+   "info": "never on screen while loading"
+  },
+  "390_christmas_nothing_uncovered_before_door": {
+   "pass": true,
+   "info": "loading screen stayed opaque until the door was on screen"
+  },
+  "390_christmas_door_in_place_on_first_frame": {
+   "pass": true,
+   "info": "first [0, -42, 475, 844] later [0, -42, 475, 844]"
+  },
+  "390_christmas_hint_shown_with_door": {
+   "pass": true,
+   "info": "hint opacity on first door frame: 1"
+  },
+  "390_christmas_early_tap_accepted": {
+   "pass": true,
+   "info": "tap on [data-testid=guest-opening-tap]; pending=True shimmer=tap-shimmer"
+  },
+  "390_christmas_shimmer_while_waiting": {
+   "pass": true,
+   "info": "tap-shimmer"
+  },
+  "390_christmas_sound_on_tap": {
+   "pass": true,
+   "info": "sound starts [58] ms from tap"
+  },
+  "390_christmas_timing": {
+   "pass": true,
+   "info": "{'door_visible_s': 4.4, 'tapped_s': 4.4, 'pending': True, 'opening_began_s': 6.3, 'sound_ms_after_tap': [58]}"
+  },
+  "390_new year's eve_player_never_shown_before_cued": {
+   "pass": true,
+   "info": "never on screen while loading"
+  },
+  "390_new year's eve_nothing_uncovered_before_door": {
+   "pass": true,
+   "info": "loading screen stayed opaque until the door was on screen"
+  },
+  "390_new year's eve_door_in_place_on_first_frame": {
+   "pass": true,
+   "info": "first [0, -42, 475, 844] later [0, -42, 475, 844]"
+  },
+  "390_new year's eve_hint_shown_with_door": {
+   "pass": true,
+   "info": "hint opacity on first door frame: 1"
+  },
+  "390_new year's eve_early_tap_accepted": {
+   "pass": true,
+   "info": "tap on [data-testid=guest-opening-tap]; pending=True shimmer=tap-shimmer"
+  },
+  "390_new year's eve_shimmer_while_waiting": {
+   "pass": true,
+   "info": "tap-shimmer"
+  },
+  "390_new year's eve_sound_on_tap": {
+   "pass": true,
+   "info": "sound starts [57] ms from tap"
+  },
+  "390_new year's eve_timing": {
+   "pass": true,
+   "info": "{'door_visible_s': 4.4, 'tapped_s': 4.4, 'pending': True, 'opening_began_s': 5.8, 'sound_ms_after_tap': [57]}"
+  },
+  "390_birthday_player_never_shown_before_cued": {
+   "pass": true,
+   "info": "never on screen while loading"
+  },
+  "390_birthday_nothing_uncovered_before_door": {
+   "pass": true,
+   "info": "loading screen stayed opaque until the door was on screen"
+  },
+  "390_birthday_door_in_place_on_first_frame": {
+   "pass": true,
+   "info": "first [0, -42, 475, 844] later [0, -42, 475, 844]"
+  },
+  "390_birthday_hint_shown_with_door": {
+   "pass": true,
+   "info": "hint opacity on first door frame: 1"
+  },
+  "390_birthday_early_tap_accepted": {
+   "pass": true,
+   "info": "tap on [data-testid=guest-cake]; pending=True shimmer=cake-shimmer"
+  },
+  "390_birthday_shimmer_while_waiting": {
+   "pass": true,
+   "info": "cake-shimmer"
+  },
+  "390_birthday_sound_on_tap": {
+   "pass": true,
+   "info": "sound starts [37] ms from tap"
+  },
+  "390_birthday_timing": {
+   "pass": true,
+   "info": "{'door_visible_s': 4.1, 'tapped_s': 4.2, 'pending': True, 'opening_began_s': 4.7, 'sound_ms_after_tap': [37]}"
+  },
+  "1280_house party_player_never_shown_before_cued": {
+   "pass": true,
+   "info": "never on screen while loading"
+  },
+  "1280_house party_nothing_uncovered_before_door": {
+   "pass": true,
+   "info": "loading screen stayed opaque until the door was on screen"
+  },
+  "1280_house party_door_in_place_on_first_frame": {
+   "pass": true,
+   "info": "first [0, 415, 450, 800] later [0, 415, 450, 800]"
+  },
+  "1280_house party_hint_shown_with_door": {
+   "pass": true,
+   "info": "hint opacity on first door frame: 1"
+  },
+  "1280_house party_early_tap_accepted": {
+   "pass": true,
+   "info": "tap on [data-testid=guest-doorbell]; pending=True shimmer=tap-shimmer"
+  },
+  "1280_house party_shimmer_while_waiting": {
+   "pass": true,
+   "info": "tap-shimmer"
+  },
+  "1280_house party_sound_on_tap": {
+   "pass": true,
+   "info": "sound starts [56] ms from tap"
+  },
+  "1280_house party_timing": {
+   "pass": true,
+   "info": "{'door_visible_s': 4.2, 'tapped_s': 4.2, 'pending': True, 'opening_began_s': 7.2, 'sound_ms_after_tap': [56]}"
+  },
+  "1280_outdoor party_player_never_shown_before_cued": {
+   "pass": true,
+   "info": "never on screen while loading"
+  },
+  "1280_outdoor party_nothing_uncovered_before_door": {
+   "pass": true,
+   "info": "loading screen stayed opaque until the door was on screen"
+  },
+  "1280_outdoor party_door_in_place_on_first_frame": {
+   "pass": true,
+   "info": "first [0, 415, 450, 800] later [0, 415, 450, 800]"
+  },
+  "1280_outdoor party_hint_shown_with_door": {
+   "pass": true,
+   "info": "hint opacity on first door frame: 1"
+  },
+  "1280_outdoor party_early_tap_accepted": {
+   "pass": true,
+   "info": "tap on [data-testid=guest-opening-tap]; pending=True shimmer=tap-shimmer"
+  },
+  "1280_outdoor party_shimmer_while_waiting": {
+   "pass": true,
+   "info": "tap-shimmer"
+  },
+  "1280_outdoor party_sound_on_tap": {
+   "pass": true,
+   "info": "sound starts [59] ms from tap"
+  },
+  "1280_outdoor party_timing": {
+   "pass": true,
+   "info": "{'door_visible_s': 5.6, 'tapped_s': 5.6, 'pending': True, 'opening_began_s': 8.4, 'sound_ms_after_tap': [59]}"
+  },
+  "1280_indian wedding_player_never_shown_before_cued": {
+   "pass": true,
+   "info": "never on screen while loading"
+  },
+  "1280_indian wedding_nothing_uncovered_before_door": {
+   "pass": true,
+   "info": "loading screen stayed opaque until the door was on screen"
+  },
+  "1280_indian wedding_door_in_place_on_first_frame": {
+   "pass": true,
+   "info": "first [0, 415, 450, 800] later [0, 415, 450, 800]"
+  },
+  "1280_indian wedding_hint_shown_with_door": {
+   "pass": true,
+   "info": "hint opacity on first door frame: 1"
+  },
+  "1280_indian wedding_early_tap_accepted": {
+   "pass": true,
+   "info": "tap on [data-testid=guest-opening-tap]; pending=True shimmer=tap-shimmer"
+  },
+  "1280_indian wedding_shimmer_while_waiting": {
+   "pass": true,
+   "info": "tap-shimmer"
+  },
+  "1280_indian wedding_sound_on_tap": {
+   "pass": true,
+   "info": "sound starts [61] ms from tap"
+  },
+  "1280_indian wedding_timing": {
+   "pass": true,
+   "info": "{'door_visible_s': 5.1, 'tapped_s': 5.1, 'pending': True, 'opening_began_s': 8.2, 'sound_ms_after_tap': [61]}"
+  },
+  "1280_us wedding_player_never_shown_before_cued": {
+   "pass": true,
+   "info": "never on screen while loading"
+  },
+  "1280_us wedding_nothing_uncovered_before_door": {
+   "pass": true,
+   "info": "loading screen stayed opaque until the door was on screen"
+  },
+  "1280_us wedding_door_in_place_on_first_frame": {
+   "pass": true,
+   "info": "first [0, 415, 450, 800] later [0, 415, 450, 800]"
+  },
+  "1280_us wedding_hint_shown_with_door": {
+   "pass": true,
+   "info": "hint opacity on first door frame: 1"
+  },
+  "1280_us wedding_early_tap_accepted": {
+   "pass": true,
+   "info": "tap on [data-testid=guest-opening-tap]; pending=True shimmer=tap-shimmer"
+  },
+  "1280_us wedding_shimmer_while_waiting": {
+   "pass": true,
+   "info": "tap-shimmer"
+  },
+  "1280_us wedding_sound_on_tap": {
+   "pass": true,
+   "info": "sound starts [59] ms from tap"
+  },
+  "1280_us wedding_timing": {
+   "pass": true,
+   "info": "{'door_visible_s': 4.4, 'tapped_s': 4.4, 'pending': True, 'opening_began_s': 6.0, 'sound_ms_after_tap': [59]}"
+  },
+  "1280_christmas_player_never_shown_before_cued": {
+   "pass": true,
+   "info": "never on screen while loading"
+  },
+  "1280_christmas_nothing_uncovered_before_door": {
+   "pass": true,
+   "info": "loading screen stayed opaque until the door was on screen"
+  },
+  "1280_christmas_door_in_place_on_first_frame": {
+   "pass": true,
+   "info": "first [0, 415, 450, 800] later [0, 415, 450, 800]"
+  },
+  "1280_christmas_hint_shown_with_door": {
+   "pass": true,
+   "info": "hint opacity on first door frame: 1"
+  },
+  "1280_christmas_early_tap_accepted": {
+   "pass": true,
+   "info": "tap on [data-testid=guest-opening-tap]; pending=True shimmer=tap-shimmer"
+  },
+  "1280_christmas_shimmer_while_waiting": {
+   "pass": true,
+   "info": "tap-shimmer"
+  },
+  "1280_christmas_sound_on_tap": {
+   "pass": true,
+   "info": "sound starts [56] ms from tap"
+  },
+  "1280_christmas_timing": {
+   "pass": true,
+   "info": "{'door_visible_s': 4.4, 'tapped_s': 4.4, 'pending': True, 'opening_began_s': 6.4, 'sound_ms_after_tap': [56]}"
+  },
+  "1280_new year's eve_player_never_shown_before_cued": {
+   "pass": true,
+   "info": "never on screen while loading"
+  },
+  "1280_new year's eve_nothing_uncovered_before_door": {
+   "pass": true,
+   "info": "loading screen stayed opaque until the door was on screen"
+  },
+  "1280_new year's eve_door_in_place_on_first_frame": {
+   "pass": true,
+   "info": "first [0, 415, 450, 800] later [0, 415, 450, 800]"
+  },
+  "1280_new year's eve_hint_shown_with_door": {
+   "pass": true,
+   "info": "hint opacity on first door frame: 1"
+  },
+  "1280_new year's eve_early_tap_accepted": {
+   "pass": true,
+   "info": "tap on [data-testid=guest-opening-tap]; pending=True shimmer=tap-shimmer"
+  },
+  "1280_new year's eve_shimmer_while_waiting": {
+   "pass": true,
+   "info": "tap-shimmer"
+  },
+  "1280_new year's eve_sound_on_tap": {
+   "pass": true,
+   "info": "sound starts [60] ms from tap"
+  },
+  "1280_new year's eve_timing": {
+   "pass": true,
+   "info": "{'door_visible_s': 4.4, 'tapped_s': 4.4, 'pending': True, 'opening_began_s': 5.7, 'sound_ms_after_tap': [60]}"
+  },
+  "1280_birthday_player_never_shown_before_cued": {
+   "pass": true,
+   "info": "never on screen while loading"
+  },
+  "1280_birthday_nothing_uncovered_before_door": {
+   "pass": true,
+   "info": "loading screen stayed opaque until the door was on screen"
+  },
+  "1280_birthday_door_in_place_on_first_frame": {
+   "pass": true,
+   "info": "first [0, 415, 450, 800] later [0, 415, 450, 800]"
+  },
+  "1280_birthday_hint_shown_with_door": {
+   "pass": true,
+   "info": "hint opacity on first door frame: 1"
+  },
+  "1280_birthday_early_tap_accepted": {
+   "pass": true,
+   "info": "tap on [data-testid=guest-cake]; pending=True shimmer=cake-shimmer"
+  },
+  "1280_birthday_shimmer_while_waiting": {
+   "pass": true,
+   "info": "cake-shimmer"
+  },
+  "1280_birthday_sound_on_tap": {
+   "pass": true,
+   "info": "sound starts [39] ms from tap"
+  },
+  "1280_birthday_timing": {
+   "pass": true,
+   "info": "{'door_visible_s': 4.1, 'tapped_s': 4.2, 'pending': True, 'opening_began_s': 4.7, 'sound_ms_after_tap': [39]}"
+  }
+ },
+ "fails": [],
+ "times": {
+  "390_house party": {
+   "door_visible_s": 4.3,
+   "tapped_s": 4.3,
+   "pending": true,
+   "opening_began_s": 7.0,
+   "sound_ms_after_tap": [
+    60
+   ]
+  },
+  "390_outdoor party": {
+   "door_visible_s": 5.5,
+   "tapped_s": 5.5,
+   "pending": true,
+   "opening_began_s": 8.5,
+   "sound_ms_after_tap": [
+    57
+   ]
+  },
+  "390_indian wedding": {
+   "door_visible_s": 5.2,
+   "tapped_s": 5.2,
+   "pending": true,
+   "opening_began_s": 8.2,
+   "sound_ms_after_tap": [
+    58
+   ]
+  },
+  "390_us wedding": {
+   "door_visible_s": 4.5,
+   "tapped_s": 4.5,
+   "pending": true,
+   "opening_began_s": 5.9,
+   "sound_ms_after_tap": [
+    58
+   ]
+  },
+  "390_christmas": {
+   "door_visible_s": 4.4,
+   "tapped_s": 4.4,
+   "pending": true,
+   "opening_began_s": 6.3,
+   "sound_ms_after_tap": [
+    58
+   ]
+  },
+  "390_new year's eve": {
+   "door_visible_s": 4.4,
+   "tapped_s": 4.4,
+   "pending": true,
+   "opening_began_s": 5.8,
+   "sound_ms_after_tap": [
+    57
+   ]
+  },
+  "390_birthday": {
+   "door_visible_s": 4.1,
+   "tapped_s": 4.2,
+   "pending": true,
+   "opening_began_s": 4.7,
+   "sound_ms_after_tap": [
+    37
+   ]
+  },
+  "1280_house party": {
+   "door_visible_s": 4.2,
+   "tapped_s": 4.2,
+   "pending": true,
+   "opening_began_s": 7.2,
+   "sound_ms_after_tap": [
+    56
+   ]
+  },
+  "1280_outdoor party": {
+   "door_visible_s": 5.6,
+   "tapped_s": 5.6,
+   "pending": true,
+   "opening_began_s": 8.4,
+   "sound_ms_after_tap": [
+    59
+   ]
+  },
+  "1280_indian wedding": {
+   "door_visible_s": 5.1,
+   "tapped_s": 5.1,
+   "pending": true,
+   "opening_began_s": 8.2,
+   "sound_ms_after_tap": [
+    61
+   ]
+  },
+  "1280_us wedding": {
+   "door_visible_s": 4.4,
+   "tapped_s": 4.4,
+   "pending": true,
+   "opening_began_s": 6.0,
+   "sound_ms_after_tap": [
+    59
+   ]
+  },
+  "1280_christmas": {
+   "door_visible_s": 4.4,
+   "tapped_s": 4.4,
+   "pending": true,
+   "opening_began_s": 6.4,
+   "sound_ms_after_tap": [
+    56
+   ]
+  },
+  "1280_new year's eve": {
+   "door_visible_s": 4.4,
+   "tapped_s": 4.4,
+   "pending": true,
+   "opening_began_s": 5.7,
+   "sound_ms_after_tap": [
+    60
+   ]
+  },
+  "1280_birthday": {
+   "door_visible_s": 4.1,
+   "tapped_s": 4.2,
+   "pending": true,
+   "opening_began_s": 4.7,
+   "sound_ms_after_tap": [
+    39
+   ]
+  }
+ }
+}

@@ -14,7 +14,7 @@ const place = () => {
   if (!S.box) return;
   const b = S.box.style;
   if (S.mode === "dock") {  // just below the screen, where the record card will be: out of the scene before the invite grows in
-    Object.assign(b, { top: `${window.scrollY + window.innerHeight + 24}px`, opacity: "1", pointerEvents: "none", zIndex: "60" });
+    Object.assign(b, { top: `${window.scrollY + window.innerHeight + 24}px`, opacity: S.shown ? "1" : "0", pointerEvents: "none", zIndex: "60" });
     return;
   }
   if (S.mode === "slot" && S.slot) {
@@ -148,14 +148,6 @@ export const releaseSong = () => {
 export const muteSong = (m) => { try { if (m) S.player?.mute(); else S.player?.unMute(); } catch { /* not ready */ } };
 
 export const pauseSong = () => { if (S.phase === "playing") { S.player?.pauseVideo(); set("paused"); } };
-
-// the opening's tap waits for the player to be cued too, but never more than 2 seconds after the pictures
-export const useSongReady = (on, after) => {
-  const phase = useSongPhase();
-  const [late, setLate] = useState(false);
-  useEffect(() => { if (!on || !after) return undefined; const t = setTimeout(() => setLate(true), 2000); return () => clearTimeout(t); }, [on, after]);
-  return !on || late || phase !== "loading";
-};
 
 export const useSongPhase = () => {
   const [phase, setPhase] = useState(S.phase);

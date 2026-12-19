@@ -825,8 +825,13 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .cake-hint { position: absolute; left: 0; right: 0; bottom: 1.25rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; transition: opacity 0.3s ease; }
 .cake-hint { padding: 0 1rem; }
 /* until the opening's pictures and the invite are decoded, the tap waits and says so */
-.is-waiting .door-hint, .is-waiting .cake-hint { visibility: hidden; }
-.open-wait { position: absolute; left: 0; right: 0; bottom: 1.4rem; text-align: center; z-index: 6; color: #F4EFE4; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); pointer-events: none; }
+/* tapped before the open photo is in: a gentle gold shimmer on the tassel / bell / cake until it opens */
+.is-pending .pair-tap, .is-pending .door-bell { animation: tap-shimmer 1.3s ease-in-out infinite; }
+.cake-stage.is-pending .cake-light { animation: cake-shimmer 1.3s ease-in-out infinite; }
+@keyframes tap-shimmer { 0%, 100% { box-shadow: 0 0 0 0 rgba(242, 205, 120, 0), inset 0 0 0 0 rgba(242, 205, 120, 0); background: rgba(255, 226, 150, 0); }
+  50% { box-shadow: 0 0 26px 8px rgba(242, 205, 120, 0.55), inset 0 0 18px 4px rgba(255, 236, 180, 0.45); background: rgba(255, 226, 150, 0.16); } }
+@keyframes cake-shimmer { 0%, 100% { opacity: 0; } 50% { opacity: 0.14; } }
+@media (prefers-reduced-motion: reduce) { .is-pending .pair-tap, .is-pending .door-bell { animation: none; box-shadow: 0 0 22px 6px rgba(242, 205, 120, 0.5); } .cake-stage.is-pending .cake-light { animation: none; opacity: 0.1; } }
 /* the song's player sits in the bottom-right corner during the opening, so the hint moves to the left of it */
 .has-song .door-hint { left: 12px; transform: none; max-width: calc(100% - 236px); width: auto; white-space: normal; text-align: left; }
 .has-song .cake-hint { padding-right: 224px; }
@@ -1071,3 +1076,5 @@ body.pearl .ink-input::placeholder, body.pearl textarea::placeholder { color: #6
 .sound-toggle:hover { background: rgba(21, 19, 15, 0.75); }
 .sound-toggle:focus-visible { outline: 2px solid #F4EFE4; outline-offset: 2px; }
 .guest-door .phone { position: relative; }
+/* every screen from the loading screen to the door stays in the invite's own colour */
+.guest-door, .guest-door .phone { background: var(--g-deep, var(--invite-bg, #211915)); }
